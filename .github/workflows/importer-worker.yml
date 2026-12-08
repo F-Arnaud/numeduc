@@ -18,11 +18,18 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p import/src
+          echo "== Vérification du jeton =="
+          curl -sS -H "Authorization: Bearer $CF_TOKEN" https://api.cloudflare.com/client/v4/user/tokens/verify \
+            | python3 -c "import json,sys; d=json.load(sys.stdin); print('success', d.get('success'), 'status', (d.get('result') or {}).get('status'), 'errors', d.get('errors'))"
+          echo "== Accès au compte =="
+          echo "longueur Account ID : ${#CF_ACCOUNT}"
+          curl -sS -H "Authorization: Bearer $CF_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT/workers/scripts" \
+            | python3 -c "import json,sys; d=json.load(sys.stdin); print('success', d.get('success'), 'errors', d.get('errors')); print('scripts', [s.get('id') for s in (d.get('result') or [])])"
           api="https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT/workers/scripts/numeduc"
           curl -sS -D import/content-headers.txt -o import/content.bin -H "Authorization: Bearer $CF_TOKEN" "$api"
           curl -sS -H "Authorization: Bearer $CF_TOKEN" "$api/settings" > import/settings.json
           curl -sS -H "Authorization: Bearer $CF_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT/workers/scripts" \
-            | python3 -c "import json,sys; d=json.load(sys.stdin); print(json.dumps([s for s in d.get('result',[]) if s.get('id')=='numeduc'], indent=2))" > import/script-info.json
+            | python3 -c "import json,sys; d=json.load(sys.stdin); print(json.dumps([s for s in (d.get('result') or []) if s.get('id')=='numeduc'], indent=2))" > import/script-info.json
           python3 - <<'PY'
           import email, json, re, pathlib
           head = pathlib.Path("import/content-headers.txt").read_text(errors="replace")
