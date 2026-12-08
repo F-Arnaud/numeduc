@@ -1,0 +1,62 @@
+# Récupère, une seule fois, le code et les réglages du Worker « numeduc » déjà en ligne sur Cloudflare,
+# et les enregistre sur la branche « import-worker » (aucun secret n'est copié : les secrets Cloudflare
+# ne sont jamais renvoyés par l'API, seulement leur nom).
+name: Importer le Worker existant
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Télécharger le code et les réglages
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          mkdir -p import/src
+          api="https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT/workers/scripts/numeduc"
+          curl -sS -D import/content-headers.txt -o import/content.bin -H "Authorization: Bearer $CF_TOKEN" "$api"
+          curl -sS -H "Authorization: Bearer $CF_TOKEN" "$api/settings" > import/settings.json
+          curl -sS -H "Authorization: Bearer $CF_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CF_ACCOUNT/workers/scripts" \
+            | python3 -c "import json,sys; d=json.load(sys.stdin); print(json.dumps([s for s in d.get('result',[]) if s.get('id')=='numeduc'], indent=2))" > import/script-info.json
+          python3 - <<'PY'
+          import email, json, re, pathlib
+          head = pathlib.Path("import/content-headers.txt").read_text(errors="replace")
+          ctype = [l.split(":", 1)[1].strip() for l in head.splitlines() if l.lower().startswith("content-type:")][-1]
+          body = pathlib.Path("import/content.bin").read_bytes()
+          if "multipart" in ctype:
+              msg = email.message_from_bytes(b"Content-Type: " + ctype.encode() + b"\r\n\r\n" + body)
+              for part in msg.walk():
+                  if part.is_multipart():
+                      continue
+                  name = part.get_param("filename", header="content-disposition") or part.get_param("name", header="content-disposition")
+                  if not name or name == "metadata":
+                      continue
+                  out = pathlib.Path("import/src") / name
+                  out.parent.mkdir(parents=True, exist_ok=True)
+                  out.write_bytes(part.get_payload(decode=True))
+                  print("module :", name)
+          else:
+              pathlib.Path("import/src/worker.js").write_bytes(body)
+              print("module unique : worker.js")
+          s = json.loads(pathlib.Path("import/settings.json").read_text())
+          print("settings ok :", s.get("success"))
+          for b in (s.get("result") or {}).get("bindings", []):
+              b.pop("text", None) if b.get("type") == "secret_text" else None
+              print("binding :", b.get("type"), b.get("name"))
+          PY
+          rm -f import/content.bin
+          curl -sS -I https://numeduc.fr/ > import/headers-page.txt || true
+          curl -sS -I https://numeduc.fr/assets/favicon.svg > import/headers-asset.txt || true
+      - name: Enregistrer sur la branche import-worker
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git checkout -b import-worker
+          git add import
+          git commit -m "Import du Worker numeduc depuis Cloudflare"
+          git push -f origin import-worker
