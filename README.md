@@ -18,3 +18,12 @@ Pour revenir à une version précédente : tableau de bord Cloudflare > Workers 
 python3 tools/build.py          # écrit dans public/
 ```
 Les fichiers `public/style.css`, `public/a11y.*`, `public/contact-form.*` et `public/anim.js` sont édités à la main.
+
+## Publication
+Chaque modification envoyée sur `main` est publiée automatiquement sur numeduc.fr
+(action « Publier sur numeduc.fr », avec vérification des pages et du formulaire).
+- `public/` : le site (généré par `tools/build.py`) ; `public/_headers` : en-têtes de sécurité.
+- `src/` : le Worker (formulaire `/api/contact`) ; `wrangler.jsonc` : sa configuration.
+- Secrets GitHub : `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`. Le destinataire du formulaire
+  (`CONTACT_TO`) est un secret Cloudflare, jamais dans ce dépôt.
+- Revenir en arrière : Cloudflare › Workers › numeduc › Déploiements › choisir une version › « Rollback ».

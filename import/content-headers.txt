@@ -1,0 +1,18 @@
+HTTP/2 200 
+date: Tue, 08 Dec 2026 09:48:54 GMT
+content-type: multipart/form-data; boundary=4f9c3b525da0ddcb94cf4056319821fc5592fe957ef46067c50be40ef8af
+set-cookie: __cflb=04dTob1Z8hkaUxg6DoSzyuYaXLsKuLfdenmWckb6R3; HttpOnly; SameSite=None; Secure; Path=/; Expires=Tue, 08 Dec 2026 12:18:55 GMT
+set-cookie: __cf_bm=lPCcOSZIcK3Xo98Cvb0kbAeJcCgQqnHk52yt35xutoQ-1796723334.0158157-1.0.1.1-CTarh0rEoORqZTrI09H5yqXmuYHeOGVQuBYIJRSpM_idLcOgNR9K1dKVpqnDEPGoIs8_Or6TrvuSXq3OYQWXXO3CiS5NYORckeaPE9BZ32qweiu9MyS0dBmjTrjBpmvr; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=api.cloudflare.com; Expires=Tue, 08 Dec 2026 10:18:54 GMT
+cf-ray: a66adb659f421345-MSP
+cf-cache-status: DYNAMIC
+cache-control: no-cache, no-transform
+etag: "e88b1e08e822ca680c6e0ade974529e1efb84e0c7fd67e45a4e72678ded62bb6"
+last-modified: 2026-12-07 19:03:35.968398 +0000 UTC
+server: cloudflare
+cf-auditlog-id: 01a2550e-5b84-714a-ae7c-7f5536b18902
+cf-entrypoint: worker.js
+cf-handlers: fetch
+ratelimit: "default";r=1199;t=1
+ratelimit-policy: "default";q=1200;w=300
+api-version: 2026-10-01.epoch
+

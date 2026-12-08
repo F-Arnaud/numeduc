@@ -1,0 +1,37 @@
+{
+  "result": {
+    "placement": {},
+    "compatibility_date": "2026-12-01",
+    "compatibility_flags": [],
+    "usage_model": "standard",
+    "tags": [],
+    "tail_consumers": [],
+    "logpush": false,
+    "annotations": {
+      "workers/message": "Site NumEduc v3 (formations, pro-hero)",
+      "workers/triggered_by": "version_upload"
+    },
+    "bindings": [
+      {
+        "name": "ASSETS",
+        "type": "assets"
+      },
+      {
+        "name": "CONTACT_FROM",
+        "text": "contact@numeduc.fr",
+        "type": "plain_text"
+      },
+      {
+        "name": "CONTACT_TO",
+        "type": "secret_text"
+      },
+      {
+        "name": "EMAIL",
+        "type": "send_email"
+      }
+    ]
+  },
+  "success": true,
+  "errors": [],
+  "messages": []
+}
