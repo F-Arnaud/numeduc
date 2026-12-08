@@ -633,7 +633,7 @@ APPS = [
     ("numadapt", "NumAdapt", "Web · ordinateur, tablette et smartphone · installable comme une application", f"""
 <p>NumAdapt adapte en quelques clics un document de cours ou un exercice pour un élève à besoins particuliers, notamment dans le cadre d’un PAP. On choisit l’adaptation, on envoie le document, et l’on obtient une version prête à imprimer ou à enregistrer.</p>
 <h3>Pour qui</h3><p>Les enseignants, AESH et parents qui préparent des supports pour des élèves DYS ou en difficulté de lecture et d’écriture.</p>
-<h3>Fonctionnalités principales</h3>{ul(["<strong>Texte à trous</strong> sur les mots-clés, avec le corrigé.", "<strong>Dictée à trous</strong> préparée par l’IA, avec lecture audio.", "<strong>QCM et questions de compréhension</strong> à partir du texte.", "<strong>Mots importants en gras</strong> et définitions surlignées.", "<strong>Texte aéré</strong> : police, taille, interlignage et sauts de ligne adaptés.", "Documents acceptés : Word, PDF, texte, ou une photo de la fiche papier."])}
+<h3>Fonctionnalités principales</h3>{ul(["<strong>Texte à trous</strong> sur les mots-clés, avec le corrigé.", "<strong>QCM et questions de compréhension</strong> à partir du texte.", "<strong>Écouter</strong> : le texte lu à voix haute, phrase par phrase, avec une vitesse réglable et une mise en page aérée.", "Police, taille et interlignage adaptés pour chaque fiche.", "Documents acceptés : Word, PDF, texte, ou une photo de la fiche papier."])}
 <h3>Exemple</h3><p class="example">Une enseignante de 6e photographie sa leçon de sciences. NumAdapt en tire le texte, prépare un texte à trous sur les mots-clés et son corrigé. Elle l’imprime pour l’élève qui a un PAP, et le reste de la classe garde la fiche habituelle.</p>
 <div class="btn-row"><a class="btn" href="/numadapt">Utiliser NumAdapt</a></div>"""),
     ("babeltech", "BabelTech", "Android · sans compte, sans publicité, sans abonnement", f"""
@@ -666,7 +666,7 @@ APPS = [
 ]
 
 SHORT = {
-    "numadapt": "Adapter un cours ou un exercice pour un élève à PAP : textes et dictées à trous, QCM, mots importants, texte aéré.",
+    "numadapt": "Adapter un cours ou un exercice pour un élève à PAP : texte à trous, QCM et compréhension, lecture à voix haute.",
     "babeltech": "Cataloguer une collection de films, livres, CD et vinyles sur son téléphone, et suivre les prêts.",
     "umbracam": "Une caméra qui continue d’enregistrer écran noir, pour filmer longtemps sans vider la batterie.",
     "pratilio": "La gestion de cabinet pour les paramédicaux libéraux : agenda, patients, facturation, recettes.",
@@ -776,7 +776,7 @@ numadapt_page = f"""<section class="page-hero">
     <p class="eyebrow">Application NumEduc</p>
     <h1>NumAdapt</h1>
     <p class="lead">Adapter un cours ou un exercice pour un élève à PAP, en quelques clics.</p>
-    <p>Texte à trous, dictée à trous, QCM, mots importants en gras, texte aéré : choisissez l’adaptation, envoyez le document (Word, PDF, texte ou photo), puis imprimez ou enregistrez le résultat.</p>
+    <p>Texte à trous, QCM et compréhension, lecture à voix haute : choisissez l’adaptation, envoyez le document (Word, PDF, texte ou photo), puis imprimez ou enregistrez le résultat.</p>
     <div class="btn-row"><a class="btn" href="{NUMADAPT_URL}" target="_blank" rel="noopener">Ouvrir NumAdapt en plein écran<span class="visually-hidden"> (nouvel onglet)</span></a></div>
   </div>
 </section>
@@ -794,17 +794,17 @@ numadapt_page = f"""<section class="page-hero">
       <h2 id="numadapt-etapes-titre">Trois étapes</h2>
     </div>
     <ol class="steps">
-      <li><h3>Choisir l’adaptation</h3><p>Texte à trous, dictée à trous, QCM, mots importants ou texte aéré.</p></li>
+      <li><h3>Choisir l’adaptation</h3><p>Texte à trous, QCM et compréhension, ou Écouter.</p></li>
       <li><h3>Envoyer le document</h3><p>Un fichier Word, PDF ou texte, une photo de la fiche, ou un texte collé.</p></li>
       <li><h3>Relire et imprimer</h3><p>Vérifier le résultat, l’ajuster, puis l’imprimer ou l’enregistrer.</p></li>
     </ol>
-    <p class="callout">Les adaptations sont préparées par une intelligence artificielle (Mistral AI) : relisez toujours le résultat avant de le donner à l’élève. N’envoyez pas de document contenant le nom ou des informations personnelles d’un élève.</p>
+    <p class="callout">Le texte à trous et les questions sont préparés par une intelligence artificielle : relisez toujours le résultat avant de le donner à l’élève. N’envoyez pas de document contenant le nom ou des informations personnelles d’un élève.</p>
     <div class="btn-row"><a class="btn btn--ghost" href="/creation-applications#numadapt">Voir la fiche de l’application</a><a class="btn btn--ghost" href="/contact?sujet=application">Une question, une idée d’adaptation ?</a></div>
   </div>
 </section>"""
 
 page("/numadapt", "numadapt.html", "NumAdapt – adapter les documents des élèves à PAP – NumEduc",
-     "NumAdapt adapte en quelques clics un cours ou un exercice pour un élève à PAP : texte à trous, dictée à trous, QCM, mots importants en gras, texte aéré.",
+     "NumAdapt adapte en quelques clics un cours ou un exercice pour un élève à PAP : texte à trous, QCM et compréhension, lecture à voix haute.",
      numadapt_page, active="Applications")
 
 # ================================================================ CONTACT
