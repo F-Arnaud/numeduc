@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NumAdapt – adapter les documents des élèves à PAP – NumEduc</title>
+<meta name="description" content="NumAdapt adapte en quelques clics un cours ou un exercice pour un élève à PAP : texte à trous, dictée à trous, QCM, mots importants en gras, texte aéré.">
+<link rel="canonical" href="https://numeduc.fr/numadapt">
+<meta name="theme-color" content="#1a5f7a">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="NumEduc">
+<meta property="og:title" content="NumAdapt – adapter les documents des élèves à PAP – NumEduc">
+<meta property="og:description" content="NumAdapt adapte en quelques clics un cours ou un exercice pour un élève à PAP : texte à trous, dictée à trous, QCM, mots importants en gras, texte aéré.">
+<meta property="og:url" content="https://numeduc.fr/numadapt">
+<meta property="og:image" content="https://numeduc.fr/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<script>
+(function (r) {
+  try {
+    var s = parseInt(localStorage.getItem("numeduc-text-size"), 10);
+    if (s >= -1 && s <= 3 && s !== 0) { r.setAttribute("data-text-size", String(s)); }
+    if (localStorage.getItem("numeduc-contrast") === "high") { r.setAttribute("data-contrast", "high"); }
+  } catch (e) { /* stockage indisponible */ }
+  r.classList.add("js");
+})(document.documentElement);
+</script>
+<link rel="stylesheet" href="/a11y.css">
+<link rel="stylesheet" href="/style.css">
+<script src="/a11y.js" defer></script>
+<script src="/anim.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="6" fill="#1a5f7a"/><path fill="#ffffff" d="M7 25V7h4.1l9.7 13.4V7H25v18h-4.1L11.2 11.6V25H7z"/></svg><span><span class="brand-name">NumEduc</span><span class="brand-sub">Éducateur &amp; formateur numérique</span></span><span class="visually-hidden"> – accueil</span></a>
+    <nav class="main-nav" aria-label="Navigation principale"><ul><li><a href="/">Accueil</a></li><li><a href="/accompagnement">Accompagnement</a></li><li><a href="/formations">Formations</a></li><li><a href="/creation-applications" aria-current="page">Applications</a></li><li><a href="/#tarifs">Tarifs</a></li><li><a href="/contact">Contact</a></li></ul></nav>
+    <div class="a11y">
+      <button type="button" class="a11y-toggle" aria-expanded="false" aria-controls="a11y-options"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg> Affichage</button>
+      <div class="a11y-bar" id="a11y-options" role="group" aria-label="Options d’accessibilité">
+        <button type="button" data-a11y="smaller">A−<span class="visually-hidden"> : réduire le texte</span></button>
+        <button type="button" data-a11y="larger">A+<span class="visually-hidden"> : agrandir le texte</span></button>
+        <button type="button" data-a11y="contrast" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg> Contraste</button>
+        <button type="button" data-a11y="reset">Réinitialiser</button>
+        <span class="visually-hidden" role="status" aria-live="polite" data-a11y-status></span>
+      </div>
+    </div>
+  </div>
+</header>
+<main id="contenu" tabindex="-1">
+<section class="page-hero">
+  <div class="container">
+    <p class="eyebrow">Application NumEduc</p>
+    <h1>NumAdapt</h1>
+    <p class="lead">Adapter un cours ou un exercice pour un élève à PAP, en quelques clics.</p>
+    <p>Texte à trous, dictée à trous, QCM, mots importants en gras, texte aéré : choisissez l’adaptation, envoyez le document (Word, PDF, texte ou photo), puis imprimez ou enregistrez le résultat.</p>
+    <div class="btn-row"><a class="btn" href="https://docadapt.vercel.app" target="_blank" rel="noopener">Ouvrir NumAdapt en plein écran<span class="visually-hidden"> (nouvel onglet)</span></a></div>
+  </div>
+</section>
+<section class="section numadapt" aria-labelledby="numadapt-app-titre">
+  <div class="numadapt-wrap">
+    <h2 id="numadapt-app-titre" class="visually-hidden">L’application</h2>
+    <iframe class="numadapt-frame" src="https://docadapt.vercel.app" title="NumAdapt : adapter les documents des élèves à PAP" allow="clipboard-write"></iframe>
+    <p class="numadapt-under"><a href="https://docadapt.vercel.app" target="_blank" rel="noopener">Ouvrir NumAdapt en plein écran<span class="visually-hidden"> (nouvel onglet)</span></a>. Sur smartphone, c’est plus confortable. Vous pouvez aussi l’ajouter à l’écran d’accueil.</p>
+  </div>
+</section>
+<section class="section section--alt" aria-labelledby="numadapt-etapes-titre">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Mode d’emploi</p>
+      <h2 id="numadapt-etapes-titre">Trois étapes</h2>
+    </div>
+    <ol class="steps">
+      <li><h3>Choisir l’adaptation</h3><p>Texte à trous, dictée à trous, QCM, mots importants ou texte aéré.</p></li>
+      <li><h3>Envoyer le document</h3><p>Un fichier Word, PDF ou texte, une photo de la fiche, ou un texte collé.</p></li>
+      <li><h3>Relire et imprimer</h3><p>Vérifier le résultat, l’ajuster, puis l’imprimer ou l’enregistrer.</p></li>
+    </ol>
+    <p class="callout">Les adaptations sont préparées par une intelligence artificielle (Mistral AI) : relisez toujours le résultat avant de le donner à l’élève. N’envoyez pas de document contenant le nom ou des informations personnelles d’un élève.</p>
+    <div class="btn-row"><a class="btn btn--ghost" href="/creation-applications#numadapt">Voir la fiche de l’application</a><a class="btn btn--ghost" href="/contact?sujet=application">Une question, une idée d’adaptation ?</a></div>
+  </div>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <p>© 2026 NumEduc. Tous droits réservés.</p>
+    <nav aria-label="Informations légales"><ul>
+      <li><a href="/mentions-legales">Mentions légales</a></li>
+      <li><a href="/confidentialite">Confidentialité</a></li>
+      <li><a href="/contact">Contact</a></li>
+    </ul></nav>
+  </div>
+</footer>
+</body>
+</html>

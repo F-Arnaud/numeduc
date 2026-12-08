@@ -768,3 +768,18 @@ html[data-contrast="high"] .sec-title { color: #000; }
 .prices--one { grid-template-columns: minmax(0, 34rem); }
 .warm .hero > .container { position: relative; z-index: 1; }
 @media (max-width: 52rem) { .warm .site-header { position: static; } }
+
+/* ---------- NumAdapt (application intégrée) ---------- */
+.section.numadapt { padding-block: 1.5rem 2.5rem; }
+.numadapt-wrap { width: min(100% - 1.5rem, 82rem); margin-inline: auto; }
+.numadapt-frame {
+  display: block; width: 100%; border: 1px solid var(--c-border); border-radius: var(--radius); background: #fff; box-shadow: var(--shadow);
+  height: 85vh; height: 85dvh; min-height: 36rem; max-height: 62rem;
+}
+@media (max-width: 40rem) {
+  .numadapt-wrap { width: 100%; }
+  .numadapt-frame { border-radius: 0; border-inline: 0; height: 88vh; height: 88dvh; min-height: 32rem; }
+  .numadapt-under { padding-inline: 1rem; }
+}
+.numadapt-under { margin-top: 0.75rem; color: var(--c-muted); font-size: 0.95rem; }
+.numadapt-under a { font-weight: 700; }
