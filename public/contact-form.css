@@ -1,0 +1,84 @@
+/* Bloc formulaire de contact NumEduc — styles préfixés .ne-form
+   Remplacez les variables par celles du site pour harmoniser. */
+.ne-form {
+  --ne-primary: var(--c-primary);
+  --ne-primary-dark: var(--c-primary-dark);
+  --ne-text: var(--c-text);
+  --ne-muted: var(--c-muted);
+  --ne-border: #6b7280;
+  --ne-bg: var(--c-surface);
+  --ne-error: #a31f34;
+  --ne-error-bg: #fdf0f2;
+  --ne-success: #1c6a3a;
+  --ne-success-bg: #edf7f0;
+  --ne-warn: #8f4300;
+  --ne-warn-bg: #fff4e8;
+  --ne-focus: var(--c-focus);
+  --ne-radius: 10px;
+  color: var(--ne-text);
+  max-width: 42rem;
+  line-height: 1.5;
+}
+.ne-form *, .ne-form *::before, .ne-form *::after { box-sizing: border-box; }
+.ne-form__legend-note { color: var(--ne-muted); margin: 0 0 1rem; }
+.ne-form__req { color: var(--ne-error); font-weight: 700; }
+
+.ne-form__field { margin-bottom: 1.25rem; }
+.ne-form label, .ne-form legend { display: block; font-weight: 600; margin-bottom: .35rem; }
+.ne-form input[type="text"], .ne-form input[type="email"], .ne-form select, .ne-form textarea {
+  display: block; width: 100%; min-height: 48px;
+  padding: .65rem .8rem; font: inherit; color: inherit;
+  background: var(--ne-bg); border: 2px solid var(--ne-border); border-radius: var(--ne-radius);
+}
+.ne-form textarea { min-height: 10rem; resize: vertical; }
+.ne-form input:focus-visible, .ne-form select:focus-visible, .ne-form textarea:focus-visible,
+.ne-form button:focus-visible, .ne-form a:focus-visible, .ne-form [tabindex="-1"]:focus-visible {
+  outline: 3px solid var(--ne-focus); outline-offset: 2px; box-shadow: 0 0 0 5px var(--ne-text);
+}
+.ne-form input[aria-invalid="true"], .ne-form select[aria-invalid="true"], .ne-form textarea[aria-invalid="true"] { border-color: var(--ne-error); background: var(--ne-error-bg); }
+
+.ne-form__hint { color: var(--ne-muted); font-size: .95em; margin: .35rem 0 0; }
+.ne-form__count[data-near="true"] { color: var(--ne-warn); font-weight: 600; }
+.ne-form__error { color: var(--ne-error); font-weight: 600; margin: .35rem 0 0; }
+.ne-form__error::before { content: "⚠ "; }  /* icône + texte : la couleur n'est pas le seul repère */
+
+.ne-form__fieldset { border: 2px solid #d1d5db; border-radius: var(--ne-radius); padding: 1rem 1rem .25rem; margin: 0 0 1.25rem; }
+.ne-form__fieldset legend { padding: 0 .35rem; }
+.ne-form__row { display: grid; gap: 0 1rem; grid-template-columns: 1fr; margin-top: 1rem; }
+@media (min-width: 36rem) { .ne-form__row { grid-template-columns: 1fr 1fr; } }
+
+.ne-form__check { display: grid; grid-template-columns: auto 1fr; gap: .25rem .75rem; align-items: start; }
+.ne-form__check input { width: 28px; height: 28px; margin: .1rem 0 0; accent-color: var(--ne-primary); }
+.ne-form__check label { font-weight: 400; margin: 0; }
+.ne-form__check .ne-form__error { grid-column: 2; }
+
+.ne-form a { color: var(--ne-primary-dark); text-decoration: underline; }
+.ne-form__submit {
+  min-height: 48px; min-width: 44px; padding: .75rem 2rem; font: inherit; font-weight: 700;
+  color: #fff; background: var(--ne-primary); border: 0; border-radius: 999px; cursor: pointer;
+}
+.ne-form__submit:hover { background: var(--ne-primary-dark); }
+.ne-form__submit[aria-disabled="true"] { opacity: .7; cursor: progress; }
+
+.ne-form__status:empty { display: none; }
+.ne-form__status { padding: 1rem 1.25rem; border-radius: var(--ne-radius); border-left: 6px solid; margin-bottom: 1.5rem; font-weight: 600; }
+.ne-form__status[data-status="success"] { color: var(--ne-success); background: var(--ne-success-bg); }
+.ne-form__status[data-status="error"] { color: var(--ne-error); background: var(--ne-error-bg); }
+.ne-form__status[data-status="unavailable"] { color: var(--ne-warn); background: var(--ne-warn-bg); }
+
+.ne-form__summary { border: 2px solid var(--ne-error); background: var(--ne-error-bg); border-radius: var(--ne-radius); padding: 1rem 1.25rem; margin-bottom: 1.5rem; }
+.ne-form__summary-title { font-size: 1.1rem; margin: 0 0 .5rem; color: var(--ne-error); }
+.ne-form__summary ul { margin: 0; padding-left: 1.25rem; }
+.ne-form__summary a { color: var(--ne-error); font-weight: 600; }
+
+/* Honeypot : hors écran (pas display:none, que certains robots repèrent) */
+.ne-form__hp { position: absolute !important; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+
+/* Mode contraste élevé du site (si la classe est posée sur <html>) */
+.contraste .ne-form, html[data-contrast="high"] .ne-form {
+  --ne-text: #000; --ne-muted: #000; --ne-border: #000; --ne-primary: #003a52; --ne-primary-dark: #000;
+}
+@media (forced-colors: active) {
+  .ne-form__status, .ne-form__summary { border: 2px solid CanvasText; }
+}
+@media (prefers-reduced-motion: reduce) { .ne-form * { transition: none !important; scroll-behavior: auto !important; } }

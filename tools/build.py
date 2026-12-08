@@ -1,0 +1,892 @@
+#!/usr/bin/env python3
+"""Génère les pages HTML du site NumEduc dans /home/user/site."""
+import json
+from pathlib import Path
+
+import os
+OUT = Path(os.environ.get("OUT", str(Path(__file__).resolve().parent.parent / "public")))
+BASE = "https://numeduc.fr"
+FORM_HTML = Path(__file__).with_name("contact-form.html").read_text(encoding="utf-8")
+FORM_HTML = FORM_HTML[FORM_HTML.index('<div class="ne-form">'):]
+
+# ---------------------------------------------------------------- icônes
+def icon(name, cls=""):
+    paths = {
+        "scolaire": '<path d="M3 9l9-5 9 5-9 5-9-5z"/><path d="M7 11.5V16c0 1.5 2.5 3 5 3s5-1.5 5-3v-4.5"/><path d="M21 9v5"/>',
+        "adultes": '<circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 13.6c2.9 0 5 1.9 5 4.9"/>',
+        "securite": '<path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6L12 3z"/><path d="M8.8 12.2l2.2 2.2 4.3-4.4"/>',
+        "ia": '<path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8L12 3z"/><path d="M18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2z"/>',
+        "file": '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M9.5 13h7M9.5 16.5h5"/>',
+        "people": '<circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 13.6c2.9 0 5 1.9 5 4.9"/>',
+        "app": '<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/><path d="M9.5 7.5h5M9.5 11h5"/>',
+    }
+    c = f' class="{cls}"' if cls else ""
+    return (f'<svg{c} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
+            f'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">{paths[name]}</svg>')
+
+LOGO = ('<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="6" fill="#1a5f7a"/>'
+        '<path fill="#ffffff" d="M7 25V7h4.1l9.7 13.4V7H25v18h-4.1L11.2 11.6V25H7z"/></svg>')
+
+CATS = {
+    "scolaire": ("Scolaire &amp; familles", "Élèves, enseignants et parents."),
+    "adultes": ("Seniors", "Garder le lien, à son rythme."),
+    "securite": ("Sécurité numérique", "Arnaques, piratage, jeux en ligne, réseaux sociaux."),
+    "ia": ("Intelligence artificielle", "Créer un agent IA, utiliser l’IA au quotidien."),
+}
+
+NAV = [("/", "Accueil"), ("/accompagnement", "Accompagnement"), ("/formations", "Formations"), ("/creation-applications", "Applications"),
+       ("/#tarifs", "Tarifs"), ("/contact", "Contact")]
+
+ANTIFLASH = """<script>
+(function (r) {
+  try {
+    var s = parseInt(localStorage.getItem("numeduc-text-size"), 10);
+    if (s >= -1 && s <= 3 && s !== 0) { r.setAttribute("data-text-size", String(s)); }
+    if (localStorage.getItem("numeduc-contrast") === "high") { r.setAttribute("data-contrast", "high"); }
+  } catch (e) { /* stockage indisponible */ }
+  r.classList.add("js");
+})(document.documentElement);
+</script>"""
+
+def jsonld():
+    data = {
+        "@context": "https://schema.org",
+        "@type": "ProfessionalService",
+        "@id": BASE + "/#numeduc",
+        "name": "NumEduc",
+        "url": BASE + "/",
+        "logo": BASE + "/assets/apple-touch-icon.png",
+        "image": BASE + "/assets/og-image.png",
+        "description": "Accompagnement et formations au numérique pour élèves, enseignants, parents, adultes, seniors et EHPAD, sécurité numérique, intelligence artificielle et création d’applications.",
+        "slogan": "Un petit clic. Un grand pas vers l’autonomie.",
+        "taxID": "25869745821458",
+        "priceRange": "50 € / heure (accompagnement) ; 175 € / personne / jour (formation)",
+        "address": {"@type": "PostalAddress", "streetAddress": "rue Jeanne d’Arc", "postalCode": "55100",
+                    "addressLocality": "Verdun", "addressCountry": "FR"},
+        "makesOffer": [
+            {"@type": "Offer", "name": "Accompagnement individuel", "priceCurrency": "EUR", "price": "50",
+             "priceSpecification": {"@type": "UnitPriceSpecification", "price": "50", "priceCurrency": "EUR",
+                                    "unitText": "heure", "referenceQuantity": {"@type": "QuantitativeValue", "value": 1, "unitCode": "HUR"}}},
+            {"@type": "Offer", "name": "Formation en groupe (2 jours)", "priceCurrency": "EUR", "price": "175",
+             "eligibleQuantity": {"@type": "QuantitativeValue", "minValue": 2, "maxValue": 10, "unitText": "personnes"},
+             "priceSpecification": {"@type": "UnitPriceSpecification", "price": "175", "priceCurrency": "EUR",
+                                    "unitText": "personne et par jour", "referenceQuantity": {"@type": "QuantitativeValue", "value": 1, "unitCode": "DAY"}}},
+        ],
+    }
+    return '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False) + "</script>"
+
+def page(path, filename, title, description, body, active=None, extra_head="", extra_scripts="", ld=False, noindex=False, body_class=""):
+    canonical = BASE + path
+    title = title.replace("&", "&amp;")
+    description = description.replace("&", "&amp;")
+    nav = []
+    for href, label in NAV:
+        cur = ' aria-current="page"' if label == active else ""
+        nav.append(f'<li><a href="{href}"{cur}>{label}</a></li>')
+    robots = '<meta name="robots" content="noindex">\n' if noindex else ""
+    canon = "" if noindex else f'<link rel="canonical" href="{canonical}">\n'
+    html = f"""<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<meta name="description" content="{description}">
+{robots}{canon}<meta name="theme-color" content="#1a5f7a">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="NumEduc">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{description}">
+<meta property="og:url" content="{canonical}">
+<meta property="og:image" content="{BASE}/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+{ANTIFLASH}
+<link rel="stylesheet" href="/a11y.css">
+<link rel="stylesheet" href="/style.css">
+{extra_head}<script src="/a11y.js" defer></script>
+<script src="/anim.js" defer></script>
+{extra_scripts}{jsonld() + chr(10) if ld else ""}</head>
+<body{(' class="' + body_class + '"') if body_class else ""}>
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/">{LOGO}<span><span class="brand-name">NumEduc</span><span class="brand-sub">Éducateur &amp; formateur numérique</span></span><span class="visually-hidden"> – accueil</span></a>
+    <nav class="main-nav" aria-label="Navigation principale"><ul>{"".join(nav)}</ul></nav>
+    <div class="a11y">
+      <button type="button" class="a11y-toggle" aria-expanded="false" aria-controls="a11y-options"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg> Affichage</button>
+      <div class="a11y-bar" id="a11y-options" role="group" aria-label="Options d’accessibilité">
+        <button type="button" data-a11y="smaller">A−<span class="visually-hidden"> : réduire le texte</span></button>
+        <button type="button" data-a11y="larger">A+<span class="visually-hidden"> : agrandir le texte</span></button>
+        <button type="button" data-a11y="contrast" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg> Contraste</button>
+        <button type="button" data-a11y="reset">Réinitialiser</button>
+        <span class="visually-hidden" role="status" aria-live="polite" data-a11y-status></span>
+      </div>
+    </div>
+  </div>
+</header>
+<main id="contenu" tabindex="-1">
+{body}
+</main>
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <p>© 2026 NumEduc. Tous droits réservés.</p>
+    <nav aria-label="Informations légales"><ul>
+      <li><a href="/mentions-legales">Mentions légales</a></li>
+      <li><a href="/confidentialite">Confidentialité</a></li>
+      <li><a href="/contact">Contact</a></li>
+    </ul></nav>
+  </div>
+</footer>
+</body>
+</html>
+"""
+    html = "\n".join(l.rstrip() for l in html.split("\n"))
+    (OUT / filename).write_text(html, encoding="utf-8")
+
+def ul(items):
+    return "<ul>" + "".join(f"<li>{i}</li>" for i in items) + "</ul>"
+
+def cat_chips(linked=True):
+    out = ['<ul class="cat-chips">']
+    for key, (label, hook) in CATS.items():
+        inner = f'<span class="icon">{icon(key)}</span><span><strong>{label}</strong><span>{hook}</span></span>'
+        if linked:
+            out.append(f'<li class="cat cat--{key}"><a class="cat-chip" href="/accompagnement#{key}">{inner}</a></li>')
+        else:
+            out.append(f'<li class="cat cat--{key}"><div class="cat-chip">{inner}</div></li>')
+    out.append("</ul>")
+    return "".join(out)
+
+# ---------------------------------------------------------------- blocs partagés
+DEMO_STEPS = [
+    ("Scanner", "Je récupère mon document.", "Une fiche papier ? Je la scanne pour pouvoir travailler dessus.", "Mon exercice.pdf", "Prêt à être ouvert"),
+    ("Compléter", "Je complète mon exercice.", "J’écris mes réponses et j’annote la fiche avec les outils adaptés.", "Mon exercice — réponses.pdf", "Mes réponses sont ajoutées"),
+    ("Enregistrer", "Je retrouve mon travail.", "Je donne un nom clair à mon fichier et je le range dans le bon dossier.", "Maths — exercice terminé.pdf", "Enregistré dans mon dossier Maths"),
+    ("Transmettre", "Je transmets à mon enseignant.", "Je choisis le bon fichier et je le transmets avec l’outil utilisé en classe.", "Maths — exercice terminé.pdf", "Prêt à être transmis en classe"),
+]
+
+def demo():
+    tabs = "".join(
+        f'<button type="button" class="demo__tab" role="tab" id="tab-etape-{i}" aria-controls="etape-{i}" aria-selected="{"true" if i == 1 else "false"}"{"" if i == 1 else " tabindex=\"-1\""}>'
+        f'<span class="demo__tab-num" aria-hidden="true">{i}</span><span class="demo__tab-label">{name}</span></button>'
+        for i, (name, *_rest) in enumerate(DEMO_STEPS, 1))
+    panels = "".join(
+        f'<div class="demo__panel" id="etape-{i}">'
+        f'<div><p class="step">Étape {i} · {name}</p><h3>{h}</h3><p>{t}</p></div>'
+        f'<div class="file">{icon("file")}<div><strong>{f}</strong><span>{s}</span></div></div></div>'
+        for i, (name, h, t, f, s) in enumerate(DEMO_STEPS, 1))
+    return f"""<section class="section" aria-labelledby="demo-titre">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Démonstration</p>
+      <h2 id="demo-titre">La classe, ça se pratique</h2>
+      <p class="lead">Choisissez une étape : voilà ce que nous apprenons ensemble.</p>
+    </div>
+    <div class="demo" data-demo>
+      <div class="demo__tabs" role="tablist" aria-labelledby="demo-titre" hidden>{tabs}</div>
+      <div class="demo__panels">{panels}</div>
+    </div>
+  </div>
+</section>"""
+
+DEMARCHE = """<section class="section" aria-labelledby="demarche-titre">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">La démarche</p>
+      <h2 id="demarche-titre">Apprendre en faisant</h2>
+      <p class="lead">On essaie. On recommence. Et un jour, on sait faire.</p>
+    </div>
+    <ol class="steps">
+      <li><h3>Partir de vous</h3><p>Identifier vos besoins, vos acquis et une action utile à réussir.</p></li>
+      <li><h3>Essayer ensemble</h3><p>Pratiquer avec des explications et des supports adaptés.</p></li>
+      <li><h3>Faire avec moins d’aide</h3><p>Répéter les gestes et vérifier que vous savez les réutiliser.</p></li>
+    </ol>
+    <p class="callout">Un accompagnement éducatif et pédagogique, complémentaire des professionnels qui vous suivent. Aucun diagnostic ni acte de rééducation.</p>
+  </div>
+</section>"""
+
+TRAVEL = "Frais de déplacement en supplément : <strong>0,80 €/km</strong> au départ de <strong>Verdun (55100)</strong>."
+
+# ================================================================ ACCUEIL
+NEEDS = '<ul class="needs">' + "".join(f"<li>{n}</li>" for n in ["Troubles DYS", "TSA", "TDA/H", "Malvoyance", "Difficultés de lecture", "Difficultés d’écriture", "Allophonie"]) + "</ul>"
+
+home = f"""<section class="hero">
+  <div class="container hero-grid">
+    <div class="hero-visual hv-warm" aria-hidden="true">
+      <div class="hv-window">
+        <span class="dots"><i></i><i></i><i></i></span>
+        <p class="hv-title">Mon parcours numérique</p>
+        <ul class="hv-list">
+          <li class="done">Scanner un document</li>
+          <li class="done">Envoyer une pièce jointe</li>
+          <li class="done">Repérer un faux SMS</li>
+          <li class="todo">Utiliser un assistant IA</li>
+        </ul>
+        <div class="hv-bar"><span></span></div>
+      </div>
+      <span class="hv-tile hv-t1">{icon("scolaire")} Élèves</span>
+      <span class="hv-tile hv-t2">{icon("securite")} Sécurité</span>
+      <span class="hv-tile hv-t3">{icon("ia")} IA</span>
+    </div>
+    <div>
+      <p class="identity">Éducateur &amp; formateur numérique</p>
+      <h1>Un petit clic. Un grand pas vers l’autonomie.</h1>
+      <p class="lead">En classe, à la maison ou au quotidien : apprendre à utiliser ses outils, à son rythme, pour gagner en autonomie.</p>
+      <div class="btn-row">
+        <a class="btn" href="/accompagnement">Trouver mon parcours</a>
+        <a class="btn btn--ghost" href="/accompagnement#tarifs">Voir les tarifs</a>
+      </div>
+      <p class="mention">Pour apprendre, à tout âge et à son rythme.</p>
+    </div>
+  </div>
+</section>
+<section class="overlap" aria-labelledby="coeur-titre">
+  <div class="container">
+    <div class="hero-card">
+      <div>
+        <p class="eyebrow">Le cœur du projet</p>
+        <h2 id="coeur-titre">Un ordinateur en classe. Et l’autonomie pour s’en servir.</h2>
+      </div>
+      <div>
+        <p>Éducateur scolaire au Pôle d’Appui à la Scolarité, je développe une activité indépendante fondée sur la pratique. Ma priorité : entraîner les élèves dans des situations de classe et donner aux enseignants des méthodes qui facilitent l’utilisation de l’ordinateur.</p>
+        <p class="note"><strong>Les accompagnements indépendants sont distincts de mes missions au PAS.</strong></p>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="section" aria-labelledby="dys-titre">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Besoins éducatifs particuliers</p>
+      <h2 id="dys-titre">Troubles DYS : l’ordinateur comme appui, l’autonomie comme objectif</h2>
+      <p>J’accompagne les élèves qui utilisent un ordinateur pour compenser leurs difficultés, et les enseignants et parents qui les entourent.</p>
+    </div>
+    {NEEDS}
+    <a class="btn btn--ghost" href="/accompagnement#besoins">Voir comment je vous accompagne</a>
+  </div>
+</section>
+<section class="section section--alt" aria-labelledby="activites-titre">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Ce que je propose</p>
+      <h2 id="activites-titre">Accompagner, former, créer</h2>
+    </div>
+    <div class="grid grid--3">
+      <article class="card activity">
+        <div class="icon-lg">{icon("people")}</div>
+        <h3>Accompagnement</h3>
+        <p>Un accompagnement individuel, au fil des séances : élèves (dont troubles DYS), parents et seniors.</p>
+        <div class="actions"><a class="btn" href="/accompagnement">Découvrir l’accompagnement</a></div>
+      </article>
+      <article class="card activity">
+        <div class="icon-lg">{icon("securite")}</div>
+        <h3>Formations</h3>
+        <p>En groupe de 2 à 10 participants, sur 2 jours : sécurité et vie privée sur Internet et dans le jeu vidéo, enseignants, EHPAD, intelligence artificielle, ou formation à la carte.</p>
+        <div class="actions"><a class="btn" href="/formations">Voir les formations</a></div>
+      </article>
+      <article class="card activity">
+        <div class="icon-lg">{icon("app")}</div>
+        <h3>Création de sites et d’applications</h3>
+        <p>Concevoir des applications et des outils numériques adaptés aux usages réels : cabinets paramédicaux, indépendants, catalogue de collections, scan d’écriture manuscrite, et bien d’autres besoins.</p>
+        <div class="actions"><a class="btn" href="/creation-applications">Voir les réalisations</a></div>
+      </article>
+    </div>
+  </div>
+</section>
+{DEMARCHE}
+<section class="section section--alt" id="tarifs" aria-labelledby="tarifs-titre">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Tarifs</p>
+      <h2 id="tarifs-titre">Des tarifs clairs, pour avancer ensemble</h2>
+      <p>L’accompagnement est individuel ; les formations réunissent de 2 à 10 participants.</p>
+    </div>
+    <ul class="price-summary">
+      <li>Accompagnement individuel<strong>50 € / heure</strong><span>+ déplacement 0,80 €/km depuis Verdun (55100)</span></li>
+      <li>Formation, 2 à 10 participants, sur 2 jours<strong>175 € / personne / jour</strong><span>Prérequis : un ordinateur et une connexion internet</span></li>
+    </ul>
+    <div class="btn-row"><a class="btn btn--ghost" href="/accompagnement#tarifs">Tarif de l’accompagnement</a><a class="btn btn--ghost" href="/formations#tarifs-formations">Tarif des formations</a></div>
+  </div>
+</section>
+<section class="section">
+  <div class="container">
+    <div class="cta-band">
+      <h2>Un premier échange pour avancer</h2>
+      <p>Présentez votre situation et l’accompagnement que vous recherchez, ou votre projet d’application.</p>
+      <div class="btn-row"><a class="btn" href="/contact">Échangeons</a></div>
+    </div>
+  </div>
+</section>"""
+
+page("/", "index.html", "NumEduc – Éducateur & formateur numérique",
+     "Un petit clic. Un grand pas vers l’autonomie. Accompagnement et formations au numérique à Verdun et alentour : élèves, enseignants, parents, seniors, sécurité numérique, IA, et création d’applications.",
+     home, active="Accueil", ld=True, body_class="warm")
+
+# ================================================================ ACCOMPAGNEMENT
+def formation(title, hook, items, note=None, tag=None, for_who=None, more=None, extra_link=None, list_label="Ce que vous apprendrez", cta="Demander cette formation", security=None):
+    parts = ['<article class="card">']
+    if tag:
+        parts.append(f'<p class="tag">{tag}</p>')
+    parts.append(f"<h3>{title}</h3><p class=\"hook\">{hook}</p>")
+    parts.append(f'<p class="subhead">{list_label}</p>{ul(items)}')
+    if note:
+        parts.append(f'<p class="note">{note}</p>')
+    if security:
+        parts.append(f'<div class="sec-chapter"><p class="sec-title">{icon("securite")} Chapitre sécurité</p>{ul(security)}</div>')
+    if for_who:
+        parts.append(f'<p class="for"><strong>Pour qui ?</strong> {for_who}</p>')
+    if more:
+        summary, body = more
+        parts.append(f'<details><summary>En savoir plus : {summary}</summary><div class="details-body">{body}</div></details>')
+    links = ""
+    if extra_link:
+        links += f'<a class="btn btn--ghost" href="{extra_link[0]}">{extra_link[1]}</a>'
+    parts.append(f'<div class="actions"><a class="btn" href="/contact?sujet=formation">{cta}<span class="visually-hidden"> : {title}</span></a>{links}</div>')
+    parts.append("</article>")
+    return "".join(parts)
+
+def cat_section(key, banner, cards, after=""):
+    label = CATS[key][0]
+    return f"""<section class="section cat cat--{key} cat-section" id="{key}" aria-labelledby="{key}-titre">
+  <div class="container">
+    <div class="cat-banner"><h2 id="{key}-titre">{icon(key)}{label}</h2><p>{banner}</p></div>
+    <div class="grid">{"".join(cards)}</div>
+    {after}
+  </div>
+</section>"""
+
+more_arnaques = ("Arnaques, piratage et services officiels", """
+<h4>Arnaques abordées</h4>""" + ul([
+    "Hameçonnage (phishing) par e-mail, faux SMS ou faux avis de colis.",
+    "Faux support technique, faux conseiller bancaire.",
+    "Arnaques aux sentiments, faux placements financiers, faux sites de vente."]) + """
+<h4>Piratage de compte</h4>""" + ul([
+    "Comment il arrive, comment s’en apercevoir, comment reprendre la main.",
+    "Mises à jour, applications fiables, sauvegardes régulières."]) + """
+<h4>Si l’on est victime : les réflexes</h4>""" + ul([
+    "Ne payez rien de plus, ne donnez ni code ni mot de passe, gardez les preuves (captures d’écran, messages).",
+    "Changez vite les mots de passe concernés. Prévenez votre banque si une carte ou un compte est concerné."]) + """
+<h4>Services officiels</h4>""" + ul([
+    '<a href="https://17cyber.gouv.fr/">17Cyber</a> (voir aussi <a href="https://www.cybermalveillance.gouv.fr/17cyber">cybermalveillance.gouv.fr</a>) : service public gratuit de diagnostic en ligne, avec tchat avec un policier ou un gendarme si besoin.',
+    '<a href="https://www.33700.fr/">33700</a> : signaler un SMS ou un appel indésirable.',
+    '<a href="https://internet-signalement.gouv.fr/">Pharos</a> : signaler un contenu illicite sur internet. En urgence, composez le 17.',
+    "Info Escroqueries : 0 805 805 817 (gratuit, du lundi au vendredi, de 9 h à 18 h 30)."]))
+
+more_jeux = ("Détails, signalétique PEGI et aide", """
+<h4>Ce qui est abordé</h4>""" + ul([
+    "Pseudo et avatar prudents, réglages de confidentialité.",
+    "Inconnus qui demandent un secret, des photos ou de changer de messagerie : savoir dire non et en parler.",
+    "Monnaie virtuelle, contenus aléatoires payants, protection de la carte bancaire.",
+    "Pauses et règles réalistes fixées ensemble."]) + """
+<h4>Signalétique PEGI</h4>""" + ul([
+    "Les classes d’âge 3, 7, 12, 16 et 18 indiquent si un jeu est adapté à l’âge du joueur. Elles ne mesurent pas la difficulté.",
+    "Des pictogrammes signalent les contenus sensibles : violence, langage grossier, peur, drogue, sexe, discrimination, jeux de hasard, achats intégrés."]) + """
+<h4>En cas de harcèlement</h4>""" + ul([
+    "Bloquer, signaler, garder des preuves. Le 3018 (gratuit et confidentiel) accompagne les jeunes, leurs parents et les professionnels."]))
+
+more_agent = ("Exemples de tâches, limites et données", """
+<h4>Exemples de tâches</h4>""" + ul([
+    "Trier et préparer des réponses aux e-mails.",
+    "Résumer et classer des documents, rédiger des comptes rendus.",
+    "Aider à la prise de rendez-vous, programmer des rappels."]) + """
+<h4>Bonnes pratiques et limites</h4>""" + ul([
+    "L’IA peut se tromper ou inventer : on relit et on garde la décision finale.",
+    "Certaines tâches ne se confient pas à une IA.",
+    "Données personnelles et informations confidentielles : savoir ce que l’on peut transmettre à un outil, et régler sa confidentialité (RGPD)."]))
+
+
+besoins = f"""<aside class="besoins" id="besoins" aria-labelledby="besoins-titre">
+  <h3 id="besoins-titre">Troubles DYS et besoins éducatifs particuliers</h3>
+  <p>J’accompagne les élèves qui utilisent un ordinateur pour compenser leurs difficultés, avec les outils prévus pour eux et ceux autorisés par leur établissement, y compris dans le cadre d’un PAP.</p>
+  {NEEDS}
+  <div class="besoins-cols">
+    <div><h4>Avec l’élève</h4><p>Prendre en main le clavier, la lecture audio, la dictée vocale et les outils d’adaptation des documents, puis s’entraîner sur des tâches proches de celles de sa classe, à son rythme.</p></div>
+    <div><h4>Avec l’enseignant et la famille</h4><p>Préparer des supports faciles à compléter, installer des routines que l’élève peut suivre seul et garder les mêmes habitudes à la maison.</p></div>
+  </div>
+  <p class="note">Un accompagnement éducatif et pédagogique, complémentaire des professionnels qui vous suivent. Aucun diagnostic ni acte de rééducation.</p>
+  <a class="btn" href="/contact?sujet=formation">En parler ensemble</a>
+</aside>"""
+
+# ---------- Accompagnement + Formations (remplace l'ancienne page unique)
+def tarifs_acc():
+    return f"""<section class="section" id="tarifs" aria-labelledby="tarifs-titre">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Tarif</p>
+      <h2 id="tarifs-titre">Un tarif clair, pour avancer ensemble</h2>
+      <p class="lead">L’accompagnement est individuel : une séance centrée sur vos besoins et votre rythme.</p>
+    </div>
+    <div class="prices prices--one">
+      <article class="price price--violet">
+        <h3>Accompagnement individuel</h3>
+        <p class="amount">50 € <span class="unit">/ heure</span></p>
+        <p>Une séance centrée sur vos besoins et votre rythme.</p>
+        <p class="travel">{TRAVEL}</p>
+        <a class="btn" href="/contact?sujet=formation">Demander une séance</a>
+      </article>
+    </div>
+    <p class="note">Pour un groupe de 2 à 10 personnes, voir les <a href="/formations#tarifs-formations">formations</a>.</p>
+  </div>
+</section>"""
+
+PREREQ = "Avoir un ordinateur et une connexion internet."
+
+def tarifs_form():
+    return f"""<section class="section" id="tarifs-formations" aria-labelledby="tarifs-formations-titre">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Tarif</p>
+      <h2 id="tarifs-formations-titre">Le tarif des formations</h2>
+      <p class="lead">Des formations en groupe de 2 à 10 participants, sur 2 jours.</p>
+    </div>
+    <div class="prices prices--one">
+      <article class="price price--orange">
+        <h3>Formation en groupe</h3>
+        <p class="amount">175 € <span class="unit">/ personne / jour</span></p>
+        <p>Formation sur <strong>2 jours</strong>, pour <strong>2 à 10 participants</strong>, soit 350 € par personne pour la formation complète.</p>
+        <p class="travel"><strong>Prérequis :</strong> {PREREQ}</p>
+        <a class="btn" href="/contact?sujet=formation">Demander une formation</a>
+      </article>
+    </div>
+  </div>
+</section>"""
+
+def cta_band(text, label="Échangeons", href="/contact?sujet=formation"):
+    return f"""<section class="section">
+  <div class="container">
+    <div class="cta-band">
+      <h2>Un premier échange pour avancer</h2>
+      {text}
+      <div class="btn-row"><a class="btn" href="{href}">{label}</a></div>
+    </div>
+  </div>
+</section>"""
+
+INSPIRATIONS = """<section class="section section--alt" aria-labelledby="inspirations-titre">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Références</p>
+      <h2 id="inspirations-titre">Mes inspirations pédagogiques</h2>
+      <p>La relation de confiance, le jeu, la protection de la vie privée et la progression des compétences nourrissent ma démarche.</p>
+    </div>
+    <ul class="links-list">
+      <li><a href="https://www.promeneursdunet.fr/">Promeneurs du Net</a><p>Écoute et présence éducative.</p></li>
+      <li><a href="https://www.education.gouv.fr/l-odyssee-du-numerique-450604">L’Odyssée du numérique</a><p>Jeu et dialogue en famille.</p></li>
+      <li><a href="https://www.cnil.fr/fr/education">CNIL</a><p>Données personnelles et vie privée.</p></li>
+      <li><a href="https://eduscol.education.gouv.fr/5520/evaluer-developper-et-certifier-les-competences-numeriques">Éducation nationale</a><p>Compétences et citoyenneté numériques.</p></li>
+    </ul>
+    <p class="note">Ces organismes sont cités comme références pédagogiques. Cette rubrique ne constitue pas une affiliation, un agrément ou un partenariat officiel.</p>
+  </div>
+</section>"""
+
+ACC_CTA = "Demander cet accompagnement"
+
+acc = f"""<section class="page-hero">
+  <div class="container">
+    <p class="eyebrow">Accompagnement</p>
+    <h1>À chacun son déclic</h1>
+    <p class="lead">En classe, à la maison ou au quotidien : apprendre à utiliser ses outils, à son rythme, pour gagner en autonomie.</p>
+    <p>Un accompagnement individuel, au fil des séances. On avance ensemble, pas à pas. <a href="#tarifs">Voir le tarif</a>. Pour un groupe de 2 à 10 personnes, <a href="/formations">voir les formations</a>.</p>
+    <div class="btn-row"><a class="btn" href="/contact?sujet=formation">Demander un accompagnement</a></div>
+  </div>
+</section>
+""" + cat_section("scolaire", "Un ordinateur en classe, et l’autonomie pour s’en servir.", [
+    formation("Élève", "Utiliser son ordinateur pour réaliser toute une activité scolaire, du document reçu au devoir rendu.", [
+        "Scanner ou récupérer une fiche.", "Ouvrir, compléter et annoter un document.", "Nommer, enregistrer et ranger son travail.",
+        "Transmettre le bon fichier à l’enseignant.", "Retrouver sa correction et reprendre son travail."],
+        note="Des séances qui simulent la classe, sur des supports proches de ceux de l’établissement. Clavier, lecture audio et dictée vocale : l’apprentissage s’adapte aux besoins et aux outils de l’élève. En milieu scolaire et à domicile.",
+        tag="CM2 au bac", extra_link=("#besoins", "Troubles DYS et besoins particuliers"), cta=ACC_CTA),
+    formation("Parent", "Comprendre les usages de son enfant, soutenir son autonomie et construire des repères en famille.", [
+        "Conserver les habitudes scolaires à la maison.", "Régler la confidentialité et le contrôle parental.", "Encadrer les achats et les téléchargements.",
+        "Parler des écrans, des réseaux sociaux et de l’IA.", "Reconnaître les risques et savoir vers qui se tourner."],
+        note="Ateliers parents-enfants ou accompagnements ciblés, avec une approche sans jugement.", tag="Parents &amp; enfants", cta=ACC_CTA),
+], after=besoins) + cat_section("adultes", "Prendre confiance et garder le lien, à son rythme.", [
+    formation("Senior", "Garder le contact avec ses proches, partager des photos et rendre les outils plus simples à utiliser.", [
+        "Appeler sa famille en vidéo.", "Envoyer des messages et recevoir des photos.", "Prendre un rendez-vous ou transmettre un justificatif.",
+        "Agrandir les textes et adapter les réglages.", "Repérer les SMS et les appels suspects."],
+        note="Des répétitions et des fiches de rappel adaptées à vos envies et à votre rythme.", tag="À votre rythme", cta=ACC_CTA),
+]) + "\n" + DEMARCHE.replace('class="section"', 'class="section section--alt"', 1) + "\n" + tarifs_acc() + "\n" + cta_band(
+    "<p>Vous êtes un élève, un parent ou un senior ? Présentez votre situation et l’accompagnement que vous recherchez.</p><p>Évitez d’indiquer des informations médicales ou confidentielles concernant un enfant.</p>")
+
+page("/accompagnement", "accompagnement.html", "Accompagnement au numérique – NumEduc",
+     "Accompagnement individuel au numérique : élèves (dont troubles DYS), parents et seniors. 50 € / heure.",
+     acc, active="Accompagnement", ld=True)
+
+# ---------- Formations
+SEC_MORE = ("Détails, services officiels et signalétique PEGI", more_arnaques[1] + """
+<h4>Réseaux sociaux et vie privée</h4>""" + ul([
+    "Régler la confidentialité de ses comptes.", "Réfléchir avant de publier ou de transférer.",
+    "Réagir au cyberharcèlement.", "Vérifier une information avant de la partager."]) + more_jeux[1])
+
+CARTE_THEMES = [
+    ("Sécurité et vie privée", ["Arnaques, faux SMS et faux supports", "Mots de passe et double authentification", "Réseaux sociaux et vie privée",
+                                "Jeux en ligne et achats intégrés", "Contrôle parental et temps d’écran", "Cyberharcèlement : prévenir et réagir"]),
+    ("Intelligence artificielle", ["Utiliser un assistant IA", "Créer un agent IA pour automatiser des tâches", "Créer des visuels et des supports avec l’IA",
+                                   "IA et données personnelles (RGPD)"]),
+    ("Outils du quotidien", ["Messagerie et pièces jointes", "Classer et sauvegarder ses documents", "Démarches en ligne",
+                             "Appels vidéo et partage de photos", "Adapter les réglages (texte, affichage)"]),
+    ("École et ordinateur", ["Intégrer les élèves équipés d’un ordinateur", "Préparer des documents faciles à compléter",
+                             "Outils pour les troubles DYS (lecture audio, dictée vocale)", "Distribuer, récupérer et corriger les fichiers"]),
+]
+
+def carte_form():
+    groups = []
+    n = 0
+    for legend, items in CARTE_THEMES:
+        boxes = []
+        for it in items:
+            n += 1
+            boxes.append(f'<li><input type="checkbox" id="theme-{n}" name="theme" value="{it}"><label for="theme-{n}">{it}</label></li>')
+        groups.append(f'<fieldset class="carte-group"><legend>{legend}</legend><ul>{"".join(boxes)}</ul></fieldset>')
+    return f"""<form class="carte" method="get" action="/contact">
+  <input type="hidden" name="sujet" value="formation">
+  <div class="carte-grid">{"".join(groups)}</div>
+  <p class="note">Un autre sujet ? Précisez-le dans votre message à l’étape suivante.</p>
+  <button type="submit" class="btn">Demander ma formation à la carte</button>
+</form>"""
+
+def fcard(cat, *a, **k):
+    return f'<div class="cat cat--{cat}">' + formation(*a, **k) + "</div>"
+
+formations_page = f"""<section class="page-hero">
+  <div class="container">
+    <p class="eyebrow">Formations</p>
+    <h1>Se former ensemble, sur 2 jours</h1>
+    <p class="lead">Des formations en groupe de 2 à 10 participants, pour une école, une association, une structure, un EHPAD ou un groupe de particuliers.</p>
+    <p>175 € par personne et par jour. <a href="#tarifs-formations">Voir le tarif et les prérequis</a>. Vous cherchez un suivi individuel ? <a href="/accompagnement">Voir l’accompagnement</a>.</p>
+    <div class="btn-row"><a class="btn" href="/contact?sujet=formation">Demander une formation</a><a class="btn btn--ghost" href="#a-la-carte">Composer ma formation à la carte</a></div>
+  </div>
+</section>
+<section class="section section--flush-bottom" aria-label="Format des formations">
+  <div class="container">
+    <ul class="format-strip">
+      <li><strong>2 à 10 participants</strong><span>en groupe</span></li>
+      <li><strong>2 jours</strong><span>de formation</span></li>
+      <li><strong>175 € / personne / jour</strong><span>soit 350 € par personne</span></li>
+      <li><strong>Prérequis</strong><span>un ordinateur et une connexion internet</span></li>
+    </ul>
+  </div>
+</section>
+<section class="section" aria-labelledby="catalogue-titre">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Catalogue</p>
+      <h2 id="catalogue-titre">Les formations</h2>
+    </div>
+    <div class="grid">
+      {fcard("securite", "Sécurité et vie privée sur Internet et dans le jeu vidéo", "Se protéger, protéger ses enfants et garder la maîtrise de ses informations, en ligne comme dans les jeux.", [
+        "Reconnaître les arnaques : hameçonnage, faux SMS, faux supports", "Protéger ses comptes : mots de passe et double authentification",
+        "Régler la confidentialité de ses comptes et réfléchir avant de publier", "Jeux en ligne : données personnelles, inconnus, achats intégrés et « loot boxes »",
+        "Temps de jeu, cyberharcèlement et contrôle parental", "Savoir réagir et vers qui se tourner si l’on est victime"],
+        tag=icon("securite") + " Sécurité numérique", for_who="Tout public : élèves et familles, jeunes joueurs, parents, seniors, salariés, équipes éducatives et équipes d’une structure.", more=SEC_MORE)}
+      {fcard("scolaire", "Enseignants : l’ordinateur en classe", "Intégrer les élèves équipés d’un ordinateur en limitant le double travail de préparation et de correction.", [
+        "Adapter un support existant sans tout reconstruire.", "Préparer des documents faciles à compléter.", "Distribuer et récupérer les fichiers simplement.",
+        "Annoter et retourner les productions numériques.", "Installer des routines que l’élève peut suivre seul."],
+        note="Les formations partent de vos documents et des outils autorisés par votre établissement, y compris pour les élèves bénéficiant d’un PAP.",
+        tag=icon("scolaire") + " Écoles &amp; établissements",
+        security=["Partager et rendre des fichiers sans exposer les données des élèves.", "Gérer les mots de passe des comptes de classe.", "Respecter les règles de l’établissement et le RGPD."])}
+      {fcard("adultes", "EHPAD : la tablette au service du lien", "Rapprocher les résidents de leurs familles éloignées et accompagner les usages avec les équipes.", [
+        "Découvrir une tablette en individuel ou en petit groupe.", "Préparer des appels vidéo avec les familles.", "Consulter des photos et partager des souvenirs.",
+        "Accompagner une démarche simple selon les besoins.", "Former les équipes à la prise en main du matériel."],
+        note="Les interventions respectent les souhaits des résidents et s’organisent avec l’établissement.", tag=icon("adultes") + " Résidents &amp; équipes",
+        security=["Repérer les SMS et les appels suspects.", "Protéger la tablette et les comptes des résidents.", "Partager des photos en respectant la vie privée et le droit à l’image."])}
+      {fcard("ia", "Créer un agent IA pour automatiser des tâches", "Construire un assistant qui prend en charge vos tâches répétitives.", [
+        "Comprendre ce qu’est un agent IA", "Choisir les tâches à automatiser : e-mails, documents, rendez-vous", "Rédiger des consignes claires",
+        "Construire et tester un premier agent", "Connaître les limites et protéger les données (RGPD)"],
+        tag=icon("ia") + " Intelligence artificielle",
+        for_who="Professionnels, indépendants, associations, équipes administratives ou éducatives. Aucune connaissance en programmation n’est demandée.", more=more_agent,
+        security=["Choisir ce que l’on peut confier ou non à un agent.", "Protéger les accès et les données transmises.", "Relire et valider avant tout envoi."])}
+      {fcard("ia", "L’IA au quotidien et création de visuels", "Utiliser l’IA pour écrire, chercher et créer des visuels.", [
+        "Utiliser un assistant IA et bien poser sa question", "Réaliser des images, supports et présentations", "Garder un regard critique sur les réponses",
+        "Respecter droit d’auteur et données personnelles"],
+        tag=icon("ia") + " Intelligence artificielle",
+        for_who="Débutants et utilisateurs avancés : enseignants, éducateurs, professionnels, associations, particuliers.",
+        security=["Ne pas transmettre de données personnelles ou confidentielles.", "Repérer les fausses images et les arnaques créées avec l’IA.", "Vérifier une information avant de la partager."])}
+    </div>
+  </div>
+</section>
+<section class="section section--alt" id="a-la-carte" aria-labelledby="carte-titre">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Sur mesure</p>
+      <h2 id="carte-titre">Formation à la carte</h2>
+      <p class="lead">Cochez les sujets que vous voulez aborder : je construis une formation qui correspond à votre groupe. Vos choix sont repris dans le formulaire de contact, où vous pourrez préciser le nombre de participants et le lieu.</p>
+    </div>
+    {carte_form()}
+  </div>
+</section>
+""" + tarifs_form() + "\n" + INSPIRATIONS + "\n" + cta_band(
+    "<p>Vous êtes une école, une association, une collectivité, une entreprise ou un EHPAD ? Indiquez le format souhaité, le nombre de participants et le lieu de l’intervention.</p>")
+
+page("/formations", "formations.html", "Formations au numérique en groupe – NumEduc",
+     "Formations en groupe de 2 à 10 participants, sur 2 jours, 175 € par personne et par jour : sécurité et vie privée sur Internet et dans le jeu vidéo, enseignants, EHPAD, intelligence artificielle, formation à la carte.",
+     formations_page, active="Formations", ld=True)
+
+# ================================================================ APPLICATIONS
+APPS = [
+    ("babeltech", "BabelTech", "Android · sans compte, sans publicité, sans abonnement", f"""
+<p>BabelTech sert à cataloguer une collection physique directement sur le téléphone : films (DVD, Blu-ray, 4K), livres, CD et vinyles. Toutes les données restent sur l’appareil.</p>
+<h3>Pour qui</h3><p>Les collectionneurs qui ont des centaines, voire des milliers d’objets, et qui veulent savoir ce qu’ils possèdent et à qui ils ont prêté quoi.</p>
+<h3>Fonctionnalités principales</h3>{ul(["Ajout par photo de la pochette ou scan du code-barres : la fiche se remplit toute seule, et reste entièrement modifiable.", "Bibliothèque filtrable (Films, Livres, Musique), suivi des prêts et statistiques.", "Sauvegarde au format ZIP pour ne rien perdre."])}
+<h3>Exemple</h3><p class="example">En brocante, vous tombez sur un Blu-ray. Vous cherchez le titre dans votre bibliothèque, et en deux secondes vous savez si vous l’avez déjà. Le soir, un ami vous emprunte un vinyle : sur sa fiche, vous indiquez « Prêté » et son prénom. Il apparaît dans l’onglet Prêts. Quand il vous le rend, vous repassez la fiche sur « En stock ».</p>"""),
+    ("umbracam", "UmbraCam", "Android · sans compte, rien n’est envoyé en ligne · français et anglais", f"""
+<p>UmbraCam est une caméra vidéo qui continue d’enregistrer pendant que l’écran reste noir ou affiche un écran de masquage. Cela économise la batterie, évite l’éblouissement et laisse l’écran privé, par exemple lorsqu’on pose le téléphone sur une table ou sur un tableau de bord.</p>
+<h3>Pour qui</h3><p>Les personnes qui filment longtemps leurs propres contenus : étudiants qui enregistrent un cours, sportifs et musiciens (séances, répétitions), vloggers, conducteurs, ou amateurs de vidéos de nature et de nuit.</p>
+<h3>Fonctionnalités principales</h3>{ul(["Caméra avant ou arrière, avec ou sans son ; écran noir pendant la prise, et retour d’un simple geste.", "Démarrage rapide depuis une vignette des Réglages rapides.", "Galerie privée protégée par un code PIN, avec des vidéos chiffrées sur l’appareil.", "Écrans de masquage, renommage, tri, partage et export des vidéos.", "Pendant tout l’enregistrement, une notification avec un bouton Arrêter reste toujours visible, conformément aux règles de Google."])}
+<h3>Tarifs</h3><p>L’application est gratuite, avec publicités, et limitée à 480p, 5 minutes par vidéo et 10 vidéos en galerie. Le pack Pro à 9,99 € débloque l’ensemble. Chaque option peut aussi être achetée à l’unité (1,99 €). Une publicité avec récompense débloque une option pendant une heure. Tout achat supprime les publicités.</p>
+<h3>Exemple</h3><p class="example">Un étudiant pose son téléphone sur la table, lance UmbraCam et enregistre son cours de deux heures, écran éteint, sans vider sa batterie ni gêner ses voisins avec la lumière de l’écran.</p>"""),
+    ("pratilio", "Pratilio", "Android et web (également installable comme une application)", f"""
+<p>Pratilio est une application de gestion de cabinet pour les professionnels paramédicaux libéraux, en particulier les ergothérapeutes et les psychomotriciens. Chaque professionnel a son propre compte, avec des données strictement isolées et synchronisées entre le téléphone et le web.</p>
+<p>L’application web s’installe depuis <a href="https://pratilio.web.app/">https://pratilio.web.app/</a>.</p>
+<h3>Fonctionnalités principales</h3>{ul(["<strong>Agenda</strong> — rendez-vous et déplacements, avec calcul de la distance aller-retour et un tarif au kilomètre.", "<strong>Patients</strong> — un dossier par personne, avec coordonnées, rendez-vous et documents.", "<strong>Facturation</strong> — devis, factures et avoirs numérotés, TVA exonérée par défaut pour les auto-entrepreneurs, affichage en TTC au choix, envoi par Gmail.", "<strong>Recettes</strong> — suivi des encaissements : chaque facture payée est inscrite au mois où elle est encaissée.", "<strong>Réglages</strong> — profil, prestations propres à chaque profession, horaires, messages préremplis, export et import. Chaque enregistrement demande une confirmation."])}
+<h3>Exemple</h3><p class="example">Une ergothérapeute de Verdun planifie une évaluation à domicile, établit le devis, puis la facture avec les frais de déplacement, et voit le paiement apparaître dans les recettes du mois, depuis son téléphone.</p>
+<p class="note">L’hébergement des données de santé (certification HDS) est en cours de déploiement.</p>"""),
+    ("mes-rdv", "Mes RDV", "Android et navigateur (iPhone, ordinateur) · nom provisoire", f"""
+<p>Mes RDV est une application de prise de rendez-vous en ligne pour les petits commerces et les indépendants. Elle rassemble l’agenda, les fiches clients et la réservation en ligne. Le nom reste provisoire.</p>
+<h3>Pour qui</h3><p>Les professionnels qui travaillent sur rendez-vous, seuls ou en petite équipe : coiffeurs, barbiers, esthéticiennes, praticiens. Chacun crée son compte avec son e-mail ou Google et retrouve ses données sur tous ses appareils. On peut ajouter des collègues qui partagent les clients et les réglages, chacun avec son propre agenda.</p>
+<h3>Offre prévue</h3><p>Un mois gratuit, puis 25 € par mois, plus 5 € par mois et par professionnel ajouté.</p>
+<h3>Exemple</h3><p class="example">Un barbier partage le lien de sa page de réservation sur Instagram. Un client y choisit une coupe et une barbe, puis prend un créneau libre, sans risque de doublon. Le rendez-vous arrive dans l’agenda. Le barbier envoie le rappel par SMS depuis son téléphone, en un clic, et peut voir le récapitulatif de la journée de ses collègues. Si le client annule avec son lien, le créneau se libère tout seul.</p>"""),
+    ("scan-manuscrit", "Scan Manuscrit", "Android", f"""
+<p>Scan Manuscrit transforme une page écrite à la main en texte numérique, y compris en écriture cursive. On photographie la feuille : l’application détecte et recadre la page, puis propose un texte propre en quelques secondes, prêt à copier ou à partager.</p>
+<h3>Pour qui</h3><p>Les enseignants, les étudiants et les professionnels qui prennent beaucoup de notes à la main, ainsi que toute personne qui souhaite retaper une lettre ou un carnet sans tout ressaisir.</p>
+<h3>Exemple</h3><p class="example">Une enseignante photographie ses notes de conseil de classe. L’application en extrait le texte, souligne les mots douteux pour qu’elle les corrige d’un toucher, et retient les prénoms de ses élèves pour les proposer automatiquement la fois suivante. La photo est enregistrée dans sa galerie, puis supprimée des serveurs.</p>
+<h3>Tarifs</h3><p>Chaque nouvel utilisateur reçoit 5 scans gratuits. Ensuite, il est possible de débloquer un scan par jour en regardant 2 vidéos, ou d’acheter un pack : 1 scan à 0,49 €, 5 à 1,49 €, ou 10 à 1,99 €.</p>"""),
+]
+
+SHORT = {
+    "babeltech": "Cataloguer une collection de films, livres, CD et vinyles sur son téléphone, et suivre les prêts.",
+    "umbracam": "Une caméra qui continue d’enregistrer écran noir, pour filmer longtemps sans vider la batterie.",
+    "pratilio": "La gestion de cabinet pour les paramédicaux libéraux : agenda, patients, facturation, recettes.",
+    "mes-rdv": "La prise de rendez-vous en ligne pour les petits commerces et les indépendants.",
+    "scan-manuscrit": "Transformer une page écrite à la main en texte numérique, même en cursive.",
+}
+
+def app_img(slug, eager=False):
+    lazy = "" if eager else ' loading="lazy"'
+    return (f'<picture><source srcset="/assets/img/apps/{slug}.webp" type="image/webp">'
+            f'<img src="/assets/img/apps/{slug}.svg" alt="" width="1280" height="800"{lazy} decoding="async"></picture>')
+
+portfolio = "".join(f"""<li class="work">
+  <a href="#{slug}">
+    {app_img(slug)}
+    <span class="work-body"><strong>{name}</strong><span class="work-plat">{platform.split(" · ")[0]}</span><span class="work-desc">{SHORT[slug]}</span></span>
+  </a>
+</li>""" for slug, name, platform, _ in APPS)
+
+apps_html = "".join(f"""<article class="app" id="{slug}" aria-labelledby="{slug}-titre">
+  <figure>
+    {app_img(slug)}
+    <figcaption>Illustration de {name} (pas une capture d’écran)</figcaption>
+  </figure>
+  <div>
+    <p class="app-kicker">Réalisation</p>
+    <h3 id="{slug}-titre">{name}</h3>
+    <p class="platform">{platform}</p>
+    {body.replace("<h3>", "<h4>").replace("</h3>", "</h4>")}
+  </div>
+</article>""" for slug, name, platform, body in APPS)
+
+apps_page = f"""<section class="pro-hero">
+  <div class="container pro-hero-grid">
+    <div>
+      <p class="pro-eyebrow">Création de sites internet et d’applications</p>
+      <h1>Des sites et des applications <span class="pro-accent">pensés pour les usages réels</span></h1>
+      <p class="lead">Des outils conçus pour répondre à un besoin précis, déjà utilisés par des professionnels et des particuliers.</p>
+      <div class="btn-row">
+        <a class="btn btn--light" href="/contact?sujet=application">Discuter de votre projet</a>
+        <a class="btn btn--outline-light" href="#realisations">Voir les réalisations</a>
+      </div>
+    </div>
+    <div class="pro-hero-visual" aria-hidden="true">
+      <div class="pro-window"><span class="dots"><i></i><i></i><i></i></span>{app_img("pratilio", eager=True)}</div>
+      <div class="pro-phone">{app_img("mes-rdv", eager=True)}</div>
+    </div>
+  </div>
+</section>
+<section class="section pro-section" aria-labelledby="services-titre">
+  <div class="container">
+    <div class="section-head">
+      <p class="pro-eyebrow pro-eyebrow--dark">Services</p>
+      <h2 id="services-titre">Ce que je conçois pour vous</h2>
+    </div>
+    <ul class="services">
+      <li><span class="svc-icon">{icon("file")}</span><h3>Sites internet</h3><p>Des sites clairs et accessibles, compréhensibles par tous, faciles à faire évoluer.</p></li>
+      <li><span class="svc-icon">{icon("app")}</span><h3>Applications mobiles et web</h3><p>Sur Android et dans le navigateur, installables comme une application, avec ou sans compte selon le besoin.</p></li>
+      <li><span class="svc-icon">{icon("people")}</span><h3>Outils sur mesure</h3><p>Pour une structure, un cabinet ou un établissement : des solutions personnalisées, simples à utiliser au quotidien.</p></li>
+    </ul>
+  </div>
+</section>
+<section class="section pro-section pro-section--alt" aria-labelledby="methode-titre">
+  <div class="container">
+    <div class="section-head">
+      <p class="pro-eyebrow pro-eyebrow--dark">Méthode</p>
+      <h2 id="methode-titre">Du besoin à la mise en ligne</h2>
+    </div>
+    <ol class="process">
+      <li><h3>Comprendre votre besoin</h3><p>Vos usages, vos contraintes, ce qui doit devenir plus simple.</p></li>
+      <li><h3>Proposer une maquette</h3><p>Un premier aperçu, que l’on ajuste ensemble.</p></li>
+      <li><h3>Développer et tester</h3><p>Des versions régulières, testées en conditions réelles.</p></li>
+      <li><h3>Mettre en ligne et faire évoluer</h3><p>La publication, puis les améliorations au fil de l’usage.</p></li>
+    </ol>
+  </div>
+</section>
+<section class="section pro-section" id="realisations" aria-labelledby="realisations-titre">
+  <div class="container">
+    <div class="section-head">
+      <p class="pro-eyebrow pro-eyebrow--dark">Réalisations</p>
+      <h2 id="realisations-titre">Applications déjà menées</h2>
+      <p class="note">Les visuels sont des illustrations, et non des captures d’écran des applications.</p>
+    </div>
+    <ul class="portfolio">{portfolio}</ul>
+    <div class="apps">{apps_html}</div>
+  </div>
+</section>
+<section class="section pro-section" id="sur-mesure" aria-labelledby="sur-mesure-titre">
+  <div class="container">
+    <div class="pro-cta">
+      <h2 id="sur-mesure-titre">Un site ou un outil sur mesure pour votre structure</h2>
+      <p>Vous avez besoin d’une application ou d’un outil adapté à votre activité, à votre cabinet ou à votre établissement ? Je conçois des solutions personnalisées, pensées pour être simples à utiliser au quotidien.</p>
+      <div class="btn-row"><a class="btn btn--light" href="/contact?sujet=application">Demander une création</a></div>
+    </div>
+  </div>
+</section>"""
+
+page("/creation-applications", "creation-applications.html", "Création de sites internet et d’applications – NumEduc",
+     "Création de sites internet, d’applications mobiles et web et d’outils sur mesure. Réalisations : BabelTech, UmbraCam, Pratilio, Mes RDV, Scan Manuscrit.",
+     apps_page, active="Applications", body_class="warm pro")
+
+# ================================================================ CONTACT
+contact = f"""<section class="page-hero">
+  <div class="container">
+    <h1>Contact</h1>
+    <p class="lead">NumEduc – Éducateur et formateur numérique</p>
+  </div>
+</section>
+<section class="section section--flush">
+  <div class="container contact-grid">
+    <div>
+      <p>Remplissez le formulaire pour une demande d’accompagnement, de formation ou de création d’application. Si vous souhaitez un rappel, indiquez un jour et un créneau préférés.</p>
+      <p>Pour un accompagnement, indiquez le format souhaité, le nombre de participants et le lieu de l’intervention. <a href="/accompagnement#tarifs">Consulter les tarifs</a>.</p>
+      <p class="callout">Évitez d’indiquer des informations médicales ou confidentielles concernant un enfant.</p>
+      <ul class="price-summary">
+        <li>Accompagnement individuel<strong>50 € / heure</strong></li>
+        <li>Formation (2 à 10, sur 2 jours)<strong>175 € / pers. / jour</strong></li>
+      </ul>
+      <p class="note">Pour l’accompagnement, les frais de déplacement sont en supplément : <strong>0,80 €/km</strong> au départ de <strong>Verdun (55100)</strong>.</p>
+    </div>
+    <div class="form">
+{FORM_HTML}
+<script>
+(function () {{
+  var params = new URLSearchParams(window.location.search);
+  var themes = params.getAll("theme");
+  var box = document.getElementById("message");
+  if (themes.length && box && !box.value) {{
+    box.value = "Formation à la carte. Sujets souhaités :\\n- " + themes.join("\\n- ") + "\\n\\nNombre de participants : \\nLieu de l’intervention : \\n";
+  }}
+  if (themes.length && window.history && window.history.replaceState) {{
+    params.delete("theme");
+    var q = params.toString();
+    window.history.replaceState(null, "", window.location.pathname + (q ? "?" + q : "") + window.location.hash);
+  }}
+}})();
+</script>
+    </div>
+  </div>
+</section>"""
+
+page("/contact", "contact.html", "Contact – NumEduc",
+     "Contactez NumEduc pour une demande d’accompagnement, de formation ou de création d’application.",
+     contact, active="Contact",
+     extra_head='<link rel="stylesheet" href="/contact-form.css">\n',
+     extra_scripts='<script src="/contact-form.js" defer></script>\n')
+
+# ================================================================ MENTIONS LÉGALES
+mentions = """<section class="page-hero"><div class="container narrow"><h1>Mentions légales</h1></div></section>
+<section class="section legal section--flush"><div class="container narrow">
+<h2>Éditeur du site</h2>
+<p>Le site numeduc.fr est édité par :</p>
+<ul>
+<li>Nom : Arnaud Fourcade</li>
+<li>Statut juridique : entrepreneur individuel (EI)</li>
+<li>SIRET : 258 697 458 21458</li>
+<li>SIREN : 258 697 458</li>
+<li>Adresse : rue Jeanne d’Arc, 55100 Verdun</li>
+<li>Contact : via le <a href="/contact">formulaire de contact</a></li>
+</ul>
+<h2>Directeur de la publication</h2>
+<p>Arnaud Fourcade.</p>
+<h2>Hébergement</h2>
+<p>Le site est hébergé par :</p>
+<address>Cloudflare, Inc.<br>101 Townsend St<br>San Francisco, CA 94107<br>États-Unis<br><a href="https://www.cloudflare.com/fr-fr/">www.cloudflare.com</a></address>
+<h2>Propriété intellectuelle</h2>
+<p>L’ensemble des contenus de ce site (textes, visuels, logo, structure) est protégé par le droit d’auteur. Toute reproduction non autorisée est interdite, sauf usage privé ou citation courte avec mention de la source.</p>
+<h2>Responsabilité</h2>
+<p>Les informations publiées le sont à titre indicatif. Malgré le soin apporté à leur exactitude, l’éditeur ne saurait être tenu responsable d’éventuelles omissions ou d’une utilisation des contenus du site.</p>
+<h2>Données personnelles</h2>
+<p>Le traitement des données collectées via le formulaire de contact est décrit dans la <a href="/confidentialite">politique de confidentialité</a>.</p>
+</div></section>"""
+page("/mentions-legales", "mentions-legales.html", "Mentions légales – NumEduc",
+     "Mentions légales du site numeduc.fr : éditeur, directeur de la publication, hébergement, propriété intellectuelle.", mentions)
+
+# ================================================================ CONFIDENTIALITÉ
+conf = """<section class="page-hero"><div class="container narrow"><h1>Politique de confidentialité</h1>
+<p class="lead">La présente politique décrit le traitement des données personnelles réalisé sur le site numeduc.fr, conformément au règlement général sur la protection des données (RGPD) et à la loi Informatique et Libertés.</p></div></section>
+<section class="section legal section--flush"><div class="container narrow">
+<h2>Responsable du traitement</h2>
+<p>Nom : Arnaud Fourcade, entrepreneur individuel (EI)<br>Contact : via le <a href="/contact">formulaire de contact</a></p>
+<h2>Données collectées</h2>
+<p>Le site collecte uniquement les données que vous transmettez via le formulaire de contact :</p>
+<ul>
+<li>objet de la demande (accompagnement / formation, création d’application, ou autre) ;</li>
+<li>nom ;</li>
+<li>adresse email ;</li>
+<li>contenu du message ;</li>
+<li>jour et créneau de rappel éventuels (facultatifs) ;</li>
+<li>l’indication de votre consentement.</li>
+</ul>
+<p>Aucun compte utilisateur n’est créé. Le site n’utilise pas de cookies de mesure d’audience ni de publicité.</p>
+<h2>Finalités et base légale</h2>
+<p>Ces données servent uniquement à :</p>
+<ul>
+<li>répondre à votre demande ;</li>
+<li>vous recontacter, y compris pour un rappel aux horaires indiqués si vous les avez renseignés.</li>
+</ul>
+<p>La base légale est votre consentement, recueilli par la case à cocher du formulaire. Vous pouvez le retirer à tout moment en écrivant via le formulaire de contact.</p>
+<h2>Destinataires</h2>
+<p>Les messages sont reçus par Arnaud Fourcade. Ils transitent par l’hébergeur du site et par le service d’envoi d’email du formulaire, tous deux fournis par Cloudflare, Inc. (États-Unis), qui agit en tant que sous-traitant technique. Les données ne sont pas vendues ni cédées à des tiers à des fins commerciales.</p>
+<h2>Durée de conservation</h2>
+<p>Les messages sont conservés le temps nécessaire au traitement de la demande, puis <strong>au plus 12 mois</strong>.</p>
+<h2>Vos droits</h2>
+<p>Vous pouvez demander l’accès, la rectification, l’effacement, la limitation ou la portabilité de vos données, ainsi que vous opposer à leur traitement, dans les conditions prévues par le RGPD. Pour exercer ces droits, écrivez via le formulaire de contact en précisant votre demande.</p>
+<p>Si vous estimez que vos droits ne sont pas respectés, vous pouvez adresser une réclamation à la CNIL (Commission nationale de l’informatique et des libertés) : <a href="https://www.cnil.fr/">www.cnil.fr</a>.</p>
+<h2>Stockage local (accessibilité)</h2>
+<p>Les boutons d’accessibilité (taille du texte et contraste élevé) enregistrent vos choix dans le stockage local de votre navigateur (localStorage). Ces informations restent sur votre appareil, ne sont pas transmises au serveur et ne permettent pas de vous identifier. Vous pouvez les supprimer en effaçant les données du site dans votre navigateur.</p>
+<h2>Sécurité</h2>
+<p>Des mesures raisonnables sont prises pour limiter l’accès aux messages reçus. Un champ anti-spam (honeypot) est présent dans le formulaire afin de réduire les envois automatiques.</p>
+</div></section>"""
+page("/confidentialite", "confidentialite.html", "Politique de confidentialité – NumEduc",
+     "Politique de confidentialité de numeduc.fr : données collectées par le formulaire de contact, finalités, conservation 12 mois, vos droits.", conf)
+
+# ================================================================ 404
+nf = """<section class="notfound"><div class="container narrow">
+<p class="eyebrow">Erreur 404</p>
+<h1>Cette page est introuvable</h1>
+<p class="lead">Le lien est peut-être ancien, ou l’adresse contient une faute de frappe.</p>
+<div class="btn-row btn-row--center"><a class="btn" href="/">Retour à l’accueil</a><a class="btn btn--ghost" href="/accompagnement">Accompagnement</a><a class="btn btn--ghost" href="/contact">Contact</a></div>
+</div></section>"""
+page("/404", "404.html", "Page introuvable – NumEduc", "Cette page n’existe pas ou plus sur numeduc.fr.", nf, noindex=True)
+
+# ================================================================ robots, sitemap
+(OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {BASE}/sitemap.xml\n", encoding="utf-8")
+urls = ["/", "/accompagnement", "/formations", "/creation-applications", "/contact", "/mentions-legales", "/confidentialite"]
+sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
+    f"  <url><loc>{BASE}{u}</loc><lastmod>2026-12-07</lastmod></url>\n" for u in urls) + "</urlset>\n"
+(OUT / "sitemap.xml").write_text(sm, encoding="utf-8")
+print("ok")

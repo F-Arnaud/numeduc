@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-hidden="true">
+  <rect width="640" height="400" fill="#f4f8fa"/>
+  <rect width="640" height="400" fill="#465a28" fill-opacity="0.07"/>
+  <circle cx="540" cy="-20" r="180" fill="#465a28" fill-opacity="0.10"/>
+  <circle cx="40" cy="420" r="140" fill="#465a28" fill-opacity="0.10"/>
+  
+    <rect x="286" y="72" width="68" height="90" rx="4" fill="none" stroke="#465a28" stroke-width="4"/>
+    <rect x="298" y="92" width="44" height="4" fill="#465a28"/>
+    <rect x="298" y="106" width="44" height="4" fill="#465a28"/>
+    <rect x="298" y="120" width="44" height="4" fill="#465a28"/>
+    <rect x="298" y="134" width="28" height="4" fill="#465a28"/>
+    <path d="M274 60 h22 v5 h-17 v17 h-5 z" fill="#465a28"/>
+    <path d="M366 174 h-22 v-5 h17 v-17 h5 z" fill="#465a28"/>
+  <text x="320" y="240" text-anchor="middle" font-family="system-ui, Segoe UI, DejaVu Sans, sans-serif" font-size="32" font-weight="700" fill="#1a5f7a">Scan Manuscrit</text>
+  <text x="320" y="278" text-anchor="middle" font-family="system-ui, Segoe UI, DejaVu Sans, sans-serif" font-size="16" fill="#0c6b68">Application NumEduc</text>
+</svg>

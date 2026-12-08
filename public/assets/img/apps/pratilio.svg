@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-hidden="true">
+  <rect width="640" height="400" fill="#f4f8fa"/>
+  <rect width="640" height="400" fill="#0c6b68" fill-opacity="0.07"/>
+  <circle cx="540" cy="-20" r="180" fill="#0c6b68" fill-opacity="0.10"/>
+  <circle cx="40" cy="420" r="140" fill="#0c6b68" fill-opacity="0.10"/>
+  
+    <rect x="280" y="70" width="80" height="90" rx="8" fill="none" stroke="#0c6b68" stroke-width="5"/>
+    <rect x="280" y="70" width="80" height="24" rx="4" fill="#0c6b68"/>
+    <rect x="298" y="60" width="6" height="22" rx="2" fill="#0c6b68"/>
+    <rect x="336" y="60" width="6" height="22" rx="2" fill="#0c6b68"/>
+    <circle cx="300" cy="118" r="4" fill="#0c6b68"/>
+    <circle cx="320" cy="118" r="4" fill="#0c6b68"/>
+    <circle cx="340" cy="118" r="4" fill="#0c6b68"/>
+    <circle cx="300" cy="136" r="4" fill="#0c6b68"/>
+    <circle cx="320" cy="136" r="4" fill="#0c6b68"/>
+  <text x="320" y="240" text-anchor="middle" font-family="system-ui, Segoe UI, DejaVu Sans, sans-serif" font-size="36" font-weight="700" fill="#1a5f7a">Pratilio</text>
+  <text x="320" y="278" text-anchor="middle" font-family="system-ui, Segoe UI, DejaVu Sans, sans-serif" font-size="16" fill="#0c6b68">Application NumEduc</text>
+</svg>

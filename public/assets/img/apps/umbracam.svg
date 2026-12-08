@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-hidden="true">
+  <rect width="640" height="400" fill="#f4f8fa"/>
+  <rect width="640" height="400" fill="#283c5a" fill-opacity="0.07"/>
+  <circle cx="540" cy="-20" r="180" fill="#283c5a" fill-opacity="0.10"/>
+  <circle cx="40" cy="420" r="140" fill="#283c5a" fill-opacity="0.10"/>
+  
+    <rect x="268" y="88" width="104" height="68" rx="12" fill="none" stroke="#283c5a" stroke-width="5"/>
+    <circle cx="320" cy="126" r="20" fill="none" stroke="#283c5a" stroke-width="5"/>
+    <circle cx="320" cy="126" r="8" fill="#283c5a"/>
+    <rect x="284" y="76" width="28" height="16" rx="4" fill="#283c5a"/>
+  <text x="320" y="240" text-anchor="middle" font-family="system-ui, Segoe UI, DejaVu Sans, sans-serif" font-size="36" font-weight="700" fill="#1a5f7a">UmbraCam</text>
+  <text x="320" y="278" text-anchor="middle" font-family="system-ui, Segoe UI, DejaVu Sans, sans-serif" font-size="16" fill="#0c6b68">Application NumEduc</text>
+</svg>

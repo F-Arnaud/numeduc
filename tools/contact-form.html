@@ -1,0 +1,93 @@
+<!-- ============================================================
+     Bloc formulaire de contact NumEduc
+     À coller dans contact.html, à l'endroit du formulaire.
+     Nécessite : contact-form.css et contact-form.js (defer).
+     Poste vers le Worker existant : POST /api/contact
+     ============================================================ -->
+<div class="ne-form">
+  <!-- Message de statut après envoi (rempli par contact-form.js selon ?status=) -->
+  <div id="ne-form-status" class="ne-form__status" role="status" aria-live="polite" tabindex="-1"></div>
+
+  <form id="ne-contact-form" action="/api/contact" method="post" accept-charset="UTF-8">
+    <p class="ne-form__legend-note">Les champs marqués <span class="ne-form__req" aria-hidden="true">*</span> sont obligatoires.</p>
+
+    <!-- Résumé des erreurs (rempli par contact-form.js) -->
+    <div id="ne-form-errors" class="ne-form__summary" tabindex="-1" hidden>
+      <h2 class="ne-form__summary-title">Le formulaire contient des erreurs</h2>
+      <ul></ul>
+    </div>
+
+    <!-- Honeypot anti-spam : à laisser vide -->
+    <div class="ne-form__hp" aria-hidden="true">
+      <label for="siteweb">Ne pas remplir ce champ</label>
+      <input type="text" id="siteweb" name="siteweb" value="" tabindex="-1" autocomplete="off">
+    </div>
+
+    <div class="ne-form__field">
+      <label for="sujet">Votre demande concerne <span class="ne-form__req" aria-hidden="true">*</span></label>
+      <select id="sujet" name="sujet" required aria-describedby="sujet-error">
+        <option value="" disabled selected>Choisissez un motif</option>
+        <option value="formation">Accompagnement / formation</option>
+        <option value="application">Création d’application</option>
+        <option value="autre">Autre</option>
+      </select>
+      <p id="sujet-error" class="ne-form__error" hidden></p>
+    </div>
+
+    <div class="ne-form__field">
+      <label for="nom">Nom <span class="ne-form__req" aria-hidden="true">*</span></label>
+      <input type="text" id="nom" name="nom" required maxlength="200" autocomplete="name" aria-describedby="nom-error">
+      <p id="nom-error" class="ne-form__error" hidden></p>
+    </div>
+
+    <div class="ne-form__field">
+      <label for="email">Email <span class="ne-form__req" aria-hidden="true">*</span></label>
+      <input type="email" id="email" name="email" required maxlength="254" autocomplete="email" spellcheck="false" aria-describedby="email-hint email-error">
+      <p id="email-hint" class="ne-form__hint">Exemple : prenom.nom@exemple.fr</p>
+      <p id="email-error" class="ne-form__error" hidden></p>
+    </div>
+
+    <div class="ne-form__field">
+      <label for="message">Message <span class="ne-form__req" aria-hidden="true">*</span></label>
+      <textarea id="message" name="message" required maxlength="5000" rows="8" aria-describedby="message-hint message-count message-error"></textarea>
+      <p id="message-hint" class="ne-form__hint">Pour un accompagnement, indiquez le format souhaité, le nombre de participants et le lieu de l’intervention. <a href="/accompagnement#tarifs">Consulter les tarifs</a>. <strong>Évitez d’indiquer des informations médicales ou confidentielles concernant un enfant.</strong></p>
+      <p id="message-count" class="ne-form__hint ne-form__count">5000 caractères maximum.</p>
+      <p id="message-error" class="ne-form__error" hidden></p>
+    </div>
+
+    <fieldset class="ne-form__fieldset">
+      <legend>Planning de rappel (facultatif)</legend>
+      <p class="ne-form__hint" id="rappel-hint">Indiquez un jour et un créneau si vous souhaitez être rappelé·e. Aucun outil externe n’est utilisé : ces informations sont simplement envoyées avec votre message.</p>
+      <div class="ne-form__row">
+        <div class="ne-form__field">
+          <label for="jour">Jour préféré</label>
+          <select id="jour" name="jour" aria-describedby="rappel-hint">
+            <option value="">Sans préférence</option>
+            <option value="lundi">Lundi</option>
+            <option value="mardi">Mardi</option>
+            <option value="mercredi">Mercredi</option>
+            <option value="jeudi">Jeudi</option>
+            <option value="vendredi">Vendredi</option>
+          </select>
+        </div>
+        <div class="ne-form__field">
+          <label for="creneau">Créneau horaire</label>
+          <select id="creneau" name="creneau" aria-describedby="rappel-hint">
+            <option value="">Sans préférence</option>
+            <option value="matin">Matin</option>
+            <option value="apres-midi">Après-midi</option>
+            <option value="soir">Soir</option>
+          </select>
+        </div>
+      </div>
+    </fieldset>
+
+    <div class="ne-form__field ne-form__check">
+      <input type="checkbox" id="consentement" name="consentement" value="oui" required aria-describedby="consentement-error">
+      <label for="consentement">J’accepte que mes données soient utilisées pour me recontacter, conformément à la <a href="/confidentialite">politique de confidentialité</a>. <span class="ne-form__req" aria-hidden="true">*</span></label>
+      <p id="consentement-error" class="ne-form__error" hidden></p>
+    </div>
+
+    <button type="submit" class="ne-form__submit">Envoyer</button>
+  </form>
+</div>

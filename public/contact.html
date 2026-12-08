@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact – NumEduc</title>
+<meta name="description" content="Contactez NumEduc pour une demande d’accompagnement, de formation ou de création d’application.">
+<link rel="canonical" href="https://numeduc.fr/contact">
+<meta name="theme-color" content="#1a5f7a">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="NumEduc">
+<meta property="og:title" content="Contact – NumEduc">
+<meta property="og:description" content="Contactez NumEduc pour une demande d’accompagnement, de formation ou de création d’application.">
+<meta property="og:url" content="https://numeduc.fr/contact">
+<meta property="og:image" content="https://numeduc.fr/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<script>
+(function (r) {
+  try {
+    var s = parseInt(localStorage.getItem("numeduc-text-size"), 10);
+    if (s >= -1 && s <= 3 && s !== 0) { r.setAttribute("data-text-size", String(s)); }
+    if (localStorage.getItem("numeduc-contrast") === "high") { r.setAttribute("data-contrast", "high"); }
+  } catch (e) { /* stockage indisponible */ }
+  r.classList.add("js");
+})(document.documentElement);
+</script>
+<link rel="stylesheet" href="/a11y.css">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/contact-form.css">
+<script src="/a11y.js" defer></script>
+<script src="/anim.js" defer></script>
+<script src="/contact-form.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="6" fill="#1a5f7a"/><path fill="#ffffff" d="M7 25V7h4.1l9.7 13.4V7H25v18h-4.1L11.2 11.6V25H7z"/></svg><span><span class="brand-name">NumEduc</span><span class="brand-sub">Éducateur &amp; formateur numérique</span></span><span class="visually-hidden"> – accueil</span></a>
+    <nav class="main-nav" aria-label="Navigation principale"><ul><li><a href="/">Accueil</a></li><li><a href="/accompagnement">Accompagnement</a></li><li><a href="/formations">Formations</a></li><li><a href="/creation-applications">Applications</a></li><li><a href="/#tarifs">Tarifs</a></li><li><a href="/contact" aria-current="page">Contact</a></li></ul></nav>
+    <div class="a11y">
+      <button type="button" class="a11y-toggle" aria-expanded="false" aria-controls="a11y-options"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg> Affichage</button>
+      <div class="a11y-bar" id="a11y-options" role="group" aria-label="Options d’accessibilité">
+        <button type="button" data-a11y="smaller">A−<span class="visually-hidden"> : réduire le texte</span></button>
+        <button type="button" data-a11y="larger">A+<span class="visually-hidden"> : agrandir le texte</span></button>
+        <button type="button" data-a11y="contrast" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg> Contraste</button>
+        <button type="button" data-a11y="reset">Réinitialiser</button>
+        <span class="visually-hidden" role="status" aria-live="polite" data-a11y-status></span>
+      </div>
+    </div>
+  </div>
+</header>
+<main id="contenu" tabindex="-1">
+<section class="page-hero">
+  <div class="container">
+    <h1>Contact</h1>
+    <p class="lead">NumEduc – Éducateur et formateur numérique</p>
+  </div>
+</section>
+<section class="section section--flush">
+  <div class="container contact-grid">
+    <div>
+      <p>Remplissez le formulaire pour une demande d’accompagnement, de formation ou de création d’application. Si vous souhaitez un rappel, indiquez un jour et un créneau préférés.</p>
+      <p>Pour un accompagnement, indiquez le format souhaité, le nombre de participants et le lieu de l’intervention. <a href="/accompagnement#tarifs">Consulter les tarifs</a>.</p>
+      <p class="callout">Évitez d’indiquer des informations médicales ou confidentielles concernant un enfant.</p>
+      <ul class="price-summary">
+        <li>Accompagnement individuel<strong>50 € / heure</strong></li>
+        <li>Formation (2 à 10, sur 2 jours)<strong>175 € / pers. / jour</strong></li>
+      </ul>
+      <p class="note">Pour l’accompagnement, les frais de déplacement sont en supplément : <strong>0,80 €/km</strong> au départ de <strong>Verdun (55100)</strong>.</p>
+    </div>
+    <div class="form">
+<div class="ne-form">
+  <!-- Message de statut après envoi (rempli par contact-form.js selon ?status=) -->
+  <div id="ne-form-status" class="ne-form__status" role="status" aria-live="polite" tabindex="-1"></div>
+
+  <form id="ne-contact-form" action="/api/contact" method="post" accept-charset="UTF-8">
+    <p class="ne-form__legend-note">Les champs marqués <span class="ne-form__req" aria-hidden="true">*</span> sont obligatoires.</p>
+
+    <!-- Résumé des erreurs (rempli par contact-form.js) -->
+    <div id="ne-form-errors" class="ne-form__summary" tabindex="-1" hidden>
+      <h2 class="ne-form__summary-title">Le formulaire contient des erreurs</h2>
+      <ul></ul>
+    </div>
+
+    <!-- Honeypot anti-spam : à laisser vide -->
+    <div class="ne-form__hp" aria-hidden="true">
+      <label for="siteweb">Ne pas remplir ce champ</label>
+      <input type="text" id="siteweb" name="siteweb" value="" tabindex="-1" autocomplete="off">
+    </div>
+
+    <div class="ne-form__field">
+      <label for="sujet">Votre demande concerne <span class="ne-form__req" aria-hidden="true">*</span></label>
+      <select id="sujet" name="sujet" required aria-describedby="sujet-error">
+        <option value="" disabled selected>Choisissez un motif</option>
+        <option value="formation">Accompagnement / formation</option>
+        <option value="application">Création d’application</option>
+        <option value="autre">Autre</option>
+      </select>
+      <p id="sujet-error" class="ne-form__error" hidden></p>
+    </div>
+
+    <div class="ne-form__field">
+      <label for="nom">Nom <span class="ne-form__req" aria-hidden="true">*</span></label>
+      <input type="text" id="nom" name="nom" required maxlength="200" autocomplete="name" aria-describedby="nom-error">
+      <p id="nom-error" class="ne-form__error" hidden></p>
+    </div>
+
+    <div class="ne-form__field">
+      <label for="email">Email <span class="ne-form__req" aria-hidden="true">*</span></label>
+      <input type="email" id="email" name="email" required maxlength="254" autocomplete="email" spellcheck="false" aria-describedby="email-hint email-error">
+      <p id="email-hint" class="ne-form__hint">Exemple : prenom.nom@exemple.fr</p>
+      <p id="email-error" class="ne-form__error" hidden></p>
+    </div>
+
+    <div class="ne-form__field">
+      <label for="message">Message <span class="ne-form__req" aria-hidden="true">*</span></label>
+      <textarea id="message" name="message" required maxlength="5000" rows="8" aria-describedby="message-hint message-count message-error"></textarea>
+      <p id="message-hint" class="ne-form__hint">Pour un accompagnement, indiquez le format souhaité, le nombre de participants et le lieu de l’intervention. <a href="/accompagnement#tarifs">Consulter les tarifs</a>. <strong>Évitez d’indiquer des informations médicales ou confidentielles concernant un enfant.</strong></p>
+      <p id="message-count" class="ne-form__hint ne-form__count">5000 caractères maximum.</p>
+      <p id="message-error" class="ne-form__error" hidden></p>
+    </div>
+
+    <fieldset class="ne-form__fieldset">
+      <legend>Planning de rappel (facultatif)</legend>
+      <p class="ne-form__hint" id="rappel-hint">Indiquez un jour et un créneau si vous souhaitez être rappelé·e. Aucun outil externe n’est utilisé : ces informations sont simplement envoyées avec votre message.</p>
+      <div class="ne-form__row">
+        <div class="ne-form__field">
+          <label for="jour">Jour préféré</label>
+          <select id="jour" name="jour" aria-describedby="rappel-hint">
+            <option value="">Sans préférence</option>
+            <option value="lundi">Lundi</option>
+            <option value="mardi">Mardi</option>
+            <option value="mercredi">Mercredi</option>
+            <option value="jeudi">Jeudi</option>
+            <option value="vendredi">Vendredi</option>
+          </select>
+        </div>
+        <div class="ne-form__field">
+          <label for="creneau">Créneau horaire</label>
+          <select id="creneau" name="creneau" aria-describedby="rappel-hint">
+            <option value="">Sans préférence</option>
+            <option value="matin">Matin</option>
+            <option value="apres-midi">Après-midi</option>
+            <option value="soir">Soir</option>
+          </select>
+        </div>
+      </div>
+    </fieldset>
+
+    <div class="ne-form__field ne-form__check">
+      <input type="checkbox" id="consentement" name="consentement" value="oui" required aria-describedby="consentement-error">
+      <label for="consentement">J’accepte que mes données soient utilisées pour me recontacter, conformément à la <a href="/confidentialite">politique de confidentialité</a>. <span class="ne-form__req" aria-hidden="true">*</span></label>
+      <p id="consentement-error" class="ne-form__error" hidden></p>
+    </div>
+
+    <button type="submit" class="ne-form__submit">Envoyer</button>
+  </form>
+</div>
+
+<script>
+(function () {
+  var params = new URLSearchParams(window.location.search);
+  var themes = params.getAll("theme");
+  var box = document.getElementById("message");
+  if (themes.length && box && !box.value) {
+    box.value = "Formation à la carte. Sujets souhaités :\n- " + themes.join("\n- ") + "\n\nNombre de participants : \nLieu de l’intervention : \n";
+  }
+  if (themes.length && window.history && window.history.replaceState) {
+    params.delete("theme");
+    var q = params.toString();
+    window.history.replaceState(null, "", window.location.pathname + (q ? "?" + q : "") + window.location.hash);
+  }
+})();
+</script>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <p>© 2026 NumEduc. Tous droits réservés.</p>
+    <nav aria-label="Informations légales"><ul>
+      <li><a href="/mentions-legales">Mentions légales</a></li>
+      <li><a href="/confidentialite">Confidentialité</a></li>
+      <li><a href="/contact">Contact</a></li>
+    </ul></nav>
+  </div>
+</footer>
+</body>
+</html>
