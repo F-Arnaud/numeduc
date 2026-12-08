@@ -13,7 +13,7 @@ jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Vérifier que le dépôt est complet
         id: check
         run: |
@@ -23,7 +23,7 @@ jobs:
             echo "::warning::Publication ignorée : src/, wrangler.jsonc ou public/_headers manquent encore."
             echo "ok=false" >> "$GITHUB_OUTPUT"
           fi
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         if: steps.check.outputs.ok == 'true'
         with:
           node-version: 22
