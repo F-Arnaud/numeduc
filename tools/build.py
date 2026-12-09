@@ -60,16 +60,17 @@ def jsonld():
         "description": "Accompagnement et formations au numérique pour élèves, enseignants, parents, adultes, seniors et EHPAD, sécurité numérique, intelligence artificielle et création d’applications.",
         "slogan": "Un petit clic. Un grand pas vers l’autonomie.",
         "taxID": "25869745821458",
-        "priceRange": "50 € / heure (accompagnement) ; 175 € / personne / jour (formation)",
+        "priceRange": "50 € / heure ou forfait 10 heures à 350 € (accompagnement) ; 125 € / personne / jour (formation)",
         "address": {"@type": "PostalAddress", "streetAddress": "rue Jeanne d’Arc", "postalCode": "55100",
                     "addressLocality": "Verdun", "addressCountry": "FR"},
         "makesOffer": [
             {"@type": "Offer", "name": "Accompagnement individuel", "priceCurrency": "EUR", "price": "50",
              "priceSpecification": {"@type": "UnitPriceSpecification", "price": "50", "priceCurrency": "EUR",
                                     "unitText": "heure", "referenceQuantity": {"@type": "QuantitativeValue", "value": 1, "unitCode": "HUR"}}},
-            {"@type": "Offer", "name": "Formation en groupe (2 jours)", "priceCurrency": "EUR", "price": "175",
+            {"@type": "Offer", "name": "Forfait accompagnement individuel 10 heures", "priceCurrency": "EUR", "price": "350"},
+            {"@type": "Offer", "name": "Formation en groupe (2 jours)", "priceCurrency": "EUR", "price": "125",
              "eligibleQuantity": {"@type": "QuantitativeValue", "minValue": 2, "maxValue": 10, "unitText": "personnes"},
-             "priceSpecification": {"@type": "UnitPriceSpecification", "price": "175", "priceCurrency": "EUR",
+             "priceSpecification": {"@type": "UnitPriceSpecification", "price": "125", "priceCurrency": "EUR",
                                     "unitText": "personne et par jour", "referenceQuantity": {"@type": "QuantitativeValue", "value": 1, "unitCode": "DAY"}}},
         ],
     }
@@ -287,7 +288,7 @@ home = f"""<section class="hero">
       <article class="card activity">
         <div class="icon-lg">{icon("securite")}</div>
         <h3>Formations</h3>
-        <p>En groupe de 2 à 10 participants, sur 2 jours : sécurité et vie privée sur Internet et dans le jeu vidéo, enseignants, EHPAD, intelligence artificielle, ou formation à la carte.</p>
+        <p>En groupe de 2 à 10 participants, sur 2 jours : enseignants, EHPAD, intelligence artificielle, sécurité et vie privée sur Internet et dans le jeu vidéo, ou formation à la carte.</p>
         <div class="actions"><a class="btn" href="/formations">Voir les formations</a></div>
       </article>
       <article class="card activity">
@@ -308,8 +309,8 @@ home = f"""<section class="hero">
       <p>L’accompagnement est individuel ; les formations réunissent de 2 à 10 participants.</p>
     </div>
     <ul class="price-summary">
-      <li>Accompagnement individuel<strong>50 € / heure</strong><span>+ déplacement 0,80 €/km depuis Verdun (55100)</span></li>
-      <li>Formation, 2 à 10 participants, sur 2 jours<strong>175 € / personne / jour</strong><span>Prérequis : un ordinateur et une connexion internet</span></li>
+      <li>Accompagnement individuel<strong>50 € / heure</strong><span>ou forfait 10 heures : 350 €, + déplacement 0,80 €/km depuis Verdun (55100)</span></li>
+      <li>Formation, 2 à 10 participants, sur 2 jours<strong>125 € / personne / jour</strong><span>Prérequis : un ordinateur et une connexion internet</span></li>
     </ul>
     <div class="btn-row"><a class="btn btn--ghost" href="/accompagnement#tarifs">Tarif de l’accompagnement</a><a class="btn btn--ghost" href="/formations#tarifs-formations">Tarif des formations</a></div>
   </div>
@@ -410,7 +411,7 @@ besoins = f"""<aside class="besoins" id="besoins" aria-labelledby="besoins-titre
     <div><h4>Avec l’enseignant et la famille</h4><p>Préparer des supports faciles à compléter, installer des routines que l’élève peut suivre seul et garder les mêmes habitudes à la maison.</p></div>
   </div>
   <p class="note">Un accompagnement éducatif et pédagogique, complémentaire des professionnels qui vous suivent. Aucun diagnostic ni acte de rééducation.</p>
-  <a class="btn" href="/contact?sujet=formation">En parler ensemble</a>
+  <div class="btn-row"><a class="btn" href="/contact?sujet=formation">En parler ensemble</a><a class="btn btn--ghost" href="#outils-eleve">Voir toutes les fonctionnalités</a></div>
 </aside>"""
 
 # ---------- Accompagnement + Formations (remplace l'ancienne page unique)
@@ -418,19 +419,25 @@ def tarifs_acc():
     return f"""<section class="section" id="tarifs" aria-labelledby="tarifs-titre">
   <div class="container">
     <div class="section-head">
-      <p class="eyebrow">Tarif</p>
-      <h2 id="tarifs-titre">Un tarif clair, pour avancer ensemble</h2>
+      <p class="eyebrow">Tarifs</p>
+      <h2 id="tarifs-titre">Des tarifs clairs, pour avancer ensemble</h2>
       <p class="lead">L’accompagnement est individuel : une séance centrée sur vos besoins et votre rythme.</p>
     </div>
-    <div class="prices prices--one">
+    <div class="prices">
       <article class="price price--violet">
-        <h3>Accompagnement individuel</h3>
+        <h3>À la séance</h3>
         <p class="amount">50 € <span class="unit">/ heure</span></p>
         <p>Une séance centrée sur vos besoins et votre rythme.</p>
-        <p class="travel">{TRAVEL}</p>
         <a class="btn" href="/contact?sujet=formation">Demander une séance</a>
       </article>
+      <article class="price price--orange">
+        <h3>Forfait 10 heures</h3>
+        <p class="amount">350 € <span class="unit">les 10 heures</span></p>
+        <p>Pour un suivi dans la durée, à répartir en plusieurs séances, soit 35&nbsp;€ de l’heure.</p>
+        <a class="btn" href="/contact?sujet=formation">Demander le forfait</a>
+      </article>
     </div>
+    <p class="note">{TRAVEL}</p>
     <p class="note">Pour un groupe de 2 à 10 personnes, voir les <a href="/formations#tarifs-formations">formations</a>.</p>
   </div>
 </section>"""
@@ -448,8 +455,8 @@ def tarifs_form():
     <div class="prices prices--one">
       <article class="price price--orange">
         <h3>Formation en groupe</h3>
-        <p class="amount">175 € <span class="unit">/ personne / jour</span></p>
-        <p>Formation sur <strong>2 jours</strong>, pour <strong>2 à 10 participants</strong>, soit 350 € par personne pour la formation complète.</p>
+        <p class="amount">125 € <span class="unit">/ personne / jour</span></p>
+        <p>Formation sur <strong>2 jours</strong>, pour <strong>2 à 10 participants</strong>, soit 250 € par personne pour la formation complète.</p>
         <p class="travel"><strong>Prérequis :</strong> {PREREQ}</p>
         <a class="btn" href="/contact?sujet=formation">Demander une formation</a>
       </article>
@@ -485,6 +492,53 @@ INSPIRATIONS = """<section class="section section--alt" aria-labelledby="inspira
   </div>
 </section>"""
 
+OUTILS_ELEVE_GROUPS = [
+    ("doc", "Adapter les documents de l’enseignant", "Transformer une fiche, une leçon ou un exercice pour qu’il soit facile à lire et à compléter.", [
+        ("Numériser une fiche papier", "une photo ou un scan suffit pour obtenir un document modifiable."),
+        ("Police et taille du texte", "choisir une police lisible, agrandir les caractères."),
+        ("Espacements", "écarter les lettres, les mots et les lignes pour moins se perdre."),
+        ("Couleurs de lecture", "colorer les syllabes, alterner la couleur des lignes, changer la couleur du fond."),
+        ("Surligner, masquer, annoter", "mettre en valeur l’essentiel et cacher ce qui gêne."),
+        ("Répondre directement sur le document", "écrire dans les cases et sur les pointillés, sans recopier l’énoncé.")]),
+    ("ecrire", "Écrire et comprendre", "Des aides pour rédiger avec moins de fautes et comprendre chaque mot.", [
+        ("Correcteur orthographique", "repérer et corriger les fautes au fil de l’écriture."),
+        ("Prédicteur de mots", "proposer les mots probables, y compris quand ils sont écrits « comme ils se prononcent »."),
+        ("Traducteur", "traduire un mot ou un passage dans plus de 50 langues."),
+        ("Dictionnaire", "afficher la définition d’un mot simplement en le surlignant.")]),
+    ("voix", "Lire et écrire avec la voix", "La voix prend le relais quand lire ou écrire demande trop d’effort.", [
+        ("Lecture vocale", "faire lire un texte à voix haute en un clic, à la vitesse qui convient."),
+        ("Dictée vocale", "dicter un texte qui s’écrit tout seul dans le cahier numérique.")]),
+    ("maths", "Mathématiques", "Se concentrer sur le raisonnement plutôt que sur la mise en page.", [
+        ("Opérations posées", "additions, soustractions, multiplications et divisions posées automatiquement."),
+        ("Formules", "écrire une formule en toutes lettres, en la dessinant ou en la dictant."),
+        ("Géométrie", "tracer figures, droites et cercles avec des outils simples."),
+        ("Fonctions", "tracer et manipuler des courbes.")]),
+    ("pratique", "Outils pratiques", "Travailler sans jongler entre les fenêtres.", [
+        ("Visionneuse de fichiers", "garder un document ou une autre leçon ouvert à côté du cahier."),
+        ("Capture d’écran", "photographier le travail en cours et l’insérer dans le cahier.")]),
+    ("orga", "S’organiser", "Savoir quoi faire, quand, et retrouver ses documents.", [
+        ("Emploi du temps", "par matière, avec des semaines types."),
+        ("Planification des devoirs", "tous les devoirs au même endroit, classés par matière."),
+        ("Classement automatique", "notes et documents rangés par cahier, matière et chapitre.")]),
+]
+
+def outils_eleve():
+    cards = []
+    for key, title, intro, items in OUTILS_ELEVE_GROUPS:
+        lis = "".join(f"<li><strong>{n}</strong> : {d}</li>" for n, d in items)
+        cards.append(f'<article class="card tool-card tool-card--{key}"><h3>{title}</h3><p>{intro}</p><ul>{lis}</ul></article>')
+    return f"""<section class="section" id="outils-eleve" aria-labelledby="outils-eleve-titre">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Accompagnement de l’élève</p>
+      <h2 id="outils-eleve-titre">Toutes les fonctionnalités que l’élève apprend à utiliser</h2>
+      <p class="lead">Selon ses besoins et les outils autorisés par son établissement, l’élève apprend à se servir de chacune de ces aides, jusqu’à les utiliser seul en classe et à la maison.</p>
+    </div>
+    <div class="grid grid--3">{"".join(cards)}</div>
+    <p class="note">Je m’adapte aux logiciels déjà utilisés par l’élève et son établissement : ces fonctionnalités existent dans plusieurs outils d’aide, gratuits ou payants.</p>
+  </div>
+</section>"""
+
 ACC_CTA = "Demander cet accompagnement"
 
 acc = f"""<section class="page-hero">
@@ -492,7 +546,7 @@ acc = f"""<section class="page-hero">
     <p class="eyebrow">Accompagnement</p>
     <h1>À chacun son déclic</h1>
     <p class="lead">En classe, à la maison ou au quotidien : apprendre à utiliser ses outils, à son rythme, pour gagner en autonomie.</p>
-    <p>Un accompagnement individuel, au fil des séances. On avance ensemble, pas à pas. <a href="#tarifs">Voir le tarif</a>. Pour un groupe de 2 à 10 personnes, <a href="/formations">voir les formations</a>.</p>
+    <p>Un accompagnement individuel, au fil des séances. On avance ensemble, pas à pas. <a href="#tarifs">Voir les tarifs</a> : 50 € / heure ou forfait 10 heures à 350 €. Pour un groupe de 2 à 10 personnes, <a href="/formations">voir les formations</a>.</p>
     <div class="btn-row"><a class="btn" href="/contact?sujet=formation">Demander un accompagnement</a></div>
   </div>
 </section>
@@ -501,12 +555,12 @@ acc = f"""<section class="page-hero">
         "Scanner ou récupérer une fiche.", "Ouvrir, compléter et annoter un document.", "Nommer, enregistrer et ranger son travail.",
         "Transmettre le bon fichier à l’enseignant.", "Retrouver sa correction et reprendre son travail."],
         note="Des séances qui simulent la classe, sur des supports proches de ceux de l’établissement. Clavier, lecture audio et dictée vocale : l’apprentissage s’adapte aux besoins et aux outils de l’élève. En milieu scolaire et à domicile.",
-        tag="CM2 au bac", extra_link=("#besoins", "Troubles DYS et besoins particuliers"), cta=ACC_CTA),
+        tag="CM2 au bac", extra_link=("#outils-eleve", "Toutes les fonctionnalités pour l’élève"), cta=ACC_CTA),
     formation("Parent", "Comprendre les usages de son enfant, soutenir son autonomie et construire des repères en famille.", [
         "Conserver les habitudes scolaires à la maison.", "Régler la confidentialité et le contrôle parental.", "Encadrer les achats et les téléchargements.",
         "Parler des écrans, des réseaux sociaux et de l’IA.", "Reconnaître les risques et savoir vers qui se tourner."],
         note="Ateliers parents-enfants ou accompagnements ciblés, avec une approche sans jugement.", tag="Parents &amp; enfants", cta=ACC_CTA),
-], after=besoins) + cat_section("adultes", "Prendre confiance et garder le lien, à son rythme.", [
+], after=besoins) + outils_eleve() + cat_section("adultes", "Prendre confiance et garder le lien, à son rythme.", [
     formation("Senior", "Garder le contact avec ses proches, partager des photos et rendre les outils plus simples à utiliser.", [
         "Appeler sa famille en vidéo.", "Envoyer des messages et recevoir des photos.", "Prendre un rendez-vous ou transmettre un justificatif.",
         "Agrandir les textes et adapter les réglages.", "Repérer les SMS et les appels suspects."],
@@ -515,7 +569,7 @@ acc = f"""<section class="page-hero">
     "<p>Vous êtes un élève, un parent ou un senior ? Présentez votre situation et l’accompagnement que vous recherchez.</p><p>Évitez d’indiquer des informations médicales ou confidentielles concernant un enfant.</p>")
 
 page("/accompagnement", "accompagnement.html", "Accompagnement au numérique – NumEduc",
-     "Accompagnement individuel au numérique : élèves (dont troubles DYS), parents et seniors. 50 € / heure.",
+     "Accompagnement individuel au numérique : élèves (dont troubles DYS), parents et seniors. 50 € / heure ou forfait 10 heures à 350 €.",
      acc, active="Accompagnement", ld=True)
 
 # ---------- Formations
@@ -525,14 +579,21 @@ SEC_MORE = ("Détails, services officiels et signalétique PEGI", more_arnaques[
     "Réagir au cyberharcèlement.", "Vérifier une information avant de la partager."]) + more_jeux[1])
 
 CARTE_THEMES = [
-    ("Sécurité et vie privée", ["Arnaques, faux SMS et faux supports", "Mots de passe et double authentification", "Réseaux sociaux et vie privée",
-                                "Jeux en ligne et achats intégrés", "Contrôle parental et temps d’écran", "Cyberharcèlement : prévenir et réagir"]),
-    ("Intelligence artificielle", ["Utiliser un assistant IA", "Créer un agent IA pour automatiser des tâches", "Créer des visuels et des supports avec l’IA",
-                                   "IA et données personnelles (RGPD)"]),
+    ("Enseignants : l’ordinateur en classe", ["Adapter un support existant sans tout reconstruire", "Préparer des documents faciles à compléter",
+        "Distribuer et récupérer les fichiers simplement", "Annoter et retourner les productions numériques", "Installer des routines que l’élève peut suivre seul",
+        "Outils pour les troubles DYS (lecture vocale, dictée vocale, adaptation des documents)", "Données des élèves, mots de passe des comptes de classe et RGPD"]),
+    ("EHPAD : la tablette au service du lien", ["Découvrir une tablette", "Préparer des appels vidéo avec les familles", "Consulter des photos et partager des souvenirs",
+        "Accompagner une démarche simple", "Former les équipes à la prise en main du matériel", "Photos, vie privée et droit à l’image"]),
+    ("Intelligence artificielle", ["Utiliser un assistant IA et bien poser sa question", "Créer des images, supports et présentations avec l’IA",
+        "Garder un regard critique sur les réponses", "Créer un agent IA pour automatiser des tâches", "Droit d’auteur et données personnelles (RGPD)"]),
+    ("Sécurité et vie privée", ["Arnaques : hameçonnage, faux SMS et faux supports", "Mots de passe et double authentification", "Réseaux sociaux et vie privée",
+        "Jeux en ligne : inconnus, achats intégrés et « loot boxes »", "Contrôle parental et temps d’écran", "Cyberharcèlement : prévenir et réagir",
+        "Savoir réagir et vers qui se tourner si l’on est victime"]),
     ("Outils du quotidien", ["Messagerie et pièces jointes", "Classer et sauvegarder ses documents", "Démarches en ligne",
-                             "Appels vidéo et partage de photos", "Adapter les réglages (texte, affichage)"]),
-    ("École et ordinateur", ["Intégrer les élèves équipés d’un ordinateur", "Préparer des documents faciles à compléter",
-                             "Outils pour les troubles DYS (lecture audio, dictée vocale)", "Distribuer, récupérer et corriger les fichiers"]),
+        "Appels vidéo et partage de photos", "Adapter les réglages (texte, affichage)"]),
+    ("Outils d’aide pour les élèves", ["Adapter un document : police, espacements, couleurs, syllabes", "Lecture vocale et dictée vocale",
+        "Correcteur, prédicteur de mots, traducteur et dictionnaire", "Outils de mathématiques : opérations, formules, géométrie, fonctions",
+        "S’organiser : emploi du temps, devoirs, classement des fichiers"]),
 ]
 
 def carte_form():
@@ -559,7 +620,7 @@ formations_page = f"""<section class="page-hero">
     <p class="eyebrow">Formations</p>
     <h1>Se former ensemble, sur 2 jours</h1>
     <p class="lead">Des formations en groupe de 2 à 10 participants, pour une école, une association, une structure, un EHPAD ou un groupe de particuliers.</p>
-    <p>175 € par personne et par jour. <a href="#tarifs-formations">Voir le tarif et les prérequis</a>. Vous cherchez un suivi individuel ? <a href="/accompagnement">Voir l’accompagnement</a>.</p>
+    <p>125 € par personne et par jour. <a href="#tarifs-formations">Voir le tarif et les prérequis</a>. Vous cherchez un suivi individuel ? <a href="/accompagnement">Voir l’accompagnement</a>.</p>
     <div class="btn-row"><a class="btn" href="/contact?sujet=formation">Demander une formation</a><a class="btn btn--ghost" href="#a-la-carte">Composer ma formation à la carte</a></div>
   </div>
 </section>
@@ -568,7 +629,7 @@ formations_page = f"""<section class="page-hero">
     <ul class="format-strip">
       <li><strong>2 à 10 participants</strong><span>en groupe</span></li>
       <li><strong>2 jours</strong><span>de formation</span></li>
-      <li><strong>175 € / personne / jour</strong><span>soit 350 € par personne</span></li>
+      <li><strong>125 € / personne / jour</strong><span>soit 250 € par personne</span></li>
       <li><strong>Prérequis</strong><span>un ordinateur et une connexion internet</span></li>
     </ul>
   </div>
@@ -579,12 +640,7 @@ formations_page = f"""<section class="page-hero">
       <p class="eyebrow">Catalogue</p>
       <h2 id="catalogue-titre">Les formations</h2>
     </div>
-    <div class="grid">
-      {fcard("securite", "Sécurité et vie privée sur Internet et dans le jeu vidéo", "Se protéger, protéger ses enfants et garder la maîtrise de ses informations, en ligne comme dans les jeux.", [
-        "Reconnaître les arnaques : hameçonnage, faux SMS, faux supports", "Protéger ses comptes : mots de passe et double authentification",
-        "Régler la confidentialité de ses comptes et réfléchir avant de publier", "Jeux en ligne : données personnelles, inconnus, achats intégrés et « loot boxes »",
-        "Temps de jeu, cyberharcèlement et contrôle parental", "Savoir réagir et vers qui se tourner si l’on est victime"],
-        tag=icon("securite") + " Sécurité numérique", for_who="Tout public : élèves et familles, jeunes joueurs, parents, seniors, salariés, équipes éducatives et équipes d’une structure.", more=SEC_MORE)}
+    <div class="grid grid--2">
       {fcard("scolaire", "Enseignants : l’ordinateur en classe", "Intégrer les élèves équipés d’un ordinateur en limitant le double travail de préparation et de correction.", [
         "Adapter un support existant sans tout reconstruire.", "Préparer des documents faciles à compléter.", "Distribuer et récupérer les fichiers simplement.",
         "Annoter et retourner les productions numériques.", "Installer des routines que l’élève peut suivre seul."],
@@ -596,18 +652,18 @@ formations_page = f"""<section class="page-hero">
         "Accompagner une démarche simple selon les besoins.", "Former les équipes à la prise en main du matériel."],
         note="Les interventions respectent les souhaits des résidents et s’organisent avec l’établissement.", tag=icon("adultes") + " Résidents &amp; équipes",
         security=["Repérer les SMS et les appels suspects.", "Protéger la tablette et les comptes des résidents.", "Partager des photos en respectant la vie privée et le droit à l’image."])}
-      {fcard("ia", "Créer un agent IA pour automatiser des tâches", "Construire un assistant qui prend en charge vos tâches répétitives.", [
+      {fcard("ia", "L’intelligence artificielle au quotidien et pour automatiser", "Utiliser l’IA pour écrire, chercher et créer des visuels, puis construire un assistant qui prend en charge vos tâches répétitives.", [
+        "Utiliser un assistant IA et bien poser sa question", "Réaliser des images, supports et présentations avec l’IA", "Garder un regard critique sur les réponses",
         "Comprendre ce qu’est un agent IA", "Choisir les tâches à automatiser : e-mails, documents, rendez-vous", "Rédiger des consignes claires",
-        "Construire et tester un premier agent", "Connaître les limites et protéger les données (RGPD)"],
+        "Construire et tester un premier agent", "Respecter le droit d’auteur et les données personnelles (RGPD)"],
         tag=icon("ia") + " Intelligence artificielle",
-        for_who="Professionnels, indépendants, associations, équipes administratives ou éducatives. Aucune connaissance en programmation n’est demandée.", more=more_agent,
-        security=["Choisir ce que l’on peut confier ou non à un agent.", "Protéger les accès et les données transmises.", "Relire et valider avant tout envoi."])}
-      {fcard("ia", "L’IA au quotidien et création de visuels", "Utiliser l’IA pour écrire, chercher et créer des visuels.", [
-        "Utiliser un assistant IA et bien poser sa question", "Réaliser des images, supports et présentations", "Garder un regard critique sur les réponses",
-        "Respecter droit d’auteur et données personnelles"],
-        tag=icon("ia") + " Intelligence artificielle",
-        for_who="Débutants et utilisateurs avancés : enseignants, éducateurs, professionnels, associations, particuliers.",
-        security=["Ne pas transmettre de données personnelles ou confidentielles.", "Repérer les fausses images et les arnaques créées avec l’IA.", "Vérifier une information avant de la partager."])}
+        for_who="Débutants et utilisateurs avancés : enseignants, éducateurs, professionnels, indépendants, associations, particuliers. Aucune connaissance en programmation n’est demandée.", more=more_agent,
+        security=["Ne pas transmettre de données personnelles ou confidentielles.", "Choisir ce que l’on peut confier ou non à un agent, et protéger ses accès.", "Repérer les fausses images et les arnaques créées avec l’IA.", "Relire et vérifier avant d’envoyer ou de partager."])}
+      {fcard("securite", "Sécurité et vie privée sur Internet et dans le jeu vidéo", "Se protéger, protéger ses enfants et garder la maîtrise de ses informations, en ligne comme dans les jeux.", [
+        "Reconnaître les arnaques : hameçonnage, faux SMS, faux supports", "Protéger ses comptes : mots de passe et double authentification",
+        "Régler la confidentialité de ses comptes et réfléchir avant de publier", "Jeux en ligne : données personnelles, inconnus, achats intégrés et « loot boxes »",
+        "Temps de jeu, cyberharcèlement et contrôle parental", "Savoir réagir et vers qui se tourner si l’on est victime"],
+        tag=icon("securite") + " Sécurité numérique", for_who="Tout public : élèves et familles, jeunes joueurs, parents, seniors, salariés, équipes éducatives et équipes d’une structure.", more=SEC_MORE)}
     </div>
   </div>
 </section>
@@ -625,7 +681,7 @@ formations_page = f"""<section class="page-hero">
     "<p>Vous êtes une école, une association, une collectivité, une entreprise ou un EHPAD ? Indiquez le format souhaité, le nombre de participants et le lieu de l’intervention.</p>")
 
 page("/formations", "formations.html", "Formations au numérique en groupe – NumEduc",
-     "Formations en groupe de 2 à 10 participants, sur 2 jours, 175 € par personne et par jour : sécurité et vie privée sur Internet et dans le jeu vidéo, enseignants, EHPAD, intelligence artificielle, formation à la carte.",
+     "Formations en groupe de 2 à 10 participants, sur 2 jours, 125 € par personne et par jour : enseignants, EHPAD, intelligence artificielle, sécurité et vie privée sur Internet et dans le jeu vidéo, formation à la carte.",
      formations_page, active="Formations", ld=True)
 
 # ================================================================ APPLICATIONS
@@ -822,7 +878,8 @@ contact = f"""<section class="page-hero">
       <p class="callout">Évitez d’indiquer des informations médicales ou confidentielles concernant un enfant.</p>
       <ul class="price-summary">
         <li>Accompagnement individuel<strong>50 € / heure</strong></li>
-        <li>Formation (2 à 10, sur 2 jours)<strong>175 € / pers. / jour</strong></li>
+        <li>Forfait accompagnement 10 heures<strong>350 €</strong></li>
+        <li>Formation (2 à 10, sur 2 jours)<strong>125 € / pers. / jour</strong></li>
       </ul>
       <p class="note">Pour l’accompagnement, les frais de déplacement sont en supplément : <strong>0,80 €/km</strong> au départ de <strong>Verdun (55100)</strong>.</p>
     </div>

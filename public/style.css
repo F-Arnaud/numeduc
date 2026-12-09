@@ -783,3 +783,16 @@ html[data-contrast="high"] .sec-title { color: #000; }
 }
 .numadapt-under { margin-top: 0.75rem; color: var(--c-muted); font-size: 0.95rem; }
 .numadapt-under a { font-weight: 700; }
+
+/* v5 : fonctionnalités de l'élève */
+.tool-card { display: flex; flex-direction: column; gap: 0.5rem; border-top: 6px solid var(--c-primary); }
+.tool-card--doc { border-top-color: var(--cat-scolaire, var(--c-primary)); }
+.tool-card--ecrire, .tool-card--maths { border-top-color: var(--cat-ia, var(--c-primary)); }
+.tool-card--voix, .tool-card--orga { border-top-color: var(--cat-adultes, var(--c-primary)); }
+.tool-card--pratique { border-top-color: var(--cat-securite, var(--c-primary)); }
+.tool-card h3 { margin: 0; }
+.tool-card ul { margin: 0.25rem 0 0; padding-left: 1.1rem; }
+.tool-card li { margin: 0.4rem 0; }
+.tool-card li strong { color: var(--c-heading); }
+html[data-contrast="high"] .tool-card { border-top-color: currentColor; }
+#outils-eleve .grid + .note, #tarifs .prices + .note { margin-top: 1.5rem; }
