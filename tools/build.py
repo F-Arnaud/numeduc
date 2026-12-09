@@ -249,18 +249,7 @@ home = f"""<section class="hero">
     </div>
   </div>
 </section>
-<section class="section" aria-labelledby="dys-titre">
-  <div class="container">
-    <div class="section-head">
-      <p class="eyebrow">Besoins éducatifs particuliers</p>
-      <h2 id="dys-titre">Troubles DYS : l’ordinateur comme appui, l’autonomie comme objectif</h2>
-      <p>J’accompagne les élèves qui utilisent un ordinateur pour compenser leurs difficultés, et les enseignants et parents qui les entourent.</p>
-    </div>
-    {NEEDS}
-    <a class="btn btn--ghost" href="/accompagnement#besoins">Voir comment je vous accompagne</a>
-  </div>
-</section>
-<section class="section section--alt" aria-labelledby="activites-titre">
+<section class="section" aria-labelledby="activites-titre">
   <div class="container">
     <div class="section-head">
       <p class="eyebrow">Ce que je propose</p>
@@ -286,6 +275,17 @@ home = f"""<section class="hero">
         <div class="actions"><a class="btn" href="/creation-applications">Voir les réalisations</a></div>
       </article>
     </div>
+  </div>
+</section>
+<section class="section section--alt" aria-labelledby="dys-titre">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Besoins éducatifs particuliers</p>
+      <h2 id="dys-titre">Troubles DYS : l’ordinateur comme appui, l’autonomie comme objectif</h2>
+      <p>J’accompagne les élèves qui utilisent un ordinateur pour compenser leurs difficultés, et les enseignants et parents qui les entourent.</p>
+    </div>
+    {NEEDS}
+    <a class="btn btn--ghost" href="/accompagnement#besoins">Voir comment je vous accompagne</a>
   </div>
 </section>
 {DEMARCHE}
@@ -385,7 +385,7 @@ besoins = f"""<aside class="besoins" id="besoins" aria-labelledby="besoins-titre
     <div><h4>Avec l’enseignant et la famille</h4><p>Préparer des supports faciles à compléter, installer des routines que l’élève peut suivre seul et garder les mêmes habitudes à la maison.</p></div>
   </div>
   <p class="note">Un accompagnement éducatif et pédagogique, complémentaire des professionnels qui vous suivent. Aucun diagnostic ni acte de rééducation.</p>
-  <div class="btn-row"><a class="btn" href="/contact?sujet=formation">En parler ensemble</a><a class="btn btn--ghost" href="#outils-eleve">Voir toutes les fonctionnalités</a></div>
+  <div class="btn-row"><a class="btn" href="/contact?sujet=formation">En parler ensemble</a></div>
 </aside>"""
 
 # ---------- Accompagnement + Formations (remplace l'ancienne page unique)
@@ -569,17 +569,26 @@ acc = f"""<section class="page-hero">
     <div class="btn-row"><a class="btn" href="/contact?sujet=formation">Demander un accompagnement</a></div>
   </div>
 </section>
-""" + PROFILS + cat_section("scolaire", "Un ordinateur en classe, et l’autonomie pour s’en servir.", [
-    formation("Élève", "Utiliser son ordinateur pour réaliser toute une activité scolaire, du document reçu au devoir rendu.", [
+""" + PROFILS + f"""<section class="section cat cat--scolaire cat-section" id="scolaire" aria-labelledby="scolaire-titre">
+  <div class="container">
+    <div class="cat-banner"><h2 id="scolaire-titre">{icon("scolaire")}Élèves</h2><p>Un ordinateur en classe, et l’autonomie pour s’en servir.</p></div>
+    <div class="eleve-grid">{formation("Élève", "Utiliser son ordinateur pour réaliser toute une activité scolaire, du document reçu au devoir rendu.", [
         "Scanner ou récupérer une fiche.", "Ouvrir, compléter et annoter un document.", "Nommer, enregistrer et ranger son travail.",
         "Transmettre le bon fichier à l’enseignant.", "Retrouver sa correction et reprendre son travail."],
         note="Des séances qui simulent la classe, sur des supports proches de ceux de l’établissement. Clavier, lecture audio et dictée vocale : l’apprentissage s’adapte aux besoins et aux outils de l’élève. En milieu scolaire et à domicile.",
-        tag="CM2 au bac", extra_link=("#outils-eleve", "Toutes les fonctionnalités pour l’élève"), cta=ACC_CTA, anchor="eleve"),
-    formation("Parent", "Comprendre les usages de son enfant, soutenir son autonomie et construire des repères en famille.", [
+        tag="CM2 au bac", extra_link=("#outils-eleve", "Toutes les fonctionnalités pour l’élève"), cta=ACC_CTA, anchor="eleve")}{besoins}</div>
+  </div>
+</section>
+""" + outils_eleve() + f"""<section class="section cat cat--scolaire cat-section section--alt" id="familles" aria-labelledby="parent-titre">
+  <div class="container">
+    <div class="cat-banner"><h2 id="parent-titre">{icon("people")}Parents</h2><p>Des repères en famille, sans jugement.</p></div>
+    <div class="grid grid--2">{formation("Parent", "Comprendre les usages de son enfant, soutenir son autonomie et construire des repères en famille.", [
         "Conserver les habitudes scolaires à la maison.", "Régler la confidentialité et le contrôle parental.", "Encadrer les achats et les téléchargements.",
         "Parler des écrans, des réseaux sociaux et de l’IA.", "Reconnaître les risques et savoir vers qui se tourner."],
-        note="Ateliers parents-enfants ou accompagnements ciblés, avec une approche sans jugement.", tag="Parents &amp; enfants", cta=ACC_CTA, anchor="parent"),
-], after=besoins) + outils_eleve() + senior_section() + "\n" + DEMARCHE.replace('class="section"', 'class="section section--alt"', 1) + "\n" + cta_band(
+        note="Ateliers parents-enfants ou accompagnements ciblés, avec une approche sans jugement.", tag="Parents &amp; enfants", cta=ACC_CTA, anchor="parent")}<aside class="card parent-aside" aria-labelledby="parent-deroule"><h3 id="parent-deroule">Comment ça se passe</h3><ul><li>Un premier échange pour comprendre la situation de la famille.</li><li>Des séances avec le parent seul, ou parent et enfant ensemble.</li><li>Des réglages faits ensemble sur vos propres appareils.</li><li>Une fiche de repères à garder à la maison.</li></ul></aside></div>
+  </div>
+</section>
+""" + senior_section() + "\n" + DEMARCHE.replace('class="section"', 'class="section section--alt"', 1) + "\n" + cta_band(
     "<p>Vous êtes un élève, un parent ou un senior ? Présentez votre situation et l’accompagnement que vous recherchez.</p><p>Évitez d’indiquer des informations médicales ou confidentielles concernant un enfant.</p>")
 
 page("/accompagnement", "accompagnement.html", "Accompagnement au numérique – NumEduc",
@@ -953,13 +962,6 @@ numadapt_page = f"""<section class="page-hero">
     <div class="btn-row"><a class="btn" href="{NUMADAPT_URL}" target="_blank" rel="noopener">Ouvrir NumAdapt en plein écran<span class="visually-hidden"> (nouvel onglet)</span></a></div>
   </div>
 </section>
-<section class="section numadapt" aria-labelledby="numadapt-app-titre">
-  <div class="numadapt-wrap">
-    <h2 id="numadapt-app-titre" class="visually-hidden">L’application</h2>
-    <iframe class="numadapt-frame" src="{NUMADAPT_URL}" title="NumAdapt : adapter les documents des élèves à PAP" allow="clipboard-write"></iframe>
-    <p class="numadapt-under"><a href="{NUMADAPT_URL}" target="_blank" rel="noopener">Ouvrir NumAdapt en plein écran<span class="visually-hidden"> (nouvel onglet)</span></a>. Sur smartphone, c’est plus confortable. Vous pouvez aussi l’ajouter à l’écran d’accueil.</p>
-  </div>
-</section>
 <section class="section section--alt" aria-labelledby="numadapt-etapes-titre">
   <div class="container">
     <div class="section-head">
@@ -973,6 +975,13 @@ numadapt_page = f"""<section class="page-hero">
     </ol>
     <p class="callout">Le texte à trous et les questions sont proposés par NumAdapt : relisez toujours le résultat avant de le donner à l’élève. N’envoyez pas de document contenant le nom ou des informations personnelles d’un élève.</p>
     <div class="btn-row"><a class="btn btn--ghost" href="/creation-applications#numadapt">Voir la fiche de l’application</a><a class="btn btn--ghost" href="/contact?sujet=application">Une question, une idée d’adaptation ?</a></div>
+  </div>
+</section>
+<section class="section numadapt" aria-labelledby="numadapt-app-titre">
+  <div class="numadapt-wrap">
+    <h2 id="numadapt-app-titre" class="visually-hidden">L’application</h2>
+    <iframe class="numadapt-frame" src="{NUMADAPT_URL}" title="NumAdapt : adapter les documents des élèves à PAP" allow="clipboard-write"></iframe>
+    <p class="numadapt-under"><a href="{NUMADAPT_URL}" target="_blank" rel="noopener">Ouvrir NumAdapt en plein écran<span class="visually-hidden"> (nouvel onglet)</span></a>. Sur smartphone, c’est plus confortable. Vous pouvez aussi l’ajouter à l’écran d’accueil.</p>
   </div>
 </section>"""
 
@@ -990,9 +999,18 @@ contact = f"""<section class="page-hero">
 <section class="section section--flush">
   <div class="container contact-grid">
     <div>
-      <p>Remplissez le formulaire pour une demande d’accompagnement, de formation ou de création d’application. Si vous souhaitez un rappel, indiquez un jour et un créneau préférés.</p>
-      <p>Pour un accompagnement, indiquez le format souhaité, le nombre de participants et le lieu de l’intervention.</p>
-      <p class="callout">Évitez d’indiquer des informations médicales ou confidentielles concernant un enfant.</p>
+      <h2>Comment ça se passe</h2>
+      <ol class="contact-steps">
+        <li><strong>Vous décrivez votre besoin</strong> dans le formulaire : accompagnement, formation ou création d’application.</li>
+        <li><strong>Je vous recontacte</strong> par e-mail, ou par téléphone au jour et au créneau choisis si vous le souhaitez.</li>
+        <li><strong>On convient ensemble</strong> du format, du lieu et de la durée qui vous conviennent.</li>
+      </ol>
+      <h2>Pour préparer votre demande</h2>
+      <ul class="contact-links">
+        <li><a href="/accompagnement">L’accompagnement individuel</a> : élèves, parents, seniors.</li>
+        <li><a href="/formations">Les formations en groupe</a> : de 2 à 10 participants, sur 2 jours.</li>
+        <li><a href="/creation-applications">Les applications</a> : demander un accès ou un projet sur mesure.</li>
+      </ul>
     </div>
     <div class="form">
 {FORM_HTML}

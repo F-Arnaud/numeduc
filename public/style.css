@@ -876,3 +876,13 @@ section[id="cadre"], section[id="dys"], section[id="outils"], section[id="inspir
 html[data-contrast="high"] .ref-nav a { border: 2px solid currentColor; }
 .page-hero .ref-nav a { color: #4a2873 !important; }
 html[data-contrast="high"] .page-hero .ref-nav a { color: #000 !important; background: #fff; }
+/* Accompagnement réorganisé */
+.eleve-grid { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); align-items: start; }
+.eleve-grid .besoins { margin-top: 0; }
+.parent-aside ul { margin: 0; padding-left: 1.1rem; }
+.parent-aside li { margin: 0.4rem 0; }
+.contact-steps { margin: 0 0 1.25rem; padding-left: 1.25rem; }
+.contact-steps li { margin: 0.5rem 0; }
+.contact-links { list-style: none; padding: 0; margin: 0 0 1.25rem; display: grid; gap: 0.5rem; }
+.contact-links li { margin: 0; }
+.contact-grid h2 { font-size: 1.35rem; margin-top: 0; }
