@@ -831,3 +831,14 @@ html[data-contrast="high"] .tool-card { border-top-color: currentColor; }
 .process--compact li h3 { margin: 0; font-size: 1.05rem; }
 html[data-contrast="high"] .app-card { background: #fff; border-color: #000; }
 html[data-contrast="high"] .ac-visual--tool { background: #000; }
+/* Détail déroulé : la carte prend toute la largeur, contenu en colonnes */
+.app-card:has(details[open]) { grid-column: 1 / -1; }
+.app-card:has(details[open]) .ac-visual img, .app-card:has(details[open]) .ac-visual--tool { aspect-ratio: auto; height: 9rem; }
+.ac-more[open] .ac-detail { display: grid; gap: 0.5rem 2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); padding: 0.75rem 1rem 1rem; border-top: 1px solid var(--w-line, var(--c-border)); margin-top: 0.25rem; font-size: 1rem; }
+.ac-detail > p, .ac-detail .ac-wide, .ac-detail .ac-data { grid-column: 1 / -1; }
+.ac-col p { margin: 0; }
+.ac-detail h4 { margin: 0.5rem 0 0.3rem; }
+.ac-col ul { padding-left: 1.1rem; margin: 0; }
+.ac-col li { margin: 0.25rem 0; }
+.ac-data { background: #eef6ee; border-left: 4px solid #1c6a3a; padding: 0.6rem 0.8rem; border-radius: 0.4rem; }
+html[data-contrast="high"] .ac-data { background: #fff; border-color: #000; }

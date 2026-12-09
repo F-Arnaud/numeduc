@@ -687,6 +687,7 @@ APPS = [
 <h3>Pour qui</h3><p>Les enseignants, AESH et parents qui préparent des supports pour des élèves DYS ou en difficulté de lecture et d’écriture.</p>
 <h3>Fonctionnalités principales</h3>{ul(["<strong>Texte à trous</strong> sur les mots-clés, avec le corrigé.", "<strong>QCM et questions de compréhension</strong> à partir du texte.", "<strong>Écouter</strong> : le texte lu à voix haute, phrase par phrase, avec une vitesse réglable et une mise en page aérée.", "Police, taille et interlignage adaptés pour chaque fiche.", "Documents acceptés : Word, PDF, texte, ou une photo de la fiche papier."])}
 <h3>Exemple</h3><p class="example">Une enseignante de 6e photographie sa leçon de sciences. NumAdapt en tire le texte, prépare un texte à trous sur les mots-clés et son corrigé. Elle l’imprime pour l’élève qui a un PAP, et le reste de la classe garde la fiche habituelle.</p>
+<h3>Vos données</h3><p>La mise en forme et la lecture à voix haute se font sur votre appareil. Pour le texte à trous, le QCM et la lecture d’une photo ou d’un PDF scanné, seul le texte du document est transmis à un service d’intelligence artificielle hébergé en Europe, le temps de créer la fiche. NumAdapt ne conserve aucun document. N’importez pas de documents contenant des données personnelles d’élèves.</p>
 <div class="btn-row"><a class="btn" href="/numadapt">Utiliser NumAdapt</a></div>"""),
     ("babeltech", "BabelTech", "Android · sans compte, sans publicité, sans abonnement", f"""
 <p>BabelTech sert à cataloguer une collection physique directement sur le téléphone : films (DVD, Blu-ray, 4K), livres, CD et vinyles. Toutes les données restent sur l’appareil.</p>
@@ -753,22 +754,25 @@ apps_html = "".join(f"""<article class="app" id="{slug}" aria-labelledby="{slug}
 
 # ---------- Outils en accès libre (compte GitHub AFAPF, publiés sur GitHub Pages)
 OUTILS_LIBRES = [
-    ("evic-adapt", "EViC-Adapt", "https://afapf.github.io/EViC-Adapt-/", "Vitesse de frappe au clavier · du CE1 à la 2nde",
-     "Mesurer la vitesse de frappe d’un élève et la comparer aux repères de vitesse d’écriture à la main de son niveau scolaire, pour savoir si le clavier peut l’aider et comment l’entraîner.",
-     ["Trois épreuves : copie, répétition d’un mot, dictée.",
-      "Calcul des mots par minute et comparaison automatique aux repères du niveau de l’élève.",
-      "Un bilan personnalisé : tableau des scores, graphique et commentaires.",
-      "Un questionnaire d’observation : utilisation des mains et des doigts, regard sur le clavier…"],
-     "Un outil de repérage pour adapter l’apprentissage du clavier, pas un diagnostic médical."),
+    ("evic-adapt", "EViC-Adapt", "https://afapf.github.io/EViC-Adapt-/", "Bilan des compétences numériques · du CE1 à la 2nde",
+     "Évaluer comment un élève se sert de l’ordinateur (souris, clavier, attention, mémoire) et comparer sa vitesse de frappe aux repères d’écriture à la main de son niveau.",
+     [("Souris et geste", ["Pointage de cibles", "Glisser-déposer", "Double-clic et clic droit", "Tracé de précision", "Points à relier"]),
+      ("Clavier", ["Copie de texte", "Répétition d’un mot", "Dictée de nombres"]),
+      ("Raisonnement et calcul", ["Calcul mental", "Problèmes", "Suite logique (alternance chiffres et lettres)"]),
+      ("Attention, perception et mémoire", ["Cherche et trouve", "Identique (repérer l’image identique)", "Assemblage de formes", "Mémorisation visuelle"]),
+      ("Le bilan", ["Score sur 10 par épreuve et graphique", "Comparaison de la vitesse de frappe aux repères du niveau scolaire", "Observations de l’adulte pour chaque épreuve", "Choix des épreuves à inclure dans le rapport"])],
+     "Un outil de repérage pour adapter l’apprentissage du clavier et l’équipement de l’élève, pas un diagnostic médical."),
     ("bcn", "BCN – Bilan de Capacité Numérique", "https://afapf.github.io/BCN-Bilan-Capacite-Numerique/", "Connaissances numériques scolaires · 8 à 18 ans",
-     "Observer de façon structurée comment un jeune se sert des outils numériques de l’école : reconnaître les commandes, retrouver un document, utiliser un traitement de texte.",
-     ["Huit modules au choix, avec des missions dans des écrans simulés : Windows, Android, navigateur, traitement de texte, messagerie.",
-      "Des situations concrètes : enregistrer, mettre en gras, copier-coller, annuler, imprimer, retrouver un fichier dans des dossiers.",
-      "Consignes écrites et lues à voix haute, grandes zones de réponse : ordinateur, tablette ou smartphone, sans clavier obligatoire.",
-      "Un dossier par élève, l’historique des passations, une courbe de progression et un bilan imprimable en PDF.",
-      "Installable comme une application ; les données restent sur l’appareil."],
+     "Observer de façon structurée comment un jeune se sert des outils numériques de l’école, dans des écrans simulés : Windows, Android, navigateur, traitement de texte, messagerie.",
+     [("Les 8 missions, au choix", ["Interface : retrouver les commandes principales", "Explorateur : suivre cinq chemins et ouvrir le bon fichier",
+        "Traitement de texte : reconnaître les outils d’édition (enregistrer, gras, listes, copier-coller, annuler, imprimer…)", "Internet : choisir les commandes du navigateur",
+        "Messagerie : pièces jointes, réponse et envoi", "Sécurité : reconnaître les protections et les alertes", "Dépannage : choisir l’outil adapté au problème",
+        "Adaptation : identifier les aides numériques"]),
+      ("Pour tous les élèves", ["Consignes écrites et lues à voix haute", "Mêmes commandes au clic ou au toucher, sans clavier obligatoire", "Ordinateur, tablette ou smartphone"]),
+      ("Le suivi", ["Un dossier par élève et l’historique des passations", "Une courbe de progression", "Un bilan imprimable en PDF", "Une mission peut être interrompue puis reprise"])],
      "Version expérimentale en cours de validation, à utiliser avec des données fictives. Ce n’est pas un diagnostic et ne remplace pas une évaluation spécialisée."),
 ]
+LOCAL_DATA = "<strong>Vos données :</strong> rien n’est envoyé à un serveur. Les profils et les résultats restent enregistrés sur votre appareil, dans le navigateur."
 
 def outils_libres():
     cards = []
@@ -777,7 +781,6 @@ def outils_libres():
   <p class="app-kicker">{kicker}</p>
   <h3 id="{slug}-titre">{name}</h3>
   <p>{desc}</p>
-  {ul(feats)}
   <p class="note">{foot}</p>
   <div class="btn-row"><a class="btn" href="{url}" target="_blank" rel="noopener">Ouvrir {name.split(" – ")[0]}<span class="visually-hidden"> (nouvel onglet)</span></a></div>
 </article>""")
@@ -801,7 +804,13 @@ def _split_btns(body):
     for b_ in btns:
         body = body.replace(b_, "")
     links = "".join(re.findall(r'<a class="btn[^"]*".*?</a>', "".join(btns), flags=re.S))
-    return body.replace("<h3>", "<h4>").replace("</h3>", "</h4>"), links
+    body = body.replace("<h3>", "<h4>").replace("</h3>", "</h4>")
+    parts = body.split("<h4>")
+    out = parts[0].strip()
+    for part in parts[1:]:
+        wide = part.startswith("Exemple") or part.startswith("Vos données")
+        out += f'<div class="ac-col{" ac-wide" if wide else ""}"><h4>{part.strip()}</div>'
+    return out, links
 
 def app_card(slug, small=False):
     if slug in LIBRES_BY:
@@ -809,7 +818,7 @@ def app_card(slug, small=False):
         short_name = name.split(" – ")[0]
         visual = f'<div class="ac-visual ac-visual--tool" aria-hidden="true">{icon("securite" if slug == "bcn" else "file")}<span>{short_name}</span></div>'
         plat, short = "Web · accès libre, sans compte", desc
-        detail = f"<h4>Fonctionnalités</h4>{ul(feats)}<p class=\"note\">{foot}</p>"
+        detail = "".join(f'<div class="ac-col"><h4>{t}</h4>{ul(items)}</div>' for t, items in feats) + f'<p class="ac-data">{LOCAL_DATA}</p><p class="note ac-wide">{foot}</p>'
         links = f'<a class="btn" href="{url}" target="_blank" rel="noopener">Ouvrir {short_name}<span class="visually-hidden"> (nouvel onglet)</span></a>'
         tag = "Outil d’évaluation"
     else:
