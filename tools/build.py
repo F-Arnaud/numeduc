@@ -1,3 +1,4 @@
+import re
 #!/usr/bin/env python3
 """Génère les pages HTML du site NumEduc dans /home/user/site."""
 import json
@@ -686,6 +687,7 @@ APPS = [
 <h3>Pour qui</h3><p>Les enseignants, AESH et parents qui préparent des supports pour des élèves DYS ou en difficulté de lecture et d’écriture.</p>
 <h3>Fonctionnalités principales</h3>{ul(["<strong>Texte à trous</strong> sur les mots-clés, avec le corrigé.", "<strong>QCM et questions de compréhension</strong> à partir du texte.", "<strong>Écouter</strong> : le texte lu à voix haute, phrase par phrase, avec une vitesse réglable et une mise en page aérée.", "Police, taille et interlignage adaptés pour chaque fiche.", "Documents acceptés : Word, PDF, texte, ou une photo de la fiche papier."])}
 <h3>Exemple</h3><p class="example">Une enseignante de 6e photographie sa leçon de sciences. NumAdapt en tire le texte, prépare un texte à trous sur les mots-clés et son corrigé. Elle l’imprime pour l’élève qui a un PAP, et le reste de la classe garde la fiche habituelle.</p>
+<h3>Vos données</h3><p>La mise en forme et la lecture à voix haute se font sur votre appareil. Pour le texte à trous, le QCM et la lecture d’une photo ou d’un PDF scanné, seul le texte du document est transmis à un service sécurisé hébergé en Europe, le temps de créer la fiche. NumAdapt ne conserve aucun document. N’importez pas de documents contenant des données personnelles d’élèves.</p>
 <div class="btn-row"><a class="btn" href="/numadapt">Utiliser NumAdapt</a></div>"""),
     ("babeltech", "BabelTech", "Android · sans compte, sans publicité, sans abonnement", f"""
 <p>BabelTech sert à cataloguer une collection physique directement sur le téléphone : films (DVD, Blu-ray, 4K), livres, CD et vinyles. Toutes les données restent sur l’appareil.</p>
@@ -752,22 +754,25 @@ apps_html = "".join(f"""<article class="app" id="{slug}" aria-labelledby="{slug}
 
 # ---------- Outils en accès libre (compte GitHub AFAPF, publiés sur GitHub Pages)
 OUTILS_LIBRES = [
-    ("evic-adapt", "EViC-Adapt", "https://afapf.github.io/EViC-Adapt-/", "Vitesse de frappe au clavier · du CE1 à la 2nde",
-     "Mesurer la vitesse de frappe d’un élève et la comparer aux repères de vitesse d’écriture à la main de son niveau scolaire, pour savoir si le clavier peut l’aider et comment l’entraîner.",
-     ["Trois épreuves : copie, répétition d’un mot, dictée.",
-      "Calcul des mots par minute et comparaison automatique aux repères du niveau de l’élève.",
-      "Un bilan personnalisé : tableau des scores, graphique et commentaires.",
-      "Un questionnaire d’observation : utilisation des mains et des doigts, regard sur le clavier…"],
-     "Un outil de repérage pour adapter l’apprentissage du clavier, pas un diagnostic médical."),
+    ("evic-adapt", "EViC-Adapt", "https://afapf.github.io/EViC-Adapt-/", "Bilan des compétences numériques · du CE1 à la 2nde",
+     "Évaluer comment un élève se sert de l’ordinateur (souris, clavier, attention, mémoire) et comparer sa vitesse de frappe aux repères d’écriture à la main de son niveau.",
+     [("Souris et geste", ["Pointage de cibles", "Glisser-déposer", "Double-clic et clic droit", "Tracé de précision", "Points à relier"]),
+      ("Clavier", ["Copie de texte", "Répétition d’un mot", "Dictée de nombres"]),
+      ("Raisonnement et calcul", ["Calcul mental", "Problèmes", "Suite logique (alternance chiffres et lettres)"]),
+      ("Attention, perception et mémoire", ["Cherche et trouve", "Identique (repérer l’image identique)", "Assemblage de formes", "Mémorisation visuelle"]),
+      ("Le bilan", ["Score sur 10 par épreuve et graphique", "Comparaison de la vitesse de frappe aux repères du niveau scolaire", "Observations de l’adulte pour chaque épreuve", "Choix des épreuves à inclure dans le rapport"])],
+     "Un outil de repérage pour adapter l’apprentissage du clavier et l’équipement de l’élève, pas un diagnostic médical."),
     ("bcn", "BCN – Bilan de Capacité Numérique", "https://afapf.github.io/BCN-Bilan-Capacite-Numerique/", "Connaissances numériques scolaires · 8 à 18 ans",
-     "Observer de façon structurée comment un jeune se sert des outils numériques de l’école : reconnaître les commandes, retrouver un document, utiliser un traitement de texte.",
-     ["Huit modules au choix, avec des missions dans des écrans simulés : Windows, Android, navigateur, traitement de texte, messagerie.",
-      "Des situations concrètes : enregistrer, mettre en gras, copier-coller, annuler, imprimer, retrouver un fichier dans des dossiers.",
-      "Consignes écrites et lues à voix haute, grandes zones de réponse : ordinateur, tablette ou smartphone, sans clavier obligatoire.",
-      "Un dossier par élève, l’historique des passations, une courbe de progression et un bilan imprimable en PDF.",
-      "Installable comme une application ; les données restent sur l’appareil."],
+     "Observer de façon structurée comment un jeune se sert des outils numériques de l’école, dans des écrans simulés : Windows, Android, navigateur, traitement de texte, messagerie.",
+     [("Les 8 missions, au choix", ["Interface : retrouver les commandes principales", "Explorateur : suivre cinq chemins et ouvrir le bon fichier",
+        "Traitement de texte : reconnaître les outils d’édition (enregistrer, gras, listes, copier-coller, annuler, imprimer…)", "Internet : choisir les commandes du navigateur",
+        "Messagerie : pièces jointes, réponse et envoi", "Sécurité : reconnaître les protections et les alertes", "Dépannage : choisir l’outil adapté au problème",
+        "Adaptation : identifier les aides numériques"]),
+      ("Pour tous les élèves", ["Consignes écrites et lues à voix haute", "Mêmes commandes au clic ou au toucher, sans clavier obligatoire", "Ordinateur, tablette ou smartphone"]),
+      ("Le suivi", ["Un dossier par élève et l’historique des passations", "Une courbe de progression", "Un bilan imprimable en PDF", "Une mission peut être interrompue puis reprise"])],
      "Version expérimentale en cours de validation, à utiliser avec des données fictives. Ce n’est pas un diagnostic et ne remplace pas une évaluation spécialisée."),
 ]
+LOCAL_DATA = "<strong>Vos données :</strong> rien n’est envoyé à un serveur. Les profils et les résultats restent enregistrés sur votre appareil, dans le navigateur."
 
 def outils_libres():
     cards = []
@@ -776,7 +781,6 @@ def outils_libres():
   <p class="app-kicker">{kicker}</p>
   <h3 id="{slug}-titre">{name}</h3>
   <p>{desc}</p>
-  {ul(feats)}
   <p class="note">{foot}</p>
   <div class="btn-row"><a class="btn" href="{url}" target="_blank" rel="noopener">Ouvrir {name.split(" – ")[0]}<span class="visually-hidden"> (nouvel onglet)</span></a></div>
 </article>""")
@@ -792,70 +796,125 @@ def outils_libres():
 </section>
 """
 
-apps_page = f"""<section class="pro-hero">
+APPS_BY = {slug: (name, platform, body) for slug, name, platform, body in APPS}
+LIBRES_BY = {o[0]: o for o in OUTILS_LIBRES}
+
+def _split_btns(body):
+    btns = re.findall(r'<div class="btn-row">.*?</div>', body, flags=re.S)
+    for b_ in btns:
+        body = body.replace(b_, "")
+    links = "".join(re.findall(r'<a class="btn[^"]*".*?</a>', "".join(btns), flags=re.S))
+    body = body.replace("<h3>", "<h4>").replace("</h3>", "</h4>")
+    parts = body.split("<h4>")
+    out = parts[0].strip()
+    for part in parts[1:]:
+        wide = part.startswith("Exemple") or part.startswith("Vos données")
+        out += f'<div class="ac-col{" ac-wide" if wide else ""}"><h4>{part.strip()}</div>'
+    return out, links
+
+def app_card(slug, small=False):
+    if slug in LIBRES_BY:
+        _, name, url, kicker, desc, feats, foot = LIBRES_BY[slug]
+        short_name = name.split(" – ")[0]
+        visual = f'<div class="ac-visual ac-visual--tool" aria-hidden="true">{icon("securite" if slug == "bcn" else "file")}<span>{short_name}</span></div>'
+        plat, short = "Web · accès libre, sans compte", desc
+        detail = "".join(f'<div class="ac-col"><h4>{t}</h4>{ul(items)}</div>' for t, items in feats) + f'<p class="ac-data">{LOCAL_DATA}</p><p class="note ac-wide">{foot}</p>'
+        links = f'<a class="btn" href="{url}" target="_blank" rel="noopener">Ouvrir {short_name}<span class="visually-hidden"> (nouvel onglet)</span></a>'
+        tag = "Outil d’évaluation"
+    else:
+        name, platform, body = APPS_BY[slug]
+        visual = f'<div class="ac-visual">{app_img(slug)}</div>'
+        plat, short = platform.split(" · ")[0], SHORT[slug]
+        detail, links = _split_btns(body)
+        tag = None
+        if not links:
+            links = f'<a class="btn btn--ghost" href="/contact?sujet=application">Demander un accès</a>'
+    tag_html = f'<p class="ac-tag">{tag}</p>' if tag else ""
+    return f"""<article class="app-card{' app-card--small' if small else ''}" id="{slug}" aria-labelledby="{slug}-titre">
+  {visual}
+  <div class="ac-body">
+    {tag_html}<h3 id="{slug}-titre">{name}</h3>
+    <p class="ac-plat">{plat}</p>
+    <p>{short}</p>
+    <details class="ac-more"><summary>Voir le détail<span class="visually-hidden"> de {name}</span></summary><div class="ac-detail">{detail}</div></details>
+    <div class="ac-actions">{links}</div>
+  </div>
+</article>"""
+
+EDU = ["numadapt", "scan-manuscrit", "evic-adapt", "bcn"]
+AUTRES = ["pratilio", "mes-rdv", "umbracam", "babeltech"]
+
+apps_page = f"""<section class="pro-hero pro-hero--compact">
   <div class="container pro-hero-grid">
     <div>
       <p class="pro-eyebrow">Création de sites internet et d’applications</p>
       <h1>Des sites et des applications <span class="pro-accent">pensés pour les usages réels</span></h1>
-      <p class="lead">Des outils conçus pour répondre à un besoin précis, déjà utilisés par des professionnels et des particuliers.</p>
+      <p class="lead">Des outils pour l’école et les besoins particuliers, et des applications sur mesure pour les professionnels.</p>
       <div class="btn-row">
-        <a class="btn btn--light" href="/contact?sujet=application">Discuter de votre projet</a>
-        <a class="btn btn--outline-light" href="#realisations">Voir les réalisations</a>
+        <a class="btn btn--light" href="#ecole">Outils pour l’école</a>
+        <a class="btn btn--outline-light" href="#autres">Autres réalisations</a>
       </div>
     </div>
     <div class="pro-hero-visual" aria-hidden="true">
-      <div class="pro-window"><span class="dots"><i></i><i></i><i></i></span>{app_img("pratilio", eager=True)}</div>
-      <div class="pro-phone">{app_img("mes-rdv", eager=True)}</div>
+      <div class="pro-window"><span class="dots"><i></i><i></i><i></i></span>{app_img("numadapt", eager=True)}</div>
+      <div class="pro-phone">{app_img("scan-manuscrit", eager=True)}</div>
     </div>
   </div>
 </section>
-<section class="section pro-section" aria-labelledby="services-titre">
+<section class="section pro-section" id="ecole" aria-labelledby="ecole-titre">
   <div class="container">
     <div class="section-head">
-      <p class="pro-eyebrow pro-eyebrow--dark">Services</p>
-      <h2 id="services-titre">Ce que je conçois pour vous</h2>
+      <p class="pro-eyebrow pro-eyebrow--dark">École, DYS et besoins particuliers</p>
+      <h2 id="ecole-titre">Les outils NumEduc</h2>
+      <p>Adapter les documents, numériser l’écrit et évaluer les compétences numériques des élèves.</p>
     </div>
-    <ul class="services">
-      <li><span class="svc-icon">{icon("file")}</span><h3>Sites internet</h3><p>Des sites clairs et accessibles, compréhensibles par tous, faciles à faire évoluer.</p></li>
-      <li><span class="svc-icon">{icon("app")}</span><h3>Applications mobiles et web</h3><p>Sur Android et dans le navigateur, installables comme une application, avec ou sans compte selon le besoin.</p></li>
-      <li><span class="svc-icon">{icon("people")}</span><h3>Outils sur mesure</h3><p>Pour une structure, un cabinet ou un établissement : des solutions personnalisées, simples à utiliser au quotidien.</p></li>
-    </ul>
+    <div class="app-grid">{"".join(app_card(x) for x in EDU)}</div>
+    <p class="callout app-rgpd"><strong>Protection des données :</strong> toutes les applications respectent le RGPD. EViC-Adapt et BCN n’envoient aucune donnée : tout reste sur votre appareil.</p>
+    <p class="note">EViC-Adapt et BCN servent à repérer et à entraîner : ils ne remplacent pas un bilan réalisé par un professionnel.</p>
   </div>
 </section>
-<section class="section pro-section pro-section--alt" aria-labelledby="methode-titre">
+<section class="section pro-section pro-section--alt" id="autres" aria-labelledby="autres-titre">
   <div class="container">
     <div class="section-head">
-      <p class="pro-eyebrow pro-eyebrow--dark">Méthode</p>
-      <h2 id="methode-titre">Du besoin à la mise en ligne</h2>
+      <p class="pro-eyebrow pro-eyebrow--dark">Autres réalisations</p>
+      <h2 id="autres-titre">Applications pour les professionnels et le quotidien</h2>
     </div>
-    <ol class="process">
-      <li><h3>Comprendre votre besoin</h3><p>Vos usages, vos contraintes, ce qui doit devenir plus simple.</p></li>
-      <li><h3>Proposer une maquette</h3><p>Un premier aperçu, que l’on ajuste ensemble.</p></li>
-      <li><h3>Développer et tester</h3><p>Des versions régulières, testées en conditions réelles.</p></li>
-      <li><h3>Mettre en ligne et faire évoluer</h3><p>La publication, puis les améliorations au fil de l’usage.</p></li>
-    </ol>
-  </div>
-</section>
-<section class="section pro-section" id="realisations" aria-labelledby="realisations-titre">
-  <div class="container">
-    <div class="section-head">
-      <p class="pro-eyebrow pro-eyebrow--dark">Réalisations</p>
-      <h2 id="realisations-titre">Applications déjà menées</h2>
-      <p class="note">Les visuels sont des illustrations, et non des captures d’écran des applications.</p>
-    </div>
+    <div class="app-grid app-grid--small">{"".join(app_card(x, small=True) for x in AUTRES)}</div>
     <div class="callout app-access">
       <p><strong>Accès aux applications :</strong> pour obtenir un accès à l’une de ces applications, contactez-moi. Je vous explique comment l’utiliser et je vous ouvre l’accès.</p>
       <a class="btn" href="/contact?sujet=application">Demander un accès</a>
     </div>
-    <ul class="portfolio">{portfolio}</ul>
-    <div class="apps">{apps_html}</div>
+    <p class="note">Les visuels sont des illustrations, et non des captures d’écran des applications.</p>
   </div>
 </section>
-{outils_libres()}<section class="section pro-section" id="sur-mesure" aria-labelledby="sur-mesure-titre">
+<section class="section pro-section" aria-labelledby="services-titre">
+  <div class="container svc-method">
+    <div>
+      <p class="pro-eyebrow pro-eyebrow--dark">Services</p>
+      <h2 id="services-titre">Ce que je conçois pour vous</h2>
+      <ul class="services services--compact">
+        <li><span class="svc-icon">{icon("file")}</span><h3>Sites internet</h3><p>Clairs, accessibles et faciles à faire évoluer.</p></li>
+        <li><span class="svc-icon">{icon("app")}</span><h3>Applications mobiles et web</h3><p>Android et navigateur, avec ou sans compte.</p></li>
+        <li><span class="svc-icon">{icon("people")}</span><h3>Outils sur mesure</h3><p>Pour une structure, un cabinet ou un établissement.</p></li>
+      </ul>
+    </div>
+    <div>
+      <p class="pro-eyebrow pro-eyebrow--dark">Méthode</p>
+      <h2>Du besoin à la mise en ligne</h2>
+      <ol class="process process--compact">
+        <li><h3>Comprendre votre besoin</h3></li>
+        <li><h3>Proposer une maquette</h3></li>
+        <li><h3>Développer et tester</h3></li>
+        <li><h3>Mettre en ligne et faire évoluer</h3></li>
+      </ol>
+    </div>
+  </div>
+</section>
+<section class="section pro-section" id="sur-mesure" aria-labelledby="sur-mesure-titre">
   <div class="container">
     <div class="pro-cta">
       <h2 id="sur-mesure-titre">Un site ou un outil sur mesure pour votre structure</h2>
-      <p>Vous avez besoin d’une application ou d’un outil adapté à votre activité, à votre cabinet ou à votre établissement ? Je conçois des solutions personnalisées, pensées pour être simples à utiliser au quotidien.</p>
+      <p>Vous avez besoin d’une application ou d’un outil adapté à votre activité, à votre cabinet ou à votre établissement ? Je conçois des solutions personnalisées, simples à utiliser au quotidien.</p>
       <div class="btn-row"><a class="btn btn--light" href="/contact?sujet=application">Demander une création</a></div>
     </div>
   </div>
