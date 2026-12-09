@@ -697,7 +697,8 @@ APPS = [
 <h3>Pour qui</h3><p>Les personnes qui filment longtemps leurs propres contenus : étudiants qui enregistrent un cours, sportifs et musiciens (séances, répétitions), vloggers, conducteurs, ou amateurs de vidéos de nature et de nuit.</p>
 <h3>Fonctionnalités principales</h3>{ul(["Caméra avant ou arrière, avec ou sans son ; écran noir pendant la prise, et retour d’un simple geste.", "Démarrage rapide depuis une vignette des Réglages rapides.", "Galerie privée protégée par un code PIN, avec des vidéos chiffrées sur l’appareil.", "Écrans de masquage, renommage, tri, partage et export des vidéos.", "Pendant tout l’enregistrement, une notification avec un bouton Arrêter reste toujours visible, conformément aux règles de Google."])}
 
-<h3>Exemple</h3><p class="example">Un étudiant pose son téléphone sur la table, lance UmbraCam et enregistre son cours de deux heures, écran éteint, sans vider sa batterie ni gêner ses voisins avec la lumière de l’écran.</p>"""),
+<h3>Exemple</h3><p class="example">Un étudiant pose son téléphone sur la table, lance UmbraCam et enregistre son cours de deux heures, écran éteint, sans vider sa batterie ni gêner ses voisins avec la lumière de l’écran.</p>
+<div class="btn-row"><a class="btn" href="https://play.google.com/store/apps/details?id=com.umbracam.camera&amp;hl=fr" target="_blank" rel="noopener">Disponible sur Google Play<span class="visually-hidden"> (nouvel onglet)</span></a></div>"""),
     ("pratilio", "Pratilio", "Android et web (également installable comme une application)", f"""
 <p>Pratilio est une application de gestion de cabinet pour les professionnels paramédicaux libéraux, en particulier les ergothérapeutes et les psychomotriciens. Chaque professionnel a son propre compte, avec des données strictement isolées et synchronisées entre le téléphone et le web.</p>
 <p>L’application web s’installe depuis <a href="https://pratilio.web.app/">https://pratilio.web.app/</a>.</p>
