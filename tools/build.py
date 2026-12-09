@@ -696,7 +696,7 @@ APPS = [
 <p>UmbraCam est une caméra vidéo qui continue d’enregistrer pendant que l’écran reste noir ou affiche un écran de masquage. Cela économise la batterie, évite l’éblouissement et laisse l’écran privé, par exemple lorsqu’on pose le téléphone sur une table ou sur un tableau de bord.</p>
 <h3>Pour qui</h3><p>Les personnes qui filment longtemps leurs propres contenus : étudiants qui enregistrent un cours, sportifs et musiciens (séances, répétitions), vloggers, conducteurs, ou amateurs de vidéos de nature et de nuit.</p>
 <h3>Fonctionnalités principales</h3>{ul(["Caméra avant ou arrière, avec ou sans son ; écran noir pendant la prise, et retour d’un simple geste.", "Démarrage rapide depuis une vignette des Réglages rapides.", "Galerie privée protégée par un code PIN, avec des vidéos chiffrées sur l’appareil.", "Écrans de masquage, renommage, tri, partage et export des vidéos.", "Pendant tout l’enregistrement, une notification avec un bouton Arrêter reste toujours visible, conformément aux règles de Google."])}
-<h3>Tarifs</h3><p>L’application est gratuite, avec publicités, et limitée à 480p, 5 minutes par vidéo et 10 vidéos en galerie. Le pack Pro à 9,99 € débloque l’ensemble. Chaque option peut aussi être achetée à l’unité (1,99 €). Une publicité avec récompense débloque une option pendant une heure. Tout achat supprime les publicités.</p>
+
 <h3>Exemple</h3><p class="example">Un étudiant pose son téléphone sur la table, lance UmbraCam et enregistre son cours de deux heures, écran éteint, sans vider sa batterie ni gêner ses voisins avec la lumière de l’écran.</p>"""),
     ("pratilio", "Pratilio", "Android et web (également installable comme une application)", f"""
 <p>Pratilio est une application de gestion de cabinet pour les professionnels paramédicaux libéraux, en particulier les ergothérapeutes et les psychomotriciens. Chaque professionnel a son propre compte, avec des données strictement isolées et synchronisées entre le téléphone et le web.</p>
@@ -707,13 +707,12 @@ APPS = [
     ("mes-rdv", "Mes RDV", "Android et navigateur (iPhone, ordinateur) · nom provisoire", f"""
 <p>Mes RDV est une application de prise de rendez-vous en ligne pour les petits commerces et les indépendants. Elle rassemble l’agenda, les fiches clients et la réservation en ligne. Le nom reste provisoire.</p>
 <h3>Pour qui</h3><p>Les professionnels qui travaillent sur rendez-vous, seuls ou en petite équipe : coiffeurs, barbiers, esthéticiennes, praticiens. Chacun crée son compte avec son e-mail ou Google et retrouve ses données sur tous ses appareils. On peut ajouter des collègues qui partagent les clients et les réglages, chacun avec son propre agenda.</p>
-<h3>Offre prévue</h3><p>Un mois gratuit, puis 25 € par mois, plus 5 € par mois et par professionnel ajouté.</p>
 <h3>Exemple</h3><p class="example">Un barbier partage le lien de sa page de réservation sur Instagram. Un client y choisit une coupe et une barbe, puis prend un créneau libre, sans risque de doublon. Le rendez-vous arrive dans l’agenda. Le barbier envoie le rappel par SMS depuis son téléphone, en un clic, et peut voir le récapitulatif de la journée de ses collègues. Si le client annule avec son lien, le créneau se libère tout seul.</p>"""),
     ("scan-manuscrit", "Scan Manuscrit", "Android", f"""
 <p>Scan Manuscrit transforme une page écrite à la main en texte numérique, y compris en écriture cursive. On photographie la feuille : l’application détecte et recadre la page, puis propose un texte propre en quelques secondes, prêt à copier ou à partager.</p>
 <h3>Pour qui</h3><p>Les enseignants, les étudiants et les professionnels qui prennent beaucoup de notes à la main, ainsi que toute personne qui souhaite retaper une lettre ou un carnet sans tout ressaisir.</p>
 <h3>Exemple</h3><p class="example">Une enseignante photographie ses notes de conseil de classe. L’application en extrait le texte, souligne les mots douteux pour qu’elle les corrige d’un toucher, et retient les prénoms de ses élèves pour les proposer automatiquement la fois suivante. La photo est enregistrée dans sa galerie, puis supprimée des serveurs.</p>
-<h3>Tarifs</h3><p>Chaque nouvel utilisateur reçoit 5 scans gratuits. Ensuite, il est possible de débloquer un scan par jour en regardant 2 vidéos, ou d’acheter un pack : 1 scan à 0,49 €, 5 à 1,49 €, ou 10 à 1,99 €.</p>"""),
+"""),
 ]
 
 SHORT = {
