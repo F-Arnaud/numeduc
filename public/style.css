@@ -798,3 +798,9 @@ html[data-contrast="high"] .tool-card { border-top-color: currentColor; }
 #outils-eleve .grid + .note, #tarifs .prices + .note { margin-top: 1.5rem; }
 .app-access { display: flex; flex-wrap: wrap; gap: 1rem 1.5rem; align-items: center; justify-content: space-between; margin: 0 0 2rem; }
 .app-access p { margin: 0; flex: 1 1 22rem; }
+/* Outils en accès libre */
+.libre { display: flex; flex-direction: column; gap: 0.6rem; }
+.libre h3 { margin: 0; }
+.libre ul { margin: 0; padding-left: 1.1rem; }
+.libre li { margin: 0.35rem 0; }
+.libre .btn-row { margin-top: auto; }

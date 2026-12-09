@@ -60,6 +60,9 @@ jobs:
           done
           code=$(curl -s -o /dev/null -w "%{http_code}" "https://numeduc.fr/page-qui-n-existe-pas"); echo "404 -> $code"; [ "$code" = "404" ]
           code=$(curl -s -o /dev/null -w "%{http_code}" -X POST -d "" "https://numeduc.fr/api/contact"); echo "formulaire vide -> $code"; [ "$code" = "303" ]
+          for u in https://afapf.github.io/EViC-Adapt-/ https://afapf.github.io/BCN-Bilan-Capacite-Numerique/; do
+            echo "$u -> $(curl -sL -o /dev/null -w "%{http_code}" "$u")"
+          done
           curl -s https://numeduc.fr/formations | grep -q "Chapitre sécurité" && echo "contenu v4 : ok"
           if curl -s https://numeduc.fr/ | grep -qi "Fourcade"; then echo "::error::Nom affiché sur l'accueil"; exit 1; fi
       - name: Vérifier le destinataire du formulaire

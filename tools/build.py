@@ -749,6 +749,48 @@ apps_html = "".join(f"""<article class="app" id="{slug}" aria-labelledby="{slug}
   </div>
 </article>""" for slug, name, platform, body in APPS)
 
+# ---------- Outils en accès libre (compte GitHub AFAPF, publiés sur GitHub Pages)
+OUTILS_LIBRES = [
+    ("evic-adapt", "EViC-Adapt", "https://afapf.github.io/EViC-Adapt-/", "Vitesse de frappe au clavier · du CE1 à la 2nde",
+     "Mesurer la vitesse de frappe d’un élève et la comparer aux repères de vitesse d’écriture à la main de son niveau scolaire, pour savoir si le clavier peut l’aider et comment l’entraîner.",
+     ["Trois épreuves : copie, répétition d’un mot, dictée.",
+      "Calcul des mots par minute et comparaison automatique aux repères du niveau de l’élève.",
+      "Un bilan personnalisé : tableau des scores, graphique et commentaires.",
+      "Un questionnaire d’observation : utilisation des mains et des doigts, regard sur le clavier…"],
+     "Un outil de repérage pour adapter l’apprentissage du clavier, pas un diagnostic médical."),
+    ("bcn", "BCN – Bilan de Capacité Numérique", "https://afapf.github.io/BCN-Bilan-Capacite-Numerique/", "Connaissances numériques scolaires · 8 à 18 ans",
+     "Observer de façon structurée comment un jeune se sert des outils numériques de l’école : reconnaître les commandes, retrouver un document, utiliser un traitement de texte.",
+     ["Huit modules au choix, avec des missions dans des écrans simulés : Windows, Android, navigateur, traitement de texte, messagerie.",
+      "Des situations concrètes : enregistrer, mettre en gras, copier-coller, annuler, imprimer, retrouver un fichier dans des dossiers.",
+      "Consignes écrites et lues à voix haute, grandes zones de réponse : ordinateur, tablette ou smartphone, sans clavier obligatoire.",
+      "Un dossier par élève, l’historique des passations, une courbe de progression et un bilan imprimable en PDF.",
+      "Installable comme une application ; les données restent sur l’appareil."],
+     "Version expérimentale en cours de validation, à utiliser avec des données fictives. Ce n’est pas un diagnostic et ne remplace pas une évaluation spécialisée."),
+]
+
+def outils_libres():
+    cards = []
+    for slug, name, url, kicker, desc, feats, foot in OUTILS_LIBRES:
+        cards.append(f"""<article class="card libre" id="{slug}" aria-labelledby="{slug}-titre">
+  <p class="app-kicker">{kicker}</p>
+  <h3 id="{slug}-titre">{name}</h3>
+  <p>{desc}</p>
+  {ul(feats)}
+  <p class="note">{foot}</p>
+  <div class="btn-row"><a class="btn" href="{url}" target="_blank" rel="noopener">Ouvrir {name.split(" – ")[0]}<span class="visually-hidden"> (nouvel onglet)</span></a></div>
+</article>""")
+    return f"""<section class="section pro-section" id="outils-libres" aria-labelledby="outils-libres-titre">
+  <div class="container">
+    <div class="section-head">
+      <p class="pro-eyebrow pro-eyebrow--dark">Outils en accès libre</p>
+      <h2 id="outils-libres-titre">Des outils d’évaluation et d’entraînement, directement en ligne</h2>
+      <p>Ces outils s’ouvrent dans le navigateur, sans installation ni compte. Ils servent à repérer et à entraîner les compétences numériques ; ils ne remplacent pas un bilan réalisé par un professionnel.</p>
+    </div>
+    <div class="grid grid--2">{"".join(cards)}</div>
+  </div>
+</section>
+"""
+
 apps_page = f"""<section class="pro-hero">
   <div class="container pro-hero-grid">
     <div>
@@ -808,7 +850,7 @@ apps_page = f"""<section class="pro-hero">
     <div class="apps">{apps_html}</div>
   </div>
 </section>
-<section class="section pro-section" id="sur-mesure" aria-labelledby="sur-mesure-titre">
+{outils_libres()}<section class="section pro-section" id="sur-mesure" aria-labelledby="sur-mesure-titre">
   <div class="container">
     <div class="pro-cta">
       <h2 id="sur-mesure-titre">Un site ou un outil sur mesure pour votre structure</h2>
@@ -819,7 +861,7 @@ apps_page = f"""<section class="pro-hero">
 </section>"""
 
 page("/creation-applications", "creation-applications.html", "Création de sites internet et d’applications – NumEduc",
-     "Création de sites internet, d’applications mobiles et web et d’outils sur mesure. Réalisations : NumAdapt, BabelTech, UmbraCam, Pratilio, Mes RDV, Scan Manuscrit.",
+     "Création de sites internet, d’applications mobiles et web et d’outils sur mesure. Réalisations : NumAdapt, BabelTech, UmbraCam, Pratilio, Mes RDV, Scan Manuscrit ; outils en accès libre : EViC-Adapt, BCN.",
      apps_page, active="Applications", body_class="warm pro")
 
 # ================================================================ NUMADAPT
