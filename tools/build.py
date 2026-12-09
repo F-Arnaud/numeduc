@@ -36,7 +36,7 @@ CATS = {
 }
 
 NAV = [("/", "Accueil"), ("/accompagnement", "Accompagnement"), ("/formations", "Formations"), ("/creation-applications", "Applications"),
-       ("/tarifs", "Tarifs"), ("/contact", "Contact")]
+       ("/references", "Références"), ("/contact", "Contact")]
 
 ANTIFLASH = """<script>
 (function (r) {
@@ -61,19 +61,6 @@ def jsonld():
         "description": "Accompagnement et formations au numérique pour élèves, enseignants, parents, adultes, seniors et EHPAD, sécurité numérique, intelligence artificielle et création d’applications.",
         "slogan": "Un petit clic. Un grand pas vers l’autonomie.",
         "taxID": "25869745821458",
-        "priceRange": "50 € / heure ou forfait 10 heures à 350 € (accompagnement) ; 125 € / personne / jour (formation)",
-        "address": {"@type": "PostalAddress", "streetAddress": "rue Jeanne d’Arc", "postalCode": "55100",
-                    "addressLocality": "Verdun", "addressCountry": "FR"},
-        "makesOffer": [
-            {"@type": "Offer", "name": "Accompagnement individuel", "priceCurrency": "EUR", "price": "50",
-             "priceSpecification": {"@type": "UnitPriceSpecification", "price": "50", "priceCurrency": "EUR",
-                                    "unitText": "heure", "referenceQuantity": {"@type": "QuantitativeValue", "value": 1, "unitCode": "HUR"}}},
-            {"@type": "Offer", "name": "Forfait accompagnement individuel 10 heures", "priceCurrency": "EUR", "price": "350"},
-            {"@type": "Offer", "name": "Formation en groupe (2 jours)", "priceCurrency": "EUR", "price": "125",
-             "eligibleQuantity": {"@type": "QuantitativeValue", "minValue": 2, "maxValue": 10, "unitText": "personnes"},
-             "priceSpecification": {"@type": "UnitPriceSpecification", "price": "125", "priceCurrency": "EUR",
-                                    "unitText": "personne et par jour", "referenceQuantity": {"@type": "QuantitativeValue", "value": 1, "unitCode": "DAY"}}},
-        ],
     }
     return '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False) + "</script>"
 
@@ -242,7 +229,7 @@ home = f"""<section class="hero">
       <p class="lead">En classe, à la maison ou au quotidien : apprendre à utiliser ses outils, à son rythme, pour gagner en autonomie.</p>
       <div class="btn-row">
         <a class="btn" href="/accompagnement">Trouver mon parcours</a>
-        <a class="btn btn--ghost" href="/tarifs">Voir les tarifs</a>
+        <a class="btn btn--ghost" href="/contact">Me contacter</a>
       </div>
       <p class="mention">Pour apprendre, à tout âge et à son rythme.</p>
     </div>
@@ -302,16 +289,6 @@ home = f"""<section class="hero">
   </div>
 </section>
 {DEMARCHE}
-<section class="section section--alt" aria-labelledby="tarifs-titre">
-  <div class="container">
-    <div class="section-head">
-      <p class="eyebrow">Tarifs</p>
-      <h2 id="tarifs-titre">Des tarifs clairs, pour avancer ensemble</h2>
-      <p>L’accompagnement est individuel ; les formations réunissent de 2 à 10 participants. Tous les tarifs sont réunis sur une seule page.</p>
-    </div>
-    <div class="btn-row"><a class="btn" href="/tarifs">Voir les tarifs</a></div>
-  </div>
-</section>
 <section class="section">
   <div class="container">
     <div class="cta-band">
@@ -327,8 +304,8 @@ page("/", "index.html", "NumEduc – Éducateur & formateur numérique",
      home, active="Accueil", ld=True, body_class="warm")
 
 # ================================================================ ACCOMPAGNEMENT
-def formation(title, hook, items, note=None, tag=None, for_who=None, more=None, extra_link=None, list_label="Ce que vous apprendrez", cta="Demander cette formation", security=None):
-    parts = ['<article class="card">']
+def formation(title, hook, items, note=None, tag=None, for_who=None, more=None, extra_link=None, list_label="Ce que vous apprendrez", cta="Demander cette formation", security=None, anchor=None):
+    parts = [f'<article class="card"{f' id="{anchor}"' if anchor else ''}>']
     if tag:
         parts.append(f'<p class="tag">{tag}</p>')
     parts.append(f"<h3>{title}</h3><p class=\"hook\">{hook}</p>")
@@ -536,6 +513,51 @@ def outils_eleve():
   </div>
 </section>"""
 
+SENIOR_USAGES = [
+    ("Garder le lien avec la famille", ["Appeler ses enfants et petits-enfants en vidéo, même à plusieurs.", "Envoyer un message vocal quand écrire est fatigant.", "Rejoindre le groupe de discussion de la famille."]),
+    ("Les photos et les souvenirs", ["Recevoir les photos des proches et les retrouver facilement.", "Faire de la place sur le téléphone sans rien perdre.", "Commander des tirages ou un album photo."]),
+    ("La santé", ["Prendre un rendez-vous médical en ligne et recevoir le rappel.", "Consulter ses remboursements sur son compte d’assurance maladie.", "Faire une téléconsultation depuis la tablette."]),
+    ("Les démarches", ["Se connecter aux sites officiels avec une identité unique (FranceConnect).", "Déclarer ses revenus, consulter sa retraite.", "Scanner et envoyer un justificatif avec le téléphone."]),
+    ("L’argent, en sécurité", ["Consulter ses comptes avec l’application de sa banque.", "Valider un paiement sans jamais donner ses codes.", "Repérer un faux conseiller ou un faux site marchand."]),
+    ("Le quotidien", ["Commander ses courses ou un cadeau, suivre un colis.", "Trouver un horaire de bus ou de train, acheter un billet.", "Utiliser le GPS pour se rendre à un nouveau rendez-vous."]),
+    ("Les loisirs", ["Regarder un film ou une émission en replay.", "Écouter la radio, des livres audio, de la musique.", "Jouer à des jeux de mémoire ou de lettres, lire le journal."]),
+    ("Le confort d’utilisation", ["Agrandir les textes et les icônes, augmenter le contraste.", "Faire lire un texte à voix haute, dicter un message.", "Simplifier l’écran d’accueil pour ne garder que l’essentiel."]),
+]
+
+def senior_section():
+    cards = "".join(f'<article class="card usage-card"><h3>{t}</h3>{ul(items)}</article>' for t, items in SENIOR_USAGES)
+    return f"""<section class="section cat cat--adultes cat-section" id="senior" aria-labelledby="senior-titre">
+  <div class="container">
+    <div class="cat-banner"><h2 id="senior-titre">{icon("adultes")}Seniors</h2><p>Prendre confiance et garder le lien, à son rythme.</p></div>
+    <div class="senior-intro">
+      <div>
+        <p class="lead">On part de ce que vous voulez faire, sur votre propre téléphone, tablette ou ordinateur, chez vous. Chaque séance se termine par une fiche mémo pour refaire seul les gestes appris.</p>
+        <ul class="senior-points">
+          <li><strong>À domicile</strong>, sur votre appareil</li>
+          <li><strong>Une fiche mémo</strong> après chaque séance</li>
+          <li><strong>À votre rythme</strong>, avec des répétitions</li>
+          <li><strong>Avec un proche</strong> si vous le souhaitez</li>
+        </ul>
+      </div>
+      <div class="btn-row"><a class="btn" href="/contact?sujet=formation">Demander un accompagnement</a></div>
+    </div>
+    <h3 class="usage-title">Des exemples concrets de ce que l’on peut apprendre ensemble</h3>
+    <div class="usage-grid">{cards}</div>
+    <p class="note">Les arnaques visent souvent les seniors : à chaque séance, on apprend aussi à repérer les faux SMS, les faux appels et les faux sites.</p>
+  </div>
+</section>"""
+
+PROFILS = f"""<section class="section section--flush-bottom" aria-labelledby="profils-titre">
+  <div class="container">
+    <h2 id="profils-titre" class="visually-hidden">Choisir son accompagnement</h2>
+    <ul class="profils">
+      <li><a href="#eleve"><span class="profil-icon">{icon("scolaire")}</span><strong>Élève</strong><span>Du CM2 au bac, dont troubles DYS</span></a></li>
+      <li><a href="#parent"><span class="profil-icon">{icon("people")}</span><strong>Parent</strong><span>Repères en famille, écrans, sécurité</span></a></li>
+      <li><a href="#senior"><span class="profil-icon">{icon("adultes")}</span><strong>Senior</strong><span>Famille, santé, démarches, loisirs</span></a></li>
+    </ul>
+  </div>
+</section>"""
+
 ACC_CTA = "Demander cet accompagnement"
 
 acc = f"""<section class="page-hero">
@@ -543,26 +565,21 @@ acc = f"""<section class="page-hero">
     <p class="eyebrow">Accompagnement</p>
     <h1>À chacun son déclic</h1>
     <p class="lead">En classe, à la maison ou au quotidien : apprendre à utiliser ses outils, à son rythme, pour gagner en autonomie.</p>
-    <p>Un accompagnement individuel, au fil des séances. On avance ensemble, pas à pas. <a href="/tarifs">Voir les tarifs</a>. Pour un groupe de 2 à 10 personnes, <a href="/formations">voir les formations</a>.</p>
+    <p>Un accompagnement individuel, au fil des séances. On avance ensemble, pas à pas. Pour un groupe de 2 à 10 personnes, <a href="/formations">voir les formations</a>.</p>
     <div class="btn-row"><a class="btn" href="/contact?sujet=formation">Demander un accompagnement</a></div>
   </div>
 </section>
-""" + cat_section("scolaire", "Un ordinateur en classe, et l’autonomie pour s’en servir.", [
+""" + PROFILS + cat_section("scolaire", "Un ordinateur en classe, et l’autonomie pour s’en servir.", [
     formation("Élève", "Utiliser son ordinateur pour réaliser toute une activité scolaire, du document reçu au devoir rendu.", [
         "Scanner ou récupérer une fiche.", "Ouvrir, compléter et annoter un document.", "Nommer, enregistrer et ranger son travail.",
         "Transmettre le bon fichier à l’enseignant.", "Retrouver sa correction et reprendre son travail."],
         note="Des séances qui simulent la classe, sur des supports proches de ceux de l’établissement. Clavier, lecture audio et dictée vocale : l’apprentissage s’adapte aux besoins et aux outils de l’élève. En milieu scolaire et à domicile.",
-        tag="CM2 au bac", extra_link=("#outils-eleve", "Toutes les fonctionnalités pour l’élève"), cta=ACC_CTA),
+        tag="CM2 au bac", extra_link=("#outils-eleve", "Toutes les fonctionnalités pour l’élève"), cta=ACC_CTA, anchor="eleve"),
     formation("Parent", "Comprendre les usages de son enfant, soutenir son autonomie et construire des repères en famille.", [
         "Conserver les habitudes scolaires à la maison.", "Régler la confidentialité et le contrôle parental.", "Encadrer les achats et les téléchargements.",
         "Parler des écrans, des réseaux sociaux et de l’IA.", "Reconnaître les risques et savoir vers qui se tourner."],
-        note="Ateliers parents-enfants ou accompagnements ciblés, avec une approche sans jugement.", tag="Parents &amp; enfants", cta=ACC_CTA),
-], after=besoins) + outils_eleve() + cat_section("adultes", "Prendre confiance et garder le lien, à son rythme.", [
-    formation("Senior", "Garder le contact avec ses proches, partager des photos et rendre les outils plus simples à utiliser.", [
-        "Appeler sa famille en vidéo.", "Envoyer des messages et recevoir des photos.", "Prendre un rendez-vous ou transmettre un justificatif.",
-        "Agrandir les textes et adapter les réglages.", "Repérer les SMS et les appels suspects."],
-        note="Des répétitions et des fiches de rappel adaptées à vos envies et à votre rythme.", tag="À votre rythme", cta=ACC_CTA),
-]) + "\n" + DEMARCHE.replace('class="section"', 'class="section section--alt"', 1) + "\n" + cta_band(
+        note="Ateliers parents-enfants ou accompagnements ciblés, avec une approche sans jugement.", tag="Parents &amp; enfants", cta=ACC_CTA, anchor="parent"),
+], after=besoins) + outils_eleve() + senior_section() + "\n" + DEMARCHE.replace('class="section"', 'class="section section--alt"', 1) + "\n" + cta_band(
     "<p>Vous êtes un élève, un parent ou un senior ? Présentez votre situation et l’accompagnement que vous recherchez.</p><p>Évitez d’indiquer des informations médicales ou confidentielles concernant un enfant.</p>")
 
 page("/accompagnement", "accompagnement.html", "Accompagnement au numérique – NumEduc",
@@ -617,7 +634,7 @@ formations_page = f"""<section class="page-hero">
     <p class="eyebrow">Formations</p>
     <h1>Se former ensemble, sur 2 jours</h1>
     <p class="lead">Des formations en groupe de 2 à 10 participants, pour une école, une association, une structure, un EHPAD ou un groupe de particuliers.</p>
-    <p><a href="/tarifs#tarifs-formations">Voir le tarif</a>. Vous cherchez un suivi individuel ? <a href="/accompagnement">Voir l’accompagnement</a>.</p>
+    <p>Vous cherchez un suivi individuel ? <a href="/accompagnement">Voir l’accompagnement</a>.</p>
     <div class="btn-row"><a class="btn" href="/contact?sujet=formation">Demander une formation</a><a class="btn btn--ghost" href="#a-la-carte">Composer ma formation à la carte</a></div>
   </div>
 </section>
@@ -673,7 +690,7 @@ formations_page = f"""<section class="page-hero">
     {carte_form()}
   </div>
 </section>
-""" + INSPIRATIONS + "\n" + cta_band(
+""" + cta_band(
     "<p>Vous êtes une école, une association, une collectivité, une entreprise ou un EHPAD ? Indiquez le format souhaité, le nombre de participants et le lieu de l’intervention.</p>")
 
 page("/formations", "formations.html", "Formations au numérique en groupe – NumEduc",
@@ -704,7 +721,7 @@ APPS = [
     ("pratilio", "Pratilio", "Android et web (également installable comme une application)", f"""
 <p>Pratilio est une application de gestion de cabinet pour les professionnels paramédicaux libéraux, en particulier les ergothérapeutes et les psychomotriciens. Chaque professionnel a son propre compte, avec des données strictement isolées et synchronisées entre le téléphone et le web.</p>
 <p>L’application web s’installe depuis <a href="https://pratilio.web.app/">https://pratilio.web.app/</a>.</p>
-<h3>Fonctionnalités principales</h3>{ul(["<strong>Agenda</strong> — rendez-vous et déplacements, avec calcul de la distance aller-retour et un tarif au kilomètre.", "<strong>Patients</strong> — un dossier par personne, avec coordonnées, rendez-vous et documents.", "<strong>Facturation</strong> — devis, factures et avoirs numérotés, TVA exonérée par défaut pour les auto-entrepreneurs, affichage en TTC au choix, envoi par Gmail.", "<strong>Recettes</strong> — suivi des encaissements : chaque facture payée est inscrite au mois où elle est encaissée.", "<strong>Réglages</strong> — profil, prestations propres à chaque profession, horaires, messages préremplis, export et import. Chaque enregistrement demande une confirmation."])}
+<h3>Fonctionnalités principales</h3>{ul(["<strong>Agenda</strong> — rendez-vous et déplacements, avec calcul de la distance aller-retour et des frais kilométriques.", "<strong>Patients</strong> — un dossier par personne, avec coordonnées, rendez-vous et documents.", "<strong>Facturation</strong> — devis, factures et avoirs numérotés, TVA exonérée par défaut pour les auto-entrepreneurs, affichage en TTC au choix, envoi par Gmail.", "<strong>Recettes</strong> — suivi des encaissements : chaque facture payée est inscrite au mois où elle est encaissée.", "<strong>Réglages</strong> — profil, prestations propres à chaque profession, horaires, messages préremplis, export et import. Chaque enregistrement demande une confirmation."])}
 <h3>Exemple</h3><p class="example">Une ergothérapeute de Verdun planifie une évaluation à domicile, établit le devis, puis la facture avec les frais de déplacement, et voit le paiement apparaître dans les recettes du mois, depuis son téléphone.</p>
 <p class="note">L’hébergement des données de santé (certification HDS) est en cours de déploiement.</p>"""),
     ("mes-rdv", "Mes RDV", "Android et navigateur (iPhone, ordinateur) · nom provisoire", f"""
@@ -974,7 +991,7 @@ contact = f"""<section class="page-hero">
   <div class="container contact-grid">
     <div>
       <p>Remplissez le formulaire pour une demande d’accompagnement, de formation ou de création d’application. Si vous souhaitez un rappel, indiquez un jour et un créneau préférés.</p>
-      <p>Pour un accompagnement, indiquez le format souhaité, le nombre de participants et le lieu de l’intervention. <a href="/tarifs">Consulter les tarifs</a>.</p>
+      <p>Pour un accompagnement, indiquez le format souhaité, le nombre de participants et le lieu de l’intervention.</p>
       <p class="callout">Évitez d’indiquer des informations médicales ou confidentielles concernant un enfant.</p>
     </div>
     <div class="form">
@@ -1080,25 +1097,74 @@ nf = """<section class="notfound"><div class="container narrow">
 </div></section>"""
 page("/404", "404.html", "Page introuvable – NumEduc", "Cette page n’existe pas ou plus sur numeduc.fr.", nf, noindex=True)
 
-# ================================================================ TARIFS
-tarifs_page = """<section class="page-hero">
+# ================================================================ RÉFÉRENCES
+REF_GROUPS = [
+    ("École inclusive et troubles DYS", "Textes officiels et ressources pour comprendre les aménagements possibles.", [
+        ("https://www.education.gouv.fr/bo/2025/Hebdo33/MENE2520651C", "Bulletin officiel : déploiement des pôles d’appui à la scolarité",
+         "Circulaire du 1er septembre 2025 qui organise les pôles d’appui à la scolarité (PAS), interlocuteurs des familles et des équipes pour adapter la scolarité d’un élève."),
+        ("https://www.enfant-different.org/scolarite/les-poles-dappui-a-la-scolarite-pas/", "Enfant différent : les pôles d’appui à la scolarité",
+         "Ce qu’est un PAS, qui le compose, comment le solliciter et combien de temps il intervient, expliqué simplement pour les parents."),
+        ("https://www.monparcourshandicap.gouv.fr/actualite/troubles-dys-quels-amenagements-pour-la-scolarite", "Mon parcours handicap : troubles DYS, quels aménagements pour la scolarité ?",
+         "Le site public présente les troubles DYS et les aides possibles à l’école : PAP, PPS, matériel pédagogique adapté, AESH."),
+        ("https://blog.lexidys.com/2025/04/02/amenagements-scolaires-dys-loi/", "Lexidys : aménagements scolaires pour les DYS, que dit la loi ?",
+         "Les textes qui encadrent les aménagements, les plans d’accompagnement (PAP, PPS) et les aménagements d’examens."),
+        ("https://www.ffdys.com/", "Fédération Française des DYS (FFDys)",
+         "Fédération d’associations : informations sur les troubles DYS, la scolarité, les examens et l’emploi."),
+    ]),
+    ("Mes inspirations pédagogiques", "La relation de confiance, le jeu, la protection de la vie privée et la progression des compétences nourrissent ma démarche.", [
+        ("https://www.promeneursdunet.fr/", "Promeneurs du Net", "Écoute et présence éducative en ligne auprès des jeunes."),
+        ("https://www.education.gouv.fr/l-odyssee-du-numerique-450604", "L’Odyssée du numérique", "Un jeu pour dialoguer en famille sur les usages du numérique."),
+        ("https://www.cnil.fr/fr/education", "CNIL", "Données personnelles et vie privée : ressources pour éduquer au numérique."),
+        ("https://eduscol.education.gouv.fr/5520/evaluer-developper-et-certifier-les-competences-numeriques", "Éduscol : compétences numériques", "Évaluer, développer et certifier les compétences et la citoyenneté numériques."),
+    ]),
+]
+
+def references_page():
+    out = """<section class="page-hero">
   <div class="container">
-    <p class="eyebrow">Tarifs</p>
-    <h1>Des tarifs clairs, pour avancer ensemble</h1>
-    <p class="lead">L’accompagnement est individuel ; les formations réunissent de 2 à 10 participants, sur 2 jours.</p>
-    <div class="btn-row"><a class="btn btn--ghost" href="#tarifs">Accompagnement</a><a class="btn btn--ghost" href="#tarifs-formations">Formations</a></div>
+    <p class="eyebrow">Références</p>
+    <h1>Mes inspirations pédagogiques et autres liens</h1>
+    <p class="lead">Des textes officiels, des ressources sur les troubles DYS et l’école inclusive, et les démarches qui inspirent mon travail.</p>
   </div>
 </section>
-""" + tarifs_acc() + "\n" + tarifs_form().replace('class="section"', 'class="section section--alt"', 1) + "\n" + cta_band(
-    "<p>Une question sur un tarif ou un devis pour votre structure ? Écrivez-moi.</p>")
+"""
+    for i, (title, intro, links) in enumerate(REF_GROUPS):
+        lis = "".join(f'<li><a href="{u}" target="_blank" rel="noopener">{t}<span class="visually-hidden"> (nouvel onglet)</span></a><p>{d}</p></li>' for u, t, d in links)
+        alt = " section--alt" if i % 2 else ""
+        out += f"""<section class="section{alt}" aria-labelledby="ref-{i}-titre">
+  <div class="container">
+    <div class="section-head"><h2 id="ref-{i}-titre">{title}</h2><p>{intro}</p></div>
+    <ul class="links-list">{lis}</ul>
+  </div>
+</section>
+"""
+    out += """<section class="section"><div class="container"><p class="note">Ces sites sont cités à titre d’information. Cette rubrique ne constitue pas une affiliation, un agrément ou un partenariat officiel.</p></div></section>"""
+    return out
 
-page("/tarifs", "tarifs.html", "Tarifs – NumEduc",
-     "Tarifs NumEduc : accompagnement individuel à l’heure ou au forfait de 10 heures, formations en groupe de 2 à 10 participants sur 2 jours.",
-     tarifs_page, active="Tarifs", ld=True)
+page("/references", "references.html", "Références : inspirations pédagogiques et liens utiles – NumEduc",
+     "Textes officiels, école inclusive, troubles DYS et pôles d’appui à la scolarité, et les inspirations pédagogiques de NumEduc.",
+     references_page(), active="Références")
+
+# ================================================================ TARIFS (page masquée à la demande d’Arnaud, 9 déc. 2026)
+if False:
+  tarifs_page = """<section class="page-hero">
+    <div class="container">
+      <p class="eyebrow">Tarifs</p>
+      <h1>Des tarifs clairs, pour avancer ensemble</h1>
+      <p class="lead">L’accompagnement est individuel ; les formations réunissent de 2 à 10 participants, sur 2 jours.</p>
+      <div class="btn-row"><a class="btn btn--ghost" href="#tarifs">Accompagnement</a><a class="btn btn--ghost" href="#tarifs-formations">Formations</a></div>
+    </div>
+  </section>
+  """ + tarifs_acc() + "\n" + tarifs_form().replace('class="section"', 'class="section section--alt"', 1) + "\n" + cta_band(
+      "<p>Une question sur un tarif ou un devis pour votre structure ? Écrivez-moi.</p>")
+
+  page("/tarifs", "tarifs.html", "Tarifs – NumEduc",
+       "Tarifs NumEduc : accompagnement individuel à l’heure ou au forfait de 10 heures, formations en groupe de 2 à 10 participants sur 2 jours.",
+       tarifs_page, active="Tarifs", ld=True)
 
 # ================================================================ robots, sitemap
 (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {BASE}/sitemap.xml\n", encoding="utf-8")
-urls = ["/", "/accompagnement", "/formations", "/tarifs", "/creation-applications", "/numadapt", "/contact", "/mentions-legales", "/confidentialite"]
+urls = ["/", "/accompagnement", "/formations", "/references", "/creation-applications", "/numadapt", "/contact", "/mentions-legales", "/confidentialite"]
 sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
     f"  <url><loc>{BASE}{u}</loc><lastmod>2026-12-07</lastmod></url>\n" for u in urls) + "</urlset>\n"
 (OUT / "sitemap.xml").write_text(sm, encoding="utf-8")

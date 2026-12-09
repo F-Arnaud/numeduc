@@ -842,3 +842,23 @@ html[data-contrast="high"] .ac-visual--tool { background: #000; }
 .ac-col li { margin: 0.25rem 0; }
 .ac-data { background: #eef6ee; border-left: 4px solid #1c6a3a; padding: 0.6rem 0.8rem; border-radius: 0.4rem; }
 html[data-contrast="high"] .ac-data { background: #fff; border-color: #000; }
+
+/* Accompagnement : choix du profil, seniors */
+.profils { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+.profils li { margin: 0; }
+.profils a { display: grid; grid-template-columns: auto 1fr; column-gap: 0.9rem; align-items: center; padding: 1rem 1.1rem; border: 1px solid var(--c-border); border-radius: var(--radius); background: var(--c-surface, #fff); text-decoration: none; color: var(--c-text); min-height: var(--a11y-target); }
+.profils a:hover, .profils a:focus-visible { border-color: var(--c-primary); }
+.profils .profil-icon { grid-row: span 2; display: inline-flex; width: 2.75rem; height: 2.75rem; align-items: center; justify-content: center; border-radius: 50%; background: var(--c-tag); color: var(--c-primary); }
+.profils .profil-icon svg { width: 1.5rem; height: 1.5rem; }
+.profils strong { font-size: 1.15rem; color: var(--c-heading); }
+.profils span:last-child { color: var(--c-muted); font-size: 0.95rem; }
+.senior-intro { display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: center; justify-content: space-between; margin: 1.5rem 0 2rem; }
+.senior-intro > div:first-child { flex: 1 1 30rem; }
+.senior-points { list-style: none; padding: 0; margin: 1rem 0 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.senior-points li { margin: 0; padding: 0.4rem 0.8rem; border-radius: 999px; background: var(--c-tag); }
+.usage-title { margin: 0 0 1rem; }
+.usage-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); margin-bottom: 1rem; }
+.usage-card h3 { margin: 0 0 0.5rem; font-size: 1.1rem; }
+.usage-card ul { margin: 0; padding-left: 1.1rem; }
+.usage-card li { margin: 0.3rem 0; }
+#eleve, #parent, #senior { scroll-margin-top: 6rem; }
