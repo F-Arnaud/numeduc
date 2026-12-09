@@ -1,0 +1,10 @@
+// Worker « numadapt » : numadapt.numeduc.fr -> application NumAdapt hébergée sur Vercel.
+{
+  "name": "numadapt",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "routes": [
+    { "pattern": "numadapt.numeduc.fr", "custom_domain": true }
+  ]
+}
