@@ -687,7 +687,7 @@ APPS = [
 <h3>Pour qui</h3><p>Les enseignants, AESH et parents qui préparent des supports pour des élèves DYS ou en difficulté de lecture et d’écriture.</p>
 <h3>Fonctionnalités principales</h3>{ul(["<strong>Texte à trous</strong> sur les mots-clés, avec le corrigé.", "<strong>QCM et questions de compréhension</strong> à partir du texte.", "<strong>Écouter</strong> : le texte lu à voix haute, phrase par phrase, avec une vitesse réglable et une mise en page aérée.", "Police, taille et interlignage adaptés pour chaque fiche.", "Documents acceptés : Word, PDF, texte, ou une photo de la fiche papier."])}
 <h3>Exemple</h3><p class="example">Une enseignante de 6e photographie sa leçon de sciences. NumAdapt en tire le texte, prépare un texte à trous sur les mots-clés et son corrigé. Elle l’imprime pour l’élève qui a un PAP, et le reste de la classe garde la fiche habituelle.</p>
-<h3>Vos données</h3><p>La mise en forme et la lecture à voix haute se font sur votre appareil. Pour le texte à trous, le QCM et la lecture d’une photo ou d’un PDF scanné, seul le texte du document est transmis à un service d’intelligence artificielle hébergé en Europe, le temps de créer la fiche. NumAdapt ne conserve aucun document. N’importez pas de documents contenant des données personnelles d’élèves.</p>
+<h3>Vos données</h3><p>La mise en forme et la lecture à voix haute se font sur votre appareil. Pour le texte à trous, le QCM et la lecture d’une photo ou d’un PDF scanné, seul le texte du document est transmis à un service sécurisé hébergé en Europe, le temps de créer la fiche. NumAdapt ne conserve aucun document. N’importez pas de documents contenant des données personnelles d’élèves.</p>
 <div class="btn-row"><a class="btn" href="/numadapt">Utiliser NumAdapt</a></div>"""),
     ("babeltech", "BabelTech", "Android · sans compte, sans publicité, sans abonnement", f"""
 <p>BabelTech sert à cataloguer une collection physique directement sur le téléphone : films (DVD, Blu-ray, 4K), livres, CD et vinyles. Toutes les données restent sur l’appareil.</p>
@@ -869,6 +869,7 @@ apps_page = f"""<section class="pro-hero pro-hero--compact">
       <p>Adapter les documents, numériser l’écrit et évaluer les compétences numériques des élèves.</p>
     </div>
     <div class="app-grid">{"".join(app_card(x) for x in EDU)}</div>
+    <p class="callout app-rgpd"><strong>Protection des données :</strong> toutes les applications respectent le RGPD. EViC-Adapt et BCN n’envoient aucune donnée : tout reste sur votre appareil.</p>
     <p class="note">EViC-Adapt et BCN servent à repérer et à entraîner : ils ne remplacent pas un bilan réalisé par un professionnel.</p>
   </div>
 </section>
