@@ -38,7 +38,7 @@ jobs:
         run: |
           set -e
           sleep 10
-          for p in / /accompagnement /formations /creation-applications /numadapt /contact /mentions-legales /confidentialite; do
+          for p in / /accompagnement /formations /tarifs /creation-applications /numadapt /contact /mentions-legales /confidentialite; do
             code=$(curl -s -o /dev/null -w "%{http_code}" "https://numeduc.fr$p"); echo "$p -> $code"; [ "$code" = "200" ]
           done
           code=$(curl -s -o /dev/null -w "%{http_code}" "https://numeduc.fr/page-qui-n-existe-pas"); echo "404 -> $code"; [ "$code" = "404" ]

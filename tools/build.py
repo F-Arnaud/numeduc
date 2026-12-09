@@ -35,7 +35,7 @@ CATS = {
 }
 
 NAV = [("/", "Accueil"), ("/accompagnement", "Accompagnement"), ("/formations", "Formations"), ("/creation-applications", "Applications"),
-       ("/#tarifs", "Tarifs"), ("/contact", "Contact")]
+       ("/tarifs", "Tarifs"), ("/contact", "Contact")]
 
 ANTIFLASH = """<script>
 (function (r) {
@@ -241,7 +241,7 @@ home = f"""<section class="hero">
       <p class="lead">En classe, à la maison ou au quotidien : apprendre à utiliser ses outils, à son rythme, pour gagner en autonomie.</p>
       <div class="btn-row">
         <a class="btn" href="/accompagnement">Trouver mon parcours</a>
-        <a class="btn btn--ghost" href="/accompagnement#tarifs">Voir les tarifs</a>
+        <a class="btn btn--ghost" href="/tarifs">Voir les tarifs</a>
       </div>
       <p class="mention">Pour apprendre, à tout âge et à son rythme.</p>
     </div>
@@ -301,18 +301,14 @@ home = f"""<section class="hero">
   </div>
 </section>
 {DEMARCHE}
-<section class="section section--alt" id="tarifs" aria-labelledby="tarifs-titre">
+<section class="section section--alt" aria-labelledby="tarifs-titre">
   <div class="container">
     <div class="section-head">
       <p class="eyebrow">Tarifs</p>
       <h2 id="tarifs-titre">Des tarifs clairs, pour avancer ensemble</h2>
-      <p>L’accompagnement est individuel ; les formations réunissent de 2 à 10 participants.</p>
+      <p>L’accompagnement est individuel ; les formations réunissent de 2 à 10 participants. Tous les tarifs sont réunis sur une seule page.</p>
     </div>
-    <ul class="price-summary">
-      <li>Accompagnement individuel<strong>50 € / heure</strong><span>ou forfait 10 heures : 350 €, + déplacement 0,80 €/km depuis Verdun (55100)</span></li>
-      <li>Formation, 2 à 10 participants, sur 2 jours<strong>125 € / personne / jour</strong><span>Prérequis : un ordinateur et une connexion internet</span></li>
-    </ul>
-    <div class="btn-row"><a class="btn btn--ghost" href="/accompagnement#tarifs">Tarif de l’accompagnement</a><a class="btn btn--ghost" href="/formations#tarifs-formations">Tarif des formations</a></div>
+    <div class="btn-row"><a class="btn" href="/tarifs">Voir les tarifs</a></div>
   </div>
 </section>
 <section class="section">
@@ -419,9 +415,9 @@ def tarifs_acc():
     return f"""<section class="section" id="tarifs" aria-labelledby="tarifs-titre">
   <div class="container">
     <div class="section-head">
-      <p class="eyebrow">Tarifs</p>
-      <h2 id="tarifs-titre">Des tarifs clairs, pour avancer ensemble</h2>
-      <p class="lead">L’accompagnement est individuel : une séance centrée sur vos besoins et votre rythme.</p>
+      <p class="eyebrow">Accompagnement</p>
+      <h2 id="tarifs-titre">L’accompagnement individuel</h2>
+      <p class="lead">Pour un élève, un parent ou un senior : à la séance, ou au forfait pour un suivi dans la durée.</p>
     </div>
     <div class="prices">
       <article class="price price--violet">
@@ -438,7 +434,7 @@ def tarifs_acc():
       </article>
     </div>
     <p class="note">{TRAVEL}</p>
-    <p class="note">Pour un groupe de 2 à 10 personnes, voir les <a href="/formations#tarifs-formations">formations</a>.</p>
+    <p class="note">Pour un groupe de 2 à 10 personnes, voir le tarif des <a href="#tarifs-formations">formations</a> ci-dessous.</p>
   </div>
 </section>"""
 
@@ -448,7 +444,7 @@ def tarifs_form():
     return f"""<section class="section" id="tarifs-formations" aria-labelledby="tarifs-formations-titre">
   <div class="container">
     <div class="section-head">
-      <p class="eyebrow">Tarif</p>
+      <p class="eyebrow">Formations</p>
       <h2 id="tarifs-formations-titre">Le tarif des formations</h2>
       <p class="lead">Des formations en groupe de 2 à 10 participants, sur 2 jours.</p>
     </div>
@@ -546,7 +542,7 @@ acc = f"""<section class="page-hero">
     <p class="eyebrow">Accompagnement</p>
     <h1>À chacun son déclic</h1>
     <p class="lead">En classe, à la maison ou au quotidien : apprendre à utiliser ses outils, à son rythme, pour gagner en autonomie.</p>
-    <p>Un accompagnement individuel, au fil des séances. On avance ensemble, pas à pas. <a href="#tarifs">Voir les tarifs</a> : 50 € / heure ou forfait 10 heures à 350 €. Pour un groupe de 2 à 10 personnes, <a href="/formations">voir les formations</a>.</p>
+    <p>Un accompagnement individuel, au fil des séances. On avance ensemble, pas à pas. <a href="/tarifs">Voir les tarifs</a>. Pour un groupe de 2 à 10 personnes, <a href="/formations">voir les formations</a>.</p>
     <div class="btn-row"><a class="btn" href="/contact?sujet=formation">Demander un accompagnement</a></div>
   </div>
 </section>
@@ -565,11 +561,11 @@ acc = f"""<section class="page-hero">
         "Appeler sa famille en vidéo.", "Envoyer des messages et recevoir des photos.", "Prendre un rendez-vous ou transmettre un justificatif.",
         "Agrandir les textes et adapter les réglages.", "Repérer les SMS et les appels suspects."],
         note="Des répétitions et des fiches de rappel adaptées à vos envies et à votre rythme.", tag="À votre rythme", cta=ACC_CTA),
-]) + "\n" + DEMARCHE.replace('class="section"', 'class="section section--alt"', 1) + "\n" + tarifs_acc() + "\n" + cta_band(
+]) + "\n" + DEMARCHE.replace('class="section"', 'class="section section--alt"', 1) + "\n" + cta_band(
     "<p>Vous êtes un élève, un parent ou un senior ? Présentez votre situation et l’accompagnement que vous recherchez.</p><p>Évitez d’indiquer des informations médicales ou confidentielles concernant un enfant.</p>")
 
 page("/accompagnement", "accompagnement.html", "Accompagnement au numérique – NumEduc",
-     "Accompagnement individuel au numérique : élèves (dont troubles DYS), parents et seniors. 50 € / heure ou forfait 10 heures à 350 €.",
+     "Accompagnement individuel au numérique : élèves (dont troubles DYS), parents et seniors.",
      acc, active="Accompagnement", ld=True)
 
 # ---------- Formations
@@ -620,7 +616,7 @@ formations_page = f"""<section class="page-hero">
     <p class="eyebrow">Formations</p>
     <h1>Se former ensemble, sur 2 jours</h1>
     <p class="lead">Des formations en groupe de 2 à 10 participants, pour une école, une association, une structure, un EHPAD ou un groupe de particuliers.</p>
-    <p>125 € par personne et par jour. <a href="#tarifs-formations">Voir le tarif et les prérequis</a>. Vous cherchez un suivi individuel ? <a href="/accompagnement">Voir l’accompagnement</a>.</p>
+    <p><a href="/tarifs#tarifs-formations">Voir le tarif</a>. Vous cherchez un suivi individuel ? <a href="/accompagnement">Voir l’accompagnement</a>.</p>
     <div class="btn-row"><a class="btn" href="/contact?sujet=formation">Demander une formation</a><a class="btn btn--ghost" href="#a-la-carte">Composer ma formation à la carte</a></div>
   </div>
 </section>
@@ -629,7 +625,6 @@ formations_page = f"""<section class="page-hero">
     <ul class="format-strip">
       <li><strong>2 à 10 participants</strong><span>en groupe</span></li>
       <li><strong>2 jours</strong><span>de formation</span></li>
-      <li><strong>125 € / personne / jour</strong><span>soit 250 € par personne</span></li>
       <li><strong>Prérequis</strong><span>un ordinateur et une connexion internet</span></li>
     </ul>
   </div>
@@ -677,11 +672,11 @@ formations_page = f"""<section class="page-hero">
     {carte_form()}
   </div>
 </section>
-""" + tarifs_form() + "\n" + INSPIRATIONS + "\n" + cta_band(
+""" + INSPIRATIONS + "\n" + cta_band(
     "<p>Vous êtes une école, une association, une collectivité, une entreprise ou un EHPAD ? Indiquez le format souhaité, le nombre de participants et le lieu de l’intervention.</p>")
 
 page("/formations", "formations.html", "Formations au numérique en groupe – NumEduc",
-     "Formations en groupe de 2 à 10 participants, sur 2 jours, 125 € par personne et par jour : enseignants, EHPAD, intelligence artificielle, sécurité et vie privée sur Internet et dans le jeu vidéo, formation à la carte.",
+     "Formations en groupe de 2 à 10 participants, sur 2 jours : enseignants, EHPAD, intelligence artificielle, sécurité et vie privée sur Internet et dans le jeu vidéo, formation à la carte.",
      formations_page, active="Formations", ld=True)
 
 # ================================================================ APPLICATIONS
@@ -806,6 +801,10 @@ apps_page = f"""<section class="pro-hero">
       <h2 id="realisations-titre">Applications déjà menées</h2>
       <p class="note">Les visuels sont des illustrations, et non des captures d’écran des applications.</p>
     </div>
+    <div class="callout app-access">
+      <p><strong>Accès aux applications :</strong> pour obtenir un accès à l’une de ces applications, contactez-moi. Je vous explique comment l’utiliser et je vous ouvre l’accès.</p>
+      <a class="btn" href="/contact?sujet=application">Demander un accès</a>
+    </div>
     <ul class="portfolio">{portfolio}</ul>
     <div class="apps">{apps_html}</div>
   </div>
@@ -874,14 +873,8 @@ contact = f"""<section class="page-hero">
   <div class="container contact-grid">
     <div>
       <p>Remplissez le formulaire pour une demande d’accompagnement, de formation ou de création d’application. Si vous souhaitez un rappel, indiquez un jour et un créneau préférés.</p>
-      <p>Pour un accompagnement, indiquez le format souhaité, le nombre de participants et le lieu de l’intervention. <a href="/accompagnement#tarifs">Consulter les tarifs</a>.</p>
+      <p>Pour un accompagnement, indiquez le format souhaité, le nombre de participants et le lieu de l’intervention. <a href="/tarifs">Consulter les tarifs</a>.</p>
       <p class="callout">Évitez d’indiquer des informations médicales ou confidentielles concernant un enfant.</p>
-      <ul class="price-summary">
-        <li>Accompagnement individuel<strong>50 € / heure</strong></li>
-        <li>Forfait accompagnement 10 heures<strong>350 €</strong></li>
-        <li>Formation (2 à 10, sur 2 jours)<strong>125 € / pers. / jour</strong></li>
-      </ul>
-      <p class="note">Pour l’accompagnement, les frais de déplacement sont en supplément : <strong>0,80 €/km</strong> au départ de <strong>Verdun (55100)</strong>.</p>
     </div>
     <div class="form">
 {FORM_HTML}
@@ -986,9 +979,25 @@ nf = """<section class="notfound"><div class="container narrow">
 </div></section>"""
 page("/404", "404.html", "Page introuvable – NumEduc", "Cette page n’existe pas ou plus sur numeduc.fr.", nf, noindex=True)
 
+# ================================================================ TARIFS
+tarifs_page = """<section class="page-hero">
+  <div class="container">
+    <p class="eyebrow">Tarifs</p>
+    <h1>Des tarifs clairs, pour avancer ensemble</h1>
+    <p class="lead">L’accompagnement est individuel ; les formations réunissent de 2 à 10 participants, sur 2 jours.</p>
+    <div class="btn-row"><a class="btn btn--ghost" href="#tarifs">Accompagnement</a><a class="btn btn--ghost" href="#tarifs-formations">Formations</a></div>
+  </div>
+</section>
+""" + tarifs_acc() + "\n" + tarifs_form().replace('class="section"', 'class="section section--alt"', 1) + "\n" + cta_band(
+    "<p>Une question sur un tarif ou un devis pour votre structure ? Écrivez-moi.</p>")
+
+page("/tarifs", "tarifs.html", "Tarifs – NumEduc",
+     "Tarifs NumEduc : accompagnement individuel à l’heure ou au forfait de 10 heures, formations en groupe de 2 à 10 participants sur 2 jours.",
+     tarifs_page, active="Tarifs", ld=True)
+
 # ================================================================ robots, sitemap
 (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {BASE}/sitemap.xml\n", encoding="utf-8")
-urls = ["/", "/accompagnement", "/formations", "/creation-applications", "/numadapt", "/contact", "/mentions-legales", "/confidentialite"]
+urls = ["/", "/accompagnement", "/formations", "/tarifs", "/creation-applications", "/numadapt", "/contact", "/mentions-legales", "/confidentialite"]
 sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
     f"  <url><loc>{BASE}{u}</loc><lastmod>2026-12-07</lastmod></url>\n" for u in urls) + "</urlset>\n"
 (OUT / "sitemap.xml").write_text(sm, encoding="utf-8")

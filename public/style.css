@@ -796,3 +796,5 @@ html[data-contrast="high"] .sec-title { color: #000; }
 .tool-card li strong { color: var(--c-heading); }
 html[data-contrast="high"] .tool-card { border-top-color: currentColor; }
 #outils-eleve .grid + .note, #tarifs .prices + .note { margin-top: 1.5rem; }
+.app-access { display: flex; flex-wrap: wrap; gap: 1rem 1.5rem; align-items: center; justify-content: space-between; margin: 0 0 2rem; }
+.app-access p { margin: 0; flex: 1 1 22rem; }
