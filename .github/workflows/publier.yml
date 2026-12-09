@@ -46,6 +46,9 @@ jobs:
             [ "$code" = "200" ] && break; sleep 15
           done
           curl -s https://numadapt.numeduc.fr/ | head -c 400; echo
+          for a in $(curl -s https://numadapt.numeduc.fr/ | grep -oE '(src|href)="/[^"]+\.(js|css)"' | cut -d'"' -f2); do
+            code=$(curl -s -o /dev/null -w "%{http_code}" "https://numadapt.numeduc.fr$a"); echo "$a -> $code"; [ "$code" = "200" ]
+          done
           curl -sI https://numadapt.numeduc.fr/ | grep -iE "^(content-type|x-frame-options|content-security-policy)" || true
       - name: Vérifier le site en ligne
         if: steps.check.outputs.ok == 'true'

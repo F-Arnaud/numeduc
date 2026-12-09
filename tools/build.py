@@ -823,7 +823,7 @@ page("/creation-applications", "creation-applications.html", "Création de sites
      apps_page, active="Applications", body_class="warm pro")
 
 # ================================================================ NUMADAPT
-NUMADAPT_URL = "https://docadapt.vercel.app"
+NUMADAPT_URL = "https://numadapt.numeduc.fr"
 
 numadapt_page = f"""<section class="page-hero">
   <div class="container">
