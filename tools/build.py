@@ -1,3 +1,4 @@
+import re
 #!/usr/bin/env python3
 """Génère les pages HTML du site NumEduc dans /home/user/site."""
 import json
@@ -792,70 +793,118 @@ def outils_libres():
 </section>
 """
 
-apps_page = f"""<section class="pro-hero">
+APPS_BY = {slug: (name, platform, body) for slug, name, platform, body in APPS}
+LIBRES_BY = {o[0]: o for o in OUTILS_LIBRES}
+
+def _split_btns(body):
+    btns = re.findall(r'<div class="btn-row">.*?</div>', body, flags=re.S)
+    for b_ in btns:
+        body = body.replace(b_, "")
+    links = "".join(re.findall(r'<a class="btn[^"]*".*?</a>', "".join(btns), flags=re.S))
+    return body.replace("<h3>", "<h4>").replace("</h3>", "</h4>"), links
+
+def app_card(slug, small=False):
+    if slug in LIBRES_BY:
+        _, name, url, kicker, desc, feats, foot = LIBRES_BY[slug]
+        short_name = name.split(" – ")[0]
+        visual = f'<div class="ac-visual ac-visual--tool" aria-hidden="true">{icon("securite" if slug == "bcn" else "file")}<span>{short_name}</span></div>'
+        plat, short = "Web · accès libre, sans compte", desc
+        detail = f"<h4>Fonctionnalités</h4>{ul(feats)}<p class=\"note\">{foot}</p>"
+        links = f'<a class="btn" href="{url}" target="_blank" rel="noopener">Ouvrir {short_name}<span class="visually-hidden"> (nouvel onglet)</span></a>'
+        tag = "Outil d’évaluation"
+    else:
+        name, platform, body = APPS_BY[slug]
+        visual = f'<div class="ac-visual">{app_img(slug)}</div>'
+        plat, short = platform.split(" · ")[0], SHORT[slug]
+        detail, links = _split_btns(body)
+        tag = None
+        if not links:
+            links = f'<a class="btn btn--ghost" href="/contact?sujet=application">Demander un accès</a>'
+    tag_html = f'<p class="ac-tag">{tag}</p>' if tag else ""
+    return f"""<article class="app-card{' app-card--small' if small else ''}" id="{slug}" aria-labelledby="{slug}-titre">
+  {visual}
+  <div class="ac-body">
+    {tag_html}<h3 id="{slug}-titre">{name}</h3>
+    <p class="ac-plat">{plat}</p>
+    <p>{short}</p>
+    <details class="ac-more"><summary>Voir le détail<span class="visually-hidden"> de {name}</span></summary><div class="ac-detail">{detail}</div></details>
+    <div class="ac-actions">{links}</div>
+  </div>
+</article>"""
+
+EDU = ["numadapt", "scan-manuscrit", "evic-adapt", "bcn"]
+AUTRES = ["pratilio", "mes-rdv", "umbracam", "babeltech"]
+
+apps_page = f"""<section class="pro-hero pro-hero--compact">
   <div class="container pro-hero-grid">
     <div>
       <p class="pro-eyebrow">Création de sites internet et d’applications</p>
       <h1>Des sites et des applications <span class="pro-accent">pensés pour les usages réels</span></h1>
-      <p class="lead">Des outils conçus pour répondre à un besoin précis, déjà utilisés par des professionnels et des particuliers.</p>
+      <p class="lead">Des outils pour l’école et les besoins particuliers, et des applications sur mesure pour les professionnels.</p>
       <div class="btn-row">
-        <a class="btn btn--light" href="/contact?sujet=application">Discuter de votre projet</a>
-        <a class="btn btn--outline-light" href="#realisations">Voir les réalisations</a>
+        <a class="btn btn--light" href="#ecole">Outils pour l’école</a>
+        <a class="btn btn--outline-light" href="#autres">Autres réalisations</a>
       </div>
     </div>
     <div class="pro-hero-visual" aria-hidden="true">
-      <div class="pro-window"><span class="dots"><i></i><i></i><i></i></span>{app_img("pratilio", eager=True)}</div>
-      <div class="pro-phone">{app_img("mes-rdv", eager=True)}</div>
+      <div class="pro-window"><span class="dots"><i></i><i></i><i></i></span>{app_img("numadapt", eager=True)}</div>
+      <div class="pro-phone">{app_img("scan-manuscrit", eager=True)}</div>
     </div>
   </div>
 </section>
-<section class="section pro-section" aria-labelledby="services-titre">
+<section class="section pro-section" id="ecole" aria-labelledby="ecole-titre">
   <div class="container">
     <div class="section-head">
-      <p class="pro-eyebrow pro-eyebrow--dark">Services</p>
-      <h2 id="services-titre">Ce que je conçois pour vous</h2>
+      <p class="pro-eyebrow pro-eyebrow--dark">École, DYS et besoins particuliers</p>
+      <h2 id="ecole-titre">Les outils NumEduc</h2>
+      <p>Adapter les documents, numériser l’écrit et évaluer les compétences numériques des élèves.</p>
     </div>
-    <ul class="services">
-      <li><span class="svc-icon">{icon("file")}</span><h3>Sites internet</h3><p>Des sites clairs et accessibles, compréhensibles par tous, faciles à faire évoluer.</p></li>
-      <li><span class="svc-icon">{icon("app")}</span><h3>Applications mobiles et web</h3><p>Sur Android et dans le navigateur, installables comme une application, avec ou sans compte selon le besoin.</p></li>
-      <li><span class="svc-icon">{icon("people")}</span><h3>Outils sur mesure</h3><p>Pour une structure, un cabinet ou un établissement : des solutions personnalisées, simples à utiliser au quotidien.</p></li>
-    </ul>
+    <div class="app-grid">{"".join(app_card(x) for x in EDU)}</div>
+    <p class="note">EViC-Adapt et BCN servent à repérer et à entraîner : ils ne remplacent pas un bilan réalisé par un professionnel.</p>
   </div>
 </section>
-<section class="section pro-section pro-section--alt" aria-labelledby="methode-titre">
+<section class="section pro-section pro-section--alt" id="autres" aria-labelledby="autres-titre">
   <div class="container">
     <div class="section-head">
-      <p class="pro-eyebrow pro-eyebrow--dark">Méthode</p>
-      <h2 id="methode-titre">Du besoin à la mise en ligne</h2>
+      <p class="pro-eyebrow pro-eyebrow--dark">Autres réalisations</p>
+      <h2 id="autres-titre">Applications pour les professionnels et le quotidien</h2>
     </div>
-    <ol class="process">
-      <li><h3>Comprendre votre besoin</h3><p>Vos usages, vos contraintes, ce qui doit devenir plus simple.</p></li>
-      <li><h3>Proposer une maquette</h3><p>Un premier aperçu, que l’on ajuste ensemble.</p></li>
-      <li><h3>Développer et tester</h3><p>Des versions régulières, testées en conditions réelles.</p></li>
-      <li><h3>Mettre en ligne et faire évoluer</h3><p>La publication, puis les améliorations au fil de l’usage.</p></li>
-    </ol>
-  </div>
-</section>
-<section class="section pro-section" id="realisations" aria-labelledby="realisations-titre">
-  <div class="container">
-    <div class="section-head">
-      <p class="pro-eyebrow pro-eyebrow--dark">Réalisations</p>
-      <h2 id="realisations-titre">Applications déjà menées</h2>
-      <p class="note">Les visuels sont des illustrations, et non des captures d’écran des applications.</p>
-    </div>
+    <div class="app-grid app-grid--small">{"".join(app_card(x, small=True) for x in AUTRES)}</div>
     <div class="callout app-access">
       <p><strong>Accès aux applications :</strong> pour obtenir un accès à l’une de ces applications, contactez-moi. Je vous explique comment l’utiliser et je vous ouvre l’accès.</p>
       <a class="btn" href="/contact?sujet=application">Demander un accès</a>
     </div>
-    <ul class="portfolio">{portfolio}</ul>
-    <div class="apps">{apps_html}</div>
+    <p class="note">Les visuels sont des illustrations, et non des captures d’écran des applications.</p>
   </div>
 </section>
-{outils_libres()}<section class="section pro-section" id="sur-mesure" aria-labelledby="sur-mesure-titre">
+<section class="section pro-section" aria-labelledby="services-titre">
+  <div class="container svc-method">
+    <div>
+      <p class="pro-eyebrow pro-eyebrow--dark">Services</p>
+      <h2 id="services-titre">Ce que je conçois pour vous</h2>
+      <ul class="services services--compact">
+        <li><span class="svc-icon">{icon("file")}</span><h3>Sites internet</h3><p>Clairs, accessibles et faciles à faire évoluer.</p></li>
+        <li><span class="svc-icon">{icon("app")}</span><h3>Applications mobiles et web</h3><p>Android et navigateur, avec ou sans compte.</p></li>
+        <li><span class="svc-icon">{icon("people")}</span><h3>Outils sur mesure</h3><p>Pour une structure, un cabinet ou un établissement.</p></li>
+      </ul>
+    </div>
+    <div>
+      <p class="pro-eyebrow pro-eyebrow--dark">Méthode</p>
+      <h2>Du besoin à la mise en ligne</h2>
+      <ol class="process process--compact">
+        <li><h3>Comprendre votre besoin</h3></li>
+        <li><h3>Proposer une maquette</h3></li>
+        <li><h3>Développer et tester</h3></li>
+        <li><h3>Mettre en ligne et faire évoluer</h3></li>
+      </ol>
+    </div>
+  </div>
+</section>
+<section class="section pro-section" id="sur-mesure" aria-labelledby="sur-mesure-titre">
   <div class="container">
     <div class="pro-cta">
       <h2 id="sur-mesure-titre">Un site ou un outil sur mesure pour votre structure</h2>
-      <p>Vous avez besoin d’une application ou d’un outil adapté à votre activité, à votre cabinet ou à votre établissement ? Je conçois des solutions personnalisées, pensées pour être simples à utiliser au quotidien.</p>
+      <p>Vous avez besoin d’une application ou d’un outil adapté à votre activité, à votre cabinet ou à votre établissement ? Je conçois des solutions personnalisées, simples à utiliser au quotidien.</p>
       <div class="btn-row"><a class="btn btn--light" href="/contact?sujet=application">Demander une création</a></div>
     </div>
   </div>

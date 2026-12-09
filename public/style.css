@@ -406,11 +406,11 @@ html[data-contrast="high"] .site-footer { background: #000; color: #fff; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  *, *::before, *::after { animation: none !important; transition: none !important; }
+  *, *::before, *::after { animation: none; transition: none; }
 }
 
 @media print {
-  .site-header nav, .a11y-bar, .skip-link, .btn, .site-footer ul { display: none !important; }
+  .site-header nav, .a11y-bar, .skip-link, .btn, .site-footer ul { display: none; }
   body { background: #fff; }
 }
 .section--flush { padding-top: 0; }
@@ -569,7 +569,7 @@ html[data-contrast="high"] .price h3 { background: #000; }
 html[data-contrast="high"] .page-hero { background: #000; }
 html[data-contrast="high"] .page-hero::before, html[data-contrast="high"] .page-hero::after { display: none; }
 .contact-grid { padding-top: 2.5rem; }
-.legal { padding-top: 2rem !important; }
+.legal { padding-top: 2rem; }
 
 /* Boutons de cartes pleine largeur */
 .card .actions { flex-direction: column; }
@@ -727,7 +727,7 @@ html[data-contrast="high"] .pro-accent { background: none; color: #000; }
 .svc-icon { display: inline-grid; place-items: center; width: 3rem; height: 3rem; border-radius: 0.9rem; background: var(--c-primary); color: #fff; }
 .services li:nth-child(2) .svc-icon { background: var(--w-blue); }
 .services li:nth-child(3) .svc-icon { background: var(--w-orange); }
-html[data-contrast="high"] .svc-icon { background: #000 !important; }
+html[data-contrast="high"] .svc-icon { background: #000; }
 .svc-icon svg { width: 1.5rem; height: 1.5rem; }
 .process { list-style: none; padding: 0; margin: 0; counter-reset: p; display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
 .process li { margin: 0; counter-increment: p; border-top: 0.25rem solid var(--c-primary); padding-top: 1rem; }
@@ -804,3 +804,30 @@ html[data-contrast="high"] .tool-card { border-top-color: currentColor; }
 .libre ul { margin: 0; padding-left: 1.1rem; }
 .libre li { margin: 0.35rem 0; }
 .libre .btn-row { margin-top: auto; }
+
+/* Refonte page Applications : cartes compactes */
+.app-grid { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16.5rem), 1fr)); margin-bottom: 1.25rem; align-items: start; }
+.app-card { display: flex; flex-direction: column; background: #fffdf9; border: 1px solid var(--w-line, var(--c-border)); border-radius: 1.1rem; overflow: hidden; box-shadow: 0 0.75rem 2rem rgb(120 80 30 / 8%); }
+.ac-visual img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; border-bottom: 1px solid var(--w-line, var(--c-border)); }
+.ac-visual--tool { aspect-ratio: 16 / 10; display: flex; flex-direction: column; gap: 0.5rem; align-items: center; justify-content: center; background: linear-gradient(135deg, #582f87, #1b4f9c); color: #fff; font-weight: 800; font-size: 1.35rem; border-bottom: 1px solid var(--w-line, var(--c-border)); }
+.ac-visual--tool svg { width: 2.75rem; height: 2.75rem; }
+.ac-body { display: flex; flex-direction: column; gap: 0.45rem; padding: 1rem 1.15rem 1.15rem; }
+.ac-body h3 { margin: 0; font-size: 1.2rem; }
+.ac-body p { margin: 0; }
+.ac-tag { font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--w-orange, var(--c-primary)); }
+.ac-plat { font-size: 0.9rem; font-weight: 700; color: var(--w-sub, var(--c-muted)); }
+.ac-more summary { cursor: pointer; font-weight: 700; color: var(--c-primary); min-height: var(--a11y-target, 44px); display: flex; align-items: center; }
+.ac-detail { padding-top: 0.25rem; font-size: 0.95rem; }
+.ac-detail h4 { margin: 0.9rem 0 0.3rem; font-size: 1rem; }
+.ac-detail ul { padding-left: 1.1rem; margin: 0; }
+.ac-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.35rem; }
+.app-grid--small .ac-visual img { aspect-ratio: 16 / 7; }
+.svc-method { display: grid; gap: 2.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); align-items: start; }
+.services--compact { grid-template-columns: 1fr; gap: 0.75rem; }
+.services--compact li { display: grid; grid-template-columns: auto 1fr; column-gap: 0.9rem; align-items: center; padding: 0.9rem 1rem; }
+.services--compact li h3 { margin: 0; font-size: 1.05rem; }
+.services--compact li p { grid-column: 2; margin: 0; }
+.services--compact .svc-icon { grid-row: span 2; }
+.process--compact li h3 { margin: 0; font-size: 1.05rem; }
+html[data-contrast="high"] .app-card { background: #fff; border-color: #000; }
+html[data-contrast="high"] .ac-visual--tool { background: #000; }
