@@ -862,3 +862,17 @@ html[data-contrast="high"] .ac-data { background: #fff; border-color: #000; }
 .usage-card ul { margin: 0; padding-left: 1.1rem; }
 .usage-card li { margin: 0.3rem 0; }
 #eleve, #parent, #senior { scroll-margin-top: 6rem; }
+/* Références */
+.ref-nav { list-style: none; padding: 0; margin: 1.25rem 0 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.ref-nav li { margin: 0; }
+.page-hero .ref-nav a, .ref-nav a { display: inline-flex; align-items: center; min-height: var(--a11y-target); padding: 0.4rem 1rem; border-radius: 999px; background: #fff; color: var(--c-primary); font-weight: 700; text-decoration: none; }
+.ref-nav a:hover, .ref-nav a:focus-visible { text-decoration: underline; }
+.ref-grid { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+.ref-card { margin: 0; display: flex; flex-direction: column; gap: 0.4rem; padding: 1.1rem 1.2rem; background: var(--c-surface); border: 1px solid var(--c-border); border-radius: var(--radius); }
+.ref-card a { font-weight: 800; font-size: 1.05rem; }
+.ref-card p { margin: 0; }
+.ref-host { margin-top: auto; font-size: 0.85rem; color: var(--c-muted); }
+section[id="cadre"], section[id="dys"], section[id="outils"], section[id="inspirations"] { scroll-margin-top: 6rem; }
+html[data-contrast="high"] .ref-nav a { border: 2px solid currentColor; }
+.page-hero .ref-nav a { color: #4a2873 !important; }
+html[data-contrast="high"] .page-hero .ref-nav a { color: #000 !important; background: #fff; }

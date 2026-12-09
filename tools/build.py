@@ -1099,11 +1099,13 @@ page("/404", "404.html", "Page introuvable – NumEduc", "Cette page n’existe 
 
 # ================================================================ RÉFÉRENCES
 REF_GROUPS = [
-    ("École inclusive et troubles DYS", "Textes officiels et ressources pour comprendre les aménagements possibles.", [
+    ("cadre", "Scolarité et école inclusive", "Les textes officiels et les dispositifs pour adapter la scolarité d’un élève.", [
         ("https://www.education.gouv.fr/bo/2025/Hebdo33/MENE2520651C", "Bulletin officiel : déploiement des pôles d’appui à la scolarité",
          "Circulaire du 1er septembre 2025 qui organise les pôles d’appui à la scolarité (PAS), interlocuteurs des familles et des équipes pour adapter la scolarité d’un élève."),
         ("https://www.enfant-different.org/scolarite/les-poles-dappui-a-la-scolarite-pas/", "Enfant différent : les pôles d’appui à la scolarité",
          "Ce qu’est un PAS, qui le compose, comment le solliciter et combien de temps il intervient, expliqué simplement pour les parents."),
+    ]),
+    ("dys", "Troubles DYS", "Comprendre les troubles DYS et les aménagements auxquels un élève a droit.", [
         ("https://www.monparcourshandicap.gouv.fr/actualite/troubles-dys-quels-amenagements-pour-la-scolarite", "Mon parcours handicap : troubles DYS, quels aménagements pour la scolarité ?",
          "Le site public présente les troubles DYS et les aides possibles à l’école : PAP, PPS, matériel pédagogique adapté, AESH."),
         ("https://blog.lexidys.com/2025/04/02/amenagements-scolaires-dys-loi/", "Lexidys : aménagements scolaires pour les DYS, que dit la loi ?",
@@ -1111,30 +1113,41 @@ REF_GROUPS = [
         ("https://www.ffdys.com/", "Fédération Française des DYS (FFDys)",
          "Fédération d’associations : informations sur les troubles DYS, la scolarité, les examens et l’emploi."),
     ]),
-    ("Mes inspirations pédagogiques", "La relation de confiance, le jeu, la protection de la vie privée et la progression des compétences nourrissent ma démarche.", [
+    ("outils", "Les outils numériques de l’école", "Les plateformes que les élèves, les parents et les enseignants utilisent au quotidien, et que j’aide à prendre en main.", [
+        ("https://pix.fr/", "Pix",
+         "Le service public pour évaluer, développer et certifier ses compétences numériques, du collège à l’âge adulte."),
+        ("https://www.monbureaunumerique.fr/", "Mon Bureau Numérique",
+         "L’espace numérique de travail (ENT) des collèges et lycées du Grand Est : cours, devoirs, messagerie et ressources."),
+        ("https://swie.index-education.com/fr/logiciel-gestion-vie-scolaire.php", "Pronote",
+         "Le logiciel de vie scolaire utilisé par les établissements : notes, devoirs, absences et échanges entre l’école et les familles."),
+        ("https://eduscol.education.gouv.fr/5520/evaluer-developper-et-certifier-les-competences-numeriques", "Éduscol : compétences numériques",
+         "Le cadre officiel pour évaluer, développer et certifier les compétences numériques des élèves."),
+    ]),
+    ("inspirations", "Mes inspirations pédagogiques", "La relation de confiance, le jeu et la protection de la vie privée nourrissent ma démarche.", [
         ("https://www.promeneursdunet.fr/", "Promeneurs du Net", "Écoute et présence éducative en ligne auprès des jeunes."),
         ("https://www.education.gouv.fr/l-odyssee-du-numerique-450604", "L’Odyssée du numérique", "Un jeu pour dialoguer en famille sur les usages du numérique."),
         ("https://www.cnil.fr/fr/education", "CNIL", "Données personnelles et vie privée : ressources pour éduquer au numérique."),
-        ("https://eduscol.education.gouv.fr/5520/evaluer-developper-et-certifier-les-competences-numeriques", "Éduscol : compétences numériques", "Évaluer, développer et certifier les compétences et la citoyenneté numériques."),
     ]),
 ]
 
 def references_page():
-    out = """<section class="page-hero">
+    nav = "".join(f'<li><a href="#{k}">{t}</a></li>' for k, t, _, _ in REF_GROUPS)
+    out = f"""<section class="page-hero">
   <div class="container">
     <p class="eyebrow">Références</p>
     <h1>Mes inspirations pédagogiques et autres liens</h1>
-    <p class="lead">Des textes officiels, des ressources sur les troubles DYS et l’école inclusive, et les démarches qui inspirent mon travail.</p>
+    <p class="lead">Des textes officiels, des ressources sur les troubles DYS et l’école inclusive, les outils numériques de l’école et les démarches qui inspirent mon travail.</p>
+    <nav aria-label="Catégories de la page"><ul class="ref-nav">{nav}</ul></nav>
   </div>
 </section>
 """
-    for i, (title, intro, links) in enumerate(REF_GROUPS):
-        lis = "".join(f'<li><a href="{u}" target="_blank" rel="noopener">{t}<span class="visually-hidden"> (nouvel onglet)</span></a><p>{d}</p></li>' for u, t, d in links)
+    for i, (key, title, intro, links) in enumerate(REF_GROUPS):
+        cards = "".join(f'<li class="ref-card"><a href="{u}" target="_blank" rel="noopener">{t}<span class="visually-hidden"> (nouvel onglet)</span></a><p>{d}</p><span class="ref-host" aria-hidden="true">{u.split("/")[2].replace("www.", "")}</span></li>' for u, t, d in links)
         alt = " section--alt" if i % 2 else ""
-        out += f"""<section class="section{alt}" aria-labelledby="ref-{i}-titre">
+        out += f"""<section class="section{alt}" id="{key}" aria-labelledby="ref-{key}-titre">
   <div class="container">
-    <div class="section-head"><h2 id="ref-{i}-titre">{title}</h2><p>{intro}</p></div>
-    <ul class="links-list">{lis}</ul>
+    <div class="section-head"><h2 id="ref-{key}-titre">{title}</h2><p>{intro}</p></div>
+    <ul class="ref-grid">{cards}</ul>
   </div>
 </section>
 """
@@ -1142,7 +1155,7 @@ def references_page():
     return out
 
 page("/references", "references.html", "Références : inspirations pédagogiques et liens utiles – NumEduc",
-     "Textes officiels, école inclusive, troubles DYS et pôles d’appui à la scolarité, et les inspirations pédagogiques de NumEduc.",
+     "Textes officiels, école inclusive, troubles DYS, outils numériques de l’école (Pix, Mon Bureau Numérique, Pronote) et inspirations pédagogiques de NumEduc.",
      references_page(), active="Références")
 
 # ================================================================ TARIFS (page masquée à la demande d’Arnaud, 9 déc. 2026)
