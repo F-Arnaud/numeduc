@@ -65,6 +65,8 @@
 .ne-form__status[data-status="success"] { color: var(--ne-success); background: var(--ne-success-bg); }
 .ne-form__status[data-status="error"] { color: var(--ne-error); background: var(--ne-error-bg); }
 .ne-form__status[data-status="unavailable"] { color: var(--ne-warn); background: var(--ne-warn-bg); }
+.ne-form__status[data-status="expire"] { color: var(--ne-warn); background: var(--ne-warn-bg); }
+.ne-form__status[data-status="liens"] { color: var(--ne-error); background: var(--ne-error-bg); }
 
 .ne-form__summary { border: 2px solid var(--ne-error); background: var(--ne-error-bg); border-radius: var(--ne-radius); padding: 1rem 1.25rem; margin-bottom: 1.5rem; }
 .ne-form__summary-title { font-size: 1.1rem; margin: 0 0 .5rem; color: var(--ne-error); }

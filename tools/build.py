@@ -66,9 +66,8 @@ ORG = {
     "description": "Éducateur et formateur numérique à Verdun (Meuse) : accompagnement individuel et formations au numérique pour élèves (dont troubles DYS), enseignants, parents, seniors et EHPAD, sécurité numérique, intelligence artificielle, et création de sites et d’applications.",
     "slogan": "Un petit clic. Un grand pas vers l’autonomie.",
     "taxID": "25869745821458",
-    "address": {"@type": "PostalAddress", "streetAddress": "Rue Jeanne d’Arc", "postalCode": "55100", "addressLocality": "Verdun", "addressRegion": "Grand Est", "addressCountry": "FR"},
+    "address": {"@type": "PostalAddress", "addressLocality": "Verdun", "addressRegion": "Grand Est", "addressCountry": "FR"},
     "areaServed": AREA,
-    "founder": {"@id": BASE + "/mentions-legales#arnaud"},
     "knowsAbout": ["Inclusion numérique", "Troubles DYS", "Plan d’accompagnement personnalisé (PAP)", "Ordinateur en classe", "Sécurité numérique", "Intelligence artificielle", "Création d’applications"],
     "contactPoint": {"@type": "ContactPoint", "contactType": "customer service", "url": BASE + "/contact", "availableLanguage": "fr"},
 }
@@ -1106,15 +1105,15 @@ mentions = """<section class="page-hero"><div class="container narrow"><h1>Menti
 <h2>Éditeur du site</h2>
 <p>Le site numeduc.fr est édité par :</p>
 <ul>
-<li>Nom : Arnaud Fourcade</li>
+<li>Éditeur : safe.dev, pour NumEduc</li>
 <li>Statut juridique : entrepreneur individuel (EI)</li>
 <li>SIRET : 258 697 458 21458</li>
 <li>SIREN : 258 697 458</li>
-<li>Adresse : rue Jeanne d’Arc, 55100 Verdun</li>
+<li>Siège : Verdun (Meuse). L’adresse postale n’est pas publiée sur le site ; elle est communiquée sur demande via le <a href="/contact">formulaire de contact</a>.</li>
 <li>Contact : via le <a href="/contact">formulaire de contact</a></li>
 </ul>
 <h2>Directeur de la publication</h2>
-<p>Arnaud Fourcade.</p>
+<p>safe.dev.</p>
 <h2>Hébergement</h2>
 <p>Le site est hébergé par :</p>
 <address>Cloudflare, Inc.<br>101 Townsend St<br>San Francisco, CA 94107<br>États-Unis<br><a href="https://www.cloudflare.com/fr-fr/">www.cloudflare.com</a></address>
@@ -1126,16 +1125,14 @@ mentions = """<section class="page-hero"><div class="container narrow"><h1>Menti
 <p>Le traitement des données collectées via le formulaire de contact est décrit dans la <a href="/confidentialite">politique de confidentialité</a>.</p>
 </div></section>"""
 page("/mentions-legales", "mentions-legales.html", "Mentions légales – NumEduc",
-     "Mentions légales du site numeduc.fr : éditeur (entrepreneur individuel à Verdun), directeur de la publication, hébergement, propriété intellectuelle.", mentions,
-     ld=[{"@type": "Person", "@id": BASE + "/mentions-legales#arnaud", "name": "Arnaud Fourcade", "jobTitle": "Éducateur et formateur numérique",
-          "worksFor": ORG_REF, "address": {"@type": "PostalAddress", "addressLocality": "Verdun", "postalCode": "55100", "addressCountry": "FR"}}])
+     "Mentions légales du site numeduc.fr : éditeur (entrepreneur individuel à Verdun), directeur de la publication, hébergement, propriété intellectuelle.", mentions)
 
 # ================================================================ CONFIDENTIALITÉ
 conf = """<section class="page-hero"><div class="container narrow"><h1>Politique de confidentialité</h1>
 <p class="lead">La présente politique décrit le traitement des données personnelles réalisé sur le site numeduc.fr, conformément au règlement général sur la protection des données (RGPD) et à la loi Informatique et Libertés.</p></div></section>
 <section class="section legal section--flush"><div class="container narrow">
 <h2>Responsable du traitement</h2>
-<p>Nom : Arnaud Fourcade, entrepreneur individuel (EI)<br>Contact : via le <a href="/contact">formulaire de contact</a></p>
+<p>NumEduc (safe.dev), entrepreneur individuel (EI)<br>Contact : via le <a href="/contact">formulaire de contact</a></p>
 <h2>Données collectées</h2>
 <p>Le site collecte uniquement les données que vous transmettez via le formulaire de contact :</p>
 <ul>
@@ -1155,7 +1152,7 @@ conf = """<section class="page-hero"><div class="container narrow"><h1>Politique
 </ul>
 <p>La base légale est votre consentement, recueilli par la case à cocher du formulaire. Vous pouvez le retirer à tout moment en écrivant via le formulaire de contact.</p>
 <h2>Destinataires</h2>
-<p>Les messages sont reçus par Arnaud Fourcade. Ils transitent par l’hébergeur du site et par le service d’envoi d’email du formulaire, tous deux fournis par Cloudflare, Inc. (États-Unis), qui agit en tant que sous-traitant technique. Les données ne sont pas vendues ni cédées à des tiers à des fins commerciales.</p>
+<p>Les messages sont reçus par NumEduc (safe.dev). Ils transitent par l’hébergeur du site et par le service d’envoi d’email du formulaire, tous deux fournis par Cloudflare, Inc. (États-Unis), qui agit en tant que sous-traitant technique. Les données ne sont pas vendues ni cédées à des tiers à des fins commerciales.</p>
 <h2>Durée de conservation</h2>
 <p>Les messages sont conservés le temps nécessaire au traitement de la demande, puis <strong>au plus 12 mois</strong>.</p>
 <h2>Vos droits</h2>
