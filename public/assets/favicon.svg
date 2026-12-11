@@ -1,4 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="NumEduc">
-  <rect width="32" height="32" rx="6" fill="#1a5f7a"/>
-  <path fill="#ffffff" d="M7 25V7h4.1l9.7 13.4V7H25v18h-4.1L11.2 11.6V25H7z"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 720" width="720" height="720" role="img" aria-label="NumEduc"><rect width="720" height="720" rx="140" fill="#5a1d85"/><path d="M95 640 V330 Q95 260 165 260 H555 Q625 260 625 330 V640 Z" fill="#fff"/><path d="M170 385 h200" stroke="#f7941d" stroke-width="56" stroke-linecap="round"/><path d="M170 475 h320" stroke="#f0549a" stroke-width="56" stroke-linecap="round"/><path d="M170 565 h250" stroke="#22aee8" stroke-width="56" stroke-linecap="round"/><path d="M420 150 V235 Q535 280 660 235 V155 Z" fill="#fff" stroke="#5a1d85" stroke-width="22" stroke-linejoin="round"/><path d="M330 70 L545 15 L715 95 L520 165 Z" fill="#fff" stroke="#5a1d85" stroke-width="22" stroke-linejoin="round" transform="translate(0 55) scale(.97)"/></svg>
