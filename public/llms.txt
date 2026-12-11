@@ -1,0 +1,18 @@
+# NumEduc
+
+> NumEduc : éducateur et formateur numérique à Verdun (Meuse, Grand Est). Accompagnement individuel et formations au numérique (élèves dont troubles DYS et PAP, enseignants, parents, seniors, EHPAD, sécurité numérique, intelligence artificielle), et création de sites internet et d’applications. Contact uniquement via le formulaire du site.
+
+## Pages principales
+
+- [Accueil](https://numeduc.fr/) : présentation de NumEduc et des trois activités.
+- [Accompagnement](https://numeduc.fr/accompagnement) : accompagnement individuel au numérique à Verdun et en Meuse (élèves, parents, seniors).
+- [Formations](https://numeduc.fr/formations) : formations en groupe de 2 à 10 participants sur 2 jours (enseignants, EHPAD, IA, sécurité en ligne, à la carte).
+- [Création de sites et d’applications](https://numeduc.fr/creation-applications) : réalisations (NumAdapt, Pratilio, UmbraCam, BabelTech, Mes RDV, Scan Manuscrit) et création sur mesure.
+- [NumAdapt](https://numeduc.fr/numadapt) : adapter un cours ou un exercice pour un élève à PAP.
+- [Références](https://numeduc.fr/references) : textes officiels, troubles DYS, outils numériques de l’école.
+- [Contact](https://numeduc.fr/contact) : formulaire de contact.
+
+## Informations légales
+
+- [Mentions légales](https://numeduc.fr/mentions-legales)
+- [Confidentialité](https://numeduc.fr/confidentialite)

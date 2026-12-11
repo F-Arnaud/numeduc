@@ -1,13 +1,40 @@
 import { handleContact } from "./contact.js";
 
+// En-têtes de sécurité (identiques à public/_headers) : comme le Worker passe en premier
+// (run_worker_first), on les ajoute ici aux réponses des fichiers statiques.
+const SECURITY_HEADERS = {
+  "X-Content-Type-Options": "nosniff",
+  "X-Frame-Options": "DENY",
+  "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+  "Referrer-Policy": "strict-origin-when-cross-origin",
+  "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()",
+  "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-src https://numadapt.numeduc.fr; frame-ancestors 'none'; form-action 'self'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests",
+};
+
+function withHeaders(response, pathname) {
+  const res = new Response(response.body, response);
+  for (const [k, v] of Object.entries(SECURITY_HEADERS)) {
+    if (!res.headers.has(k)) res.headers.set(k, v);
+  }
+  if (pathname.startsWith("/assets/") && response.status === 200) {
+    res.headers.set("Cache-Control", "public, max-age=86400");
+  }
+  return res;
+}
+
 export default {
   async fetch(request, env) {
-    const { pathname } = new URL(request.url);
+    const url = new URL(request.url);
+    const { pathname } = url;
+    // Une seule adresse pour le référencement : www.numeduc.fr -> https://numeduc.fr (301).
+    if (url.hostname === "www.numeduc.fr") {
+      return Response.redirect("https://numeduc.fr" + pathname + url.search, 301);
+    }
     if (pathname === "/api/contact") {
       return handleContact(request, env);
     }
     if (env.ASSETS) {
-      return env.ASSETS.fetch(request);
+      return withHeaders(await env.ASSETS.fetch(request), pathname);
     }
     return new Response("Not Found", { status: 404 });
   }

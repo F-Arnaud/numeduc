@@ -7,6 +7,7 @@ from pathlib import Path
 import os
 OUT = Path(os.environ.get("OUT", str(Path(__file__).resolve().parent.parent / "public")))
 BASE = "https://numeduc.fr"
+NUMADAPT_URL_PUBLIC = "https://numadapt.numeduc.fr"
 FORM_HTML = Path(__file__).with_name("contact-form.html").read_text(encoding="utf-8")
 FORM_HTML = FORM_HTML[FORM_HTML.index('<div class="ne-form">'):]
 
@@ -49,23 +50,55 @@ ANTIFLASH = """<script>
 })(document.documentElement);
 </script>"""
 
-def jsonld():
-    data = {
-        "@context": "https://schema.org",
-        "@type": "ProfessionalService",
-        "@id": BASE + "/#numeduc",
-        "name": "NumEduc",
-        "url": BASE + "/",
-        "logo": BASE + "/assets/apple-touch-icon.png",
-        "image": BASE + "/assets/og-image.png",
-        "description": "Accompagnement et formations au numérique pour élèves, enseignants, parents, adultes, seniors et EHPAD, sécurité numérique, intelligence artificielle et création d’applications.",
-        "slogan": "Un petit clic. Un grand pas vers l’autonomie.",
-        "taxID": "25869745821458",
-    }
-    return '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False) + "</script>"
+ORG_ID = BASE + "/#numeduc"
+AREA = [
+    {"@type": "City", "name": "Verdun", "containedInPlace": {"@type": "AdministrativeArea", "name": "Meuse"}},
+    {"@type": "AdministrativeArea", "name": "Meuse"},
+    {"@type": "AdministrativeArea", "name": "Grand Est"},
+]
+ORG = {
+    "@type": "ProfessionalService",
+    "@id": ORG_ID,
+    "name": "NumEduc",
+    "url": BASE + "/",
+    "logo": BASE + "/assets/apple-touch-icon.png",
+    "image": BASE + "/assets/og-image.png",
+    "description": "Éducateur et formateur numérique à Verdun (Meuse) : accompagnement individuel et formations au numérique pour élèves (dont troubles DYS), enseignants, parents, seniors et EHPAD, sécurité numérique, intelligence artificielle, et création de sites et d’applications.",
+    "slogan": "Un petit clic. Un grand pas vers l’autonomie.",
+    "taxID": "25869745821458",
+    "address": {"@type": "PostalAddress", "streetAddress": "Rue Jeanne d’Arc", "postalCode": "55100", "addressLocality": "Verdun", "addressRegion": "Grand Est", "addressCountry": "FR"},
+    "areaServed": AREA,
+    "founder": {"@id": BASE + "/mentions-legales#arnaud"},
+    "knowsAbout": ["Inclusion numérique", "Troubles DYS", "Plan d’accompagnement personnalisé (PAP)", "Ordinateur en classe", "Sécurité numérique", "Intelligence artificielle", "Création d’applications"],
+    "contactPoint": {"@type": "ContactPoint", "contactType": "customer service", "url": BASE + "/contact", "availableLanguage": "fr"},
+}
+ORG_REF = {"@id": ORG_ID}
+WEBSITE = {"@type": "WebSite", "@id": BASE + "/#site", "url": BASE + "/", "name": "NumEduc", "inLanguage": "fr-FR", "publisher": ORG_REF}
 
-def page(path, filename, title, description, body, active=None, extra_head="", extra_scripts="", ld=False, noindex=False, body_class=""):
+def service(name, desc, path, types, audience=None):
+    d = {"@type": "Service", "@id": BASE + path + "#service", "name": name, "description": desc, "url": BASE + path,
+         "serviceType": types, "provider": ORG_REF, "areaServed": AREA}
+    if audience:
+        d["audience"] = [{"@type": "Audience", "audienceType": a} for a in audience]
+    return d
+
+def jsonld(path, title, nodes):
+    graph = list(nodes)
+    if path != "/":
+        crumb = title.replace(" – NumEduc", "").replace("&amp;", "&")
+        graph.append({"@type": "BreadcrumbList", "@id": BASE + path + "#fil", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Accueil", "item": BASE + "/"},
+            {"@type": "ListItem", "position": 2, "name": crumb, "item": BASE + path}]})
+    data = {"@context": "https://schema.org", "@graph": graph}
+    out = json.dumps(data, ensure_ascii=False)
+    json.loads(out)
+    return '<script type="application/ld+json">' + out.replace("</", "<\\/") + "</script>"
+
+def page(path, filename, title, description, body, active=None, extra_head="", extra_scripts="", ld=None, noindex=False, body_class=""):
     canonical = BASE + path
+    if ld is True or ld is None:
+        ld = [] if not noindex else None
+    ld_html = jsonld(path, title, ld) if ld is not None else ""
     title = title.replace("&", "&amp;")
     description = description.replace("&", "&amp;")
     nav = []
@@ -100,7 +133,7 @@ def page(path, filename, title, description, body, active=None, extra_head="", e
 <link rel="stylesheet" href="/style.css">
 {extra_head}<script src="/a11y.js" defer></script>
 <script src="/anim.js" defer></script>
-{extra_scripts}{jsonld() + chr(10) if ld else ""}</head>
+{extra_scripts}{ld_html + chr(10) if ld_html else ""}</head>
 <body{(' class="' + body_class + '"') if body_class else ""}>
 <a class="skip-link" href="#contenu">Aller au contenu</a>
 <header class="site-header">
@@ -231,7 +264,7 @@ home = f"""<section class="hero">
         <a class="btn" href="/accompagnement">Trouver mon parcours</a>
         <a class="btn btn--ghost" href="/contact">Me contacter</a>
       </div>
-      <p class="mention">Pour apprendre, à tout âge et à son rythme.</p>
+      <p class="mention">Pour apprendre, à tout âge et à son rythme, à Verdun et dans toute la Meuse.</p>
     </div>
   </div>
 </section>
@@ -259,7 +292,7 @@ home = f"""<section class="hero">
       <article class="card activity">
         <div class="icon-lg">{icon("people")}</div>
         <h3>Accompagnement</h3>
-        <p>Un accompagnement individuel, au fil des séances : élèves (dont troubles DYS), parents et seniors.</p>
+        <p>Un accompagnement individuel, au fil des séances, à Verdun et alentour : élèves (dont troubles DYS), parents et seniors.</p>
         <div class="actions"><a class="btn" href="/accompagnement">Découvrir l’accompagnement</a></div>
       </article>
       <article class="card activity">
@@ -299,9 +332,9 @@ home = f"""<section class="hero">
   </div>
 </section>"""
 
-page("/", "index.html", "NumEduc – Éducateur & formateur numérique",
-     "Un petit clic. Un grand pas vers l’autonomie. Accompagnement et formations au numérique à Verdun et alentour : élèves, enseignants, parents, seniors, sécurité numérique, IA, et création d’applications.",
-     home, active="Accueil", ld=True, body_class="warm")
+page("/", "index.html", "NumEduc – Éducateur & formateur numérique à Verdun (Meuse)",
+     "Accompagnement et formations au numérique à Verdun et en Meuse : élèves (dont DYS), enseignants, parents, seniors, sécurité, IA. Création d’applications.",
+     home, active="Accueil", ld=[ORG, WEBSITE], body_class="warm")
 
 # ================================================================ ACCOMPAGNEMENT
 def formation(title, hook, items, note=None, tag=None, for_who=None, more=None, extra_link=None, list_label="Ce que vous apprendrez", cta="Demander cette formation", security=None, anchor=None):
@@ -565,7 +598,7 @@ acc = f"""<section class="page-hero">
     <p class="eyebrow">Accompagnement</p>
     <h1>À chacun son déclic</h1>
     <p class="lead">En classe, à la maison ou au quotidien : apprendre à utiliser ses outils, à son rythme, pour gagner en autonomie.</p>
-    <p>Un accompagnement individuel, au fil des séances. On avance ensemble, pas à pas. Pour un groupe de 2 à 10 personnes, <a href="/formations">voir les formations</a>.</p>
+    <p>Un accompagnement individuel, au fil des séances, à Verdun et dans la Meuse. On avance ensemble, pas à pas. Pour un groupe de 2 à 10 personnes, <a href="/formations">voir les formations</a>.</p>
     <div class="btn-row"><a class="btn" href="/contact?sujet=formation">Demander un accompagnement</a></div>
   </div>
 </section>
@@ -591,9 +624,12 @@ acc = f"""<section class="page-hero">
 """ + senior_section() + "\n" + DEMARCHE.replace('class="section"', 'class="section section--alt"', 1) + "\n" + cta_band(
     "<p>Vous êtes un élève, un parent ou un senior ? Présentez votre situation et l’accompagnement que vous recherchez.</p><p>Évitez d’indiquer des informations médicales ou confidentielles concernant un enfant.</p>")
 
-page("/accompagnement", "accompagnement.html", "Accompagnement au numérique – NumEduc",
-     "Accompagnement individuel au numérique : élèves (dont troubles DYS), parents et seniors.",
-     acc, active="Accompagnement", ld=True)
+page("/accompagnement", "accompagnement.html", "Accompagnement au numérique à Verdun – NumEduc",
+     "Accompagnement individuel au numérique à Verdun et en Meuse : élèves (dont troubles DYS), parents et seniors, à domicile ou en établissement, à son rythme.",
+     acc, active="Accompagnement", ld=[service("Accompagnement individuel au numérique",
+         "Accompagnement individuel au numérique, au fil des séances, à domicile ou en établissement scolaire : utiliser l’ordinateur en classe (dont troubles DYS et PAP), repères numériques en famille, autonomie numérique des seniors.",
+         "/accompagnement", ["Accompagnement au numérique", "Aide à l’utilisation de l’ordinateur en classe", "Inclusion numérique des seniors"],
+         ["Élèves du CM2 au bac", "Élèves avec troubles DYS", "Parents", "Seniors"])])
 
 # ---------- Formations
 SEC_MORE = ("Détails, services officiels et signalétique PEGI", more_arnaques[1] + """
@@ -642,7 +678,7 @@ formations_page = f"""<section class="page-hero">
   <div class="container">
     <p class="eyebrow">Formations</p>
     <h1>Se former ensemble, sur 2 jours</h1>
-    <p class="lead">Des formations en groupe de 2 à 10 participants, pour une école, une association, une structure, un EHPAD ou un groupe de particuliers.</p>
+    <p class="lead">Des formations en groupe de 2 à 10 participants, pour une école, une association, une structure, un EHPAD ou un groupe de particuliers, à Verdun, en Meuse et dans le Grand Est.</p>
     <p>Vous cherchez un suivi individuel ? <a href="/accompagnement">Voir l’accompagnement</a>.</p>
     <div class="btn-row"><a class="btn" href="/contact?sujet=formation">Demander une formation</a><a class="btn btn--ghost" href="#a-la-carte">Composer ma formation à la carte</a></div>
   </div>
@@ -702,9 +738,12 @@ formations_page = f"""<section class="page-hero">
 """ + cta_band(
     "<p>Vous êtes une école, une association, une collectivité, une entreprise ou un EHPAD ? Indiquez le format souhaité, le nombre de participants et le lieu de l’intervention.</p>")
 
-page("/formations", "formations.html", "Formations au numérique en groupe – NumEduc",
-     "Formations en groupe de 2 à 10 participants, sur 2 jours : enseignants, EHPAD, intelligence artificielle, sécurité et vie privée sur Internet et dans le jeu vidéo, formation à la carte.",
-     formations_page, active="Formations", ld=True)
+page("/formations", "formations.html", "Formations au numérique en groupe en Meuse – NumEduc",
+     "Formations au numérique en groupe (2 à 10 personnes, 2 jours) à Verdun et en Meuse : enseignants, EHPAD, IA, sécurité en ligne, formation à la carte.",
+     formations_page, active="Formations", ld=[service("Formations au numérique en groupe",
+         "Formations en groupe de 2 à 10 participants, sur 2 jours : enseignants (l’ordinateur en classe), EHPAD (la tablette au service du lien), intelligence artificielle et agents IA, sécurité et vie privée sur Internet et dans le jeu vidéo, formation à la carte.",
+         "/formations", ["Formation au numérique", "Formation à l’intelligence artificielle", "Formation à la sécurité numérique"],
+         ["Enseignants", "Établissements scolaires", "EHPAD", "Associations", "Entreprises", "Particuliers"])])
 
 # ================================================================ APPLICATIONS
 APPS = [
@@ -946,9 +985,29 @@ apps_page = f"""<section class="pro-hero pro-hero--compact">
   </div>
 </section>"""
 
+def _app(slug, name, cat, os_, desc, url=None, typ="SoftwareApplication"):
+    d = {"@type": typ, "@id": BASE + "/creation-applications#" + slug, "name": name, "applicationCategory": cat,
+         "operatingSystem": os_, "description": desc, "inLanguage": "fr", "author": ORG_REF, "publisher": ORG_REF}
+    if url:
+        d["url"] = url
+    return d
+
+SOFTWARE = [
+    _app("numadapt", "NumAdapt", "EducationalApplication", "Web (navigateur), Android, iOS, Windows", SHORT["numadapt"], NUMADAPT_URL_PUBLIC, "WebApplication"),
+    _app("scan-manuscrit", "Scan Manuscrit", "UtilitiesApplication", "Android", SHORT["scan-manuscrit"]),
+    _app("evic-adapt", "EViC-Adapt", "EducationalApplication", "Web (navigateur)", "Outil en accès libre de repérage pour adapter l’apprentissage du clavier et l’équipement de l’élève.", "https://afapf.github.io/EViC-Adapt-/", "WebApplication"),
+    _app("bcn", "BCN – Bilan de Capacité Numérique", "EducationalApplication", "Web (navigateur)", "Outil en accès libre pour observer comment un jeune de 8 à 18 ans se sert des outils numériques de l’école.", "https://afapf.github.io/BCN-Bilan-Capacite-Numerique/", "WebApplication"),
+    _app("pratilio", "Pratilio", "BusinessApplication", "Android, Web", SHORT["pratilio"], "https://pratilio.web.app/"),
+    _app("mes-rdv", "Mes RDV", "BusinessApplication", "Android, Web", SHORT["mes-rdv"]),
+    _app("umbracam", "UmbraCam", "MultimediaApplication", "Android", SHORT["umbracam"], "https://play.google.com/store/apps/details?id=com.umbracam.camera", "MobileApplication"),
+    _app("babeltech", "BabelTech", "LifestyleApplication", "Android", SHORT["babeltech"], None, "MobileApplication"),
+]
+
 page("/creation-applications", "creation-applications.html", "Création de sites internet et d’applications – NumEduc",
-     "Création de sites internet, d’applications mobiles et web et d’outils sur mesure. Réalisations : NumAdapt, BabelTech, UmbraCam, Pratilio, Mes RDV, Scan Manuscrit ; outils en accès libre : EViC-Adapt, BCN.",
-     apps_page, active="Applications", body_class="warm pro")
+     "Création de sites internet, d’applications mobiles et web et d’outils sur mesure à Verdun. Réalisations : NumAdapt, Pratilio, UmbraCam, BabelTech, Mes RDV.",
+     apps_page, active="Applications", body_class="warm pro", ld=[service("Création de sites internet et d’applications",
+         "Conception de sites internet, d’applications mobiles et web et d’outils numériques sur mesure pour les structures, les cabinets, les indépendants et les établissements.",
+         "/creation-applications", ["Création de sites internet", "Développement d’applications mobiles", "Développement d’applications web"])] + SOFTWARE)
 
 # ================================================================ NUMADAPT
 NUMADAPT_URL = "https://numadapt.numeduc.fr"
@@ -987,7 +1046,9 @@ numadapt_page = f"""<section class="page-hero">
 
 page("/numadapt", "numadapt.html", "NumAdapt – adapter les documents des élèves à PAP – NumEduc",
      "NumAdapt adapte en quelques clics un cours ou un exercice pour un élève à PAP : texte à trous, QCM et compréhension, lecture à voix haute.",
-     numadapt_page, active="Applications")
+     numadapt_page, active="Applications", ld=[dict(_app("numadapt", "NumAdapt", "EducationalApplication", "Web (navigateur), Android, iOS, Windows",
+         "NumAdapt adapte en quelques clics un cours ou un exercice pour un élève à PAP : texte à trous, QCM et compréhension, lecture à voix haute.", NUMADAPT_URL, "WebApplication"),
+         **{"@id": BASE + "/numadapt#app"})])
 
 # ================================================================ CONTACT
 contact = f"""<section class="page-hero">
@@ -1034,8 +1095,8 @@ contact = f"""<section class="page-hero">
 </section>"""
 
 page("/contact", "contact.html", "Contact – NumEduc",
-     "Contactez NumEduc pour une demande d’accompagnement, de formation ou de création d’application.",
-     contact, active="Contact",
+     "Contactez NumEduc, éducateur et formateur numérique à Verdun (Meuse), pour un accompagnement, une formation ou un projet de site ou d’application.",
+     contact, active="Contact", ld=[{"@type": "ContactPage", "@id": BASE + "/contact#page", "url": BASE + "/contact", "name": "Contact – NumEduc", "about": ORG_REF}, ORG],
      extra_head='<link rel="stylesheet" href="/contact-form.css">\n',
      extra_scripts='<script src="/contact-form.js" defer></script>\n')
 
@@ -1065,7 +1126,9 @@ mentions = """<section class="page-hero"><div class="container narrow"><h1>Menti
 <p>Le traitement des données collectées via le formulaire de contact est décrit dans la <a href="/confidentialite">politique de confidentialité</a>.</p>
 </div></section>"""
 page("/mentions-legales", "mentions-legales.html", "Mentions légales – NumEduc",
-     "Mentions légales du site numeduc.fr : éditeur, directeur de la publication, hébergement, propriété intellectuelle.", mentions)
+     "Mentions légales du site numeduc.fr : éditeur (entrepreneur individuel à Verdun), directeur de la publication, hébergement, propriété intellectuelle.", mentions,
+     ld=[{"@type": "Person", "@id": BASE + "/mentions-legales#arnaud", "name": "Arnaud Fourcade", "jobTitle": "Éducateur et formateur numérique",
+          "worksFor": ORG_REF, "address": {"@type": "PostalAddress", "addressLocality": "Verdun", "postalCode": "55100", "addressCountry": "FR"}}])
 
 # ================================================================ CONFIDENTIALITÉ
 conf = """<section class="page-hero"><div class="container narrow"><h1>Politique de confidentialité</h1>
@@ -1194,9 +1257,52 @@ if False:
        tarifs_page, active="Tarifs", ld=True)
 
 # ================================================================ robots, sitemap
-(OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {BASE}/sitemap.xml\n", encoding="utf-8")
+ROBOTS = """# numeduc.fr : tout le site est ouvert aux moteurs de recherche et aux assistants IA.
+User-agent: *
+Allow: /
+Disallow: /api/
+
+User-agent: Googlebot
+User-agent: Bingbot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Meta-WebIndexer
+User-agent: Applebot
+User-agent: DuckDuckBot
+User-agent: Qwantbot
+Allow: /
+Disallow: /api/
+
+Sitemap: {BASE}/sitemap.xml
+"""
+(OUT / "robots.txt").write_text(ROBOTS.replace("{BASE}", BASE), encoding="utf-8")
+LASTMOD = "2026-12-11"  # date de la dernière mise à jour du contenu
 urls = ["/", "/accompagnement", "/formations", "/references", "/creation-applications", "/numadapt", "/contact", "/mentions-legales", "/confidentialite"]
 sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
-    f"  <url><loc>{BASE}{u}</loc><lastmod>2026-12-07</lastmod></url>\n" for u in urls) + "</urlset>\n"
+    f"  <url><loc>{BASE}{u}</loc><lastmod>{LASTMOD}</lastmod></url>\n" for u in urls) + "</urlset>\n"
 (OUT / "sitemap.xml").write_text(sm, encoding="utf-8")
+LLMS = """# NumEduc
+
+> NumEduc : éducateur et formateur numérique à Verdun (Meuse, Grand Est). Accompagnement individuel et formations au numérique (élèves dont troubles DYS et PAP, enseignants, parents, seniors, EHPAD, sécurité numérique, intelligence artificielle), et création de sites internet et d’applications. Contact uniquement via le formulaire du site.
+
+## Pages principales
+
+- [Accueil]({BASE}/) : présentation de NumEduc et des trois activités.
+- [Accompagnement]({BASE}/accompagnement) : accompagnement individuel au numérique à Verdun et en Meuse (élèves, parents, seniors).
+- [Formations]({BASE}/formations) : formations en groupe de 2 à 10 participants sur 2 jours (enseignants, EHPAD, IA, sécurité en ligne, à la carte).
+- [Création de sites et d’applications]({BASE}/creation-applications) : réalisations (NumAdapt, Pratilio, UmbraCam, BabelTech, Mes RDV, Scan Manuscrit) et création sur mesure.
+- [NumAdapt]({BASE}/numadapt) : adapter un cours ou un exercice pour un élève à PAP.
+- [Références]({BASE}/references) : textes officiels, troubles DYS, outils numériques de l’école.
+- [Contact]({BASE}/contact) : formulaire de contact.
+
+## Informations légales
+
+- [Mentions légales]({BASE}/mentions-legales)
+- [Confidentialité]({BASE}/confidentialite)
+"""
+(OUT / "llms.txt").write_text(LLMS.replace("{BASE}", BASE), encoding="utf-8")
 print("ok")
