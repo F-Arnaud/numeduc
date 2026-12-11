@@ -1,4 +1,4 @@
-import { handleContact } from "./contact.js";
+import { handleContact, makeFormToken } from "./contact.js";
 
 // En-têtes de sécurité (identiques à public/_headers) : comme le Worker passe en premier
 // (run_worker_first), on les ajoute ici aux réponses des fichiers statiques.
@@ -22,6 +22,22 @@ function withHeaders(response, pathname) {
   return res;
 }
 
+// Antibot : glisse un jeton signé et horodaté dans le formulaire de contact (voir contact.js).
+async function addFormToken(response, env) {
+  const token = await makeFormToken(env);
+  const res = new HTMLRewriter()
+    .on("form#ne-contact-form", {
+      element(el) {
+        el.prepend(`<input type="hidden" name="jeton" value="${token}">`, { html: true });
+      }
+    })
+    .transform(response);
+  const out = new Response(res.body, res);
+  out.headers.set("Cache-Control", "no-store");
+  out.headers.delete("ETag");
+  return out;
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -34,7 +50,11 @@ export default {
       return handleContact(request, env);
     }
     if (env.ASSETS) {
-      return withHeaders(await env.ASSETS.fetch(request), pathname);
+      const res = withHeaders(await env.ASSETS.fetch(request), pathname);
+      if ((pathname === "/contact" || pathname === "/contact.html") && res.status === 200) {
+        return addFormToken(res, env);
+      }
+      return res;
     }
     return new Response("Not Found", { status: 404 });
   }

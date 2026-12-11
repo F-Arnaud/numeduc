@@ -32,6 +32,45 @@ function sameOrigin(request) {
     return false;
   }
 }
+// ---------------------------------------------------------------- Antibot (sans clé ni service tiers)
+// 1. Champ piège « siteweb » invisible : rempli => robot.
+// 2. Jeton signé (HMAC) glissé dans le formulaire par le Worker à l'affichage de /contact :
+//    un robot qui poste directement sur /api/contact n'en a pas ; un envoi en moins de
+//    DELAI_MIN_MS après l'affichage est trop rapide pour un humain.
+// 3. Trop de liens dans le message => refusé.
+var DELAI_MIN_MS = 3e3;
+var DUREE_MAX_MS = 24 * 3600e3;
+var LIENS_MAX = 3;
+function b64url(buf) {
+  let s = "";
+  for (const b of new Uint8Array(buf)) s += String.fromCharCode(b);
+  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+async function hmac(env, data) {
+  const secret = env.FORM_SECRET || "numeduc-formulaire|" + (env.CONTACT_TO || "");
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return b64url(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(data)));
+}
+export async function makeFormToken(env, now = Date.now()) {
+  const ts = String(now);
+  return ts + "." + await hmac(env, "contact|" + ts);
+}
+async function checkFormToken(env, token, now = Date.now()) {
+  const m = /^(\d{10,16})\.([A-Za-z0-9_-]{20,100})$/.exec(String(token || ""));
+  if (!m) return "absent";
+  const expected = await hmac(env, "contact|" + m[1]);
+  if (expected.length !== m[2].length) return "absent";
+  let diff = 0;
+  for (let i = 0; i < expected.length; i++) diff |= expected.charCodeAt(i) ^ m[2].charCodeAt(i);
+  if (diff) return "absent";
+  const age = now - Number(m[1]);
+  if (age < DELAI_MIN_MS) return "rapide";
+  if (age > DUREE_MAX_MS) return "expire";
+  return "ok";
+}
+function countLinks(text) {
+  return (text.match(/https?:\/\/|www\.|\[url|<a\s/gi) || []).length;
+}
 async function sendMail(env, message) {
   if (env.EMAIL && typeof env.EMAIL.send === "function") {
     await env.EMAIL.send(message);
@@ -77,6 +116,16 @@ export async function handleContact(request, env) {
   if (cleanLine(form.get("siteweb"), 200)) {
     return redirectTo(request, "success");
   }
+  const jeton = await checkFormToken(env, form.get("jeton"));
+  if (jeton === "rapide") {
+    // Envoi quasi instantané : robot. On fait comme si tout allait bien.
+    return redirectTo(request, "success");
+  }
+  if (jeton !== "ok") {
+    // Jeton absent, faux ou trop ancien : la personne recharge la page et renvoie
+    // (son texte est restauré par contact-form.js).
+    return redirectTo(request, "expire");
+  }
   const nom = cleanLine(form.get("nom"), 200);
   const email = cleanLine(form.get("email"), 254);
   const message = cleanText(form.get("message"), 5e3);
@@ -92,6 +141,9 @@ export async function handleContact(request, env) {
   }
   if (!Object.prototype.hasOwnProperty.call(SUJETS_OK, sujetCode)) {
     return redirectTo(request, "error");
+  }
+  if (countLinks(message) > LIENS_MAX) {
+    return redirectTo(request, "liens");
   }
   if (!mailConfigured(env)) {
     return redirectTo(request, "unavailable");

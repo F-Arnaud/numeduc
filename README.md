@@ -27,3 +27,9 @@ Chaque modification envoyée sur `main` est publiée automatiquement sur numeduc
 - Secrets GitHub : `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`. Le destinataire du formulaire
   (`CONTACT_TO`) est un secret Cloudflare, jamais dans ce dépôt.
 - Revenir en arrière : Cloudflare › Workers › numeduc › Déploiements › choisir une version › « Rollback ».
+
+## Formulaire : protection antibot
+Sans clé ni service tiers : champ piège invisible (`siteweb`), jeton signé et horodaté ajouté par le Worker
+à l'affichage de `/contact` (envoi refusé s'il manque, s'il a plus de 24 h, ou s'il arrive moins de 3 s après
+l'affichage), et 3 liens au maximum dans le message. Option : un secret Cloudflare `FORM_SECRET` remplace la clé
+de signature dérivée de `CONTACT_TO`.

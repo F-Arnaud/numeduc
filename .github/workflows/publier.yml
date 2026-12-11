@@ -64,7 +64,10 @@ jobs:
             echo "$u -> $(curl -sL -o /dev/null -w "%{http_code}" "$u")"
           done
           curl -s https://numeduc.fr/formations | grep -q "Chapitre sécurité" && echo "contenu v4 : ok"
-          if curl -s https://numeduc.fr/ | grep -qi "Fourcade"; then echo "::error::Nom affiché sur l'accueil"; exit 1; fi
+          for p in / /mentions-legales /confidentialite /contact /llms.txt; do
+            if curl -s "https://numeduc.fr$p" | grep -qiE "Fourcade|Jeanne"; then echo "::error::Nom ou adresse affiché sur $p"; exit 1; fi
+          done
+          curl -s https://numeduc.fr/contact | grep -q 'name="jeton"' && echo "antibot : jeton présent"
       - name: Vérifier le destinataire du formulaire
         if: steps.check.outputs.ok == 'true'
         env:

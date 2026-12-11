@@ -13,6 +13,8 @@
   var STATUS = {
     success: "Votre message a bien été envoyé. Merci, je vous répondrai dès que possible.",
     error: "L’envoi n’a pas abouti. Vérifiez les champs obligatoires (dont l’adresse email et la case de consentement), puis réessayez.",
+    expire: "Pour des raisons de sécurité, la page du formulaire doit être rechargée. Votre texte a été remis : vérifiez-le, puis cliquez à nouveau sur « Envoyer ».",
+    liens: "Votre message contient trop de liens internet (3 au maximum, pour bloquer les messages automatiques). Retirez-en quelques-uns, puis réessayez.",
     unavailable: "Le formulaire n’est pas encore disponible : votre message n’a pas été envoyé. Merci de réessayer plus tard."
   };
   var SUJETS = ["formation", "application", "autre"];
@@ -29,7 +31,7 @@
   try {
     if (status === "success") {
       sessionStorage.removeItem(DRAFT_KEY);
-    } else if (status === "error" || status === "unavailable") {
+    } else if (status === "error" || status === "unavailable" || status === "expire" || status === "liens") {
       var draft = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || "null");
       if (draft) DRAFT_FIELDS.forEach(function (n) { if (draft[n]) form.elements[n].value = draft[n]; });
     }
