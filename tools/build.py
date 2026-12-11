@@ -26,8 +26,7 @@ def icon(name, cls=""):
     return (f'<svg{c} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" '
             f'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">{paths[name]}</svg>')
 
-LOGO = ('<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" rx="6" fill="#1a5f7a"/>'
-        '<path fill="#ffffff" d="M7 25V7h4.1l9.7 13.4V7H25v18h-4.1L11.2 11.6V25H7z"/></svg>')
+LOGO = '<img src="/assets/logo/numeduc-logo-icone.svg" alt="" width="48" height="48">'
 
 CATS = {
     "scolaire": ("Scolaire &amp; familles", "Élèves, enseignants et parents."),
@@ -61,7 +60,7 @@ ORG = {
     "@id": ORG_ID,
     "name": "NumEduc",
     "url": BASE + "/",
-    "logo": BASE + "/assets/apple-touch-icon.png",
+    "logo": BASE + "/assets/logo/numeduc-logo-google-720.png",
     "image": BASE + "/assets/og-image.png",
     "description": "Projet numérique participatif et solidaire à Verdun (Meuse) : accompagnement individuel et formations au numérique pour élèves (dont troubles DYS), enseignants, parents, seniors et EHPAD, sécurité numérique, intelligence artificielle, et création de sites et d’applications.",
     "slogan": "Un petit clic. Un grand pas vers l’autonomie.",
@@ -137,7 +136,7 @@ def page(path, filename, title, description, body, active=None, extra_head="", e
 <a class="skip-link" href="#contenu">Aller au contenu</a>
 <header class="site-header">
   <div class="container header-inner">
-    <a class="brand" href="/">{LOGO}<span><span class="brand-name">NumEduc</span><span class="brand-sub">Éducateur &amp; formateur numérique</span></span><span class="visually-hidden"> – accueil</span></a>
+    <a class="brand" href="/">{LOGO}<span><span class="brand-name">Num<span class="brand-educ">Educ</span></span><span class="brand-sub">Éducateur &amp; formateur numérique</span></span><span class="visually-hidden"> – accueil</span></a>
     <nav class="main-nav" aria-label="Navigation principale"><ul>{"".join(nav)}</ul></nav>
     <div class="a11y">
       <button type="button" class="a11y-toggle" aria-expanded="false" aria-controls="a11y-options"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg> Affichage</button>
