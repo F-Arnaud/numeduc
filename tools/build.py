@@ -63,7 +63,7 @@ ORG = {
     "url": BASE + "/",
     "logo": BASE + "/assets/apple-touch-icon.png",
     "image": BASE + "/assets/og-image.png",
-    "description": "Éducateur et formateur numérique à Verdun (Meuse) : accompagnement individuel et formations au numérique pour élèves (dont troubles DYS), enseignants, parents, seniors et EHPAD, sécurité numérique, intelligence artificielle, et création de sites et d’applications.",
+    "description": "Projet numérique participatif et solidaire à Verdun (Meuse) : accompagnement individuel et formations au numérique pour élèves (dont troubles DYS), enseignants, parents, seniors et EHPAD, sécurité numérique, intelligence artificielle, et création de sites et d’applications.",
     "slogan": "Un petit clic. Un grand pas vers l’autonomie.",
     "taxID": "25869745821458",
     "address": {"@type": "PostalAddress", "addressLocality": "Verdun", "addressRegion": "Grand Est", "addressCountry": "FR"},
@@ -275,8 +275,8 @@ home = f"""<section class="hero">
         <h2 id="coeur-titre">Un ordinateur en classe. Et l’autonomie pour s’en servir.</h2>
       </div>
       <div>
-        <p>Éducateur scolaire au Pôle d’Appui à la Scolarité, je développe une activité indépendante fondée sur la pratique. Ma priorité : entraîner les élèves dans des situations de classe et donner aux enseignants des méthodes qui facilitent l’utilisation de l’ordinateur.</p>
-        <p class="note"><strong>Les accompagnements indépendants sont distincts de mes missions au PAS.</strong></p>
+        <p>Éducateur scolaire au Pôle d’Appui à la Scolarité, je porte NumEduc, un projet participatif et solidaire fondé sur la pratique. Ma priorité : entraîner les élèves dans des situations de classe et donner aux enseignants des méthodes qui facilitent l’utilisation de l’ordinateur.</p>
+        <p class="note"><strong>Le projet NumEduc est distinct de mes missions au PAS.</strong></p>
       </div>
     </div>
   </div>
@@ -331,7 +331,7 @@ home = f"""<section class="hero">
   </div>
 </section>"""
 
-page("/", "index.html", "NumEduc – Éducateur & formateur numérique à Verdun (Meuse)",
+page("/", "index.html", "NumEduc – Projet numérique participatif et solidaire à Verdun (Meuse)",
      "Accompagnement et formations au numérique à Verdun et en Meuse : élèves (dont DYS), enseignants, parents, seniors, sécurité, IA. Création d’applications.",
      home, active="Accueil", ld=[ORG, WEBSITE], body_class="warm")
 
@@ -1053,7 +1053,7 @@ page("/numadapt", "numadapt.html", "NumAdapt – adapter les documents des élè
 contact = f"""<section class="page-hero">
   <div class="container">
     <h1>Contact</h1>
-    <p class="lead">NumEduc – Éducateur et formateur numérique</p>
+    <p class="lead">NumEduc – Un projet numérique participatif et solidaire</p>
   </div>
 </section>
 <section class="section section--flush">
@@ -1094,7 +1094,7 @@ contact = f"""<section class="page-hero">
 </section>"""
 
 page("/contact", "contact.html", "Contact – NumEduc",
-     "Contactez NumEduc, éducateur et formateur numérique à Verdun (Meuse), pour un accompagnement, une formation ou un projet de site ou d’application.",
+     "Contactez NumEduc, projet numérique participatif et solidaire à Verdun (Meuse) : accompagnement, formation, site ou application.",
      contact, active="Contact", ld=[{"@type": "ContactPage", "@id": BASE + "/contact#page", "url": BASE + "/contact", "name": "Contact – NumEduc", "about": ORG_REF}, ORG],
      extra_head='<link rel="stylesheet" href="/contact-form.css">\n',
      extra_scripts='<script src="/contact-form.js" defer></script>\n')
@@ -1125,7 +1125,7 @@ mentions = """<section class="page-hero"><div class="container narrow"><h1>Menti
 <p>Le traitement des données collectées via le formulaire de contact est décrit dans la <a href="/confidentialite">politique de confidentialité</a>.</p>
 </div></section>"""
 page("/mentions-legales", "mentions-legales.html", "Mentions légales – NumEduc",
-     "Mentions légales du site numeduc.fr : éditeur (entrepreneur individuel à Verdun), directeur de la publication, hébergement, propriété intellectuelle.", mentions)
+     "Mentions légales du site numeduc.fr : éditeur, statut juridique, directeur de la publication, hébergement, propriété intellectuelle.", mentions)
 
 # ================================================================ CONFIDENTIALITÉ
 conf = """<section class="page-hero"><div class="container narrow"><h1>Politique de confidentialité</h1>
@@ -1284,11 +1284,11 @@ sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps
 (OUT / "sitemap.xml").write_text(sm, encoding="utf-8")
 LLMS = """# NumEduc
 
-> NumEduc : éducateur et formateur numérique à Verdun (Meuse, Grand Est). Accompagnement individuel et formations au numérique (élèves dont troubles DYS et PAP, enseignants, parents, seniors, EHPAD, sécurité numérique, intelligence artificielle), et création de sites internet et d’applications. Contact uniquement via le formulaire du site.
+> NumEduc : projet numérique participatif et solidaire à Verdun (Meuse, Grand Est). Accompagnement individuel et formations au numérique (élèves dont troubles DYS et PAP, enseignants, parents, seniors, EHPAD, sécurité numérique, intelligence artificielle), et création de sites internet et d’applications. Contact uniquement via le formulaire du site.
 
 ## Pages principales
 
-- [Accueil]({BASE}/) : présentation de NumEduc et des trois activités.
+- [Accueil]({BASE}/) : présentation du projet NumEduc et de ses trois volets.
 - [Accompagnement]({BASE}/accompagnement) : accompagnement individuel au numérique à Verdun et en Meuse (élèves, parents, seniors).
 - [Formations]({BASE}/formations) : formations en groupe de 2 à 10 participants sur 2 jours (enseignants, EHPAD, IA, sécurité en ligne, à la carte).
 - [Création de sites et d’applications]({BASE}/creation-applications) : réalisations (NumAdapt, Pratilio, UmbraCam, BabelTech, Mes RDV, Scan Manuscrit) et création sur mesure.
