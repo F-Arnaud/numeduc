@@ -757,13 +757,6 @@ APPS = [
 <h3>Pour qui</h3><p>Les collectionneurs qui ont des centaines, voire des milliers d’objets, et qui veulent savoir ce qu’ils possèdent et à qui ils ont prêté quoi.</p>
 <h3>Fonctionnalités principales</h3>{ul(["Ajout par photo de la pochette ou scan du code-barres : la fiche se remplit toute seule, et reste entièrement modifiable.", "Bibliothèque filtrable (Films, Livres, Musique), suivi des prêts et statistiques.", "Sauvegarde au format ZIP pour ne rien perdre."])}
 <h3>Exemple</h3><p class="example">En brocante, vous tombez sur un Blu-ray. Vous cherchez le titre dans votre bibliothèque, et en deux secondes vous savez si vous l’avez déjà. Le soir, un ami vous emprunte un vinyle : sur sa fiche, vous indiquez « Prêté » et son prénom. Il apparaît dans l’onglet Prêts. Quand il vous le rend, vous repassez la fiche sur « En stock ».</p>"""),
-    ("umbracam", "UmbraCam", "Android · sans compte, rien n’est envoyé en ligne · français et anglais", f"""
-<p>UmbraCam est une caméra vidéo qui continue d’enregistrer pendant que l’écran reste noir ou affiche un écran de masquage. Cela économise la batterie, évite l’éblouissement et laisse l’écran privé, par exemple lorsqu’on pose le téléphone sur une table ou sur un tableau de bord.</p>
-<h3>Pour qui</h3><p>Les personnes qui filment longtemps leurs propres contenus : étudiants qui enregistrent un cours, sportifs et musiciens (séances, répétitions), vloggers, conducteurs, ou amateurs de vidéos de nature et de nuit.</p>
-<h3>Fonctionnalités principales</h3>{ul(["Caméra avant ou arrière, avec ou sans son ; écran noir pendant la prise, et retour d’un simple geste.", "Démarrage rapide depuis une vignette des Réglages rapides.", "Galerie privée protégée par un code PIN, avec des vidéos chiffrées sur l’appareil.", "Écrans de masquage, renommage, tri, partage et export des vidéos.", "Pendant tout l’enregistrement, une notification avec un bouton Arrêter reste toujours visible, conformément aux règles de Google."])}
-
-<h3>Exemple</h3><p class="example">Un étudiant pose son téléphone sur la table, lance UmbraCam et enregistre son cours de deux heures, écran éteint, sans vider sa batterie ni gêner ses voisins avec la lumière de l’écran.</p>
-<div class="btn-row"><a class="btn" href="https://play.google.com/store/apps/details?id=com.umbracam.camera&amp;hl=fr" target="_blank" rel="noopener">Disponible sur Google Play<span class="visually-hidden"> (nouvel onglet)</span></a></div>"""),
     ("pratilio", "Pratilio", "Android et web (également installable comme une application)", f"""
 <p>Pratilio est une application de gestion de cabinet pour les professionnels paramédicaux libéraux, en particulier les ergothérapeutes et les psychomotriciens. Chaque professionnel a son propre compte, avec des données strictement isolées et synchronisées entre le téléphone et le web.</p>
 <p>L’application web s’installe depuis <a href="https://pratilio.web.app/">https://pratilio.web.app/</a>.</p>
@@ -784,7 +777,6 @@ APPS = [
 SHORT = {
     "numadapt": "Adapter un cours ou un exercice pour un élève à PAP : texte à trous, QCM et compréhension, lecture à voix haute.",
     "babeltech": "Cataloguer une collection de films, livres, CD et vinyles sur son téléphone, et suivre les prêts.",
-    "umbracam": "Une caméra qui continue d’enregistrer écran noir, pour filmer longtemps sans vider la batterie.",
     "pratilio": "La gestion de cabinet pour les paramédicaux libéraux : agenda, patients, facturation, recettes.",
     "mes-rdv": "La prise de rendez-vous en ligne pour les petits commerces et les indépendants.",
     "scan-manuscrit": "Transformer une page écrite à la main en texte numérique, même en cursive.",
@@ -905,7 +897,7 @@ def app_card(slug, small=False):
 </article>"""
 
 EDU = ["numadapt", "scan-manuscrit", "evic-adapt", "bcn"]
-AUTRES = ["pratilio", "mes-rdv", "umbracam", "babeltech"]
+AUTRES = ["pratilio", "mes-rdv", "babeltech"]
 
 apps_page = f"""<section class="pro-hero pro-hero--compact">
   <div class="container pro-hero-grid">
@@ -997,12 +989,11 @@ SOFTWARE = [
     _app("bcn", "BCN – Bilan de Capacité Numérique", "EducationalApplication", "Web (navigateur)", "Outil en accès libre pour observer comment un jeune de 8 à 18 ans se sert des outils numériques de l’école.", "https://afapf.github.io/BCN-Bilan-Capacite-Numerique/", "WebApplication"),
     _app("pratilio", "Pratilio", "BusinessApplication", "Android, Web", SHORT["pratilio"], "https://pratilio.web.app/"),
     _app("mes-rdv", "Mes RDV", "BusinessApplication", "Android, Web", SHORT["mes-rdv"]),
-    _app("umbracam", "UmbraCam", "MultimediaApplication", "Android", SHORT["umbracam"], "https://play.google.com/store/apps/details?id=com.umbracam.camera", "MobileApplication"),
     _app("babeltech", "BabelTech", "LifestyleApplication", "Android", SHORT["babeltech"], None, "MobileApplication"),
 ]
 
 page("/creation-applications", "creation-applications.html", "Création de sites internet et d’applications – NumEduc",
-     "Création de sites internet, d’applications mobiles et web et d’outils sur mesure à Verdun. Réalisations : NumAdapt, Pratilio, UmbraCam, BabelTech, Mes RDV.",
+     "Création de sites internet, d’applications mobiles et web et d’outils sur mesure à Verdun. Réalisations : NumAdapt, Pratilio, BabelTech, Mes RDV.",
      apps_page, active="Applications", body_class="warm pro", ld=[service("Création de sites internet et d’applications",
          "Conception de sites internet, d’applications mobiles et web et d’outils numériques sur mesure pour les structures, les cabinets, les indépendants et les établissements.",
          "/creation-applications", ["Création de sites internet", "Développement d’applications mobiles", "Développement d’applications web"])] + SOFTWARE)
@@ -1290,7 +1281,7 @@ LLMS = """# NumEduc
 - [Accueil]({BASE}/) : présentation du projet NumEduc et de ses trois volets.
 - [Accompagnement]({BASE}/accompagnement) : accompagnement individuel au numérique à Verdun et en Meuse (élèves, parents, seniors).
 - [Formations]({BASE}/formations) : formations en groupe de 2 à 10 participants sur 2 jours (enseignants, EHPAD, IA, sécurité en ligne, à la carte).
-- [Création de sites et d’applications]({BASE}/creation-applications) : réalisations (NumAdapt, Pratilio, UmbraCam, BabelTech, Mes RDV, Scan Manuscrit) et création sur mesure.
+- [Création de sites et d’applications]({BASE}/creation-applications) : réalisations (NumAdapt, Pratilio, BabelTech, Mes RDV, Scan Manuscrit) et création sur mesure.
 - [NumAdapt]({BASE}/numadapt) : adapter un cours ou un exercice pour un élève à PAP.
 - [Références]({BASE}/references) : textes officiels, troubles DYS, outils numériques de l’école.
 - [Contact]({BASE}/contact) : formulaire de contact.
