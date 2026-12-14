@@ -33,3 +33,11 @@ Sans clé ni service tiers : champ piège invisible (`siteweb`), jeton signé et
 à l'affichage de `/contact` (envoi refusé s'il manque, s'il a plus de 24 h, ou s'il arrive moins de 3 s après
 l'affichage), et 3 liens au maximum dans le message. Option : un secret Cloudflare `FORM_SECRET` remplace la clé
 de signature dérivée de `CONTACT_TO`.
+
+## PictoEduc (/pictoeduc)
+- `public/pictoeduc.html` : la page du site (générée par `tools/build.py`), qui affiche l'application.
+- `public/pictoeduc-app/` : l'application PictoEduc compilée. Code source : dépôt privé `numeduc-pictos`,
+  dossier `generateur-ia/`. Pour la mettre à jour : `npm run build:numeduc` dans ce dossier, puis remplacer
+  `public/pictoeduc-app/` par le contenu de `dist-numeduc/`.
+- `src/gemini.js` : relais `/api/gemini/...` vers l'API Gemini de Google. La clé est un secret Cloudflare
+  (`GEMINI_API_KEY`, Workers › numeduc › Paramètres › Variables et secrets), jamais dans ce dépôt.

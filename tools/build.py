@@ -8,6 +8,7 @@ import os
 OUT = Path(os.environ.get("OUT", str(Path(__file__).resolve().parent.parent / "public")))
 BASE = "https://numeduc.fr"
 NUMADAPT_URL_PUBLIC = "https://numadapt.numeduc.fr"
+PICTOEDUC_URL_PUBLIC = "https://numeduc.fr/pictoeduc"
 FORM_HTML = Path(__file__).with_name("contact-form.html").read_text(encoding="utf-8")
 FORM_HTML = FORM_HTML[FORM_HTML.index('<div class="ne-form">'):]
 
@@ -36,7 +37,7 @@ CATS = {
 }
 
 NAV = [("/", "Accueil"), ("/accompagnement", "Accompagnement"), ("/formations", "Formations"), ("/creation-applications", "Applications"),
-       ("/references", "Références"), ("/contact", "Contact")]
+       ("/pictoeduc", "PictoEduc"), ("/references", "Références"), ("/contact", "Contact")]
 
 ANTIFLASH = """<script>
 (function (r) {
@@ -752,6 +753,13 @@ APPS = [
 <h3>Exemple</h3><p class="example">Une enseignante de 6e photographie sa leçon de sciences. NumAdapt en tire le texte, prépare un texte à trous sur les mots-clés et son corrigé. Elle l’imprime pour l’élève qui a un PAP, et le reste de la classe garde la fiche habituelle.</p>
 <h3>Vos données</h3><p>NumAdapt ne conserve aucun document. N’importez pas de documents contenant des données personnelles d’élèves.</p>
 <div class="btn-row"><a class="btn" href="/numadapt">Utiliser NumAdapt</a></div>"""),
+    ("pictoeduc", "PictoEduc", "Web · ordinateur, tablette et smartphone · sans compte", f"""
+<p>PictoEduc crée des pictogrammes sur mesure, prêts à imprimer. On décrit ce que l’image doit montrer, on choisit un style, et l’intelligence artificielle (Gemini, de Google) dessine le pictogramme. PictoEduc ajoute ensuite le mot ou la phrase en dessous, sans faute, au format carré de 5 ou 7 cm.</p>
+<h3>Pour qui</h3><p>Les éducateurs spécialisés, les enseignants et les professionnels du paramédical qui ont besoin d’un pictogramme introuvable dans les banques d’images : une consigne précise, une règle de vie, une situation du quotidien.</p>
+<h3>Fonctionnalités principales</h3>{ul(["<strong>Quatre styles</strong> : semi-réaliste doux, dessin simple, réaliste, noir et blanc, et la possibilité de joindre des images d’exemple dont le style sera copié.", "<strong>Personnage</strong> (garçon, fille, enfant, adulte) et <strong>type de consigne</strong> : neutre, interdiction (cercle rouge barré) ou consigne positive.", "<strong>Texte sous l’image</strong> : un mot ou une phrase, avec une traduction au choix (anglais, arabe, turc, ukrainien…).", "<strong>Format d’impression</strong> : toujours carré, texte compris, en 5 × 5 cm ou 7 × 7 cm, et une planche A4 en un clic.", "<strong>Bibliothèque partagée</strong> : tous les pictogrammes déjà créés, à reprendre avec son propre texte, sans attendre ni les refaire."])}
+<h3>Exemple</h3><p class="example">Un éducateur prépare une règle de vie pour un groupe : il écrit « un enfant qui tire les cheveux d’une camarade », choisit « Interdiction » et la phrase « Je ne tire pas les cheveux ». PictoEduc lui propose le pictogramme, qu’il imprime en 7 cm pour l’afficher, et en 5 cm pour le classeur de l’enfant.</p>
+<h3>Vos données</h3><p>La description est envoyée à Google pour dessiner l’image. Chaque image créée rejoint la bibliothèque partagée, visible par tous les utilisateurs de PictoEduc. N’écrivez ni le nom ni des informations personnelles d’un enfant.</p>
+<div class="btn-row"><a class="btn" href="/pictoeduc">Utiliser PictoEduc</a></div>"""),
     ("babeltech", "BabelTech", "Android · sans compte, sans publicité, sans abonnement", f"""
 <p>BabelTech sert à cataloguer une collection physique directement sur le téléphone : films (DVD, Blu-ray, 4K), livres, CD et vinyles. Toutes les données restent sur l’appareil.</p>
 <h3>Pour qui</h3><p>Les collectionneurs qui ont des centaines, voire des milliers d’objets, et qui veulent savoir ce qu’ils possèdent et à qui ils ont prêté quoi.</p>
@@ -776,6 +784,7 @@ APPS = [
 
 SHORT = {
     "numadapt": "Adapter un cours ou un exercice pour un élève à PAP : texte à trous, QCM et compréhension, lecture à voix haute.",
+    "pictoeduc": "Créer un pictogramme sur mesure avec l’IA, avec le mot ou la phrase dessous, prêt à imprimer en 5 ou 7 cm.",
     "babeltech": "Cataloguer une collection de films, livres, CD et vinyles sur son téléphone, et suivre les prêts.",
     "pratilio": "La gestion de cabinet pour les paramédicaux libéraux : agenda, patients, facturation, recettes.",
     "mes-rdv": "La prise de rendez-vous en ligne pour les petits commerces et les indépendants.",
@@ -896,7 +905,7 @@ def app_card(slug, small=False):
   </div>
 </article>"""
 
-EDU = ["numadapt", "scan-manuscrit", "evic-adapt", "bcn"]
+EDU = ["numadapt", "pictoeduc", "scan-manuscrit", "evic-adapt", "bcn"]
 AUTRES = ["pratilio", "mes-rdv", "babeltech"]
 
 apps_page = f"""<section class="pro-hero pro-hero--compact">
@@ -921,7 +930,7 @@ apps_page = f"""<section class="pro-hero pro-hero--compact">
     <div class="section-head">
       <p class="pro-eyebrow pro-eyebrow--dark">École, DYS et besoins particuliers</p>
       <h2 id="ecole-titre">Les outils NumEduc</h2>
-      <p>Adapter les documents, numériser l’écrit et évaluer les compétences numériques des élèves.</p>
+      <p>Adapter les documents, créer des pictogrammes, numériser l’écrit et évaluer les compétences numériques des élèves.</p>
     </div>
     <div class="app-grid">{"".join(app_card(x) for x in EDU)}</div>
     <p class="callout app-rgpd"><strong>Protection des données :</strong> toutes les applications respectent le RGPD. EViC-Adapt et BCN n’envoient aucune donnée : tout reste sur votre appareil.</p>
@@ -984,6 +993,7 @@ def _app(slug, name, cat, os_, desc, url=None, typ="SoftwareApplication"):
 
 SOFTWARE = [
     _app("numadapt", "NumAdapt", "EducationalApplication", "Web (navigateur), Android, iOS, Windows", SHORT["numadapt"], NUMADAPT_URL_PUBLIC, "WebApplication"),
+    _app("pictoeduc", "PictoEduc", "EducationalApplication", "Web (navigateur)", SHORT["pictoeduc"], PICTOEDUC_URL_PUBLIC, "WebApplication"),
     _app("scan-manuscrit", "Scan Manuscrit", "UtilitiesApplication", "Android", SHORT["scan-manuscrit"]),
     _app("evic-adapt", "EViC-Adapt", "EducationalApplication", "Web (navigateur)", "Outil en accès libre de repérage pour adapter l’apprentissage du clavier et l’équipement de l’élève.", "https://afapf.github.io/EViC-Adapt-/", "WebApplication"),
     _app("bcn", "BCN – Bilan de Capacité Numérique", "EducationalApplication", "Web (navigateur)", "Outil en accès libre pour observer comment un jeune de 8 à 18 ans se sert des outils numériques de l’école.", "https://afapf.github.io/BCN-Bilan-Capacite-Numerique/", "WebApplication"),
@@ -993,7 +1003,7 @@ SOFTWARE = [
 ]
 
 page("/creation-applications", "creation-applications.html", "Création de sites internet et d’applications – NumEduc",
-     "Création de sites internet, d’applications mobiles et web et d’outils sur mesure à Verdun. Réalisations : NumAdapt, Pratilio, BabelTech, Mes RDV.",
+     "Création de sites internet, d’applications mobiles et web et d’outils sur mesure à Verdun. Réalisations : NumAdapt, PictoEduc, Pratilio, BabelTech, Mes RDV.",
      apps_page, active="Applications", body_class="warm pro", ld=[service("Création de sites internet et d’applications",
          "Conception de sites internet, d’applications mobiles et web et d’outils numériques sur mesure pour les structures, les cabinets, les indépendants et les établissements.",
          "/creation-applications", ["Création de sites internet", "Développement d’applications mobiles", "Développement d’applications web"])] + SOFTWARE)
@@ -1038,6 +1048,47 @@ page("/numadapt", "numadapt.html", "NumAdapt – adapter les documents des élè
      numadapt_page, active="Applications", ld=[dict(_app("numadapt", "NumAdapt", "EducationalApplication", "Web (navigateur), Android, iOS, Windows",
          "NumAdapt adapte en quelques clics un cours ou un exercice pour un élève à PAP : texte à trous, QCM et compréhension, lecture à voix haute.", NUMADAPT_URL, "WebApplication"),
          **{"@id": BASE + "/numadapt#app"})])
+
+# ================================================================ PICTOEDUC
+PICTOEDUC_APP = "/pictoeduc-app"  # l'application elle-même (dossier public/pictoeduc-app, copie compilée du dépôt numeduc-pictos)
+
+pictoeduc_page = f"""<section class="page-hero">
+  <div class="container">
+    <p class="eyebrow">Application NumEduc</p>
+    <h1>PictoEduc</h1>
+    <p class="lead">Créer un pictogramme sur mesure, avec le mot ou la phrase dessous, prêt à imprimer.</p>
+    <p>Décrivez ce que l’image doit montrer, choisissez un style, un personnage et le texte à afficher : l’intelligence artificielle dessine le pictogramme, PictoEduc ajoute le texte au format carré de 5 ou 7 cm.</p>
+    <div class="btn-row"><a class="btn" href="{PICTOEDUC_APP}" target="_blank" rel="noopener">Ouvrir PictoEduc en plein écran<span class="visually-hidden"> (nouvel onglet)</span></a></div>
+  </div>
+</section>
+<section class="section section--alt" aria-labelledby="pictoeduc-etapes-titre">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Mode d’emploi</p>
+      <h2 id="pictoeduc-etapes-titre">Trois étapes</h2>
+    </div>
+    <ol class="steps">
+      <li><h3>Décrire</h3><p>Ce que le pictogramme doit montrer, par exemple « un enfant qui se lave les mains ».</p></li>
+      <li><h3>Régler</h3><p>Le style, le personnage, la consigne, le mot ou la phrase, une traduction et la taille (5 ou 7 cm).</p></li>
+      <li><h3>Imprimer</h3><p>Vérifier le pictogramme, en demander un autre si besoin, puis le télécharger ou l’imprimer.</p></li>
+    </ol>
+    <p class="callout">Le dessin est proposé par une intelligence artificielle (Gemini, de Google) : vérifiez toujours qu’il convient avant de l’utiliser avec un enfant. N’écrivez ni le nom ni des informations personnelles d’un enfant dans la description.</p>
+    <div class="btn-row"><a class="btn btn--ghost" href="/creation-applications#pictoeduc">Voir la fiche de l’application</a><a class="btn btn--ghost" href="/contact?sujet=application">Une question, une idée ?</a></div>
+  </div>
+</section>
+<section class="section numadapt" aria-labelledby="pictoeduc-app-titre">
+  <div class="numadapt-wrap">
+    <h2 id="pictoeduc-app-titre" class="visually-hidden">L’application</h2>
+    <iframe class="numadapt-frame" src="{PICTOEDUC_APP}?integre=1" title="PictoEduc : créer des pictogrammes sur mesure"></iframe>
+    <p class="numadapt-under"><a href="{PICTOEDUC_APP}" target="_blank" rel="noopener">Ouvrir PictoEduc en plein écran<span class="visually-hidden"> (nouvel onglet)</span></a>. Sur smartphone, c’est plus confortable.</p>
+  </div>
+</section>"""
+
+page("/pictoeduc", "pictoeduc.html", "PictoEduc – créer des pictogrammes sur mesure – NumEduc",
+     "PictoEduc crée des pictogrammes sur mesure avec l’IA, avec le mot ou la phrase dessous, prêts à imprimer en 5 ou 7 cm.",
+     pictoeduc_page, active="PictoEduc", ld=[dict(_app("pictoeduc", "PictoEduc", "EducationalApplication", "Web (navigateur)",
+         SHORT["pictoeduc"], PICTOEDUC_URL_PUBLIC, "WebApplication"),
+         **{"@id": BASE + "/pictoeduc#app"})])
 
 # ================================================================ CONTACT
 contact = f"""<section class="page-hero">
@@ -1268,7 +1319,7 @@ Sitemap: {BASE}/sitemap.xml
 """
 (OUT / "robots.txt").write_text(ROBOTS.replace("{BASE}", BASE), encoding="utf-8")
 LASTMOD = "2026-12-11"  # date de la dernière mise à jour du contenu
-urls = ["/", "/accompagnement", "/formations", "/references", "/creation-applications", "/numadapt", "/contact", "/mentions-legales", "/confidentialite"]
+urls = ["/", "/accompagnement", "/formations", "/references", "/creation-applications", "/numadapt", "/pictoeduc", "/contact", "/mentions-legales", "/confidentialite"]
 sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
     f"  <url><loc>{BASE}{u}</loc><lastmod>{LASTMOD}</lastmod></url>\n" for u in urls) + "</urlset>\n"
 (OUT / "sitemap.xml").write_text(sm, encoding="utf-8")
@@ -1281,8 +1332,9 @@ LLMS = """# NumEduc
 - [Accueil]({BASE}/) : présentation du projet NumEduc et de ses trois volets.
 - [Accompagnement]({BASE}/accompagnement) : accompagnement individuel au numérique à Verdun et en Meuse (élèves, parents, seniors).
 - [Formations]({BASE}/formations) : formations en groupe de 2 à 10 participants sur 2 jours (enseignants, EHPAD, IA, sécurité en ligne, à la carte).
-- [Création de sites et d’applications]({BASE}/creation-applications) : réalisations (NumAdapt, Pratilio, BabelTech, Mes RDV, Scan Manuscrit) et création sur mesure.
+- [Création de sites et d’applications]({BASE}/creation-applications) : réalisations (NumAdapt, PictoEduc, Pratilio, BabelTech, Mes RDV, Scan Manuscrit) et création sur mesure.
 - [NumAdapt]({BASE}/numadapt) : adapter un cours ou un exercice pour un élève à PAP.
+- [PictoEduc]({BASE}/pictoeduc) : créer des pictogrammes sur mesure, prêts à imprimer en 5 ou 7 cm.
 - [Références]({BASE}/references) : textes officiels, troubles DYS, outils numériques de l’école.
 - [Contact]({BASE}/contact) : formulaire de contact.
 

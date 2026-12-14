@@ -1,4 +1,5 @@
 import { handleContact, makeFormToken } from "./contact.js";
+import { handleBibliotheque, handleGemini } from "./gemini.js";
 
 // En-têtes de sécurité (identiques à public/_headers) : comme le Worker passe en premier
 // (run_worker_first), on les ajoute ici aux réponses des fichiers statiques.
@@ -8,13 +9,23 @@ const SECURITY_HEADERS = {
   "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
   "Referrer-Policy": "strict-origin-when-cross-origin",
   "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()",
-  "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-src https://numadapt.numeduc.fr; frame-ancestors 'none'; form-action 'self'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests",
+  "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-src 'self' https://numadapt.numeduc.fr; frame-ancestors 'none'; form-action 'self'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests",
+};
+
+// PictoEduc (/pictoeduc-app/) s'affiche dans la page /pictoeduc du site : on l'autorise à être
+// intégré par le site lui-même, et seulement par lui.
+const PICTOEDUC_HEADERS = {
+  "X-Frame-Options": "SAMEORIGIN",
+  "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'self'; form-action 'self'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests",
 };
 
 function withHeaders(response, pathname) {
   const res = new Response(response.body, response);
   for (const [k, v] of Object.entries(SECURITY_HEADERS)) {
     if (!res.headers.has(k)) res.headers.set(k, v);
+  }
+  if (pathname === "/pictoeduc-app" || pathname.startsWith("/pictoeduc-app/")) {
+    for (const [k, v] of Object.entries(PICTOEDUC_HEADERS)) res.headers.set(k, v);
   }
   if (pathname.startsWith("/assets/") && response.status === 200) {
     res.headers.set("Cache-Control", "public, max-age=86400");
@@ -39,7 +50,7 @@ async function addFormToken(response, env) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const { pathname } = url;
     // Une seule adresse pour le référencement : www.numeduc.fr -> https://numeduc.fr (301).
@@ -48,6 +59,12 @@ export default {
     }
     if (pathname === "/api/contact") {
       return handleContact(request, env);
+    }
+    if (pathname.startsWith("/api/gemini/")) {
+      return handleGemini(request, env, url, ctx);
+    }
+    if (pathname.startsWith("/api/bibliotheque/")) {
+      return handleBibliotheque(request, env, url);
     }
     if (env.ASSETS) {
       const res = withHeaders(await env.ASSETS.fetch(request), pathname);
