@@ -57,6 +57,10 @@ export default {
     if (url.hostname === "www.numeduc.fr") {
       return Response.redirect("https://numeduc.fr" + pathname + url.search, 301);
     }
+    // PictoEduc s'ouvre en plein écran.
+    if (pathname === "/pictoeduc" || pathname === "/pictoeduc/") {
+      return Response.redirect(url.origin + "/pictoeduc-app" + url.search, 301);
+    }
     if (pathname === "/api/contact") {
       return handleContact(request, env);
     }

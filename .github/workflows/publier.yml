@@ -33,12 +33,13 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx --yes wrangler@4 deploy --message "Site NumEduc depuis GitHub ${GITHUB_SHA::7}"
-      - name: Clé Gemini de PictoEduc (facultatif)
+      - name: Secrets de PictoEduc (facultatif)
         if: steps.check.outputs.ok == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PICTOEDUC_ADMIN: ${{ secrets.PICTOEDUC_ADMIN }}
         run: |
           # Si le secret GitHub GEMINI_API_KEY existe, il est recopié en secret Cloudflare (jamais affiché).
           # Sinon, rien ne change : la clé déjà enregistrée dans Cloudflare est conservée.
@@ -46,6 +47,10 @@ jobs:
             printf '%s' "$GEMINI_API_KEY" | npx --yes wrangler@4 secret put GEMINI_API_KEY
           else
             echo "Secret GitHub GEMINI_API_KEY absent : clé Cloudflare inchangée."
+          fi
+          # Code administrateur de PictoEduc (suppression dans la bibliothèque), même principe.
+          if [ -n "$PICTOEDUC_ADMIN" ]; then
+            printf '%s' "$PICTOEDUC_ADMIN" | npx --yes wrangler@4 secret put PICTOEDUC_ADMIN
           fi
       - name: Publier le relais NumAdapt (numadapt.numeduc.fr)
         if: steps.check.outputs.ok == 'true'
@@ -69,7 +74,7 @@ jobs:
         run: |
           set -e
           sleep 10
-          for p in / /accompagnement /formations /references /creation-applications /numadapt /pictoeduc /pictoeduc-app /contact /mentions-legales /confidentialite; do
+          for p in / /accompagnement /formations /references /creation-applications /numadapt /pictoeduc-app /contact /mentions-legales /confidentialite; do
             code=$(curl -s -o /dev/null -w "%{http_code}" "https://numeduc.fr$p"); echo "$p -> $code"; [ "$code" = "200" ]
           done
           code=$(curl -s -o /dev/null -w "%{http_code}" "https://numeduc.fr/page-qui-n-existe-pas"); echo "404 -> $code"; [ "$code" = "404" ]

@@ -49,7 +49,7 @@ async function ranger(env, cle, meta, image) {
   const id = `${String(1e13 - Date.now()).padStart(13, "0")}-${crypto.randomUUID().slice(0, 8)}`;
   const octets = Uint8Array.from(atob(image.data), (c) => c.charCodeAt(0));
   await env.BIBLIO.put(`img:${id}`, octets, { metadata: { m: image.mimeType || "image/png" } });
-  await env.BIBLIO.put(`liste:${id}`, "", { metadata: { ...meta, t: Date.now() } });
+  await env.BIBLIO.put(`liste:${id}`, "", { metadata: { ...meta, t: Date.now(), h: cle } });
   await env.BIBLIO.put(`cle:${cle}`, id);
 }
 
@@ -92,10 +92,38 @@ export async function handleGemini(request, env, url, ctx) {
   });
 }
 
+// Suppression réservée à l'administrateur : code secret Cloudflare PICTOEDUC_ADMIN.
+async function estAdmin(request, env) {
+  const donne = request.headers.get("X-PictoEduc-Admin") || "";
+  if (!env.PICTOEDUC_ADMIN || !donne) return false;
+  // Comparaison des empreintes, en temps constant.
+  const [a, b] = await Promise.all([sha256(donne), sha256(env.PICTOEDUC_ADMIN)]);
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+async function supprimer(env, id) {
+  const { metadata } = await env.BIBLIO.getWithMetadata(`liste:${id}`);
+  await env.BIBLIO.delete(`img:${id}`);
+  await env.BIBLIO.delete(`liste:${id}`);
+  if (metadata?.h && (await env.BIBLIO.get(`cle:${metadata.h}`)) === id) await env.BIBLIO.delete(`cle:${metadata.h}`);
+}
+
 export async function handleBibliotheque(request, env, url) {
-  if (request.method !== "GET") return erreur(405, "Méthode non autorisée");
   if (!env.BIBLIO) return erreur(503, "Bibliothèque non disponible");
   const chemin = url.pathname.replace(/^\/api\/bibliotheque/, "");
+
+  if (chemin === "/admin" && request.method === "POST") {
+    return (await estAdmin(request, env)) ? json(200, { ok: true }) : erreur(403, "Code incorrect");
+  }
+  const sup = chemin.match(/^\/image\/([0-9]{13}-[0-9a-f]{8})$/);
+  if (sup && request.method === "DELETE") {
+    if (!(await estAdmin(request, env))) return erreur(403, "Suppression réservée à l'administrateur");
+    await supprimer(env, sup[1]);
+    return json(200, { ok: true });
+  }
+  if (request.method !== "GET") return erreur(405, "Méthode non autorisée");
 
   let m = chemin.match(/^\/cle\/([0-9a-f]{64})$/);
   if (m) {
@@ -115,7 +143,7 @@ export async function handleBibliotheque(request, env, url) {
     return json(200, {
       items: r.keys.map((k) => ({ id: k.name.slice(6), ...(k.metadata || {}) })),
       curseur: r.list_complete ? null : r.cursor,
-    }, { "Cache-Control": "public, max-age=30" });
+    });
   }
   return erreur(404, "Chemin inconnu");
 }

@@ -35,7 +35,7 @@ l'affichage), et 3 liens au maximum dans le message. Option : un secret Cloudfla
 de signature dérivée de `CONTACT_TO`.
 
 ## PictoEduc (/pictoeduc)
-- `public/pictoeduc.html` : la page du site (générée par `tools/build.py`), qui affiche l'application.
+- PictoEduc s'ouvre en plein écran à `/pictoeduc-app` (l'ancienne adresse `/pictoeduc` y renvoie). Onglet du menu et fiche générés par `tools/build.py`.
 - `public/pictoeduc-app/` : l'application PictoEduc compilée. Code source : dépôt privé `numeduc-pictos`,
   dossier `generateur-ia/`. Pour la mettre à jour : `npm run build:numeduc` dans ce dossier, puis remplacer
   `public/pictoeduc-app/` par le contenu de `dist-numeduc/`.
