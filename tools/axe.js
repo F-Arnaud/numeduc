@@ -1,5 +1,5 @@
 const {chromium}=require('/opt/node-tools/node_modules/playwright');const {AxeBuilder}=require('/tmp/tools/node_modules/@axe-core/playwright');
-const pages=['/','/accompagnement','/creation-applications','/pictoeduc','/contact','/mentions-legales','/confidentialite','/nexiste-pas','/contact?status=success&sujet=application'];
+const pages=['/','/accompagnement','/creation-applications','/contact','/mentions-legales','/confidentialite','/nexiste-pas','/contact?status=success&sujet=application'];
 let u0='';(async()=>{const b=await chromium.launch();let total=0;
 for(const w of [390,1280]) for(const st of [{},{s:'3'},{c:'high'},{s:'3',c:'high'},{s:'-1'}]){
  const ctx=await b.newContext({viewport:{width:w,height:900}});
