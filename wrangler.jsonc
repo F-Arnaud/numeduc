@@ -22,6 +22,11 @@
   "vars": {
     "CONTACT_FROM": "contact@numeduc.fr"
   },
+  // Bibliothèque partagée de PictoEduc. Sans identifiant : Wrangler (4.45 ou plus) crée l'espace
+  // au premier déploiement et le garde relié ensuite.
+  "kv_namespaces": [
+    { "binding": "BIBLIO" }
+  ],
   "send_email": [
     { "name": "EMAIL" }
   ],

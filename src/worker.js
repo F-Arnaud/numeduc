@@ -1,5 +1,5 @@
 import { handleContact, makeFormToken } from "./contact.js";
-import { handleGemini } from "./gemini.js";
+import { handleBibliotheque, handleGemini } from "./gemini.js";
 
 // En-têtes de sécurité (identiques à public/_headers) : comme le Worker passe en premier
 // (run_worker_first), on les ajoute ici aux réponses des fichiers statiques.
@@ -50,7 +50,7 @@ async function addFormToken(response, env) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const { pathname } = url;
     // Une seule adresse pour le référencement : www.numeduc.fr -> https://numeduc.fr (301).
@@ -61,7 +61,10 @@ export default {
       return handleContact(request, env);
     }
     if (pathname.startsWith("/api/gemini/")) {
-      return handleGemini(request, env, url);
+      return handleGemini(request, env, url, ctx);
+    }
+    if (pathname.startsWith("/api/bibliotheque/")) {
+      return handleBibliotheque(request, env, url);
     }
     if (env.ASSETS) {
       const res = withHeaders(await env.ASSETS.fetch(request), pathname);
