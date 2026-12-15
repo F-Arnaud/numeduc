@@ -752,7 +752,7 @@ APPS = [
 <h3>Fonctionnalités principales</h3>{ul(["<strong>Texte à trous</strong> sur les mots-clés, avec le corrigé.", "<strong>QCM et questions de compréhension</strong> à partir du texte.", "<strong>Écouter</strong> : le texte lu à voix haute, phrase par phrase, avec une vitesse réglable et une mise en page aérée.", "Police, taille et interlignage adaptés pour chaque fiche.", "Documents acceptés : Word, PDF, texte, ou une photo de la fiche papier."])}
 <h3>Exemple</h3><p class="example">Une enseignante de 6e photographie sa leçon de sciences. NumAdapt en tire le texte, prépare un texte à trous sur les mots-clés et son corrigé. Elle l’imprime pour l’élève qui a un PAP, et le reste de la classe garde la fiche habituelle.</p>
 <h3>Vos données</h3><p>NumAdapt ne conserve aucun document. N’importez pas de documents contenant des données personnelles d’élèves.</p>
-<div class="btn-row"><a class="btn" href="/numadapt">Utiliser NumAdapt</a></div>"""),
+<div class="btn-row"><a class="btn" href="{NUMADAPT_URL_PUBLIC}">Utiliser NumAdapt</a></div>"""),
     ("pictoeduc", "PictoEduc", "Web · ordinateur, tablette et smartphone · sans compte", f"""
 <p>PictoEduc crée des pictogrammes sur mesure, prêts à imprimer. On décrit ce que l’image doit montrer, on choisit un style, et l’intelligence artificielle (Gemini, de Google) dessine le pictogramme. PictoEduc ajoute ensuite le mot ou la phrase en dessous, sans faute, au format carré de 5 ou 7 cm.</p>
 <h3>Pour qui</h3><p>Les éducateurs spécialisés, les enseignants et les professionnels du paramédical qui ont besoin d’un pictogramme introuvable dans les banques d’images : une consigne précise, une règle de vie, une situation du quotidien.</p>
@@ -1009,45 +1009,7 @@ page("/creation-applications", "creation-applications.html", "Création de sites
          "/creation-applications", ["Création de sites internet", "Développement d’applications mobiles", "Développement d’applications web"])] + SOFTWARE)
 
 # ================================================================ NUMADAPT
-NUMADAPT_URL = "https://numadapt.numeduc.fr"
-
-numadapt_page = f"""<section class="page-hero">
-  <div class="container">
-    <p class="eyebrow">Application NumEduc</p>
-    <h1>NumAdapt</h1>
-    <p class="lead">Adapter un cours ou un exercice pour un élève à PAP, en quelques clics.</p>
-    <p>Texte à trous, QCM et compréhension, lecture à voix haute : choisissez l’adaptation, envoyez le document (Word, PDF, texte ou photo), puis imprimez ou enregistrez le résultat.</p>
-    <div class="btn-row"><a class="btn" href="{NUMADAPT_URL}" target="_blank" rel="noopener">Ouvrir NumAdapt en plein écran<span class="visually-hidden"> (nouvel onglet)</span></a></div>
-  </div>
-</section>
-<section class="section section--alt" aria-labelledby="numadapt-etapes-titre">
-  <div class="container">
-    <div class="section-head">
-      <p class="eyebrow">Mode d’emploi</p>
-      <h2 id="numadapt-etapes-titre">Trois étapes</h2>
-    </div>
-    <ol class="steps">
-      <li><h3>Choisir l’adaptation</h3><p>Texte à trous, QCM et compréhension, ou Écouter.</p></li>
-      <li><h3>Envoyer le document</h3><p>Un fichier Word, PDF ou texte, une photo de la fiche, ou un texte collé.</p></li>
-      <li><h3>Relire et imprimer</h3><p>Vérifier le résultat, l’ajuster, puis l’imprimer ou l’enregistrer.</p></li>
-    </ol>
-    <p class="callout">Le texte à trous et les questions sont proposés par NumAdapt : relisez toujours le résultat avant de le donner à l’élève. N’envoyez pas de document contenant le nom ou des informations personnelles d’un élève.</p>
-    <div class="btn-row"><a class="btn btn--ghost" href="/creation-applications#numadapt">Voir la fiche de l’application</a><a class="btn btn--ghost" href="/contact?sujet=application">Une question, une idée d’adaptation ?</a></div>
-  </div>
-</section>
-<section class="section numadapt" aria-labelledby="numadapt-app-titre">
-  <div class="numadapt-wrap">
-    <h2 id="numadapt-app-titre" class="visually-hidden">L’application</h2>
-    <iframe class="numadapt-frame" src="{NUMADAPT_URL}" title="NumAdapt : adapter les documents des élèves à PAP" allow="clipboard-write"></iframe>
-    <p class="numadapt-under"><a href="{NUMADAPT_URL}" target="_blank" rel="noopener">Ouvrir NumAdapt en plein écran<span class="visually-hidden"> (nouvel onglet)</span></a>. Sur smartphone, c’est plus confortable. Vous pouvez aussi l’ajouter à l’écran d’accueil.</p>
-  </div>
-</section>"""
-
-page("/numadapt", "numadapt.html", "NumAdapt – adapter les documents des élèves à PAP – NumEduc",
-     "NumAdapt adapte en quelques clics un cours ou un exercice pour un élève à PAP : texte à trous, QCM et compréhension, lecture à voix haute.",
-     numadapt_page, active="Applications", ld=[dict(_app("numadapt", "NumAdapt", "EducationalApplication", "Web (navigateur), Android, iOS, Windows",
-         "NumAdapt adapte en quelques clics un cours ou un exercice pour un élève à PAP : texte à trous, QCM et compréhension, lecture à voix haute.", NUMADAPT_URL, "WebApplication"),
-         **{"@id": BASE + "/numadapt#app"})])
+# NumAdapt s'ouvre en plein écran sur https://numadapt.numeduc.fr (l'ancienne page /numadapt y renvoie : voir src/worker.js).
 
 # ================================================================ PICTOEDUC
 # PictoEduc s'ouvre en plein écran : /pictoeduc-app (dossier public/pictoeduc-app, copie compilée du dépôt
@@ -1282,7 +1244,7 @@ Sitemap: {BASE}/sitemap.xml
 """
 (OUT / "robots.txt").write_text(ROBOTS.replace("{BASE}", BASE), encoding="utf-8")
 LASTMOD = "2026-12-11"  # date de la dernière mise à jour du contenu
-urls = ["/", "/accompagnement", "/formations", "/references", "/creation-applications", "/numadapt", "/pictoeduc-app", "/contact", "/mentions-legales", "/confidentialite"]
+urls = ["/", "/accompagnement", "/formations", "/references", "/creation-applications", "/pictoeduc-app", "/contact", "/mentions-legales", "/confidentialite"]
 sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
     f"  <url><loc>{BASE}{u}</loc><lastmod>{LASTMOD}</lastmod></url>\n" for u in urls) + "</urlset>\n"
 (OUT / "sitemap.xml").write_text(sm, encoding="utf-8")
@@ -1296,7 +1258,7 @@ LLMS = """# NumEduc
 - [Accompagnement]({BASE}/accompagnement) : accompagnement individuel au numérique à Verdun et en Meuse (élèves, parents, seniors).
 - [Formations]({BASE}/formations) : formations en groupe de 2 à 10 participants sur 2 jours (enseignants, EHPAD, IA, sécurité en ligne, à la carte).
 - [Création de sites et d’applications]({BASE}/creation-applications) : réalisations (NumAdapt, PictoEduc, Pratilio, BabelTech, Mes RDV, Scan Manuscrit) et création sur mesure.
-- [NumAdapt]({BASE}/numadapt) : adapter un cours ou un exercice pour un élève à PAP.
+- [NumAdapt]({NUMADAPT_URL_PUBLIC}) : adapter un cours ou un exercice pour un élève à PAP.
 - [PictoEduc]({BASE}/pictoeduc-app) : créer des pictogrammes sur mesure, prêts à imprimer en 5 ou 7 cm.
 - [Références]({BASE}/references) : textes officiels, troubles DYS, outils numériques de l’école.
 - [Contact]({BASE}/contact) : formulaire de contact.
