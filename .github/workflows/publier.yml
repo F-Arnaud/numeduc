@@ -74,9 +74,10 @@ jobs:
         run: |
           set -e
           sleep 10
-          for p in / /accompagnement /formations /references /creation-applications /numadapt /pictoeduc-app /contact /mentions-legales /confidentialite; do
+          for p in / /accompagnement /formations /references /creation-applications /pictoeduc-app /contact /mentions-legales /confidentialite; do
             code=$(curl -s -o /dev/null -w "%{http_code}" "https://numeduc.fr$p"); echo "$p -> $code"; [ "$code" = "200" ]
           done
+          loc=$(curl -s -o /dev/null -w "%{http_code} %{redirect_url}" "https://numeduc.fr/numadapt"); echo "/numadapt -> $loc"; [ "$loc" = "301 https://numadapt.numeduc.fr/" ]
           code=$(curl -s -o /dev/null -w "%{http_code}" "https://numeduc.fr/page-qui-n-existe-pas"); echo "404 -> $code"; [ "$code" = "404" ]
           code=$(curl -s -o /dev/null -w "%{http_code}" -X POST -d "" "https://numeduc.fr/api/contact"); echo "formulaire vide -> $code"; [ "$code" = "303" ]
           for u in https://afapf.github.io/EViC-Adapt-/ https://afapf.github.io/BCN-Bilan-Capacite-Numerique/; do
