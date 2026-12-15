@@ -61,6 +61,10 @@ export default {
     if (pathname === "/pictoeduc" || pathname === "/pictoeduc/") {
       return Response.redirect(url.origin + "/pictoeduc-app" + url.search, 301);
     }
+    // NumAdapt aussi : l'application s'ouvre directement, en pleine page.
+    if (pathname === "/numadapt" || pathname === "/numadapt/" || pathname === "/numadapt.html") {
+      return Response.redirect("https://numadapt.numeduc.fr/", 301);
+    }
     if (pathname === "/api/contact") {
       return handleContact(request, env);
     }
