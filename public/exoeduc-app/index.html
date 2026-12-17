@@ -4,9 +4,19 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="description" content="Créer des exercices adaptés aux élèves DYS, du CP à la Terminale." />
+    <meta name="theme-color" content="#582f87" />
     <title>ExoEduc – exercices adaptés DYS</title>
-    <script type="module" crossorigin src="/exoeduc-app/assets/index-CTUi65Fr.js"></script>
-    <link rel="stylesheet" crossorigin href="/exoeduc-app/assets/index-Be2Wlf3S.css">
+    <script>
+      try {
+        var taille = localStorage.getItem('exoeduc-texte');
+        if (taille === '-1' || taille === '1' || taille === '2' || taille === '3')
+          document.documentElement.setAttribute('data-text-size', taille);
+        if (localStorage.getItem('exoeduc-contraste') === 'high')
+          document.documentElement.setAttribute('data-contrast', 'high');
+      } catch (e) {}
+    </script>
+    <script type="module" crossorigin src="/exoeduc-app/assets/index-CYTX52Wh.js"></script>
+    <link rel="stylesheet" crossorigin href="/exoeduc-app/assets/index-BDZ8WNO0.css">
   </head>
   <body>
     <div id="root"></div>

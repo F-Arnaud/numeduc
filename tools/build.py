@@ -37,7 +37,13 @@ CATS = {
 }
 
 NAV = [("/", "Accueil"), ("/references", "Références"), ("/contact", "Contact")]
-APP_NAV = [("/creation-applications", "Applications"), ("/pictoeduc-app", "PictoEduc"), (NUMADAPT_URL_PUBLIC, "NumAdapt"), ("/scan-manuscrit-app", "Scan Manuscrit")]
+APP_NAV = [
+    ("/creation-applications", "Applications"),
+    ("/pictoeduc-app", "PictoEduc"),
+    (NUMADAPT_URL_PUBLIC, "NumAdapt"),
+    ("/scan-manuscrit-app", "Scan Manuscrit"),
+    ("/exoeduc-app/", "ExoEduc"),
+]
 
 ANTIFLASH = """<script>
 (function (r) {
@@ -257,6 +263,21 @@ def demo_card(slug, name, text, label, href):
   <div class="actions"><a class="btn" href="{href}">Essayer {name}</a></div>
 </article>"""
 
+def exo_card():
+    return """<article class="card h-demo">
+  <figure class="h-screen" aria-hidden="true">
+    <span class="h-screen-bar"><i></i><i></i><i></i></span>
+    <div class="h-exo">
+      <p class="h-exo-kicker">Français · CE2</p>
+      <p class="h-exo-line"><span class="s1">Le</span> <span class="s2">chat</span> <span class="s3">dort</span> sur le <span class="h-exo-blank"></span>.</p>
+      <p class="h-exo-meta"><span>Police DYS</span><span>Page aérée</span><span>A4</span><span>Word</span></p>
+    </div>
+  </figure>
+  <h3>ExoEduc</h3>
+  <p>Générer un exercice scolaire adapté aux élèves DYS, du CP à la 3e : programmes officiels, mise en page aérée, polices DYS, export imprimable A4 et Word.</p>
+  <div class="actions"><a class="btn" href="/exoeduc-app/">Essayer ExoEduc</a></div>
+</article>"""
+
 def h_card(icon_name, tag, title, items, links):
     lis = "".join(f"<li>{i}</li>" for i in items)
     btns = "".join(f'<a class="btn{" btn--ghost" if k else ""}" href="{h}">{t}</a>' for k, (t, h) in enumerate(links))
@@ -314,7 +335,7 @@ home = f"""<section class="hero h-hero">
       <article class="card activity h-pillar h-pillar--apps">
         <div class="icon-lg">{icon("app")}</div>
         <h3>Adapter les supports facilement</h3>
-        <p>Adapter chaque texte et chaque exercice prend du temps. Les applications NumEduc le font en quelques clics : police, texte à trous, lecture à voix haute, pictogrammes.</p>
+        <p>Adapter chaque texte et chaque exercice prend du temps. Les applications NumEduc le font en quelques clics : exercices adaptés, texte à trous, lecture à voix haute, pictogrammes.</p>
         <div class="actions"><a class="btn" href="/creation-applications#ecole">Voir les applications</a></div>
       </article>
     </div>
@@ -346,6 +367,7 @@ home = f"""<section class="hero h-hero">
     <div class="grid grid--2 h-apps">
       {demo_card("numadapt", "NumAdapt", "Adapter un cours ou un exercice en quelques clics : texte à trous, QCM, lecture à voix haute, police et couleurs.", "Démonstration de NumAdapt : un texte collé devient un texte à trous avec boîte à mots, première lettre donnée, et son corrigé.", NUMADAPT_URL_PUBLIC)}
       {demo_card("pictoeduc", "PictoEduc", "Créer un pictogramme sur mesure, avec le mot dessous, prêt à imprimer. Sept styles au choix, du dessin simple au noir et blanc.", "Démonstration de PictoEduc : la page de création, le choix parmi sept styles, le type de consigne, le texte sous l’image et la taille d’impression.", "/pictoeduc-app")}
+      {exo_card()}
     </div>
     <p class="h-also"><strong>Et aussi :</strong> <a href="/creation-applications#scan-manuscrit">Scan Manuscrit</a>, pour transformer une page écrite à la main en texte numérique.</p>
     <div class="btn-row"><a class="btn btn--ghost" href="/creation-applications">Toutes les applications</a></div>
@@ -843,6 +865,13 @@ APPS = [
 <h3>Vos données</h3><p>La photo est transmise de façon chiffrée à Mistral AI (France) pour lire l’écriture, sans être enregistrée par numeduc.fr. Le texte et les mots retenus restent sur votre appareil.</p>
 <div class="btn-row"><a class="btn" href="/scan-manuscrit-app">Utiliser Scan Manuscrit</a><a class="btn btn--ghost" href="/contact?sujet=application">Application Android</a></div>
 """),
+    ("exoeduc", "ExoEduc", "Web · ordinateur, tablette et smartphone · sans compte", f"""
+<p>ExoEduc génère des exercices scolaires adaptés aux élèves DYS, du CP à la 3e. On choisit le niveau et une notion des programmes officiels : l’application prépare l’exercice, avec une mise en page aérée et des polices adaptées, prêt à imprimer en A4 ou à enregistrer au format Word (.docx).</p>
+<h3>Pour qui</h3><p>Les enseignants, AESH et parents qui préparent des exercices pour des élèves DYS, du CP à la 3e.</p>
+<h3>Fonctionnalités principales</h3>{ul(["<strong>Programmes officiels</strong>, du CP à la 3e.", "<strong>Mise en page aérée</strong> et polices adaptées aux élèves DYS.", "<strong>Export</strong> imprimable au format A4, et fichier Word (.docx)."])}
+<h3>Exemple</h3><p class="example">Un enseignant de CE2 choisit une notion de français au programme. ExoEduc prépare l’exercice, aéré, en police adaptée. Il l’imprime en A4 pour la séance, ou l’enregistre en Word pour l’ajuster.</p>
+<h3>Vos données</h3><p>La demande (niveau, matière et notion) est envoyée à Mistral AI pour rédiger l’exercice. ExoEduc ne conserve pas l’exercice produit. N’indiquez pas le nom d’un élève.</p>
+<div class="btn-row"><a class="btn" href="/exoeduc-app/">Utiliser ExoEduc</a></div>"""),
 ]
 
 SHORT = {
@@ -852,6 +881,7 @@ SHORT = {
     "pratilio": "La gestion de cabinet pour les paramédicaux libéraux : agenda, patients, facturation, recettes.",
     "mes-rdv": "La prise de rendez-vous en ligne pour les petits commerces et les indépendants.",
     "scan-manuscrit": "Transformer une page écrite à la main en texte numérique, même en cursive.",
+    "exoeduc": "Générer un exercice scolaire adapté aux élèves DYS, du CP à la 3e : programmes officiels, mise en page aérée, polices DYS, export A4 et Word.",
 }
 
 def app_img(slug, eager=False):
@@ -951,24 +981,27 @@ def app_card(slug, small=False):
     else:
         name, platform, body = APPS_BY[slug]
         visual = f'<div class="ac-visual">{app_img(slug)}</div>'
-        plat, short = (platform if slug == "scan-manuscrit" else platform.split(" · ")[0]), SHORT[slug]
+        # « Web · Android » s'affiche en entier ; les plateformes plus longues ne gardent que le support.
+        plat = platform if platform == "Web · Android" else platform.split(" · ")[0]
+        short = SHORT[slug]
         detail, links = _split_btns(body)
         tag = None
         if not links:
             links = f'<a class="btn btn--ghost" href="/contact?sujet=application">Demander un accès</a>'
     tag_html = f'<p class="ac-tag">{tag}</p>' if tag else ""
+    du_nom = "d’ExoEduc" if name == "ExoEduc" else f"de {name}"
     return f"""<article class="app-card{' app-card--small' if small else ''}" id="{slug}" aria-labelledby="{slug}-titre">
   {visual}
   <div class="ac-body">
     {tag_html}<h3 id="{slug}-titre">{name}</h3>
     <p class="ac-plat">{plat}</p>
     <p>{short}</p>
-    <details class="ac-more"><summary>Voir le détail<span class="visually-hidden"> de {name}</span></summary><div class="ac-detail">{detail}</div></details>
+    <details class="ac-more"><summary>Voir le détail<span class="visually-hidden"> {du_nom}</span></summary><div class="ac-detail">{detail}</div></details>
     <div class="ac-actions">{links}</div>
   </div>
 </article>"""
 
-EDU = ["numadapt", "pictoeduc", "scan-manuscrit", "evic-adapt", "bcn"]
+EDU = ["numadapt", "pictoeduc", "exoeduc", "scan-manuscrit", "evic-adapt", "bcn"]
 AUTRES = ["pratilio", "mes-rdv", "babeltech"]
 
 apps_page = f"""<section class="pro-hero pro-hero--compact">
@@ -993,7 +1026,7 @@ apps_page = f"""<section class="pro-hero pro-hero--compact">
     <div class="section-head">
       <p class="pro-eyebrow pro-eyebrow--dark">École, DYS et besoins particuliers</p>
       <h2 id="ecole-titre">Les outils NumEduc</h2>
-      <p>Adapter les documents, créer des pictogrammes, numériser l’écrit et évaluer les compétences numériques des élèves.</p>
+      <p>Adapter les documents, générer des exercices, créer des pictogrammes, numériser l’écrit et évaluer les compétences numériques des élèves.</p>
     </div>
     <div class="app-grid">{"".join(app_card(x) for x in EDU)}</div>
     <p class="callout app-rgpd"><strong>Protection des données :</strong> toutes les applications respectent le RGPD. EViC-Adapt et BCN n’envoient aucune donnée : tout reste sur votre appareil.</p>
@@ -1057,6 +1090,7 @@ def _app(slug, name, cat, os_, desc, url=None, typ="SoftwareApplication"):
 SOFTWARE = [
     _app("numadapt", "NumAdapt", "EducationalApplication", "Web (navigateur), Android, iOS, Windows", SHORT["numadapt"], NUMADAPT_URL_PUBLIC, "WebApplication"),
     _app("pictoeduc", "PictoEduc", "EducationalApplication", "Web (navigateur)", SHORT["pictoeduc"], PICTOEDUC_URL_PUBLIC, "WebApplication"),
+    _app("exoeduc", "ExoEduc", "EducationalApplication", "Web (navigateur)", SHORT["exoeduc"], BASE + "/exoeduc-app/", "WebApplication"),
     _app("scan-manuscrit", "Scan Manuscrit", "UtilitiesApplication", "Web (navigateur), Android", SHORT["scan-manuscrit"], BASE + "/scan-manuscrit-app"),
     _app("evic-adapt", "EViC-Adapt", "EducationalApplication", "Web (navigateur)", "Outil en accès libre de repérage pour adapter l’apprentissage du clavier et l’équipement de l’élève.", "https://afapf.github.io/EViC-Adapt-/", "WebApplication"),
     _app("bcn", "BCN – Bilan de Capacité Numérique", "EducationalApplication", "Web (navigateur)", "Outil en accès libre pour observer comment un jeune de 8 à 18 ans se sert des outils numériques de l’école.", "https://afapf.github.io/BCN-Bilan-Capacite-Numerique/", "WebApplication"),
@@ -1066,7 +1100,7 @@ SOFTWARE = [
 ]
 
 page("/creation-applications", "creation-applications.html", "Création de sites internet et d’applications – NumEduc",
-     "Création de sites internet, d’applications mobiles et web et d’outils sur mesure à Verdun. Réalisations : NumAdapt, PictoEduc, Pratilio, BabelTech, Mes RDV.",
+     "Création de sites internet, d’applications mobiles et web et d’outils sur mesure à Verdun. Réalisations : NumAdapt, PictoEduc, ExoEduc, Pratilio, BabelTech, Mes RDV.",
      apps_page, active="Applications", body_class="warm pro", ld=[service("Création de sites internet et d’applications",
          "Conception de sites internet, d’applications mobiles et web et d’outils numériques sur mesure pour les structures, les cabinets, les indépendants et les établissements.",
          "/creation-applications", ["Création de sites internet", "Développement d’applications mobiles", "Développement d’applications web"])] + SOFTWARE)
@@ -1192,6 +1226,8 @@ conf = """<section class="page-hero"><div class="container narrow"><p class="eye
 <p>Les boutons d’accessibilité (taille du texte et contraste élevé) enregistrent vos choix dans le stockage local de votre navigateur (localStorage). Ces informations restent sur votre appareil, ne sont pas transmises au serveur et ne permettent pas de vous identifier. Vous pouvez les supprimer en effaçant les données du site dans votre navigateur.</p>
 <h2>Application Scan Manuscrit (version web)</h2>
 <p>Pour lire une page écrite à la main, la photo et la liste « Mes mots » sont transmises de façon chiffrée à Mistral AI (Paris, France), sous-traitant chargé de la reconnaissance de l’écriture. Le site les fait suivre sans les enregistrer : ni la photo ni le texte ne sont conservés par NumEduc. Selon ses conditions, Mistral AI peut garder les données reçues 30 jours au plus pour détecter les abus, puis les supprime. Pour limiter les abus, le site compte les pages lues par jour à partir d’une empreinte non réversible de l’adresse IP, effacée après 2 jours. Le texte obtenu et « Mes mots » restent dans votre navigateur (stockage local), que vous pouvez vider à tout moment.</p>
+<h2>Application ExoEduc</h2>
+<p>Pour générer un exercice, le niveau, la matière et la notion demandés sont transmis de façon chiffrée à Mistral AI (Paris, France), sous-traitant chargé de la rédaction. Le site les fait suivre sans enregistrer l’exercice. Selon ses conditions, Mistral AI peut garder les données reçues 30 jours au plus pour détecter les abus, puis les supprime. Pour limiter les abus, le site compte les générations par jour à partir d’une empreinte non réversible de l’adresse IP, effacée après 2 jours. N’indiquez pas le nom d’un élève dans la demande.</p>
 <h2>Sécurité</h2>
 <p>Des mesures raisonnables sont prises pour limiter l’accès aux messages reçus. Un champ anti-spam (honeypot) est présent dans le formulaire afin de réduire les envois automatiques.</p>
 </div></section>"""
@@ -1309,7 +1345,7 @@ Disallow: /api/
 Sitemap: {BASE}/sitemap.xml
 """
 (OUT / "robots.txt").write_text(ROBOTS.replace("{BASE}", BASE), encoding="utf-8")
-LASTMOD = "2026-12-11"  # date de la dernière mise à jour du contenu
+LASTMOD = "2026-12-17"  # date de la dernière mise à jour du contenu
 urls = [
     ("/", LASTMOD),
     ("/accompagnement", LASTMOD),
@@ -1317,7 +1353,8 @@ urls = [
     ("/references", LASTMOD),
     ("/creation-applications", LASTMOD),
     ("/pictoeduc-app", LASTMOD),
-    ("/scan-manuscrit-app", "2026-12-17"),
+    ("/scan-manuscrit-app", LASTMOD),
+    ("/exoeduc-app", LASTMOD),
     ("/contact", LASTMOD),
     ("/mentions-legales", LASTMOD),
     ("/confidentialite", LASTMOD),
@@ -1334,9 +1371,11 @@ LLMS = """# NumEduc
 - [Accueil]({BASE}/) : présentation du projet NumEduc et de ses trois volets.
 - [Accompagnement]({BASE}/accompagnement) : accompagnement individuel au numérique à Verdun et en Meuse (élèves, parents, seniors).
 - [Formations]({BASE}/formations) : formations en groupe de 2 à 10 participants sur 2 jours (enseignants, EHPAD, IA, sécurité en ligne, à la carte).
-- [Création de sites et d’applications]({BASE}/creation-applications) : réalisations (NumAdapt, PictoEduc, Pratilio, BabelTech, Mes RDV, Scan Manuscrit) et création sur mesure.
+- [Création de sites et d’applications]({BASE}/creation-applications) : réalisations (NumAdapt, PictoEduc, ExoEduc, Pratilio, BabelTech, Mes RDV, Scan Manuscrit) et création sur mesure.
 - [NumAdapt]({NUMADAPT_URL_PUBLIC}) : adapter un cours ou un exercice pour un élève à PAP.
 - [PictoEduc]({BASE}/pictoeduc-app) : créer des pictogrammes sur mesure, prêts à imprimer en 5, 7, 10 ou 15 cm.
+- [ExoEduc]({BASE}/exoeduc-app/) : générer un exercice scolaire adapté aux élèves DYS, du CP à la 3e, à imprimer en A4 ou à enregistrer en Word.
+- [Scan Manuscrit]({BASE}/scan-manuscrit-app) : transformer une page écrite à la main en texte numérique.
 - [Références]({BASE}/references) : textes officiels, troubles DYS, outils numériques de l’école.
 - [Contact]({BASE}/contact) : formulaire de contact.
 
@@ -1345,5 +1384,7 @@ LLMS = """# NumEduc
 - [Mentions légales]({BASE}/mentions-legales)
 - [Confidentialité]({BASE}/confidentialite)
 """
-(OUT / "llms.txt").write_text(LLMS.replace("{BASE}", BASE), encoding="utf-8")
+(OUT / "llms.txt").write_text(
+    LLMS.replace("{BASE}", BASE).replace("{NUMADAPT_URL_PUBLIC}", NUMADAPT_URL_PUBLIC),
+    encoding="utf-8")
 print("ok")
