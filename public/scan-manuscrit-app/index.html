@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scan Manuscrit – une page écrite à la main en texte numérique | NumEduc</title>
+  <meta name="description" content="Photographiez une page écrite à la main, même en cursive : Scan Manuscrit la recadre et la transforme en texte numérique à copier, corriger et partager.">
+  <link rel="canonical" href="https://numeduc.fr/scan-manuscrit-app">
+  <link rel="icon" type="image/svg+xml" href="/scan-manuscrit-app/favicon.svg">
+  <link rel="stylesheet" href="/scan-manuscrit-app/app.css">
+  <script src="/scan-manuscrit-app/app.js" defer></script>
+</head>
+<body>
+<a class="evitement" href="#contenu">Aller au contenu</a>
+
+<header class="entete">
+  <div class="entete-haut">
+    <a class="marque" href="/scan-manuscrit-app" aria-label="Scan Manuscrit, accueil de l'application">
+      <img src="/scan-manuscrit-app/favicon.svg" alt="" width="48" height="48">
+      <span><strong>Scan <em>Manuscrit</em></strong><small>Écriture manuscrite par NumEduc</small></span>
+    </a>
+    <a class="bouton-pilule" href="/creation-applications">← Retour à numeduc.fr</a>
+    <nav class="onglets" aria-label="Sections de l'application">
+      <button type="button" class="onglet" data-onglet="application" aria-current="page">Application</button>
+      <button type="button" class="onglet" data-onglet="mots">Mes mots</button>
+      <button type="button" class="onglet" data-onglet="aide">Aide</button>
+    </nav>
+  </div>
+  <div class="reglages" role="group" aria-label="Affichage">
+    <button type="button" class="bouton-pilule" data-reglage="moins" aria-label="Réduire la taille du texte">A−</button>
+    <button type="button" class="bouton-pilule" data-reglage="plus" aria-label="Agrandir la taille du texte">A+</button>
+    <button type="button" class="bouton-pilule" data-reglage="contraste" aria-pressed="false">◐ Contraste</button>
+    <button type="button" class="bouton-pilule" data-reglage="reinit">Réinitialiser</button>
+  </div>
+</header>
+
+<main id="contenu" tabindex="-1">
+
+<!-- ========== APPLICATION ========== -->
+<section class="vue" data-vue="application">
+  <p class="surtitre">Écriture manuscrite → texte</p>
+  <h1>Photographiez, vérifiez, copiez.</h1>
+  <span class="trait" aria-hidden="true"></span>
+  <p class="intro">Une page écrite à la main, même en cursive, devient un texte numérique que l'on peut corriger, copier ou partager.</p>
+
+  <ol class="etapes" aria-label="Les étapes">
+    <li data-etape="1" class="active"><span>1</span> La page</li>
+    <li data-etape="2"><span>2</span> Le cadrage</li>
+    <li data-etape="3"><span>3</span> Le texte</li>
+  </ol>
+
+  <!-- Étape 1 : choisir la page -->
+  <div class="carte" data-panneau="1">
+    <h2>1. La page à lire <button type="button" class="aide-q" data-aide="photo" aria-label="Aide : la photo">?</button></h2>
+    <div class="depot" id="depot">
+      <p class="depot-titre">Photographiez la page, ou déposez une image ici.</p>
+      <div class="depot-boutons">
+        <label class="bouton bouton-principal">
+          <input type="file" accept="image/*" capture="environment" id="entree-photo" class="cache-fichier">
+          📷 Prendre une photo
+        </label>
+        <label class="bouton bouton-secondaire">
+          <input type="file" accept="image/*" id="entree-fichier" class="cache-fichier">
+          Choisir une image
+        </label>
+      </div>
+      <p class="petit">Formats acceptés : JPEG, PNG, WebP, HEIC selon l'appareil. Une page à la fois.</p>
+    </div>
+    <ul class="conseils" aria-label="Conseils pour une bonne photo">
+      <li>Posez la feuille à plat, sur un fond plus sombre qu'elle.</li>
+      <li>Une lumière régulière, sans ombre de la main ou du téléphone.</li>
+      <li>Toute la page dans le cadre : les bords seront recadrés ensuite.</li>
+    </ul>
+  </div>
+
+  <!-- Étape 2 : recadrer -->
+  <div class="carte" data-panneau="2" hidden>
+    <h2>2. Le cadrage de la page <button type="button" class="aide-q" data-aide="cadrage" aria-label="Aide : le cadrage">?</button></h2>
+    <p class="petit" id="cadrage-info">La page a été repérée. Déplacez les coins orange si besoin.</p>
+    <div class="zone-cadrage" id="zone-cadrage">
+      <canvas id="toile-cadrage" aria-label="Photo de la page avec les quatre coins du cadrage"></canvas>
+    </div>
+    <div class="barre-outils">
+      <button type="button" class="bouton bouton-secondaire" id="b-tourner">↻ Tourner</button>
+      <button type="button" class="bouton bouton-secondaire" id="b-page-entiere">Toute l'image</button>
+      <label class="case"><input type="checkbox" id="c-lisibilite" checked> Améliorer la lisibilité</label>
+      <span class="espace"></span>
+      <button type="button" class="bouton bouton-secondaire" id="b-autre-photo">Autre photo</button>
+      <button type="button" class="bouton bouton-principal" id="b-lire">Lire l'écriture →</button>
+    </div>
+  </div>
+
+  <!-- Étape 3 : résultat -->
+  <div class="grille-resultat" data-panneau="3" hidden>
+    <div class="carte">
+      <h2>3. Le texte <button type="button" class="aide-q" data-aide="texte" aria-label="Aide : vérifier le texte">?</button></h2>
+      <div class="attente" id="attente" hidden>
+        <span class="roue" aria-hidden="true"></span>
+        <p role="status">Lecture de l'écriture… quelques secondes.</p>
+      </div>
+      <div id="bloc-texte">
+        <p class="a-verifier" id="a-verifier" role="status"></p>
+        <div class="texte" id="texte" contenteditable="true" spellcheck="true" lang="fr" aria-label="Texte lu, modifiable" aria-multiline="true" role="textbox"></div>
+        <div class="barre-outils">
+          <button type="button" class="bouton bouton-principal" id="b-copier">Copier le texte</button>
+          <button type="button" class="bouton bouton-secondaire" id="b-partager">Partager</button>
+          <button type="button" class="bouton bouton-secondaire" id="b-telecharger">Télécharger (.txt)</button>
+          <button type="button" class="bouton bouton-secondaire" id="b-page-suivante">+ Page suivante</button>
+        </div>
+        <p class="message" id="message" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+    <div class="carte carte-photo">
+      <h2>La page</h2>
+      <img id="apercu-page" alt="La page recadrée">
+      <div class="barre-outils">
+        <button type="button" class="bouton bouton-secondaire" id="b-enregistrer-photo">Enregistrer la photo</button>
+        <button type="button" class="bouton bouton-secondaire" id="b-recommencer">Nouvelle page</button>
+      </div>
+    </div>
+  </div>
+
+  <p class="confidentialite">🔒 La photo sert uniquement à lire l'écriture : elle est transmise de façon chiffrée à Mistral AI (France), sans être enregistrée par numeduc.fr. Le texte et vos mots retenus restent dans votre navigateur.</p>
+</section>
+
+<!-- ========== MES MOTS ========== -->
+<section class="vue etroite" data-vue="mots" hidden>
+  <h1>Mes mots</h1>
+  <span class="trait" aria-hidden="true"></span>
+  <p>Prénoms, noms propres, mots de métier : Scan Manuscrit les reconnaît mieux quand il les connaît. Ils sont gardés dans ce navigateur seulement.</p>
+  <form class="ajout-mot" id="form-mot">
+    <label for="nouveau-mot">Ajouter un mot</label>
+    <div class="ligne">
+      <input id="nouveau-mot" type="text" maxlength="60" autocomplete="off" placeholder="Ex. : Maëlys">
+      <button class="bouton bouton-principal" type="submit">Ajouter</button>
+    </div>
+  </form>
+  <ul class="liste-mots" id="liste-mots"></ul>
+  <p class="petit" id="mots-vide">Aucun mot pour l'instant. Astuce : quand vous corrigez un mot dans le texte, cochez « Retenir ce mot ».</p>
+  <button type="button" class="bouton bouton-secondaire" id="b-vider-mots" hidden>Tout effacer</button>
+</section>
+
+<!-- ========== AIDE ========== -->
+<section class="vue etroite" data-vue="aide" hidden>
+  <h1>Aide</h1>
+  <span class="trait" aria-hidden="true"></span>
+  <ol class="aide-liste">
+    <li><strong>Prenez la page en photo</strong> avec « Prendre une photo » (téléphone, tablette) ou choisissez une image déjà enregistrée. Sur ordinateur, vous pouvez aussi la glisser dans le cadre.</li>
+    <li><strong>Vérifiez le cadrage.</strong> Scan Manuscrit repère la feuille et place quatre coins orange. Déplacez-les au doigt ou à la souris pour suivre les bords de la page. « Tourner » remet la page à l'endroit.</li>
+    <li><strong>Cliquez sur « Lire l'écriture ».</strong> Le texte apparaît en quelques secondes, avec les paragraphes de la page.</li>
+    <li><strong>Vérifiez les mots soulignés en orange.</strong> Ce sont les mots dont la lecture est incertaine. Touchez-en un : d'autres lectures possibles sont proposées, choisissez la bonne ou tapez le mot. Vous pouvez aussi modifier le texte directement, comme dans un traitement de texte.</li>
+    <li><strong>Copiez, partagez ou téléchargez</strong> le texte. « Page suivante » ajoute une autre page à la suite du même texte.</li>
+  </ol>
+  <h2>Mes mots</h2>
+  <p>Les prénoms et mots rares que vous retenez sont envoyés avec chaque photo pour être mieux reconnus (200 au plus). Ils sont gardés dans ce navigateur, jamais sur nos serveurs.</p>
+  <h2>Clavier</h2>
+  <p>Tout se fait au clavier : <kbd>Tab</kbd> pour avancer, <kbd>Entrée</kbd> pour valider. Dans le cadrage, choisissez un coin avec <kbd>Tab</kbd> puis déplacez-le avec les flèches (<kbd>Maj</kbd> + flèche pour aller plus vite).</p>
+  <h2>Confidentialité</h2>
+  <p>La photo est transmise de façon chiffrée à Mistral AI (Paris, France), qui lit l'écriture, comme dans l'application Android. numeduc.fr la fait suivre sans l'enregistrer, et ne garde ni la photo ni le texte. Selon ses conditions, Mistral AI peut conserver les données reçues 30 jours au plus pour détecter les abus, puis les supprime. Voir aussi la <a href="/confidentialite">politique de confidentialité</a>.</p>
+  <p>Scan Manuscrit existe aussi en application Android : <a href="/contact">demandez un accès</a>.</p>
+</section>
+
+</main>
+
+<!-- Bulle d'aide « ? » -->
+<div class="bulle" id="bulle" role="dialog" aria-modal="false" hidden>
+  <p id="bulle-texte"></p>
+</div>
+
+<!-- Correction d'un mot douteux -->
+<div class="fenetre" id="fenetre-mot" role="dialog" aria-modal="true" aria-labelledby="fenetre-titre" hidden>
+  <form id="form-correction">
+    <p class="fenetre-titre" id="fenetre-titre">Ce mot est-il bien lu ?</p>
+    <div class="propositions" id="propositions" hidden>
+      <p class="petit">Autres lectures possibles :</p>
+      <div class="propositions-boutons" id="propositions-boutons"></div>
+    </div>
+    <label for="champ-correction" class="petit">Corrigez-le si besoin :</label>
+    <input id="champ-correction" type="text" autocomplete="off" spellcheck="true" lang="fr">
+    <label class="case"><input type="checkbox" id="c-retenir"> Retenir ce mot pour les prochaines lectures</label>
+    <div class="barre-outils">
+      <button class="bouton bouton-principal" type="submit">Valider</button>
+      <button class="bouton bouton-secondaire" type="button" id="b-annuler-mot">Annuler</button>
+    </div>
+  </form>
+</div>
+
+<footer class="pied">Scan Manuscrit, une application <a href="/">NumEduc</a></footer>
+</body>
+</html>

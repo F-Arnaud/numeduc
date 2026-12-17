@@ -1,5 +1,6 @@
 import { handleContact, makeFormToken } from "./contact.js";
 import { handleBibliotheque, handleGemini } from "./gemini.js";
+import { handleScan } from "./scan-manuscrit/index.ts";
 
 // En-têtes de sécurité (identiques à public/_headers) : comme le Worker passe en premier
 // (run_worker_first), on les ajoute ici aux réponses des fichiers statiques.
@@ -19,6 +20,11 @@ const PICTOEDUC_HEADERS = {
   "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'self'; form-action 'self'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests",
 };
 
+// Scan Manuscrit (/scan-manuscrit-app/) : photos ouvertes en local (blob:), aucun script externe.
+const SCAN_HEADERS = {
+  "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests",
+};
+
 function withHeaders(response, pathname) {
   const res = new Response(response.body, response);
   for (const [k, v] of Object.entries(SECURITY_HEADERS)) {
@@ -26,6 +32,9 @@ function withHeaders(response, pathname) {
   }
   if (pathname === "/pictoeduc-app" || pathname.startsWith("/pictoeduc-app/")) {
     for (const [k, v] of Object.entries(PICTOEDUC_HEADERS)) res.headers.set(k, v);
+  }
+  if (pathname === "/scan-manuscrit-app" || pathname.startsWith("/scan-manuscrit-app/")) {
+    for (const [k, v] of Object.entries(SCAN_HEADERS)) res.headers.set(k, v);
   }
   if (pathname.startsWith("/assets/") && response.status === 200) {
     res.headers.set("Cache-Control", "public, max-age=86400");
@@ -64,6 +73,13 @@ export default {
     // NumAdapt aussi : l'application s'ouvre directement, en pleine page.
     if (pathname === "/numadapt" || pathname === "/numadapt/" || pathname === "/numadapt.html") {
       return Response.redirect("https://numadapt.numeduc.fr/", 301);
+    }
+    // Scan Manuscrit aussi.
+    if (pathname === "/scan-manuscrit" || pathname === "/scan-manuscrit/") {
+      return Response.redirect(url.origin + "/scan-manuscrit-app" + url.search, 301);
+    }
+    if (pathname === "/api/scan") {
+      return handleScan(request, env, url);
     }
     if (pathname === "/api/contact") {
       return handleContact(request, env);
