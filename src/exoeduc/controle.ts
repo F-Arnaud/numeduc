@@ -145,6 +145,9 @@ const JUMEAUX: Record<string, string[]> = {
 
 export function controlerItem(type: TypeExercice, it: Objet): string | null {
   const vu = textesItem(it);
+  if (type === "qcm" && typeof it.question === "string" && (it.question.match(/_{2,}/g) || []).length > 1) {
+    return "la question a plusieurs trous ___ pour un seul choix : un seul trou par question";
+  }
   if (/\*\*_|_\*\*/.test(vu)) return "le trou ___ est mélangé avec le gras ** : écris le trou seul, sans gras autour";
   if (RENVOI_MARQUE.test(vu) && !vu.includes("**")) {
     return "la question renvoie à un mot en gras (ou souligné), mais aucun mot n'est marqué avec **…**";

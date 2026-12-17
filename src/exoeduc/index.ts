@@ -192,18 +192,35 @@ async function appelerMistral(messages: Message[], env: Env, modele = env.EXOEDU
 /** Demande au modèle (conversation en cours) et vérifie ; redemande une fois avec la liste des erreurs. */
 async function produire(messages: Message[], d: DemandeValide, adaptations: Objet, env: Env): Promise<{ exercice: Objet } | { erreurs: string[] }> {
   let erreurs: string[] = [];
+  let data: unknown = null;
   for (let essai = 1; essai <= 2; essai++) {
     const brut = await appelerMistral(messages, env);
     messages.push({ role: "assistant", content: brut.slice(0, 12000) });
     let r: { exercice: Objet } | { erreurs: string[] };
     try {
-      r = construireExercice(extraireJson(brut), d, adaptations);
+      data = extraireJson(brut);
+      r = construireExercice(data, d, adaptations);
     } catch {
+      data = null;
       r = { erreurs: ["JSON illisible"] };
     }
     if ("exercice" in r) return r;
     erreurs = r.erreurs;
     if (essai < 2) messages.push({ role: "user", content: promptCorrection(erreurs) });
+  }
+  // Toujours faux après correction : si seuls quelques items posent problème, on les retire
+  // plutôt que de faire échouer toute la génération (il en faut au moins la moitié).
+  const fautifs = erreurs.map((e) => /^item (\d+) :/.exec(e)).filter((m): m is RegExpExecArray => m !== null);
+  if (data && estObjet(data) && Array.isArray(data.items) && fautifs.length === erreurs.length) {
+    const exclus = new Set(fautifs.map((m) => Number(m[1]) - 1));
+    const restants = data.items.slice(0, d.nbItems).filter((_it, i) => !exclus.has(i));
+    if (restants.length >= Math.max(1, Math.ceil(d.nbItems / 2))) {
+      const r = construireExercice({ ...data, items: restants }, { ...d, nbItems: restants.length }, adaptations);
+      if ("exercice" in r) {
+        logWarn("exoeduc_items_retires", { nb: exclus.size });
+        return r;
+      }
+    }
   }
   return { erreurs };
 }
