@@ -136,6 +136,7 @@ def page(path, filename, title, description, body, active=None, extra_head="", e
 <link rel="stylesheet" href="/style.css">
 {extra_head}<script src="/a11y.js" defer></script>
 <script src="/anim.js" defer></script>
+<script src="/nav.js" defer></script>
 {extra_scripts}{ld_html + chr(10) if ld_html else ""}</head>
 <body{(' class="' + body_class + '"') if body_class else ""}>
 <a class="skip-link" href="#contenu">Aller au contenu</a>
