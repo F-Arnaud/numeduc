@@ -51,11 +51,13 @@ jobs:
           [ -n "$URL" ] || { echo "::error title=Adresse::Adresse workers.dev introuvable (sous-domaine workers.dev à activer dans Cloudflare ?)"; exit 1; }
           sleep 10
           code=$(curl -s -o /dev/null -w "%{http_code}" "$URL/exoeduc-app/"); echo "::notice title=Préversion::$URL/exoeduc-app/ -> $code"
-          # Cas qui posaient problème : verbes en -er, fractions égales, a / à.
+          # Cas qui posaient problème : verbes en -er, fractions égales, a / à, groupe nominal, frise.
           for d in \
             '{"niveau":"CE1","matiere":"francais","notionId":"fr-ce1-conj-present-er","type":"texte_a_trous","nbItems":5,"theme":"la ferme"}' \
             '{"niveau":"5e","matiere":"maths","notionId":"ma-5e-num-fractions","type":"qcm","nbItems":5}' \
-            '{"niveau":"CE1","matiere":"francais","notionId":"fr-ce1-orth-a-et","type":"vrai_faux","nbItems":6}'; do
+            '{"niveau":"CE1","matiere":"francais","notionId":"fr-ce1-orth-a-et","type":"vrai_faux","nbItems":6}' \
+            '{"niveau":"CE1","matiere":"francais","notionId":"fr-ce1-orth-gn","type":"qcm","nbItems":5}' \
+            '{"niveau":"CM1","matiere":"histoire_geo","notionId":"hg-cm1-frise","type":"association","nbItems":5}'; do
             debut=$(date +%s)
             curl -s -o reponse.json -X POST "$URL/api/exoeduc" -H "content-type: application/json" -d "$d"
             DUREE=$(( $(date +%s) - debut )) python3 -c "
