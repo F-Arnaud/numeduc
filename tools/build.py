@@ -377,7 +377,7 @@ home = f"""<section class="hero h-hero">
     <div class="grid grid--3">
       {h_card("people", "Parents", "Aider votre enfant à devenir autonome", ["Comprendre l’ordinateur et les outils de votre enfant.", "L’aider pour les devoirs, sans faire à sa place.", "Des séances à Verdun et alentour."], [("Accompagnement des familles", "/accompagnement#parent")])}
       {h_card("scolaire", "Enseignants et AESH", "Adapter sans y passer vos soirées", ["Une fiche adaptée pour un élève à PAP, en quelques minutes.", "Des méthodes simples pour l’ordinateur en classe.", "Des formations en petit groupe."], [("Essayer NumAdapt", NUMADAPT_URL_PUBLIC), ("Formations", "/formations")])}
-      {h_card("adultes", "Éducateurs", "Rendre les consignes visibles", ["Des pictogrammes sur mesure pour une consigne ou une règle de vie.", "Le mot écrit dessous, sans faute.", "Prêts à imprimer en 5 ou 7 cm."], [("Essayer PictoEduc", "/pictoeduc-app")])}
+      {h_card("adultes", "Éducateurs", "Rendre les consignes visibles", ["Des pictogrammes sur mesure pour une consigne ou une règle de vie.", "Le mot écrit dessous, sans faute.", "Prêts à imprimer en 5, 7, 10 ou 15 cm."], [("Essayer PictoEduc", "/pictoeduc-app")])}
     </div>
   </div>
 </section>
@@ -815,7 +815,7 @@ APPS = [
 <h3>Vos données</h3><p>NumAdapt ne conserve aucun document. N’importez pas de documents contenant des données personnelles d’élèves.</p>
 <div class="btn-row"><a class="btn" href="{NUMADAPT_URL_PUBLIC}">Utiliser NumAdapt</a></div>"""),
     ("pictoeduc", "PictoEduc", "Web · ordinateur, tablette et smartphone · sans compte", f"""
-<p>PictoEduc crée des pictogrammes sur mesure, prêts à imprimer. On décrit ce que l’image doit montrer, on choisit un style, et l’intelligence artificielle (Gemini, de Google) dessine le pictogramme. PictoEduc ajoute ensuite le mot ou la phrase en dessous, sans faute, au format carré de 5 ou 7 cm.</p>
+<p>PictoEduc crée des pictogrammes sur mesure, prêts à imprimer. On décrit ce que l’image doit montrer, on choisit un style, et l’intelligence artificielle (Gemini, de Google) dessine le pictogramme. PictoEduc ajoute ensuite le mot ou la phrase en dessous, sans faute, au format carré de 5, 7, 10 ou 15 cm.</p>
 <h3>Pour qui</h3><p>Les éducateurs spécialisés, les enseignants et les professionnels du paramédical qui ont besoin d’un pictogramme introuvable dans les banques d’images : une consigne précise, une règle de vie, une situation du quotidien.</p>
 <h3>Fonctionnalités principales</h3>{ul(["<strong>Quatre styles</strong> : semi-réaliste doux, dessin simple, réaliste, noir et blanc, et la possibilité de joindre des images d’exemple dont le style sera copié.", "<strong>Personnage</strong> (garçon, fille, enfant, adulte) et <strong>type de consigne</strong> : neutre, interdiction (cercle rouge barré) ou consigne positive.", "<strong>Texte sous l’image</strong> : un mot ou une phrase, avec une traduction au choix (anglais, arabe, turc, ukrainien…).", "<strong>Format d’impression</strong> : toujours carré, texte compris, en 5 × 5 cm ou 7 × 7 cm, et une planche A4 en un clic.", "<strong>Bibliothèque partagée</strong> : tous les pictogrammes déjà créés, à reprendre avec son propre texte, sans attendre ni les refaire."])}
 <h3>Exemple</h3><p class="example">Un éducateur prépare une règle de vie pour un groupe : il écrit « un enfant qui tire les cheveux d’une camarade », choisit « Interdiction » et la phrase « Je ne tire pas les cheveux ». PictoEduc lui propose le pictogramme, qu’il imprime en 7 cm pour l’afficher, et en 5 cm pour le classeur de l’enfant.</p>
@@ -845,7 +845,7 @@ APPS = [
 
 SHORT = {
     "numadapt": "Adapter un cours ou un exercice pour un élève à PAP : texte à trous, QCM et compréhension, lecture à voix haute.",
-    "pictoeduc": "Créer un pictogramme sur mesure avec l’IA, avec le mot ou la phrase dessous, prêt à imprimer en 5 ou 7 cm.",
+    "pictoeduc": "Créer un pictogramme sur mesure avec l’IA, avec le mot ou la phrase dessous, prêt à imprimer en 5, 7, 10 ou 15 cm.",
     "babeltech": "Cataloguer une collection de films, livres, CD et vinyles sur son téléphone, et suivre les prêts.",
     "pratilio": "La gestion de cabinet pour les paramédicaux libéraux : agenda, patients, facturation, recettes.",
     "mes-rdv": "La prise de rendez-vous en ligne pour les petits commerces et les indépendants.",
@@ -1320,7 +1320,7 @@ LLMS = """# NumEduc
 - [Formations]({BASE}/formations) : formations en groupe de 2 à 10 participants sur 2 jours (enseignants, EHPAD, IA, sécurité en ligne, à la carte).
 - [Création de sites et d’applications]({BASE}/creation-applications) : réalisations (NumAdapt, PictoEduc, Pratilio, BabelTech, Mes RDV, Scan Manuscrit) et création sur mesure.
 - [NumAdapt]({NUMADAPT_URL_PUBLIC}) : adapter un cours ou un exercice pour un élève à PAP.
-- [PictoEduc]({BASE}/pictoeduc-app) : créer des pictogrammes sur mesure, prêts à imprimer en 5 ou 7 cm.
+- [PictoEduc]({BASE}/pictoeduc-app) : créer des pictogrammes sur mesure, prêts à imprimer en 5, 7, 10 ou 15 cm.
 - [Références]({BASE}/references) : textes officiels, troubles DYS, outils numériques de l’école.
 - [Contact]({BASE}/contact) : formulaire de contact.
 
