@@ -1,0 +1,226 @@
+/**
+ * Contrôles déterministes d'un exercice produit par le modèle, en plus de la vérification de forme :
+ * calculs dont la réponse ne correspond pas à l'opération, choix de QCM en double ou de même valeur
+ * dont un seul est compté juste. Et nettoyage du markdown (**gras**, `code`) dans tous les textes.
+ */
+import { estObjet, type TypeExercice } from "./format";
+
+type Objet = Record<string, unknown>;
+
+/** Évalue une expression numérique simple (+ − × ÷ / : ^, parenthèses, virgule décimale). null si autre chose. */
+export function valeur(texte: unknown): number | null {
+  if (typeof texte !== "string" && typeof texte !== "number") return null;
+  let s = String(texte)
+    .replace(/\*\*/g, "")
+    .replace(/[\u00a0\u202f\s]/g, "")
+    .replace(/[−–—]/g, "-")
+    .replace(/[×xX*·]/g, "*")
+    .replace(/[÷:]/g, "/")
+    .replace(/,/g, ".")
+    .replace(/(€|%|cm²|m²|km²|cm³|m³|mm|cm|dm|km|m|kg|mg|g|L|l|cL|cl|mL|ml|h|min|s|°)$/u, "");
+  if (!s || !/^[0-9.+\-*/^()]+$/.test(s)) return null;
+  let i = 0;
+  const voir = () => s[i];
+  function nombre(): number | null {
+    const m = /^\d+(\.\d+)?|^\.\d+/.exec(s.slice(i));
+    if (!m) return null;
+    i += m[0].length;
+    return Number(m[0]);
+  }
+  function facteur(): number | null {
+    if (voir() === "-") { i++; const v = facteur(); return v === null ? null : -v; }
+    if (voir() === "+") { i++; return facteur(); }
+    let base: number | null;
+    if (voir() === "(") {
+      i++;
+      base = somme();
+      if (voir() !== ")") return null;
+      i++;
+    } else base = nombre();
+    if (base === null) return null;
+    if (voir() === "^") {
+      i++;
+      const e = facteur();
+      return e === null ? null : Math.pow(base, e);
+    }
+    return base;
+  }
+  function produit(): number | null {
+    let v = facteur();
+    while (v !== null && (voir() === "*" || voir() === "/")) {
+      const op = s[i++];
+      const w = facteur();
+      if (w === null || (op === "/" && w === 0)) return null;
+      v = op === "*" ? v * w : v / w;
+    }
+    return v;
+  }
+  function somme(): number | null {
+    let v = produit();
+    while (v !== null && (voir() === "+" || voir() === "-")) {
+      const op = s[i++];
+      const w = produit();
+      if (w === null) return null;
+      v = op === "+" ? v + w : v - w;
+    }
+    return v;
+  }
+  const v = somme();
+  return v !== null && i === s.length && Number.isFinite(v) ? v : null;
+}
+
+/** Égalité numérique, en tolérant un arrondi au centième. */
+export const egal = (a: number, b: number) => Math.abs(a - b) <= 0.0051 + Math.abs(b) * 1e-6;
+
+/** Minuscules, sans espaces superflus ni ponctuation en bordure, pour comparer deux réponses. */
+export const plier = (v: unknown) =>
+  String(v ?? "").replace(/\*\*/g, "").normalize("NFC").toLowerCase().replace(/[’`]/g, "'").replace(/\s+/g, " ").replace(/^[\s.,;:!?«»"']+|[\s.,;:!?«»"']+$/g, "");
+
+const ROMAINS: Record<string, number> = { I: 1, V: 5, X: 10, L: 50, C: 100 };
+function romain(r: string): number | null {
+  let total = 0;
+  for (let k = 0; k < r.length; k++) {
+    const v = ROMAINS[r[k]];
+    const suivant = ROMAINS[r[k + 1]] ?? 0;
+    if (!v) return null;
+    total += v < suivant ? -v : v;
+  }
+  return total || null;
+}
+
+/** Siècle écrit seul (« XIXe siècle », « le XXe s. »), ou null. */
+function siecle(texte: string): number | null {
+  const m = /^\s*(?:le\s+)?([IVXLC]+)(?:e|ème|er)?\s*(?:siècle|s\.)?\s*(?:av\.?\s*J\.?-?C\.?)?\s*$/i.exec(texte);
+  if (!m || /av/i.test(texte)) return null;
+  return romain(m[1].toUpperCase());
+}
+/** Année écrite seule (« 1789 », « en 1492 »), ou null. */
+function annee(texte: string): number | null {
+  const m = /^\s*(?:en\s+)?(\d{3,4})\s*$/.exec(texte);
+  return m ? Number(m[1]) : null;
+}
+
+/** Une année et un siècle mis ensemble : faux si l'année n'est pas dans ce siècle (1800 est au XVIIIe). */
+export function anneeSiecle(a: string, b: string): string | null {
+  const [an, si] = annee(a) !== null ? [annee(a), siecle(b)] : [annee(b), siecle(a)];
+  if (an === null || si === null) return null;
+  const juste = Math.ceil(an / 100);
+  return juste === si ? null : `${an} est au ${juste}e siècle, pas au ${si}e`;
+}
+
+/** Couples [gauche, droite] du modèle -> colonnes et paires, colonne de droite mélangée. */
+export function depuisCouples(it: Record<string, unknown>, hasard: () => number = Math.random): Record<string, unknown> {
+  const couples = it.couples;
+  if (!Array.isArray(couples) || couples.length === 0) return it;
+  if (!couples.every((c) => Array.isArray(c) && c.length === 2 && c.every((x) => typeof x === "string" && x.trim()))) return it;
+  const n = couples.length;
+  const ordre = [...Array(n).keys()];
+  for (let essai = 0; essai < 5; essai++) {
+    for (let k = n - 1; k > 0; k--) {
+      const r = Math.floor(hasard() * (k + 1));
+      [ordre[k], ordre[r]] = [ordre[r], ordre[k]];
+    }
+    if (n < 2 || ordre.some((v, k) => v !== k)) break;
+  }
+  const { couples: _, ...reste } = it;
+  return {
+    ...reste,
+    gauche: couples.map((c) => c[0]),
+    droite: ordre.map((k) => couples[k][1]),
+    paires: couples.map((_c, k) => [k, ordre.indexOf(k)]),
+  };
+}
+
+/** Textes de l'item vus par l'élève. */
+export function textesItem(it: Objet): string {
+  return JSON.stringify([it.question, it.affirmation, it.segments, it.choix, it.gauche, it.droite, it.consigne, it.operation]);
+}
+const RENVOI_MARQUE = /en gras|soulign|encadr|surlign|en couleur|en italique/i;
+
+const JUMEAUX: Record<string, string[]> = {
+  le: ["un", "ce", "mon", "ton", "son"], un: ["le", "ce", "mon", "ton", "son"],
+  la: ["une", "cette", "ma", "ta", "sa"], une: ["la", "cette", "ma", "ta", "sa"],
+  les: ["des", "ces", "mes", "tes", "ses", "leurs"], des: ["les", "ces", "mes", "tes", "ses", "leurs"],
+};
+
+export function controlerItem(type: TypeExercice, it: Objet): string | null {
+  const vu = textesItem(it);
+  if (/\*\*_|_\*\*/.test(vu)) return "le trou ___ est mélangé avec le gras ** : écris le trou seul, sans gras autour";
+  if (RENVOI_MARQUE.test(vu) && !vu.includes("**")) {
+    return "la question renvoie à un mot en gras (ou souligné), mais aucun mot n'est marqué avec **…**";
+  }
+  if (type === "calcul") {
+    const attendu = valeur(it.operation);
+    const donne = valeur(it.reponse);
+    if (attendu !== null && donne !== null && !egal(donne, attendu)) {
+      return `la réponse « ${it.reponse} » est fausse : ${it.operation} = ${Math.round(attendu * 1e6) / 1e6}`;
+    }
+  }
+  if (type === "association" && Array.isArray(it.paires)) {
+    for (const [g, d] of it.paires as [number, number][]) {
+      const pb = anneeSiecle(String((it.gauche as string[])[g]), String((it.droite as string[])[d]));
+      if (pb) return `couple faux : ${pb}`;
+    }
+  }
+  if (type === "qcm" && typeof it.question === "string" && Array.isArray(it.choix) && Array.isArray(it.bonnes)) {
+    const q = /(\d{3,4})/.exec(it.question);
+    if (q && /siècle/i.test(it.question)) {
+      for (const b of it.bonnes as number[]) {
+        const pb = anneeSiecle(q[1], String((it.choix as string[])[b]));
+        if (pb) return `bonne réponse fausse : ${pb}`;
+      }
+    }
+  }
+  if (type === "qcm" && Array.isArray(it.choix) && Array.isArray(it.bonnes)) {
+    // Défini et indéfini de même genre et nombre : les deux donnent presque toujours une phrase correcte.
+    const choix = (it.choix as string[]).map((c) => plier(c));
+    for (const b of it.bonnes as number[]) {
+      const jumeau = JUMEAUX[choix[b]];
+      const k = jumeau ? choix.findIndex((c, i) => i !== b && jumeau.includes(c)) : -1;
+      if (k >= 0) return `« ${(it.choix as string[])[b]} » et « ${(it.choix as string[])[k]} » conviennent tous les deux dans la phrase : remplace « ${(it.choix as string[])[k]} » par un choix vraiment faux`;
+    }
+  }
+  if (type === "qcm" && Array.isArray(it.choix) && Array.isArray(it.bonnes)) {
+    const choix = it.choix as string[];
+    const bonnes = new Set(it.bonnes as number[]);
+    for (let a = 0; a < choix.length; a++) {
+      for (let b = a + 1; b < choix.length; b++) {
+        const memeTexte = plier(choix[a]) === plier(choix[b]);
+        const va = valeur(choix[a]);
+        const vb = valeur(choix[b]);
+        const memeValeur = va !== null && vb !== null && egal(va, vb);
+        if (memeTexte) return `les choix « ${choix[a]} » et « ${choix[b]} » sont identiques`;
+        if (memeValeur && bonnes.has(a) !== bonnes.has(b)) {
+          return `les choix « ${choix[a]} » et « ${choix[b]} » ont la même valeur, mais un seul est compté juste : garde un seul de ces deux choix`;
+        }
+      }
+    }
+  }
+  return null;
+}
+
+const sansMd = (t: string) =>
+  t.replace(/\*\*|`/g, "").replace(/(^|[\s(«])\*(\S[^*\n]*?\S|\S)\*(?=[\s).,;:!?»]|$)/g, "$1$2");
+/** Garde seulement **gras** (mot visé par la question) ; gras déséquilibré retiré. */
+const grasSeul = (t: string) => {
+  // Pas de conversion de __…__ : les trous « ___ » des QCM s'écrivent avec des tirets bas.
+  const u = t.replace(/`/g, "").replace(/_{2,}/g, "___");
+  return (u.match(/\*\*/g) || []).length % 2 === 0 ? u : u.replace(/\*\*/g, "");
+};
+
+/** Retire le markdown de tous les textes de l'objet. */
+export function sansMarkdown<T>(v: T, garder = false): T {
+  if (typeof v === "string") return (garder ? grasSeul(v) : sansMd(v)) as T;
+  if (Array.isArray(v)) return v.map((x) => sansMarkdown(x, garder)) as T;
+  if (estObjet(v)) return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, sansMarkdown(x, garder)])) as T;
+  return v;
+}
+
+/** Champs où le gras **…** marque le mot visé : gardé (l'app l'affiche en gras). Ailleurs : retiré. */
+export function nettoyerExercice(brut: unknown): unknown {
+  if (!estObjet(brut)) return brut;
+  const consigne = estObjet(brut.consigne)
+    ? { ...sansMarkdown(brut.consigne), ...(typeof brut.consigne.exemple === "string" ? { exemple: grasSeul(brut.consigne.exemple) } : {}) }
+    : brut.consigne;
+  return { ...sansMarkdown({ ...brut, items: undefined, consigne: undefined }), consigne, items: sansMarkdown(brut.items, true) };
+}

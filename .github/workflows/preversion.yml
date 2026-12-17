@@ -1,0 +1,69 @@
+# Préversion de test d'ExoEduc : publie le Worker séparé « numeduc-preview » sur son adresse workers.dev,
+# avec l'application /exoeduc-app et l'API /api/exoeduc. Ne touche jamais numeduc.fr (aucune route,
+# voir env.preview dans wrangler.jsonc). Se lance à chaque push sur une branche de préversion.
+name: Préversion ExoEduc (workers.dev)
+on:
+  push:
+    branches: [claude/project-thread-ersip1, "preversion/**"]
+concurrency:
+  group: preversion
+  cancel-in-progress: true
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Publier numeduc-preview
+        id: deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if ! npx --yes wrangler@4 deploy --env preview --message "Préversion ExoEduc ${GITHUB_SHA::7}" > deploy.log 2>&1; then
+            cat deploy.log
+            # Message d'erreur repris en annotation pour être lisible sans ouvrir le journal.
+            echo "::error title=Publication de la préversion::$(grep -vE '^\s*$' deploy.log | tail -15 | tr '\n' ' ' | cut -c1-900)"
+            exit 1
+          fi
+          cat deploy.log
+          url=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' deploy.log | head -1)
+          grep -q "test.numeduc.fr" deploy.log && url="https://test.numeduc.fr"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "### Préversion : $url/exoeduc-app/" >> "$GITHUB_STEP_SUMMARY"
+      - name: Clé Mistral de la préversion
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+        run: |
+          if [ -n "$MISTRAL_API_KEY" ]; then
+            printf '%s' "$MISTRAL_API_KEY" | npx --yes wrangler@4 secret put MISTRAL_API_KEY --env preview
+          else
+            echo "::warning::Secret GitHub MISTRAL_API_KEY absent : ajouter la clé au Worker numeduc-preview dans Cloudflare."
+          fi
+      - name: Vérifier la préversion
+        env:
+          URL: ${{ steps.deploy.outputs.url }}
+        run: |
+          set -e
+          [ -n "$URL" ] || { echo "::error title=Adresse::Adresse workers.dev introuvable (sous-domaine workers.dev à activer dans Cloudflare ?)"; exit 1; }
+          sleep 10
+          code=$(curl -s -o /dev/null -w "%{http_code}" "$URL/exoeduc-app/"); echo "::notice title=Préversion::$URL/exoeduc-app/ -> $code"
+          # Cas qui posaient problème : verbes en -er, fractions égales, a / à, groupe nominal, frise.
+          for d in \
+            '{"niveau":"CE1","matiere":"francais","notionId":"fr-ce1-conj-present-er","type":"texte_a_trous","nbItems":5,"theme":"la ferme"}' \
+            '{"niveau":"CE1","matiere":"francais","notionId":"fr-ce1-orth-a-et","type":"vrai_faux","nbItems":6}' \
+            '{"niveau":"CM2","matiere":"francais","notionId":"fr-cm2-orth-homophones","type":"qcm","nbItems":5}' \
+            '{"niveau":"CP","matiere":"francais","notionId":"fr-cp-lex-famille","type":"association","nbItems":4}' \
+            '{"niveau":"CE1","matiere":"francais","notionId":"fr-ce1-orth-gn","type":"qcm","nbItems":5}' \
+            '{"niveau":"CM1","matiere":"histoire_geo","notionId":"hg-cm1-frise","type":"association","nbItems":5}' \
+            '{"niveau":"CM2","matiere":"maths","notionId":"ma-cm2-calc-quatre","type":"calcul","nbItems":5}' \
+            '{"niveau":"6e","matiere":"francais","notionId":"fr-6e-lex-formation","type":"reponse_courte","nbItems":5}' \
+            '{"niveau":"Tle","matiere":"francais","notionId":"fr-tle-conj-concordance","type":"qcm","nbItems":5}'; do
+            debut=$(date +%s)
+            curl -s -o reponse.json -X POST "$URL/api/exoeduc" -H "content-type: application/json" -d "$d"
+            DUREE=$(( $(date +%s) - debut )) python3 .github/workflows/resume_exercice.py reponse.json
+          done

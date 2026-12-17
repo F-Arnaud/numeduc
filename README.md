@@ -41,3 +41,14 @@ de signature dérivée de `CONTACT_TO`.
   `public/pictoeduc-app/` par le contenu de `dist-numeduc/`.
 - `src/gemini.js` : relais `/api/gemini/...` vers l'API Gemini de Google. La clé est un secret Cloudflare
   (`GEMINI_API_KEY`, Workers › numeduc › Paramètres › Variables et secrets), jamais dans ce dépôt.
+
+## ExoEduc (/exoeduc-app, /api/exoeduc) — en préparation, pas encore sur numeduc.fr
+- `public/exoeduc-app/` : l'application compilée. Code source : dépôt `ExoEduc` (`npm run build`, puis copier `dist/` ici).
+- `src/exoeduc/` : `POST /api/exoeduc`. Reçoit une `DemandeGeneration` (ExoEduc, `shared/exercice.ts`), appelle Mistral
+  (clé `MISTRAL_API_KEY`, la même que Scan Manuscrit ; modèle `EXOEDUC_MODELE`), vérifie l'exercice comme
+  `shared/valider.ts` (un second essai si la forme est fausse) et répond `{ exercice }` ou `{ erreur }`.
+  Limite : `EXOEDUC_PAR_JOUR` générations par jour et par connexion (empreinte de l'IP dans le KV, 2 jours).
+- `src/exoeduc/programme.json` : copie du référentiel d'ExoEduc. À refaire quand il change :
+  `npm i --no-save esbuild && node tools/exoeduc-programme.mjs ../ExoEduc`.
+- Préversion de test : `.github/workflows/preversion.yml` publie le Worker séparé `numeduc-preview` sur
+  https://test.numeduc.fr (et son adresse workers.dev) ; numeduc.fr n'est pas touché, pages non indexées à chaque push sur une branche de préversion.

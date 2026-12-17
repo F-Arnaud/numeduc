@@ -1,0 +1,156 @@
+/**
+ * Relecture d'un exercice par un second appel Mistral : le relecteur résout chaque item sans voir
+ * la réponse attendue et signale les items ambigus, faux ou hors notion. On compare ensuite sa
+ * réponse à celle de l'exercice : chaque désaccord devient un problème à corriger.
+ */
+import { egal, plier, valeur } from "./controle";
+import { estObjet, type TypeExercice } from "./format";
+import type { DemandeValide } from "./prompts";
+
+type Objet = Record<string, unknown>;
+
+/** L'item tel que l'élève le voit : sans réponse, sans aide ni explication. */
+function copie(type: TypeExercice, it: Objet): Objet {
+  switch (type) {
+    case "texte_a_trous": {
+      let n = 0;
+      const texte = (it.segments as unknown[]).map((s) => (typeof s === "string" ? s : `[${++n}]`)).join("");
+      return { id: it.id, texte, trous: n, explication: it.explication };
+    }
+    case "qcm": {
+      const q = String(it.question);
+      const trou = /_{2,}|…|\.{3}/;
+      const choix = (it.choix as string[]).map((c, i) => (trou.test(q) ? `${i}. ${c}  →  phrase complétée : « ${q.replace(trou, c)} »` : `${i}. ${c}`));
+      return { id: it.id, question: q, choix_a_juger: choix, explication: it.explication };
+    }
+    case "calcul":
+      return { id: it.id, operation: it.operation, explication: it.explication };
+    case "vrai_faux":
+      return { id: it.id, affirmation: it.affirmation, explication: it.explication };
+    case "association": {
+      const g = it.gauche as string[];
+      const d = it.droite as string[];
+      return { id: it.id, consigne: it.consigne, couples_a_juger: (it.paires as [number, number][]).map(([a, b], i) => `${i}. ${g[a]} ↔ ${d[b]}`), explication: it.explication };
+    }
+    case "reponse_courte":
+      return { id: it.id, question: it.question, explication: it.explication };
+  }
+}
+
+const FORME_REPONSE: Record<TypeExercice, string> = {
+  texte_a_trous: 'liste des mots qui vont dans les trous [1], [2]…, dans l\'ordre, ex. ["ons"]',
+  qcm: "une liste de true/false, un par choix, dans l'ordre : juge CHAQUE choix seul, sans le comparer aux autres. true si ce choix donne une réponse correcte, ou une phrase complétée correcte en français (grammaire, sens), même si ce n'est pas la réponse que l'auteur attendait et même si un autre choix est plus naturel. Ex. « ___ petit chat dort » : « Le » et « Un » sont tous deux true ; « Elle affirme qu'elle ___ demain » : « viendra » et « vient » sont tous deux true. Exemple de forme : [false, true, false]",
+  calcul: 'le résultat, ex. "72"',
+  vrai_faux: "true si l'affirmation est vraie, false sinon",
+  association: "une liste de true/false, un par couple, dans l'ordre : true si les deux éléments vont vraiment ensemble (vérifie dates, siècles, définitions), ex. [true, false, true]",
+  reponse_courte: 'la réponse, ex. "le verbe"',
+};
+
+export function messagesRelecture(d: DemandeValide, consigne: string, items: Objet[]) {
+  const c = d.competence;
+  const systeme = [
+    "Tu es un second enseignant, très rigoureux, qui relit une fiche d'exercices avant de la donner à des élèves.",
+    "Sois sévère : un item douteux est remplacé, un item faux donné à un élève est grave.",
+    "Pour chaque item : 1) résous-le toi-même, comme un excellent élève, sans lire l'explication ; 2) fais chacune des vérifications ci-dessous.",
+    "Tu réponds uniquement par un objet JSON :",
+    '{"items": [{"id": "i1", "reponse": …, "orthographe_ok": true, "competence_ok": true, "reponse_unique_ok": true, "explication_ok": true, "probleme": ""}]}',
+    `Forme de "reponse" : ${FORME_REPONSE[d.type]}.`,
+    "- orthographe_ok : chaque texte de l'item (énoncé, choix, colonnes, explication) est sans faute d'orthographe, d'accord ou de conjugaison, en dehors des erreurs voulues des distracteurs et des affirmations fausses.",
+    "- competence_ok : l'item travaille exactement la compétence demandée, au niveau demandé (ex. faux si un verbe en -ir apparaît dans un exercice sur les verbes en -er, ou si un mot est classé avec son article, ou si deux mots donnés comme de la même famille n'ont pas de radical commun visible, comme arbre et bois).",
+    "- Pour un QCM à trou, lis la phrase complétée de CHAQUE choix et juge-la seule (« La chat » est faux, « L'a il est parti » est faux).",
+    "- reponse_unique_ok : une seule réponse possible et sans ambiguïté ; l'énoncé ne renvoie à rien d'absent (un « mot en gras » doit être marqué **ainsi**).",
+    "- explication_ok : l'explication est juste et correspond à la réponse (ex. faux si elle donne « -es pour tu » alors que la réponse est « is »).",
+    "- probleme : vide si tout est bon ; sinon une phrase courte qui dit précisément ce qui ne va pas et comment le corriger.",
+  ].join("\n");
+  const utilisateur = [
+    `Niveau : ${d.libelleNiveau}.`,
+    c ? `Compétence : ${c.titre}. ${c.description}` : `Notion : ${d.notionId}.`,
+    `Consigne de la fiche : ${consigne}`,
+    "Items :",
+    JSON.stringify(items.map((it) => copie(d.type, it)), null, 1),
+  ].join("\n");
+  return [
+    { role: "system" as const, content: systeme },
+    { role: "user" as const, content: utilisateur },
+  ];
+}
+
+const memeTexte = (a: unknown, attendus: unknown[]) => {
+  const va = valeur(a as string);
+  return attendus.some((x) => {
+    const vx = valeur(x as string);
+    return va !== null && vx !== null ? egal(va, vx) : plier(a) === plier(x);
+  });
+};
+
+const affiche = (v: unknown) => (typeof v === "string" ? `« ${v} »` : JSON.stringify(v));
+
+/** Compare la réponse du relecteur à celle de l'item ; renvoie le désaccord, ou null. */
+export function desaccord(type: TypeExercice, it: Objet, rep: unknown): string | null {
+  switch (type) {
+    case "texte_a_trous": {
+      const trous = (it.segments as unknown[]).filter(estObjet) as Objet[];
+      if (!Array.isArray(rep) || rep.length !== trous.length) return null;
+      for (let k = 0; k < trous.length; k++) {
+        const ok = [trous[k].trou, ...(Array.isArray(trous[k].variantes) ? (trous[k].variantes as unknown[]) : [])];
+        if (!memeTexte(rep[k], ok)) return `trou ${k + 1} : réponse attendue « ${trous[k].trou} », la relecture trouve ${affiche(rep[k])}`;
+      }
+      return null;
+    }
+    case "qcm": {
+      const choix = it.choix as string[];
+      let justes: number[];
+      if (Array.isArray(rep) && rep.length === choix.length && rep.every((x) => typeof x === "boolean")) justes = rep.flatMap((x, k) => (x ? [k] : []));
+      else if (Array.isArray(rep) && rep.every((x) => Number.isInteger(x))) justes = rep as number[];
+      else return null;
+      const a = [...new Set(it.bonnes as number[])].sort().join(",");
+      const b = [...new Set(justes)].sort().join(",");
+      const noms = (l: string) => l.split(",").filter(Boolean).map((i) => `« ${choix[Number(i)] ?? i} »`).join(" et ");
+      return a === b ? null : `bonne(s) réponse(s) attendue(s) ${noms(a)}, mais la relecture juge corrects ${noms(b) || "aucun choix"} (une seule réponse doit être possible)`;
+    }
+    case "calcul":
+      return rep === undefined || rep === null || memeTexte(String(rep), [it.reponse]) ? null : `réponse attendue « ${it.reponse} », la relecture trouve ${affiche(rep)}`;
+    case "vrai_faux":
+      return typeof rep !== "boolean" || rep === it.reponse ? null : `marqué ${it.reponse ? "vrai" : "faux"}, la relecture le trouve ${rep ? "vrai" : "faux"}`;
+    case "association": {
+      if (!Array.isArray(rep)) return null;
+      const g = it.gauche as string[];
+      const d = it.droite as string[];
+      const paires = it.paires as [number, number][];
+      if (rep.every((x) => typeof x === "boolean")) {
+        const faux = paires.filter((_p, k) => rep[k] === false).map(([a, b]) => `« ${g[a]} ↔ ${d[b]} »`);
+        return faux.length ? `couple(s) jugé(s) faux par la relecture : ${faux.join(", ")}` : null;
+      }
+      const cle = (l: unknown[]) => l.filter((p) => Array.isArray(p) && p.length === 2).map((p) => (p as number[]).join("-")).sort().join(",");
+      return cle(paires) === cle(rep) ? null : "les paires attendues ne sont pas celles trouvées par la relecture";
+    }
+    case "reponse_courte": {
+      const ok = [it.reponse, ...(Array.isArray(it.variantes) ? (it.variantes as unknown[]) : [])];
+      return rep === undefined || rep === null || memeTexte(String(rep), ok) ? null : `réponse attendue « ${it.reponse} », la relecture trouve ${affiche(rep)} (si les deux conviennent, ajoute-la aux variantes)`;
+    }
+  }
+}
+
+/** Problèmes par identifiant d'item, d'après la réponse JSON du relecteur. */
+export function problemes(type: TypeExercice, items: Objet[], relu: unknown): Map<string, string> {
+  const out = new Map<string, string>();
+  const liste = estObjet(relu) && Array.isArray(relu.items) ? relu.items : [];
+  for (const r of liste) {
+    if (!estObjet(r) || typeof r.id !== "string") continue;
+    const it = items.find((x) => x.id === r.id);
+    if (!it) continue;
+    const verifs = [
+      [r.orthographe_ok, "faute d'orthographe ou d'accord"],
+      [r.competence_ok, "hors de la compétence ou du niveau"],
+      [r.reponse_unique_ok, "réponse pas unique ou énoncé incomplet"],
+      [r.explication_ok, "explication fausse"],
+    ].filter(([v]) => v === false).map(([, m]) => m as string);
+    const motifs = [
+      desaccord(type, it, r.reponse),
+      verifs.length ? `relecture : ${verifs.join(", ")}` : null,
+      typeof r.probleme === "string" && r.probleme.trim() ? `relecture : ${r.probleme.trim().slice(0, 300)}` : null,
+    ].filter(Boolean);
+    if (motifs.length) out.set(r.id, motifs.join(" ; "));
+  }
+  return out;
+}
