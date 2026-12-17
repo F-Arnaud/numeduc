@@ -145,6 +145,7 @@ const JUMEAUX: Record<string, string[]> = {
 
 export function controlerItem(type: TypeExercice, it: Objet): string | null {
   const vu = textesItem(it);
+  if (/\*\*_|_\*\*/.test(vu)) return "le trou ___ est mélangé avec le gras ** : écris le trou seul, sans gras autour";
   if (RENVOI_MARQUE.test(vu) && !vu.includes("**")) {
     return "la question renvoie à un mot en gras (ou souligné), mais aucun mot n'est marqué avec **…**";
   }
@@ -199,10 +200,11 @@ export function controlerItem(type: TypeExercice, it: Objet): string | null {
 }
 
 const sansMd = (t: string) =>
-  t.replace(/\*\*|__|`/g, "").replace(/(^|[\s(«])\*(\S[^*\n]*?\S|\S)\*(?=[\s).,;:!?»]|$)/g, "$1$2");
+  t.replace(/\*\*|`/g, "").replace(/(^|[\s(«])\*(\S[^*\n]*?\S|\S)\*(?=[\s).,;:!?»]|$)/g, "$1$2");
 /** Garde seulement **gras** (mot visé par la question) ; gras déséquilibré retiré. */
 const grasSeul = (t: string) => {
-  const u = t.replace(/__(\S[^_]*?)__/g, "**$1**").replace(/`/g, "");
+  // Pas de conversion de __…__ : les trous « ___ » des QCM s'écrivent avec des tirets bas.
+  const u = t.replace(/`/g, "").replace(/_{2,}/g, "___");
   return (u.match(/\*\*/g) || []).length % 2 === 0 ? u : u.replace(/\*\*/g, "");
 };
 

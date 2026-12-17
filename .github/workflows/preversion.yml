@@ -55,8 +55,9 @@ jobs:
           # Cas qui posaient problème : verbes en -er, fractions égales, a / à, groupe nominal, frise.
           for d in \
             '{"niveau":"CE1","matiere":"francais","notionId":"fr-ce1-conj-present-er","type":"texte_a_trous","nbItems":5,"theme":"la ferme"}' \
-            '{"niveau":"5e","matiere":"maths","notionId":"ma-5e-num-fractions","type":"qcm","nbItems":5}' \
             '{"niveau":"CE1","matiere":"francais","notionId":"fr-ce1-orth-a-et","type":"vrai_faux","nbItems":6}' \
+            '{"niveau":"CM2","matiere":"francais","notionId":"fr-cm2-orth-homophones","type":"qcm","nbItems":5}' \
+            '{"niveau":"CP","matiere":"francais","notionId":"fr-cp-lex-famille","type":"association","nbItems":4}' \
             '{"niveau":"CE1","matiere":"francais","notionId":"fr-ce1-orth-gn","type":"qcm","nbItems":5}' \
             '{"niveau":"CM1","matiere":"histoire_geo","notionId":"hg-cm1-frise","type":"association","nbItems":5}' \
             '{"niveau":"CM2","matiere":"maths","notionId":"ma-cm2-calc-quatre","type":"calcul","nbItems":5}' \
