@@ -79,6 +79,10 @@ export default {
     if (pathname === "/scan-manuscrit" || pathname === "/scan-manuscrit/") {
       return Response.redirect(url.origin + "/scan-manuscrit-app" + url.search, 301);
     }
+    // ExoEduc aussi.
+    if (pathname === "/exoeduc" || pathname === "/exoeduc/") {
+      return Response.redirect(url.origin + "/exoeduc-app/" + url.search, 301);
+    }
     if (pathname === "/api/scan") {
       return handleScan(request, env, url);
     }

@@ -42,8 +42,9 @@ de signature dérivée de `CONTACT_TO`.
 - `src/gemini.js` : relais `/api/gemini/...` vers l'API Gemini de Google. La clé est un secret Cloudflare
   (`GEMINI_API_KEY`, Workers › numeduc › Paramètres › Variables et secrets), jamais dans ce dépôt.
 
-## ExoEduc (/exoeduc-app, /api/exoeduc) — en préparation, pas encore sur numeduc.fr
-- `public/exoeduc-app/` : l'application compilée. Code source : dépôt `ExoEduc` (`npm run build`, puis copier `dist/` ici).
+## ExoEduc (/exoeduc-app, /api/exoeduc)
+- ExoEduc est en ligne sur numeduc.fr : carte d’accueil, fiche de la page Applications et onglet du bandeau, générés par `tools/build.py`, tous pointent vers `/exoeduc-app/`. L’adresse `/exoeduc` y renvoie.
+- `public/exoeduc-app/` : l'application compilée (déploiement séparé, ne pas l’écraser depuis ce dépôt). Code source : dépôt `ExoEduc` (`npm run build`, puis copier `dist/` ici).
 - `src/exoeduc/` : `POST /api/exoeduc`. Reçoit une `DemandeGeneration` (ExoEduc, `shared/exercice.ts`), appelle Mistral
   (clé `MISTRAL_API_KEY`, la même que Scan Manuscrit ; modèle `EXOEDUC_MODELE`), vérifie l'exercice comme
   `shared/valider.ts` (un second essai si la forme est fausse) et répond `{ exercice }` ou `{ erreur }`.

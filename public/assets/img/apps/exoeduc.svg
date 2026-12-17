@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-hidden="true">
+  <rect width="640" height="400" fill="#f4f8fa"/>
+  <rect width="640" height="400" fill="#582f87" fill-opacity="0.07"/>
+  <circle cx="540" cy="-20" r="180" fill="#582f87" fill-opacity="0.10"/>
+  <circle cx="40" cy="420" r="140" fill="#582f87" fill-opacity="0.10"/>
+  <rect x="236" y="46" width="168" height="132" rx="8" fill="#fffdf9" stroke="#582f87" stroke-width="4"/>
+  <rect x="258" y="66" width="28" height="8" rx="3" fill="#1b4f9c"/>
+  <rect x="292" y="66" width="40" height="8" rx="3" fill="#a31f34"/>
+  <rect x="338" y="66" width="24" height="8" rx="3" fill="#1c6a3a"/>
+  <rect x="258" y="86" width="36" height="8" rx="3" fill="#1b4f9c"/>
+  <rect x="300" y="86" width="22" height="8" rx="3" fill="#a31f34"/>
+  <rect x="328" y="86" width="34" height="8" rx="3" fill="#1c6a3a"/>
+  <rect x="258" y="110" width="52" height="10" rx="2" fill="none" stroke="#d96a00" stroke-width="3"/>
+  <rect x="258" y="136" width="46" height="18" rx="4" fill="#efe7f8"/>
+  <rect x="310" y="136" width="36" height="18" rx="4" fill="#f5ede2"/>
+  <rect x="352" y="136" width="28" height="18" rx="4" fill="#efe7f8"/>
+  <text x="320" y="240" text-anchor="middle" font-family="system-ui, Segoe UI, DejaVu Sans, sans-serif" font-size="36" font-weight="700" fill="#1a5f7a">ExoEduc</text>
+  <text x="320" y="278" text-anchor="middle" font-family="system-ui, Segoe UI, DejaVu Sans, sans-serif" font-size="16" fill="#0c6b68">Application NumEduc</text>
+</svg>
