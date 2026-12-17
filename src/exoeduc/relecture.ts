@@ -46,14 +46,15 @@ const FORME_REPONSE: Record<TypeExercice, string> = {
   reponse_courte: 'la réponse, ex. "le verbe"',
 };
 
-export function messagesRelecture(d: DemandeValide, consigne: string, items: Objet[]) {
+export function messagesRelecture(d: DemandeValide, consigne: string, items: Objet[], exemple?: string) {
   const c = d.competence;
   const systeme = [
     "Tu es un second enseignant, très rigoureux, qui relit une fiche d'exercices avant de la donner à des élèves.",
     "Sois sévère : un item douteux est remplacé, un item faux donné à un élève est grave.",
     "Pour chaque item : 1) résous-le toi-même, comme un excellent élève, sans lire l'explication ; 2) fais chacune des vérifications ci-dessous.",
     "Tu réponds uniquement par un objet JSON :",
-    '{"items": [{"id": "i1", "reponse": …, "orthographe_ok": true, "competence_ok": true, "reponse_unique_ok": true, "explication_ok": true, "probleme": ""}]}',
+    '{"exemple_ok": true, "items": [{"id": "i1", "reponse": …, "orthographe_ok": true, "competence_ok": true, "reponse_unique_ok": true, "explication_ok": true, "probleme": ""}]}',
+    "- exemple_ok : l'exemple résolu de la consigne (s'il y en a un) est juste et sans faute ; false sinon.",
     `Forme de "reponse" : ${FORME_REPONSE[d.type]}.`,
     "- orthographe_ok : chaque texte de l'item (énoncé, choix, colonnes, explication) est sans faute d'orthographe, d'accord ou de conjugaison, en dehors des erreurs voulues des distracteurs et des affirmations fausses.",
     "- competence_ok : l'item travaille exactement la compétence demandée, au niveau demandé (ex. faux si un verbe en -ir apparaît dans un exercice sur les verbes en -er, ou si un mot est classé avec son article, ou si deux mots donnés comme de la même famille n'ont pas de radical commun visible, comme arbre et bois).",
@@ -66,6 +67,7 @@ export function messagesRelecture(d: DemandeValide, consigne: string, items: Obj
     `Niveau : ${d.libelleNiveau}.`,
     c ? `Compétence : ${c.titre}. ${c.description}` : `Notion : ${d.notionId}.`,
     `Consigne de la fiche : ${consigne}`,
+    exemple ? `Exemple résolu de la consigne : ${exemple}` : "Pas d'exemple résolu.",
     "Items :",
     JSON.stringify(items.map((it) => copie(d.type, it)), null, 1),
   ].join("\n");

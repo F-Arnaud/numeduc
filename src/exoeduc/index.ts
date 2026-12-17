@@ -230,8 +230,17 @@ async function relire(d: DemandeValide, exercice: Objet, ids: Set<string> | null
   const items = (exercice.items as Objet[]).filter((it) => !ids || ids.has(it.id as string));
   if (!items.length) return new Map();
   try {
-    const brut = await appelerMistral(messagesRelecture(d, String((exercice.consigne as Objet).texte), items), env, env.EXOEDUC_RELECTEUR || RELECTEUR_DEFAUT, 0);
-    return problemes(d.type, items, extraireJson(brut));
+    const consigne = exercice.consigne as Objet;
+    const exemple = !ids && typeof consigne.exemple === "string" ? consigne.exemple : undefined;
+    const brut = await appelerMistral(messagesRelecture(d, String(consigne.texte), items, exemple), env, env.EXOEDUC_RELECTEUR || RELECTEUR_DEFAUT, 0);
+    const relu = extraireJson(brut);
+    // Exemple de la consigne jugé faux : on le retire (il est facultatif).
+    if (exemple && estObjet(relu) && relu.exemple_ok === false) {
+      const { exemple: _, ...reste } = consigne;
+      exercice.consigne = reste;
+      logWarn("exoeduc_exemple_retire", {});
+    }
+    return problemes(d.type, items, relu);
   } catch (e) {
     logWarn("exoeduc_relecture_echec", { kind: e instanceof MistralError ? e.kind : "json" });
     return null;
