@@ -103,6 +103,17 @@ async function estAdmin(request, env) {
   return diff === 0;
 }
 
+// Images servant d'exemples de style dans PictoEduc (même liste que presets.ts) : jamais supprimées.
+const IDS_EXEMPLES = new Set([
+  "8202490614647-09323458", // Semi-réaliste doux
+  "8202490170722-462d6940", // Dessin simple
+  "8202676843137-38a95dea", // Réaliste
+  "8202490139232-575edfb1", // Noir et blanc
+  "8202490118744-5cc9957d", // BD franco-belge
+  "8202674759819-e3c6f572", // Ligne claire
+  "8202674830880-69d12d43", // Anime doux
+]);
+
 async function supprimer(env, id) {
   const { metadata } = await env.BIBLIO.getWithMetadata(`liste:${id}`);
   await env.BIBLIO.delete(`img:${id}`);
@@ -120,6 +131,7 @@ export async function handleBibliotheque(request, env, url) {
   const sup = chemin.match(/^\/image\/([0-9]{13}-[0-9a-f]{8})$/);
   if (sup && request.method === "DELETE") {
     if (!(await estAdmin(request, env))) return erreur(403, "Suppression réservée à l'administrateur");
+    if (IDS_EXEMPLES.has(sup[1])) return erreur(403, "Cette image sert d'exemple de style : elle ne peut pas être supprimée.");
     await supprimer(env, sup[1]);
     return json(200, { ok: true });
   }
