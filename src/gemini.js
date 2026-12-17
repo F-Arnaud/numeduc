@@ -39,7 +39,7 @@ function lireMeta(request) {
     if (!brut) return {};
     const m = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(brut), (c) => c.charCodeAt(0))));
     const court = (v, n) => String(v ?? "").slice(0, n);
-    return { d: court(m.d, 200), s: court(m.s, 30), c: court(m.c, 20), p: court(m.p, 20), l: court(m.l, 80) };
+    return { d: court(m.d, 1000), s: court(m.s, 30), c: court(m.c, 20), p: court(m.p, 20), l: court(m.l, 80) };
   } catch {
     return {};
   }
