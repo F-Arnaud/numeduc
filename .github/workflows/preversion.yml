@@ -1,0 +1,51 @@
+# Préversion de test d'ExoEduc : publie le Worker séparé « numeduc-preview » sur son adresse workers.dev,
+# avec l'application /exoeduc-app et l'API /api/exoeduc. Ne touche jamais numeduc.fr (aucune route,
+# voir env.preview dans wrangler.jsonc). Se lance à chaque push sur une branche de préversion.
+name: Préversion ExoEduc (workers.dev)
+on:
+  push:
+    branches: [claude/project-thread-ersip1, "preversion/**"]
+concurrency:
+  group: preversion
+  cancel-in-progress: true
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Publier numeduc-preview
+        id: deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -o pipefail
+          npx --yes wrangler@4 deploy --env preview --message "Préversion ExoEduc ${GITHUB_SHA::7}" | tee deploy.log
+          url=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' deploy.log | head -1)
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "### Préversion : $url/exoeduc-app/" >> "$GITHUB_STEP_SUMMARY"
+      - name: Clé Mistral de la préversion
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+        run: |
+          if [ -n "$MISTRAL_API_KEY" ]; then
+            printf '%s' "$MISTRAL_API_KEY" | npx --yes wrangler@4 secret put MISTRAL_API_KEY --env preview
+          else
+            echo "::warning::Secret GitHub MISTRAL_API_KEY absent : ajouter la clé au Worker numeduc-preview dans Cloudflare."
+          fi
+      - name: Vérifier la préversion
+        env:
+          URL: ${{ steps.deploy.outputs.url }}
+        run: |
+          set -e
+          [ -n "$URL" ] || { echo "::error::Adresse workers.dev introuvable (sous-domaine workers.dev à activer dans Cloudflare ?)"; exit 1; }
+          sleep 10
+          code=$(curl -s -o /dev/null -w "%{http_code}" "$URL/exoeduc-app/"); echo "/exoeduc-app/ -> $code"; [ "$code" = "200" ]
+          curl -s -o reponse.json -w "/api/exoeduc -> %{http_code}\n" -X POST "$URL/api/exoeduc" -H "content-type: application/json" \
+            -d '{"niveau":"CE1","matiere":"francais","notionId":"fr-ce1-conj-present-er","type":"texte_a_trous","nbItems":3,"difficulte":2}'
+          python3 -c "import json; d=json.load(open('reponse.json')); e=d.get('exercice'); print('erreur :', d['erreur']) if 'erreur' in d else print('titre :', e['titre'], '| items :', len(e['items']))"

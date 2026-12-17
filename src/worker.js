@@ -1,6 +1,7 @@
 import { handleContact, makeFormToken } from "./contact.js";
 import { handleBibliotheque, handleGemini } from "./gemini.js";
 import { handleScan } from "./scan-manuscrit/index.ts";
+import { handleExoeduc } from "./exoeduc/index.ts";
 
 // En-têtes de sécurité (identiques à public/_headers) : comme le Worker passe en premier
 // (run_worker_first), on les ajoute ici aux réponses des fichiers statiques.
@@ -81,6 +82,9 @@ export default {
     if (pathname === "/api/scan") {
       return handleScan(request, env, url);
     }
+    if (pathname === "/api/exoeduc") {
+      return handleExoeduc(request, env, url);
+    }
     if (pathname === "/api/contact") {
       return handleContact(request, env);
     }
@@ -92,6 +96,8 @@ export default {
     }
     if (env.ASSETS) {
       const res = withHeaders(await env.ASSETS.fetch(request), pathname);
+      // Préversion de test (Worker numeduc-preview) : jamais indexée par les moteurs de recherche.
+      if (env.APERCU === "oui") res.headers.set("X-Robots-Tag", "noindex, nofollow");
       if ((pathname === "/contact" || pathname === "/contact.html") && res.status === 200) {
         return addFormToken(res, env);
       }

@@ -27,7 +27,10 @@
     "CONTACT_FROM": "contact@numeduc.fr",
     // Scan Manuscrit : pages lues par jour et par connexion ; indices lexicaux ("oui" demande l'offre Workers payante).
     "SCAN_PAR_JOUR": "30",
-    "SCAN_LEXIQUE": "non"
+    "SCAN_LEXIQUE": "non",
+    // ExoEduc (/api/exoeduc) : exercices générés par jour et par connexion ; modèle Mistral utilisé.
+    "EXOEDUC_PAR_JOUR": "40",
+    "EXOEDUC_MODELE": "mistral-medium-latest"
   },
   // Bibliothèque partagée de PictoEduc. Sans identifiant : Wrangler (4.45 ou plus) crée l'espace
   // au premier déploiement et le garde relié ensuite.
@@ -37,5 +40,24 @@
   "send_email": [
     { "name": "EMAIL" }
   ],
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // Préversion de test (ExoEduc) : Worker séparé « numeduc-preview » sur workers.dev, jamais sur numeduc.fr.
+  // Publiée par .github/workflows/preversion.yml (npx wrangler deploy --env preview).
+  "env": {
+    "preview": {
+      "routes": [],
+      "workers_dev": true,
+      "vars": {
+        "CONTACT_FROM": "contact@numeduc.fr",
+        "SCAN_PAR_JOUR": "30",
+        "SCAN_LEXIQUE": "non",
+        "EXOEDUC_PAR_JOUR": "40",
+        "EXOEDUC_MODELE": "mistral-medium-latest",
+        "APERCU": "oui"
+      },
+      "kv_namespaces": [
+        { "binding": "BIBLIO" }
+      ]
+    }
+  }
 }

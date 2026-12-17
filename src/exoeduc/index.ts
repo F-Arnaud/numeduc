@@ -1,0 +1,240 @@
+/**
+ * ExoEduc : POST /api/exoeduc, générateur d'exercices adaptés (Mistral).
+ *
+ * Entrée : DemandeGeneration (F-Arnaud/ExoEduc, shared/exercice.ts), en JSON. Le notionId est cherché
+ *   dans le référentiel recopié (programme.json) : titre, description et notions vont dans le prompt.
+ *   Identifiant inconnu (référentiel pas encore recopié) : le modèle déduit la notion de l'identifiant.
+ * Sortie : ReponseGeneration, soit { exercice } (format vérifié comme shared/valider.ts),
+ *   soit { erreur } avec un code HTTP adapté.
+ *
+ * Secret Cloudflare : MISTRAL_API_KEY (le même que Scan Manuscrit).
+ * Limite : EXOEDUC_PAR_JOUR générations par jour et par connexion (empreinte de l'adresse IP
+ * dans le KV BIBLIO, effacée après 2 jours). Rien d'autre n'est stocké.
+ */
+import { MistralError, postMistral } from "../scan-manuscrit/mistral/client";
+import { logInfo, logWarn } from "../scan-manuscrit/util/log";
+import {
+  ADAPTATIONS_PAR_DEFAUT,
+  MATIERES,
+  TYPES_EXERCICE,
+  VERSION_FORMAT,
+  estObjet,
+  estTexte,
+  infoNiveau,
+  trouverCompetence,
+  verifItem,
+  type TypeExercice,
+} from "./format";
+import { type DemandeValide, promptCorrection, promptDemande, promptSysteme } from "./prompts";
+
+interface Env {
+  MISTRAL_API_KEY?: string;
+  EXOEDUC_PAR_JOUR?: string;
+  EXOEDUC_MODELE?: string;
+  BIBLIO?: KVNamespace;
+}
+
+const MAX_BODY = 8 * 1024;
+const PAR_JOUR_DEFAUT = 40;
+const MODELE_DEFAUT = "mistral-medium-latest";
+export const NB_ITEMS_MAX = 15;
+const TIMEOUT_MS = 60_000;
+
+type Objet = Record<string, unknown>;
+
+function json(status: number, data: unknown): Response {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
+  });
+}
+const erreur = (status: number, message: string) => json(status, { erreur: message });
+
+async function empreinte(texte: string): Promise<string> {
+  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(texte));
+  return [...new Uint8Array(h)].slice(0, 12).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function quotaDepasse(request: Request, env: Env): Promise<boolean> {
+  if (!env.BIBLIO) return false;
+  const max = Number(env.EXOEDUC_PAR_JOUR) > 0 ? Number(env.EXOEDUC_PAR_JOUR) : PAR_JOUR_DEFAUT;
+  const jour = new Date().toISOString().slice(0, 10);
+  const ip = request.headers.get("CF-Connecting-IP") || "inconnue";
+  const cle = `exoeduc:${jour}:${await empreinte(jour + ip)}`;
+  const n = Number(await env.BIBLIO.get(cle)) || 0;
+  if (n >= max) return true;
+  await env.BIBLIO.put(cle, String(n + 1), { expirationTtl: 2 * 24 * 3600 });
+  return false;
+}
+
+const texteCourt = (v: unknown, max: number) =>
+  estTexte(v) ? v.replace(/[\u0000-\u001f]/g, " ").trim().slice(0, max) : undefined;
+
+/** Vérifie la demande ; renvoie un message d'erreur ou la demande prête pour les prompts. */
+export function lireDemande(c: unknown): DemandeValide | string {
+  if (!estObjet(c)) return "Demande illisible.";
+  const niv = infoNiveau(c.niveau);
+  if (!niv) return "Niveau inconnu (du CP à la Terminale).";
+  if (typeof c.matiere !== "string" || !(c.matiere in MATIERES)) return "Matière inconnue.";
+  if (typeof c.notionId !== "string" || !/^[a-z0-9][a-z0-9_-]{1,79}$/i.test(c.notionId)) return "Notion manquante ou invalide.";
+  if (!TYPES_EXERCICE.includes(c.type as TypeExercice)) return "Type d'exercice inconnu.";
+  const nb = Number(c.nbItems);
+  if (!Number.isInteger(nb) || nb < 1 || nb > NB_ITEMS_MAX) return `Nombre d'items entre 1 et ${NB_ITEMS_MAX}.`;
+  const diff = c.difficulte === undefined ? 2 : Number(c.difficulte);
+  if (diff !== 1 && diff !== 2 && diff !== 3) return "Difficulté entre 1 et 3.";
+  const adapt = estObjet(c.adaptations) ? c.adaptations : {};
+  const choixMax = Number.isInteger(adapt.choixMax) && (adapt.choixMax as number) >= 2 ? Math.min(adapt.choixMax as number, 6) : 4;
+  return {
+    niveau: c.niveau as string,
+    libelleNiveau: niv.libelle,
+    etape: niv.etape,
+    age: niv.age,
+    matiere: c.matiere,
+    notionId: c.notionId,
+    competence: trouverCompetence(c.notionId),
+    type: c.type as TypeExercice,
+    nbItems: nb,
+    theme: texteCourt(c.theme, 200),
+    difficulte: diff,
+    choixMax,
+  };
+}
+
+function extraireJson(brut: string): unknown {
+  let t = brut.trim();
+  if (t.startsWith("```")) t = t.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
+  const debut = t.indexOf("{");
+  const fin = t.lastIndexOf("}");
+  if (debut < 0 || fin <= debut) throw new Error("pas de JSON");
+  return JSON.parse(t.slice(debut, fin + 1));
+}
+
+/**
+ * Vérifie la réponse du modèle et la complète en exercice au format ExoEduc.
+ * Niveau, matière, type et identifiant de notion viennent de la demande, pas du modèle.
+ */
+export function construireExercice(data: unknown, d: DemandeValide, adaptations: Objet): { exercice: Objet } | { erreurs: string[] } {
+  const erreurs: string[] = [];
+  if (!estObjet(data)) return { erreurs: ["la réponse n'est pas un objet"] };
+  if (!estTexte(data.titre)) erreurs.push("titre manquant");
+  const notion = estObjet(data.notion) ? data.notion : {};
+  const libelle = d.competence?.titre ?? (estTexte(notion.libelle) ? notion.libelle : undefined);
+  if (!libelle) erreurs.push("notion.libelle manquant");
+  if (!estObjet(data.consigne) || !estTexte(data.consigne.texte)) erreurs.push("consigne.texte manquant");
+  const items = Array.isArray(data.items) ? data.items : [];
+  if (items.length === 0) erreurs.push("aucun item");
+  else if (items.length < d.nbItems) erreurs.push(`${d.nbItems} items attendus, ${items.length} reçus`);
+  items.slice(0, d.nbItems).forEach((it, i) => {
+    const pb = estObjet(it) ? verifItem[d.type](it) : "pas un objet";
+    if (pb) erreurs.push(`item ${i + 1} : ${pb}`);
+  });
+  if (erreurs.length) return { erreurs };
+
+  const consigne = data.consigne as Objet;
+  const domaine = d.competence?.domaine || (estTexte(notion.domaine) ? notion.domaine : undefined);
+  return {
+    exercice: {
+      version: VERSION_FORMAT,
+      id: crypto.randomUUID(),
+      titre: (data.titre as string).trim(),
+      niveau: d.niveau,
+      matiere: d.matiere,
+      type: d.type,
+      notion: { id: d.notionId, libelle, ...(domaine ? { domaine } : {}) },
+      consigne: {
+        texte: consigne.texte,
+        ...(Array.isArray(consigne.motsCles) ? { motsCles: consigne.motsCles.filter(estTexte) } : {}),
+        ...(estTexte(consigne.exemple) ? { exemple: consigne.exemple } : {}),
+      },
+      items: (items.slice(0, d.nbItems) as Objet[]).map((it, i) => ({ ...it, id: `i${i + 1}` })),
+      adaptations: { ...ADAPTATIONS_PAR_DEFAUT, ...adaptations },
+      creeLe: new Date().toISOString(),
+      source: "ia",
+    },
+  };
+}
+
+type Message = { role: "system" | "user" | "assistant"; content: string };
+
+async function appelerMistral(messages: Message[], env: Env): Promise<string> {
+  const r = await postMistral(
+    "/chat/completions",
+    {
+      model: env.EXOEDUC_MODELE || MODELE_DEFAUT,
+      temperature: 0.4,
+      max_tokens: 6000,
+      response_format: { type: "json_object" },
+      messages,
+    },
+    env.MISTRAL_API_KEY as string,
+    { timeoutMs: TIMEOUT_MS },
+  );
+  const contenu = (r as { choices?: { message?: { content?: unknown } }[] })?.choices?.[0]?.message?.content;
+  if (typeof contenu !== "string" || !contenu.trim()) throw new MistralError("bad_response");
+  return contenu;
+}
+
+/** Génère, vérifie, et redemande une fois au modèle de corriger si la forme est fausse. */
+export async function generer(d: DemandeValide, adaptations: Objet, env: Env): Promise<{ exercice: Objet; essais: number } | { erreurs: string[] }> {
+  const messages: Message[] = [
+    { role: "system", content: promptSysteme() },
+    { role: "user", content: promptDemande(d) },
+  ];
+  let erreurs: string[] = [];
+  for (let essai = 1; essai <= 2; essai++) {
+    const brut = await appelerMistral(messages, env);
+    let data: unknown;
+    try {
+      data = extraireJson(brut);
+    } catch {
+      erreurs = ["JSON illisible"];
+      messages.push({ role: "assistant", content: brut.slice(0, 8000) }, { role: "user", content: promptCorrection(erreurs) });
+      continue;
+    }
+    const r = construireExercice(data, d, adaptations);
+    if ("exercice" in r) return { exercice: r.exercice, essais: essai };
+    erreurs = r.erreurs;
+    messages.push({ role: "assistant", content: brut.slice(0, 8000) }, { role: "user", content: promptCorrection(erreurs) });
+  }
+  return { erreurs };
+}
+
+export async function handleExoeduc(request: Request, env: Env, url: URL): Promise<Response> {
+  if (request.method !== "POST") return erreur(405, "Méthode non autorisée.");
+  const origin = request.headers.get("Origin");
+  if (origin && origin !== url.origin) return erreur(403, "Origine non autorisée.");
+  if (!env.MISTRAL_API_KEY) return erreur(503, "Le générateur n'est pas encore configuré.");
+  const brut = await request.arrayBuffer();
+  if (brut.byteLength > MAX_BODY) return erreur(413, "Demande trop longue.");
+
+  let corps: unknown;
+  try {
+    corps = JSON.parse(new TextDecoder().decode(brut));
+  } catch {
+    return erreur(400, "Demande illisible.");
+  }
+  const d = lireDemande(corps);
+  if (typeof d === "string") return erreur(400, d);
+
+  if (await quotaDepasse(request, env)) {
+    return erreur(429, "Limite du jour atteinte pour cette connexion. Réessayez demain.");
+  }
+
+  const adaptations = estObjet((corps as Objet).adaptations) ? ((corps as Objet).adaptations as Objet) : {};
+  const debut = Date.now();
+  try {
+    const r = await generer(d, adaptations, env);
+    if ("erreurs" in r) {
+      logWarn("exoeduc_format", { type: d.type, nb: d.nbItems, erreurs: r.erreurs.length, ms: Date.now() - debut });
+      return erreur(502, "L'exercice produit était incomplet. Relancez la génération.");
+    }
+    logInfo("exoeduc_ok", { type: d.type, matiere: d.matiere, etape: d.etape.replace(/\s/g, "_"), nb: d.nbItems, essais: r.essais, ms: Date.now() - debut });
+    return json(200, { exercice: r.exercice });
+  } catch (e) {
+    const kind = e instanceof MistralError ? e.kind : "inconnu";
+    logWarn("exoeduc_echec", { kind, ms: Date.now() - debut });
+    if (kind === "rate_limited") return erreur(429, "Service très demandé : réessayez dans une minute.");
+    if (kind === "timeout") return erreur(504, "La génération a pris trop de temps. Réessayez avec moins d'items.");
+    return erreur(502, "La génération n'a pas abouti.");
+  }
+}
