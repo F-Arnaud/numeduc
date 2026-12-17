@@ -137,6 +137,12 @@ export function textesItem(it: Objet): string {
 }
 const RENVOI_MARQUE = /en gras|soulign|encadr|surlign|en couleur|en italique/i;
 
+const JUMEAUX: Record<string, string[]> = {
+  le: ["un", "ce", "mon", "ton", "son"], un: ["le", "ce", "mon", "ton", "son"],
+  la: ["une", "cette", "ma", "ta", "sa"], une: ["la", "cette", "ma", "ta", "sa"],
+  les: ["des", "ces", "mes", "tes", "ses", "leurs"], des: ["les", "ces", "mes", "tes", "ses", "leurs"],
+};
+
 export function controlerItem(type: TypeExercice, it: Objet): string | null {
   const vu = textesItem(it);
   if (RENVOI_MARQUE.test(vu) && !vu.includes("**")) {
@@ -162,6 +168,15 @@ export function controlerItem(type: TypeExercice, it: Objet): string | null {
         const pb = anneeSiecle(q[1], String((it.choix as string[])[b]));
         if (pb) return `bonne réponse fausse : ${pb}`;
       }
+    }
+  }
+  if (type === "qcm" && Array.isArray(it.choix) && Array.isArray(it.bonnes)) {
+    // Défini et indéfini de même genre et nombre : les deux donnent presque toujours une phrase correcte.
+    const choix = (it.choix as string[]).map((c) => plier(c));
+    for (const b of it.bonnes as number[]) {
+      const jumeau = JUMEAUX[choix[b]];
+      const k = jumeau ? choix.findIndex((c, i) => i !== b && jumeau.includes(c)) : -1;
+      if (k >= 0) return `« ${(it.choix as string[])[b]} » et « ${(it.choix as string[])[k]} » conviennent tous les deux dans la phrase : remplace « ${(it.choix as string[])[k]} » par un choix vraiment faux`;
     }
   }
   if (type === "qcm" && Array.isArray(it.choix) && Array.isArray(it.bonnes)) {

@@ -39,7 +39,7 @@ function copie(type: TypeExercice, it: Objet): Objet {
 
 const FORME_REPONSE: Record<TypeExercice, string> = {
   texte_a_trous: 'liste des mots qui vont dans les trous [1], [2]…, dans l\'ordre, ex. ["ons"]',
-  qcm: "une liste de true/false, un par choix, dans l'ordre : juge CHAQUE choix seul, sans le comparer aux autres. true si ce choix, mis à la place de la réponse, donne une réponse correcte (même si un autre choix est aussi correct ou plus naturel), ex. [false, true, false]",
+  qcm: "une liste de true/false, un par choix, dans l'ordre : juge CHAQUE choix seul, sans le comparer aux autres. true si ce choix donne une réponse correcte, ou une phrase complétée correcte en français (grammaire, sens), même si ce n'est pas la réponse que l'auteur attendait et même si un autre choix est plus naturel. Ex. « ___ petit chat dort » : « Le » et « Un » sont tous deux true ; « Elle affirme qu'elle ___ demain » : « viendra » et « vient » sont tous deux true. Exemple de forme : [false, true, false]",
   calcul: 'le résultat, ex. "72"',
   vrai_faux: "true si l'affirmation est vraie, false sinon",
   association: "une liste de true/false, un par couple, dans l'ordre : true si les deux éléments vont vraiment ensemble (vérifie dates, siècles, définitions), ex. [true, false, true]",
