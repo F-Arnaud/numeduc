@@ -243,6 +243,20 @@ TRAVEL = "Frais de déplacement en supplément : <strong>0,80 €/km</strong> au
 # ================================================================ ACCUEIL
 NEEDS = '<ul class="needs">' + "".join(f"<li>{n}</li>" for n in ["Troubles DYS", "Difficultés de lecture", "Difficultés d’écriture", "Allophonie"]) + "</ul>"
 
+def demo_card(slug, name, text, label, href):
+    return f"""<article class="card h-demo">
+  <figure class="h-screen">
+    <span class="h-screen-bar" aria-hidden="true"><i></i><i></i><i></i></span>
+    <video class="h-video" muted loop playsinline preload="none" width="960" height="600" poster="/assets/video/{slug}.webp" aria-label="{label}">
+      <source src="/assets/video/{slug}.mp4" type="video/mp4">
+    </video>
+    <button type="button" class="h-play" aria-pressed="false" hidden>Pause</button>
+  </figure>
+  <h3>{name}</h3>
+  <p>{text}</p>
+  <div class="actions"><a class="btn" href="{href}">Essayer {name}</a></div>
+</article>"""
+
 def h_card(icon_name, tag, title, items, links):
     lis = "".join(f"<li>{i}</li>" for i in items)
     btns = "".join(f'<a class="btn{" btn--ghost" if k else ""}" href="{h}">{t}</a>' for k, (t, h) in enumerate(links))
@@ -329,23 +343,11 @@ home = f"""<section class="hero h-hero">
       <h2 id="apps-titre">Des outils nés en classe, simples à prendre en main</h2>
       <p>Chaque application part d’un vrai besoin repéré sur le terrain.</p>
     </div>
-    <div class="grid grid--3 h-apps">
-      <a class="card h-app h-app--numadapt" href="{NUMADAPT_URL_PUBLIC}">
-        <span class="h-app-art" aria-hidden="true"><i></i><i class="hl"></i><i></i><i class="gap"></i></span>
-        <strong>NumAdapt</strong>
-        <span>Adapter un cours ou un exercice : texte à trous, QCM, lecture à voix haute.</span>
-      </a>
-      <a class="card h-app h-app--picto" href="/pictoeduc-app">
-        <span class="h-app-art" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="11" r="5"/><path d="M20 16v11M12 20h16M20 27l-6 8M20 27l6 8"/></svg><b>Je me lave les mains</b></span>
-        <strong>PictoEduc</strong>
-        <span>Créer un pictogramme sur mesure, avec le mot dessous, prêt à imprimer.</span>
-      </a>
-      <a class="card h-app h-app--scan" href="/creation-applications#scan-manuscrit">
-        <span class="h-app-art" aria-hidden="true"><em>Cher Paul,</em><b>→</b><code>Cher Paul,</code></span>
-        <strong>Scan Manuscrit</strong>
-        <span>Transformer une page écrite à la main en texte numérique.</span>
-      </a>
+    <div class="grid grid--2 h-apps">
+      {demo_card("numadapt", "NumAdapt", "Adapter un cours ou un exercice en quelques clics : texte à trous, QCM, lecture à voix haute, police et couleurs.", "Démonstration de NumAdapt : un texte collé devient une fiche à écouter, une phrase par ligne, en deux couleurs et numérotée.", NUMADAPT_URL_PUBLIC)}
+      {demo_card("pictoeduc", "PictoEduc", "Créer un pictogramme sur mesure, avec le mot dessous, prêt à imprimer. Ou en reprendre un dans la bibliothèque partagée.", "Démonstration de PictoEduc : la bibliothèque partagée de pictogrammes, puis une recherche sur le mot mains.", "/pictoeduc-app")}
     </div>
+    <p class="h-also"><strong>Et aussi :</strong> <a href="/creation-applications#scan-manuscrit">Scan Manuscrit</a>, pour transformer une page écrite à la main en texte numérique.</p>
     <div class="btn-row"><a class="btn btn--ghost" href="/creation-applications">Toutes les applications</a></div>
   </div>
 </section>

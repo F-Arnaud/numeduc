@@ -18,3 +18,25 @@
     io.observe(el);
   });
 })();
+
+/* NumEduc : vidéos de démonstration de l'accueil.
+   Lecture automatique, sans son, seulement à l'écran et si « réduire les animations » n'est pas demandé.
+   Un bouton Pause / Lecture reste toujours disponible. */
+(function () {
+  "use strict";
+  var vids = document.querySelectorAll(".h-video");
+  if (!vids.length) { return; }
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  Array.prototype.forEach.call(vids, function (v) {
+    var btn = v.parentElement.querySelector(".h-play");
+    var userPaused = reduce;
+    function label() { var playing = !v.paused; btn.textContent = playing ? "Pause" : "Lecture"; btn.setAttribute("aria-pressed", playing ? "false" : "true"); }
+    function play() { v.preload = "auto"; var p = v.play(); if (p && p.catch) { p.catch(function () {}); } }
+    btn.hidden = false; label();
+    btn.addEventListener("click", function () { if (v.paused) { userPaused = false; play(); } else { userPaused = true; v.pause(); } });
+    v.addEventListener("play", label); v.addEventListener("pause", label);
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { if (!userPaused) { play(); } } else if (!v.paused) { v.pause(); } }); }, { threshold: 0.35 }).observe(v);
+    } else if (!userPaused) { play(); }
+  });
+})();
