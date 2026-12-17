@@ -307,17 +307,18 @@ home = f"""<section class="hero h-hero">
   </div>
 </section>
 
-<section class="section section--alt" aria-labelledby="pourqui-titre">
+<section class="section section--alt" aria-labelledby="projet-titre">
   <div class="container">
     <div class="section-head">
-      <p class="eyebrow">Pour qui</p>
-      <h2 id="pourqui-titre">Vous accompagnez un enfant ? NumEduc est pour vous.</h2>
+      <p class="eyebrow">Participatif et solidaire</p>
+      <h2 id="projet-titre">Un projet construit avec celles et ceux qui s’en servent</h2>
     </div>
-    <div class="grid grid--3">
-      {h_card("people", "Parents", "Aider votre enfant à devenir autonome", ["Comprendre l’ordinateur et les outils de votre enfant.", "L’aider pour les devoirs, sans faire à sa place.", "Des séances à Verdun et alentour."], [("Accompagnement des familles", "/accompagnement#parent")])}
-      {h_card("scolaire", "Enseignants et AESH", "Adapter sans y passer vos soirées", ["Une fiche adaptée pour un élève à PAP, en quelques minutes.", "Des méthodes simples pour l’ordinateur en classe.", "Des formations en petit groupe."], [("Essayer NumAdapt", NUMADAPT_URL_PUBLIC), ("Formations", "/formations")])}
-      {h_card("adultes", "Éducateurs", "Rendre les consignes visibles", ["Des pictogrammes sur mesure pour une consigne ou une règle de vie.", "Le mot écrit dessous, sans faute.", "Prêts à imprimer en 5 ou 7 cm."], [("Essayer PictoEduc", "/pictoeduc-app")])}
-    </div>
+    <ol class="steps">
+      <li><h3>Un besoin</h3><p>Repéré en classe, à la maison ou en établissement.</p></li>
+      <li><h3>Un outil simple</h3><p>Construit et testé avec les élèves, parents et professionnels.</p></li>
+      <li><h3>Partagé</h3><p>Mis à disposition de tous, pour aider le plus grand nombre.</p></li>
+    </ol>
+    <p class="callout">Un accompagnement éducatif et pédagogique, complémentaire des professionnels qui suivent l’élève. Aucun diagnostic ni acte de rééducation.</p>
   </div>
 </section>
 
@@ -365,18 +366,17 @@ home = f"""<section class="hero h-hero">
   </div>
 </section>
 
-<section class="section section--flush-bottom" aria-labelledby="projet-titre">
+<section class="section section--flush-bottom" aria-labelledby="pourqui-titre">
   <div class="container">
     <div class="section-head">
-      <p class="eyebrow">Participatif et solidaire</p>
-      <h2 id="projet-titre">Un projet construit avec celles et ceux qui s’en servent</h2>
+      <p class="eyebrow">Pour qui</p>
+      <h2 id="pourqui-titre">Vous accompagnez un enfant ? NumEduc est pour vous.</h2>
     </div>
-    <ol class="steps">
-      <li><h3>Un besoin</h3><p>Repéré en classe, à la maison ou en établissement.</p></li>
-      <li><h3>Un outil simple</h3><p>Construit et testé avec les élèves, parents et professionnels.</p></li>
-      <li><h3>Partagé</h3><p>Mis à disposition de tous, pour aider le plus grand nombre.</p></li>
-    </ol>
-    <p class="callout">Un accompagnement éducatif et pédagogique, complémentaire des professionnels qui suivent l’élève. Aucun diagnostic ni acte de rééducation.</p>
+    <div class="grid grid--3">
+      {h_card("people", "Parents", "Aider votre enfant à devenir autonome", ["Comprendre l’ordinateur et les outils de votre enfant.", "L’aider pour les devoirs, sans faire à sa place.", "Des séances à Verdun et alentour."], [("Accompagnement des familles", "/accompagnement#parent")])}
+      {h_card("scolaire", "Enseignants et AESH", "Adapter sans y passer vos soirées", ["Une fiche adaptée pour un élève à PAP, en quelques minutes.", "Des méthodes simples pour l’ordinateur en classe.", "Des formations en petit groupe."], [("Essayer NumAdapt", NUMADAPT_URL_PUBLIC), ("Formations", "/formations")])}
+      {h_card("adultes", "Éducateurs", "Rendre les consignes visibles", ["Des pictogrammes sur mesure pour une consigne ou une règle de vie.", "Le mot écrit dessous, sans faute.", "Prêts à imprimer en 5 ou 7 cm."], [("Essayer PictoEduc", "/pictoeduc-app")])}
+    </div>
   </div>
 </section>
 
