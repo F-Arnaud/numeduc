@@ -57,11 +57,11 @@ jobs:
             '{"niveau":"5e","matiere":"maths","notionId":"ma-5e-num-fractions","type":"qcm","nbItems":5}' \
             '{"niveau":"CE1","matiere":"francais","notionId":"fr-ce1-orth-a-et","type":"vrai_faux","nbItems":6}' \
             '{"niveau":"CE1","matiere":"francais","notionId":"fr-ce1-orth-gn","type":"qcm","nbItems":5}' \
-            '{"niveau":"CM1","matiere":"histoire_geo","notionId":"hg-cm1-frise","type":"association","nbItems":5}'; do
+            '{"niveau":"CM1","matiere":"histoire_geo","notionId":"hg-cm1-frise","type":"association","nbItems":5}' \
+            '{"niveau":"CM2","matiere":"maths","notionId":"ma-cm2-calc-quatre","type":"calcul","nbItems":5}' \
+            '{"niveau":"6e","matiere":"francais","notionId":"fr-6e-lex-formation","type":"reponse_courte","nbItems":5}' \
+            '{"niveau":"Tle","matiere":"francais","notionId":"fr-tle-conj-concordance","type":"qcm","nbItems":5}'; do
             debut=$(date +%s)
             curl -s -o reponse.json -X POST "$URL/api/exoeduc" -H "content-type: application/json" -d "$d"
-            DUREE=$(( $(date +%s) - debut )) python3 -c "
-          import json, os; d=json.load(open('reponse.json')); e=d.get('exercice')
-          print('::notice title=Test /api/exoeduc::' + ('erreur : ' + d['erreur'] if 'erreur' in d else e['type'] + ' | ' + e['titre'] + ' | items : ' + str(len(e['items'])) + ' | ' + os.environ['DUREE'] + ' s'))
-          print(json.dumps(d, ensure_ascii=False, indent=1))"
+            DUREE=$(( $(date +%s) - debut )) python3 .github/workflows/resume_exercice.py reponse.json
           done
