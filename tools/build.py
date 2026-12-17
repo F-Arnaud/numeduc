@@ -36,8 +36,8 @@ CATS = {
     "ia": ("Intelligence artificielle", "Créer un agent IA, utiliser l’IA au quotidien."),
 }
 
-NAV = [("/", "Accueil"), ("/accompagnement", "Accompagnement"), ("/formations", "Formations"), ("/creation-applications", "Applications"),
-       ("/pictoeduc-app", "PictoEduc"), ("/references", "Références"), ("/contact", "Contact")]
+NAV = [("/", "Accueil"), ("/references", "Références"), ("/contact", "Contact")]
+APP_NAV = [("/creation-applications", "Applications"), ("/pictoeduc-app", "PictoEduc"), (NUMADAPT_URL_PUBLIC, "NumAdapt")]
 
 ANTIFLASH = """<script>
 (function (r) {
@@ -104,6 +104,10 @@ def page(path, filename, title, description, body, active=None, extra_head="", e
     for href, label in NAV:
         cur = ' aria-current="page"' if label == active else ""
         nav.append(f'<li><a href="{href}"{cur}>{label}</a></li>')
+    app_nav = []
+    for href, label in APP_NAV:
+        cur = ' aria-current="page"' if label == active else ""
+        app_nav.append(f'<li><a href="{href}"{cur}>{label}</a></li>')
     robots = '<meta name="robots" content="noindex">\n' if noindex else ""
     canon = "" if noindex else f'<link rel="canonical" href="{canonical}">\n'
     html = f"""<!DOCTYPE html>
@@ -150,6 +154,7 @@ def page(path, filename, title, description, body, active=None, extra_head="", e
       </div>
     </div>
   </div>
+  <nav class="app-nav" aria-label="Applications"><div class="container"><ul>{"".join(app_nav)}</ul></div></nav>
 </header>
 <main id="contenu" tabindex="-1">
 {body}

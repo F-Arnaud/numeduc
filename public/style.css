@@ -891,3 +891,18 @@ html[data-contrast="high"] .page-hero .ref-nav a { color: #000 !important; backg
 /* Logo (déc. 2026) : « Educ » en orange foncé, 3,5:1 sur blanc, texte gras de grande taille */
 .brand-educ { color: #d96a00; }
 html[data-contrast="high"] .brand-educ { color: inherit; }
+
+/* Bandeau des applications, sous la barre principale */
+.app-nav { background: var(--c-primary); color: #fff; }
+.app-nav ul { list-style: none; display: flex; flex-wrap: wrap; gap: 0.25rem 0.5rem; margin: 0; padding: 0.25rem 0; }
+.app-nav li + li { margin-top: 0; }
+.app-nav a {
+  display: inline-flex; align-items: center; min-height: var(--a11y-target); padding: 0.3rem 0.9rem;
+  color: #fff; text-decoration: none; font-weight: 700; font-size: 0.95rem; border-radius: 0.4rem;
+}
+.app-nav a:hover { background: rgb(255 255 255 / 16%); text-decoration: underline; }
+.app-nav a:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.app-nav a[aria-current="page"] { box-shadow: inset 0 -0.2rem 0 #fff; border-radius: 0; }
+html[data-contrast="high"] .app-nav { background: #000; }
+html[data-contrast="high"] .app-nav a { color: #fff; }
+@media print { .app-nav { display: none; } }
