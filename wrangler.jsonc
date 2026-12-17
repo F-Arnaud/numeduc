@@ -28,9 +28,10 @@
     // Scan Manuscrit : pages lues par jour et par connexion ; indices lexicaux ("oui" demande l'offre Workers payante).
     "SCAN_PAR_JOUR": "30",
     "SCAN_LEXIQUE": "non",
-    // ExoEduc (/api/exoeduc) : exercices générés par jour et par connexion ; modèle Mistral utilisé.
+    // ExoEduc (/api/exoeduc) : exercices générés par jour et par connexion ; modèles Mistral (rédaction, relecture).
     "EXOEDUC_PAR_JOUR": "40",
-    "EXOEDUC_MODELE": "mistral-medium-latest"
+    "EXOEDUC_MODELE": "mistral-medium-latest",
+    "EXOEDUC_RELECTEUR": "mistral-large-latest"
   },
   // Bibliothèque partagée de PictoEduc. Sans identifiant : Wrangler (4.45 ou plus) crée l'espace
   // au premier déploiement et le garde relié ensuite.
@@ -53,6 +54,7 @@
         "SCAN_LEXIQUE": "non",
         "EXOEDUC_PAR_JOUR": "40",
         "EXOEDUC_MODELE": "mistral-medium-latest",
+        "EXOEDUC_RELECTEUR": "mistral-large-latest",
         "APERCU": "oui"
       },
       "kv_namespaces": [

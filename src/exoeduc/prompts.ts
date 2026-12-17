@@ -30,6 +30,8 @@ export function promptSysteme(): string {
     "- Charge cognitive faible : une consigne = un seul verbe d'action à l'impératif (Complète, Coche, Calcule, Relie, Écris), une seule tâche par item, pas de double négation, pas de piège.",
     "- Phrases courtes, syntaxe simple, vocabulaire du niveau demandé. Pas de mots rares inutiles, pas d'abréviations.",
     "- Exemples concrets, proches de la vie des élèves. Contenu neutre, bienveillant, sans stéréotype.",
+    "- Tous les items travaillent exactement la compétence demandée (ex. pour les verbes en -er, seulement des verbes du 1er groupe).",
+    "- Texte simple, sans markdown : pas d'astérisques, pas de gras.",
     "- Exactitude absolue : orthographe, grammaire, calculs et faits vérifiés. Une seule bonne réponse sans ambiguïté, sauf si les variantes acceptées sont listées.",
     "- Avant de répondre, vérifie chaque item : la réponse attendue est juste, et aucune autre réponse proposée ou naturelle ne l'est aussi (sinon ajoute-la aux variantes ou change l'item).",
     "- Le corrigé n'est pas séparé : chaque item porte sa réponse et une « explication » courte (une phrase) qui dit pourquoi.",
@@ -131,6 +133,16 @@ export function promptDemande(d: DemandeValide): string {
     `Produis exactement ${d.nbItems} item(s), du plus simple au plus difficile. Reprends l'identifiant de notion « ${d.notionId} » dans "notion.id".`,
   ];
   return lignes.filter((l) => l !== null).join("\n");
+}
+
+export function promptRemplacement(problemes: Map<string, string>): string {
+  const liste = [...problemes].map(([id, pb]) => `- ${id} : ${pb}`).join("\n");
+  return [
+    "Un second enseignant a relu la fiche et a trouvé ces problèmes :",
+    liste,
+    "Remplace chacun de ces items par un NOUVEL item, juste et sans ambiguïté, qui travaille bien la compétence demandée (même id, même place).",
+    "Garde les autres items tels quels. Vérifie aussi les explications. Renvoie l'objet JSON complet.",
+  ].join("\n");
 }
 
 export function promptCorrection(erreurs: string[]): string {

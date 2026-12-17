@@ -3,7 +3,10 @@
  *
  * Entrée : DemandeGeneration (F-Arnaud/ExoEduc, shared/exercice.ts), en JSON. Le notionId est cherché
  *   dans le référentiel recopié (programme.json) : titre, description et notions vont dans le prompt.
- *   Identifiant inconnu (référentiel pas encore recopié) : le modèle déduit la notion de l'identifiant.
+ *   Identifiant inconnu : 400 (recopier le référentiel avec tools/exoeduc-programme.mjs s'il a changé).
+ * Fiabilité : contrôles déterministes (controle.ts), puis relecture par un second appel Mistral qui
+ *   résout les items sans voir les réponses (relecture.ts) ; les items en désaccord sont remplacés une
+ *   fois, et ceux qui restent douteux sont retirés.
  * Sortie : ReponseGeneration, soit { exercice } (format vérifié comme shared/valider.ts),
  *   soit { erreur } avec un code HTTP adapté.
  *
@@ -25,18 +28,22 @@ import {
   verifItem,
   type TypeExercice,
 } from "./format";
-import { type DemandeValide, promptCorrection, promptDemande, promptSysteme } from "./prompts";
+import { controlerItem, sansMarkdown } from "./controle";
+import { type DemandeValide, promptCorrection, promptDemande, promptRemplacement, promptSysteme } from "./prompts";
+import { messagesRelecture, problemes } from "./relecture";
 
 interface Env {
   MISTRAL_API_KEY?: string;
   EXOEDUC_PAR_JOUR?: string;
   EXOEDUC_MODELE?: string;
+  EXOEDUC_RELECTEUR?: string;
   BIBLIO?: KVNamespace;
 }
 
 const MAX_BODY = 8 * 1024;
 const PAR_JOUR_DEFAUT = 40;
 const MODELE_DEFAUT = "mistral-medium-latest";
+const RELECTEUR_DEFAUT = "mistral-large-latest";
 export const NB_ITEMS_MAX = 15;
 const TIMEOUT_MS = 60_000;
 
@@ -77,6 +84,9 @@ export function lireDemande(c: unknown): DemandeValide | string {
   if (!niv) return "Niveau inconnu (du CP à la Terminale).";
   if (typeof c.matiere !== "string" || !(c.matiere in MATIERES)) return "Matière inconnue.";
   if (typeof c.notionId !== "string" || !/^[a-z0-9][a-z0-9_-]{1,79}$/i.test(c.notionId)) return "Notion manquante ou invalide.";
+  const competence = trouverCompetence(c.notionId);
+  if (!competence) return "Cette compétence n'est pas encore connue du générateur.";
+  if (competence.matiere !== c.matiere) return "Cette compétence n'appartient pas à la matière choisie.";
   if (!TYPES_EXERCICE.includes(c.type as TypeExercice)) return "Type d'exercice inconnu.";
   const nb = Number(c.nbItems);
   if (!Number.isInteger(nb) || nb < 1 || nb > NB_ITEMS_MAX) return `Nombre d'items entre 1 et ${NB_ITEMS_MAX}.`;
@@ -91,7 +101,7 @@ export function lireDemande(c: unknown): DemandeValide | string {
     age: niv.age,
     matiere: c.matiere,
     notionId: c.notionId,
-    competence: trouverCompetence(c.notionId),
+    competence,
     type: c.type as TypeExercice,
     nbItems: nb,
     theme: texteCourt(c.theme, 200),
@@ -113,8 +123,9 @@ function extraireJson(brut: string): unknown {
  * Vérifie la réponse du modèle et la complète en exercice au format ExoEduc.
  * Niveau, matière, type et identifiant de notion viennent de la demande, pas du modèle.
  */
-export function construireExercice(data: unknown, d: DemandeValide, adaptations: Objet): { exercice: Objet } | { erreurs: string[] } {
+export function construireExercice(brut: unknown, d: DemandeValide, adaptations: Objet): { exercice: Objet } | { erreurs: string[] } {
   const erreurs: string[] = [];
+  const data = sansMarkdown(brut);
   if (!estObjet(data)) return { erreurs: ["la réponse n'est pas un objet"] };
   if (!estTexte(data.titre)) erreurs.push("titre manquant");
   const notion = estObjet(data.notion) ? data.notion : {};
@@ -125,7 +136,7 @@ export function construireExercice(data: unknown, d: DemandeValide, adaptations:
   if (items.length === 0) erreurs.push("aucun item");
   else if (items.length < d.nbItems) erreurs.push(`${d.nbItems} items attendus, ${items.length} reçus`);
   items.slice(0, d.nbItems).forEach((it, i) => {
-    const pb = estObjet(it) ? verifItem[d.type](it) : "pas un objet";
+    const pb = estObjet(it) ? verifItem[d.type](it) ?? controlerItem(d.type, it) : "pas un objet";
     if (pb) erreurs.push(`item ${i + 1} : ${pb}`);
   });
   if (erreurs.length) return { erreurs };
@@ -156,16 +167,10 @@ export function construireExercice(data: unknown, d: DemandeValide, adaptations:
 
 type Message = { role: "system" | "user" | "assistant"; content: string };
 
-async function appelerMistral(messages: Message[], env: Env): Promise<string> {
+async function appelerMistral(messages: Message[], env: Env, modele = env.EXOEDUC_MODELE || MODELE_DEFAUT, temperature = 0.3): Promise<string> {
   const r = await postMistral(
     "/chat/completions",
-    {
-      model: env.EXOEDUC_MODELE || MODELE_DEFAUT,
-      temperature: 0.3,
-      max_tokens: 6000,
-      response_format: { type: "json_object" },
-      messages,
-    },
+    { model: modele, temperature, max_tokens: 6000, response_format: { type: "json_object" }, messages },
     env.MISTRAL_API_KEY as string,
     { timeoutMs: TIMEOUT_MS },
   );
@@ -174,29 +179,72 @@ async function appelerMistral(messages: Message[], env: Env): Promise<string> {
   return contenu;
 }
 
-/** Génère, vérifie, et redemande une fois au modèle de corriger si la forme est fausse. */
-export async function generer(d: DemandeValide, adaptations: Objet, env: Env): Promise<{ exercice: Objet; essais: number } | { erreurs: string[] }> {
+/** Demande au modèle (conversation en cours) et vérifie ; redemande une fois avec la liste des erreurs. */
+async function produire(messages: Message[], d: DemandeValide, adaptations: Objet, env: Env): Promise<{ exercice: Objet } | { erreurs: string[] }> {
+  let erreurs: string[] = [];
+  for (let essai = 1; essai <= 2; essai++) {
+    const brut = await appelerMistral(messages, env);
+    messages.push({ role: "assistant", content: brut.slice(0, 12000) });
+    let r: { exercice: Objet } | { erreurs: string[] };
+    try {
+      r = construireExercice(extraireJson(brut), d, adaptations);
+    } catch {
+      r = { erreurs: ["JSON illisible"] };
+    }
+    if ("exercice" in r) return r;
+    erreurs = r.erreurs;
+    if (essai < 2) messages.push({ role: "user", content: promptCorrection(erreurs) });
+  }
+  return { erreurs };
+}
+
+/** Relit les items par un second modèle ; une panne du relecteur ne bloque pas la génération. */
+async function relire(d: DemandeValide, exercice: Objet, ids: Set<string> | null, env: Env): Promise<Map<string, string> | null> {
+  const items = (exercice.items as Objet[]).filter((it) => !ids || ids.has(it.id as string));
+  if (!items.length) return new Map();
+  try {
+    const brut = await appelerMistral(messagesRelecture(d, String((exercice.consigne as Objet).texte), items), env, env.EXOEDUC_RELECTEUR || RELECTEUR_DEFAUT, 0);
+    return problemes(d.type, items, extraireJson(brut));
+  } catch (e) {
+    logWarn("exoeduc_relecture_echec", { kind: e instanceof MistralError ? e.kind : "json" });
+    return null;
+  }
+}
+
+export interface Bilan {
+  essais: number;
+  signales: number;
+  retires: number;
+}
+
+/**
+ * Génère, vérifie, fait relire, fait remplacer une fois les items signalés, relit les remplaçants
+ * et retire ceux qui restent douteux.
+ */
+export async function generer(d: DemandeValide, adaptations: Objet, env: Env): Promise<({ exercice: Objet } & Bilan) | { erreurs: string[] }> {
   const messages: Message[] = [
     { role: "system", content: promptSysteme() },
     { role: "user", content: promptDemande(d) },
   ];
-  let erreurs: string[] = [];
-  for (let essai = 1; essai <= 2; essai++) {
-    const brut = await appelerMistral(messages, env);
-    let data: unknown;
-    try {
-      data = extraireJson(brut);
-    } catch {
-      erreurs = ["JSON illisible"];
-      messages.push({ role: "assistant", content: brut.slice(0, 8000) }, { role: "user", content: promptCorrection(erreurs) });
-      continue;
-    }
-    const r = construireExercice(data, d, adaptations);
-    if ("exercice" in r) return { exercice: r.exercice, essais: essai };
-    erreurs = r.erreurs;
-    messages.push({ role: "assistant", content: brut.slice(0, 8000) }, { role: "user", content: promptCorrection(erreurs) });
+  const premier = await produire(messages, d, adaptations, env);
+  if ("erreurs" in premier) return premier;
+  let exercice = premier.exercice;
+
+  const signales = await relire(d, exercice, null, env);
+  if (!signales || signales.size === 0) return { exercice, essais: 1, signales: 0, retires: 0 };
+
+  let douteux = new Set(signales.keys());
+  messages.push({ role: "user", content: promptRemplacement(signales) });
+  const second = await produire(messages, d, adaptations, env);
+  if ("exercice" in second) {
+    exercice = { ...second.exercice, id: exercice.id };
+    const encore = await relire(d, exercice, douteux, env);
+    douteux = encore ? new Set(encore.keys()) : new Set();
   }
-  return { erreurs };
+  const items = (exercice.items as Objet[]).filter((it) => !douteux.has(it.id as string));
+  if (!items.length) return { erreurs: ["tous les items sont douteux"] };
+  exercice = { ...exercice, items: items.map((it, i) => ({ ...it, id: `i${i + 1}` })) };
+  return { exercice, essais: 2, signales: signales.size, retires: douteux.size };
 }
 
 export async function handleExoeduc(request: Request, env: Env, url: URL): Promise<Response> {
@@ -228,7 +276,7 @@ export async function handleExoeduc(request: Request, env: Env, url: URL): Promi
       logWarn("exoeduc_format", { type: d.type, nb: d.nbItems, erreurs: r.erreurs.length, ms: Date.now() - debut });
       return erreur(502, "L'exercice produit était incomplet. Relancez la génération.");
     }
-    logInfo("exoeduc_ok", { type: d.type, matiere: d.matiere, etape: d.etape.replace(/\s/g, "_"), nb: d.nbItems, essais: r.essais, ms: Date.now() - debut });
+    logInfo("exoeduc_ok", { type: d.type, matiere: d.matiere, nb: d.nbItems, signales: r.signales, retires: r.retires, ms: Date.now() - debut });
     return json(200, { exercice: r.exercice });
   } catch (e) {
     const kind = e instanceof MistralError ? e.kind : "inconnu";
