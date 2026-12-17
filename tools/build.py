@@ -344,8 +344,8 @@ home = f"""<section class="hero h-hero">
       <p>Chaque application part d’un vrai besoin repéré sur le terrain.</p>
     </div>
     <div class="grid grid--2 h-apps">
-      {demo_card("numadapt", "NumAdapt", "Adapter un cours ou un exercice en quelques clics : texte à trous, QCM, lecture à voix haute, police et couleurs.", "Démonstration de NumAdapt : un texte collé devient une fiche à écouter, une phrase par ligne, en deux couleurs et numérotée.", NUMADAPT_URL_PUBLIC)}
-      {demo_card("pictoeduc", "PictoEduc", "Créer un pictogramme sur mesure, avec le mot dessous, prêt à imprimer. Ou en reprendre un dans la bibliothèque partagée.", "Démonstration de PictoEduc : la bibliothèque partagée de pictogrammes, puis une recherche sur le mot mains.", "/pictoeduc-app")}
+      {demo_card("numadapt", "NumAdapt", "Adapter un cours ou un exercice en quelques clics : texte à trous, QCM, lecture à voix haute, police et couleurs.", "Démonstration de NumAdapt : un texte collé devient un texte à trous avec boîte à mots, première lettre donnée, et son corrigé.", NUMADAPT_URL_PUBLIC)}
+      {demo_card("pictoeduc", "PictoEduc", "Créer un pictogramme sur mesure, avec le mot dessous, prêt à imprimer. Sept styles au choix, du dessin simple au noir et blanc.", "Démonstration de PictoEduc : la page de création, le choix parmi sept styles, le type de consigne, le texte sous l’image et la taille d’impression.", "/pictoeduc-app")}
     </div>
     <p class="h-also"><strong>Et aussi :</strong> <a href="/creation-applications#scan-manuscrit">Scan Manuscrit</a>, pour transformer une page écrite à la main en texte numérique.</p>
     <div class="btn-row"><a class="btn btn--ghost" href="/creation-applications">Toutes les applications</a></div>
