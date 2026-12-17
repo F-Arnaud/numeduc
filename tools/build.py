@@ -235,7 +235,7 @@ DEMARCHE = """<section class="section" aria-labelledby="demarche-titre">
 TRAVEL = "Frais de déplacement en supplément : <strong>0,80 €/km</strong> au départ de <strong>Verdun (55100)</strong>."
 
 # ================================================================ ACCUEIL
-NEEDS = '<ul class="needs">' + "".join(f"<li>{n}</li>" for n in ["Troubles DYS", "TSA", "TDA/H", "Malvoyance", "Difficultés de lecture", "Difficultés d’écriture", "Allophonie"]) + "</ul>"
+NEEDS = '<ul class="needs">' + "".join(f"<li>{n}</li>" for n in ["Troubles DYS", "Difficultés de lecture", "Difficultés d’écriture", "Allophonie"]) + "</ul>"
 
 home = f"""<section class="hero">
   <div class="container hero-grid">
