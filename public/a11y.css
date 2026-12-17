@@ -10,15 +10,15 @@
    ========================================================================== */
 
 :where(:root) {
-  --c-bg: #ffffff;
-  --c-surface: #f3f7f9;
-  --c-text: #1d2733;
-  --c-muted: #4a5663;
-  --c-primary: #1a5f7a;
+  --c-bg: #fbf6ef;
+  --c-surface: #fffdf9;
+  --c-text: #2a1d45;
+  --c-muted: #50456a;
+  --c-primary: #582f87;
   --c-on-primary: #ffffff;
-  --c-border: #c5d3db;
-  --c-link: #1a5f7a;
-  --c-focus: #b3261e;
+  --c-border: #eadfce;
+  --c-link: #582f87;
+  --c-focus: #c4195a;
   --c-focus-halo: #ffffff;
   --cat-scolaire: #1b4f9c;
   --cat-adultes: #8f4300;

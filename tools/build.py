@@ -99,7 +99,7 @@ def jsonld(path, title, nodes):
     json.loads(out)
     return '<script type="application/ld+json">' + out.replace("</", "<\\/") + "</script>"
 
-def page(path, filename, title, description, body, active=None, extra_head="", extra_scripts="", ld=None, noindex=False, body_class=""):
+def page(path, filename, title, description, body, active=None, extra_head="", extra_scripts="", ld=None, noindex=False, body_class="warm"):
     canonical = BASE + path
     if ld is True or ld is None:
         ld = [] if not noindex else None
@@ -123,7 +123,7 @@ def page(path, filename, title, description, body, active=None, extra_head="", e
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
 <meta name="description" content="{description}">
-{robots}{canon}<meta name="theme-color" content="#1a5f7a">
+{robots}{canon}<meta name="theme-color" content="#582f87">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:site_name" content="NumEduc">
@@ -1115,6 +1115,7 @@ page("/creation-applications", "creation-applications.html", "Création de sites
 # ================================================================ CONTACT
 contact = f"""<section class="page-hero">
   <div class="container">
+    <p class="eyebrow">Écrire à NumEduc</p>
     <h1>Contact</h1>
     <p class="lead">NumEduc – Un projet numérique participatif et solidaire</p>
   </div>
@@ -1163,7 +1164,7 @@ page("/contact", "contact.html", "Contact – NumEduc",
      extra_scripts='<script src="/contact-form.js" defer></script>\n')
 
 # ================================================================ MENTIONS LÉGALES
-mentions = """<section class="page-hero"><div class="container narrow"><h1>Mentions légales</h1></div></section>
+mentions = """<section class="page-hero"><div class="container narrow"><p class="eyebrow">Informations légales</p><h1>Mentions légales</h1></div></section>
 <section class="section legal section--flush"><div class="container narrow">
 <h2>Éditeur du site</h2>
 <p>Le site numeduc.fr est édité par :</p>
@@ -1191,7 +1192,7 @@ page("/mentions-legales", "mentions-legales.html", "Mentions légales – NumEdu
      "Mentions légales du site numeduc.fr : éditeur, statut juridique, directeur de la publication, hébergement, propriété intellectuelle.", mentions)
 
 # ================================================================ CONFIDENTIALITÉ
-conf = """<section class="page-hero"><div class="container narrow"><h1>Politique de confidentialité</h1>
+conf = """<section class="page-hero"><div class="container narrow"><p class="eyebrow">Vos données</p><h1>Politique de confidentialité</h1>
 <p class="lead">La présente politique décrit le traitement des données personnelles réalisé sur le site numeduc.fr, conformément au règlement général sur la protection des données (RGPD) et à la loi Informatique et Libertés.</p></div></section>
 <section class="section legal section--flush"><div class="container narrow">
 <h2>Responsable du traitement</h2>
@@ -1345,9 +1346,21 @@ Sitemap: {BASE}/sitemap.xml
 """
 (OUT / "robots.txt").write_text(ROBOTS.replace("{BASE}", BASE), encoding="utf-8")
 LASTMOD = "2026-12-17"  # date de la dernière mise à jour du contenu
-urls = ["/", "/accompagnement", "/formations", "/references", "/creation-applications", "/pictoeduc-app", "/scan-manuscrit-app", "/exoeduc-app", "/contact", "/mentions-legales", "/confidentialite"]
+urls = [
+    ("/", LASTMOD),
+    ("/accompagnement", LASTMOD),
+    ("/formations", LASTMOD),
+    ("/references", LASTMOD),
+    ("/creation-applications", LASTMOD),
+    ("/pictoeduc-app", LASTMOD),
+    ("/scan-manuscrit-app", LASTMOD),
+    ("/exoeduc-app", LASTMOD),
+    ("/contact", LASTMOD),
+    ("/mentions-legales", LASTMOD),
+    ("/confidentialite", LASTMOD),
+]
 sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
-    f"  <url><loc>{BASE}{u}</loc><lastmod>{LASTMOD}</lastmod></url>\n" for u in urls) + "</urlset>\n"
+    f"  <url><loc>{BASE}{u}</loc><lastmod>{d}</lastmod></url>\n" for u, d in urls) + "</urlset>\n"
 (OUT / "sitemap.xml").write_text(sm, encoding="utf-8")
 LLMS = """# NumEduc
 
