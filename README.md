@@ -50,5 +50,5 @@ de signature dérivée de `CONTACT_TO`.
   Limite : `EXOEDUC_PAR_JOUR` générations par jour et par connexion (empreinte de l'IP dans le KV, 2 jours).
 - `src/exoeduc/programme.json` : copie du référentiel d'ExoEduc. À refaire quand il change :
   `npm i --no-save esbuild && node tools/exoeduc-programme.mjs ../ExoEduc`.
-- Préversion de test : `.github/workflows/preversion.yml` publie le Worker séparé `numeduc-preview` (adresse
-  workers.dev, aucune route sur numeduc.fr, pages non indexées) à chaque push sur une branche de préversion.
+- Préversion de test : `.github/workflows/preversion.yml` publie le Worker séparé `numeduc-preview` sur
+  https://test.numeduc.fr (et son adresse workers.dev) ; numeduc.fr n'est pas touché, pages non indexées à chaque push sur une branche de préversion.

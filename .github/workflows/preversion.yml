@@ -30,6 +30,7 @@ jobs:
           fi
           cat deploy.log
           url=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' deploy.log | head -1)
+          grep -q "test.numeduc.fr" deploy.log && url="https://test.numeduc.fr"
           echo "url=$url" >> "$GITHUB_OUTPUT"
           echo "### Préversion : $url/exoeduc-app/" >> "$GITHUB_STEP_SUMMARY"
       - name: Clé Mistral de la préversion

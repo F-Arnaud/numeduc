@@ -42,11 +42,13 @@
     { "name": "EMAIL" }
   ],
   "observability": { "enabled": true },
-  // Préversion de test (ExoEduc) : Worker séparé « numeduc-preview » sur workers.dev, jamais sur numeduc.fr.
+  // Préversion de test (ExoEduc) : Worker séparé « numeduc-preview » sur test.numeduc.fr et workers.dev, jamais sur numeduc.fr.
   // Publiée par .github/workflows/preversion.yml (npx wrangler deploy --env preview).
   "env": {
     "preview": {
-      "routes": [],
+      // test.numeduc.fr : sous-domaine propre à la préversion (même principe que numadapt.numeduc.fr) ;
+      // numeduc.fr et les autres sous-domaines ne changent pas.
+      "routes": [{ "pattern": "test.numeduc.fr", "custom_domain": true }],
       "workers_dev": true,
       "vars": {
         "CONTACT_FROM": "contact@numeduc.fr",
