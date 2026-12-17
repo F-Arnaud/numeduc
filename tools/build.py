@@ -37,7 +37,7 @@ CATS = {
 }
 
 NAV = [("/", "Accueil"), ("/references", "Références"), ("/contact", "Contact")]
-APP_NAV = [("/creation-applications", "Applications"), ("/pictoeduc-app", "PictoEduc"), (NUMADAPT_URL_PUBLIC, "NumAdapt")]
+APP_NAV = [("/creation-applications", "Applications"), ("/pictoeduc-app", "PictoEduc"), (NUMADAPT_URL_PUBLIC, "NumAdapt"), ("/scan-manuscrit-app", "Scan Manuscrit")]
 
 ANTIFLASH = """<script>
 (function (r) {
@@ -93,7 +93,7 @@ def jsonld(path, title, nodes):
     json.loads(out)
     return '<script type="application/ld+json">' + out.replace("</", "<\\/") + "</script>"
 
-def page(path, filename, title, description, body, active=None, extra_head="", extra_scripts="", ld=None, noindex=False, body_class=""):
+def page(path, filename, title, description, body, active=None, extra_head="", extra_scripts="", ld=None, noindex=False, body_class="warm"):
     canonical = BASE + path
     if ld is True or ld is None:
         ld = [] if not noindex else None
@@ -117,7 +117,7 @@ def page(path, filename, title, description, body, active=None, extra_head="", e
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
 <meta name="description" content="{description}">
-{robots}{canon}<meta name="theme-color" content="#1a5f7a">
+{robots}{canon}<meta name="theme-color" content="#582f87">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="fr_FR">
 <meta property="og:site_name" content="NumEduc">
@@ -836,10 +836,12 @@ APPS = [
 <p>Mes RDV est une application de prise de rendez-vous en ligne pour les petits commerces et les indépendants. Elle rassemble l’agenda, les fiches clients et la réservation en ligne. Le nom reste provisoire.</p>
 <h3>Pour qui</h3><p>Les professionnels qui travaillent sur rendez-vous, seuls ou en petite équipe : coiffeurs, barbiers, esthéticiennes, praticiens. Chacun crée son compte avec son e-mail ou Google et retrouve ses données sur tous ses appareils. On peut ajouter des collègues qui partagent les clients et les réglages, chacun avec son propre agenda.</p>
 <h3>Exemple</h3><p class="example">Un barbier partage le lien de sa page de réservation sur Instagram. Un client y choisit une coupe et une barbe, puis prend un créneau libre, sans risque de doublon. Le rendez-vous arrive dans l’agenda. Le barbier envoie le rappel par SMS depuis son téléphone, en un clic, et peut voir le récapitulatif de la journée de ses collègues. Si le client annule avec son lien, le créneau se libère tout seul.</p>"""),
-    ("scan-manuscrit", "Scan Manuscrit", "Android", f"""
+    ("scan-manuscrit", "Scan Manuscrit", "Web · Android", f"""
 <p>Scan Manuscrit transforme une page écrite à la main en texte numérique, y compris en écriture cursive. On photographie la feuille : l’application détecte et recadre la page, puis propose un texte propre en quelques secondes, prêt à copier ou à partager.</p>
 <h3>Pour qui</h3><p>Les enseignants, les étudiants et les professionnels qui prennent beaucoup de notes à la main, ainsi que toute personne qui souhaite retaper une lettre ou un carnet sans tout ressaisir.</p>
 <h3>Exemple</h3><p class="example">Une enseignante photographie ses notes de conseil de classe. L’application en extrait le texte, souligne les mots douteux pour qu’elle les corrige d’un toucher, et retient les prénoms de ses élèves pour les proposer automatiquement la fois suivante. La photo est enregistrée dans sa galerie, puis supprimée des serveurs.</p>
+<h3>Vos données</h3><p>La photo est transmise de façon chiffrée à Mistral AI (France) pour lire l’écriture, sans être enregistrée par numeduc.fr. Le texte et les mots retenus restent sur votre appareil.</p>
+<div class="btn-row"><a class="btn" href="/scan-manuscrit-app">Utiliser Scan Manuscrit</a><a class="btn btn--ghost" href="/contact?sujet=application">Application Android</a></div>
 """),
 ]
 
@@ -949,7 +951,7 @@ def app_card(slug, small=False):
     else:
         name, platform, body = APPS_BY[slug]
         visual = f'<div class="ac-visual">{app_img(slug)}</div>'
-        plat, short = platform.split(" · ")[0], SHORT[slug]
+        plat, short = (platform if slug == "scan-manuscrit" else platform.split(" · ")[0]), SHORT[slug]
         detail, links = _split_btns(body)
         tag = None
         if not links:
@@ -1055,7 +1057,7 @@ def _app(slug, name, cat, os_, desc, url=None, typ="SoftwareApplication"):
 SOFTWARE = [
     _app("numadapt", "NumAdapt", "EducationalApplication", "Web (navigateur), Android, iOS, Windows", SHORT["numadapt"], NUMADAPT_URL_PUBLIC, "WebApplication"),
     _app("pictoeduc", "PictoEduc", "EducationalApplication", "Web (navigateur)", SHORT["pictoeduc"], PICTOEDUC_URL_PUBLIC, "WebApplication"),
-    _app("scan-manuscrit", "Scan Manuscrit", "UtilitiesApplication", "Android", SHORT["scan-manuscrit"]),
+    _app("scan-manuscrit", "Scan Manuscrit", "UtilitiesApplication", "Web (navigateur), Android", SHORT["scan-manuscrit"], BASE + "/scan-manuscrit-app"),
     _app("evic-adapt", "EViC-Adapt", "EducationalApplication", "Web (navigateur)", "Outil en accès libre de repérage pour adapter l’apprentissage du clavier et l’équipement de l’élève.", "https://afapf.github.io/EViC-Adapt-/", "WebApplication"),
     _app("bcn", "BCN – Bilan de Capacité Numérique", "EducationalApplication", "Web (navigateur)", "Outil en accès libre pour observer comment un jeune de 8 à 18 ans se sert des outils numériques de l’école.", "https://afapf.github.io/BCN-Bilan-Capacite-Numerique/", "WebApplication"),
     _app("pratilio", "Pratilio", "BusinessApplication", "Android, Web", SHORT["pratilio"], "https://pratilio.web.app/"),
@@ -1079,6 +1081,7 @@ page("/creation-applications", "creation-applications.html", "Création de sites
 # ================================================================ CONTACT
 contact = f"""<section class="page-hero">
   <div class="container">
+    <p class="eyebrow">Écrire à NumEduc</p>
     <h1>Contact</h1>
     <p class="lead">NumEduc – Un projet numérique participatif et solidaire</p>
   </div>
@@ -1127,7 +1130,7 @@ page("/contact", "contact.html", "Contact – NumEduc",
      extra_scripts='<script src="/contact-form.js" defer></script>\n')
 
 # ================================================================ MENTIONS LÉGALES
-mentions = """<section class="page-hero"><div class="container narrow"><h1>Mentions légales</h1></div></section>
+mentions = """<section class="page-hero"><div class="container narrow"><p class="eyebrow">Informations légales</p><h1>Mentions légales</h1></div></section>
 <section class="section legal section--flush"><div class="container narrow">
 <h2>Éditeur du site</h2>
 <p>Le site numeduc.fr est édité par :</p>
@@ -1155,7 +1158,7 @@ page("/mentions-legales", "mentions-legales.html", "Mentions légales – NumEdu
      "Mentions légales du site numeduc.fr : éditeur, statut juridique, directeur de la publication, hébergement, propriété intellectuelle.", mentions)
 
 # ================================================================ CONFIDENTIALITÉ
-conf = """<section class="page-hero"><div class="container narrow"><h1>Politique de confidentialité</h1>
+conf = """<section class="page-hero"><div class="container narrow"><p class="eyebrow">Vos données</p><h1>Politique de confidentialité</h1>
 <p class="lead">La présente politique décrit le traitement des données personnelles réalisé sur le site numeduc.fr, conformément au règlement général sur la protection des données (RGPD) et à la loi Informatique et Libertés.</p></div></section>
 <section class="section legal section--flush"><div class="container narrow">
 <h2>Responsable du traitement</h2>
@@ -1187,6 +1190,8 @@ conf = """<section class="page-hero"><div class="container narrow"><h1>Politique
 <p>Si vous estimez que vos droits ne sont pas respectés, vous pouvez adresser une réclamation à la CNIL (Commission nationale de l’informatique et des libertés) : <a href="https://www.cnil.fr/">www.cnil.fr</a>.</p>
 <h2>Stockage local (accessibilité)</h2>
 <p>Les boutons d’accessibilité (taille du texte et contraste élevé) enregistrent vos choix dans le stockage local de votre navigateur (localStorage). Ces informations restent sur votre appareil, ne sont pas transmises au serveur et ne permettent pas de vous identifier. Vous pouvez les supprimer en effaçant les données du site dans votre navigateur.</p>
+<h2>Application Scan Manuscrit (version web)</h2>
+<p>Pour lire une page écrite à la main, la photo et la liste « Mes mots » sont transmises de façon chiffrée à Mistral AI (Paris, France), sous-traitant chargé de la reconnaissance de l’écriture. Le site les fait suivre sans les enregistrer : ni la photo ni le texte ne sont conservés par NumEduc. Selon ses conditions, Mistral AI peut garder les données reçues 30 jours au plus pour détecter les abus, puis les supprime. Pour limiter les abus, le site compte les pages lues par jour à partir d’une empreinte non réversible de l’adresse IP, effacée après 2 jours. Le texte obtenu et « Mes mots » restent dans votre navigateur (stockage local), que vous pouvez vider à tout moment.</p>
 <h2>Sécurité</h2>
 <p>Des mesures raisonnables sont prises pour limiter l’accès aux messages reçus. Un champ anti-spam (honeypot) est présent dans le formulaire afin de réduire les envois automatiques.</p>
 </div></section>"""
@@ -1305,9 +1310,20 @@ Sitemap: {BASE}/sitemap.xml
 """
 (OUT / "robots.txt").write_text(ROBOTS.replace("{BASE}", BASE), encoding="utf-8")
 LASTMOD = "2026-12-11"  # date de la dernière mise à jour du contenu
-urls = ["/", "/accompagnement", "/formations", "/references", "/creation-applications", "/pictoeduc-app", "/contact", "/mentions-legales", "/confidentialite"]
+urls = [
+    ("/", LASTMOD),
+    ("/accompagnement", LASTMOD),
+    ("/formations", LASTMOD),
+    ("/references", LASTMOD),
+    ("/creation-applications", LASTMOD),
+    ("/pictoeduc-app", LASTMOD),
+    ("/scan-manuscrit-app", "2026-12-17"),
+    ("/contact", LASTMOD),
+    ("/mentions-legales", LASTMOD),
+    ("/confidentialite", LASTMOD),
+]
 sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(
-    f"  <url><loc>{BASE}{u}</loc><lastmod>{LASTMOD}</lastmod></url>\n" for u in urls) + "</urlset>\n"
+    f"  <url><loc>{BASE}{u}</loc><lastmod>{d}</lastmod></url>\n" for u, d in urls) + "</urlset>\n"
 (OUT / "sitemap.xml").write_text(sm, encoding="utf-8")
 LLMS = """# NumEduc
 
