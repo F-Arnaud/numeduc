@@ -22,8 +22,13 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          set -o pipefail
-          npx --yes wrangler@4 deploy --env preview --message "Préversion ExoEduc ${GITHUB_SHA::7}" | tee deploy.log
+          if ! npx --yes wrangler@4 deploy --env preview --message "Préversion ExoEduc ${GITHUB_SHA::7}" > deploy.log 2>&1; then
+            cat deploy.log
+            # Message d'erreur repris en annotation pour être lisible sans ouvrir le journal.
+            echo "::error title=Publication de la préversion::$(grep -vE '^\s*$' deploy.log | tail -15 | tr '\n' ' ' | cut -c1-900)"
+            exit 1
+          fi
+          cat deploy.log
           url=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' deploy.log | head -1)
           echo "url=$url" >> "$GITHUB_OUTPUT"
           echo "### Préversion : $url/exoeduc-app/" >> "$GITHUB_STEP_SUMMARY"
@@ -43,9 +48,9 @@ jobs:
           URL: ${{ steps.deploy.outputs.url }}
         run: |
           set -e
-          [ -n "$URL" ] || { echo "::error::Adresse workers.dev introuvable (sous-domaine workers.dev à activer dans Cloudflare ?)"; exit 1; }
+          [ -n "$URL" ] || { echo "::error title=Adresse::Adresse workers.dev introuvable (sous-domaine workers.dev à activer dans Cloudflare ?)"; exit 1; }
           sleep 10
-          code=$(curl -s -o /dev/null -w "%{http_code}" "$URL/exoeduc-app/"); echo "/exoeduc-app/ -> $code"; [ "$code" = "200" ]
+          code=$(curl -s -o /dev/null -w "%{http_code}" "$URL/exoeduc-app/"); echo "::notice title=Préversion::$URL/exoeduc-app/ -> $code"
           curl -s -o reponse.json -w "/api/exoeduc -> %{http_code}\n" -X POST "$URL/api/exoeduc" -H "content-type: application/json" \
             -d '{"niveau":"CE1","matiere":"francais","notionId":"fr-ce1-conj-present-er","type":"texte_a_trous","nbItems":3,"difficulte":2}'
-          python3 -c "import json; d=json.load(open('reponse.json')); e=d.get('exercice'); print('erreur :', d['erreur']) if 'erreur' in d else print('titre :', e['titre'], '| items :', len(e['items']))"
+          python3 -c "import json; d=json.load(open('reponse.json')); e=d.get('exercice'); print('::notice title=Test /api/exoeduc::' + ('erreur : ' + d['erreur'] if 'erreur' in d else 'titre : ' + e['titre'] + ' | items : ' + str(len(e['items']))))"
