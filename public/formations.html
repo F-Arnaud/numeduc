@@ -34,6 +34,7 @@
 <link rel="stylesheet" href="/style.css">
 <script src="/a11y.js" defer></script>
 <script src="/anim.js" defer></script>
+<script src="/nav.js" defer></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Service", "@id": "https://numeduc.fr/formations#service", "name": "Formations au numérique en groupe", "description": "Formations en groupe de 2 à 10 participants, sur 2 jours : enseignants (l’ordinateur en classe), EHPAD (la tablette au service du lien), intelligence artificielle et agents IA, sécurité et vie privée sur Internet et dans le jeu vidéo, formation à la carte.", "url": "https://numeduc.fr/formations", "serviceType": ["Formation au numérique", "Formation à l’intelligence artificielle", "Formation à la sécurité numérique"], "provider": {"@id": "https://numeduc.fr/#numeduc"}, "areaServed": [{"@type": "City", "name": "Verdun", "containedInPlace": {"@type": "AdministrativeArea", "name": "Meuse"}}, {"@type": "AdministrativeArea", "name": "Meuse"}, {"@type": "AdministrativeArea", "name": "Grand Est"}], "audience": [{"@type": "Audience", "audienceType": "Enseignants"}, {"@type": "Audience", "audienceType": "Établissements scolaires"}, {"@type": "Audience", "audienceType": "EHPAD"}, {"@type": "Audience", "audienceType": "Associations"}, {"@type": "Audience", "audienceType": "Entreprises"}, {"@type": "Audience", "audienceType": "Particuliers"}]}, {"@type": "BreadcrumbList", "@id": "https://numeduc.fr/formations#fil", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://numeduc.fr/"}, {"@type": "ListItem", "position": 2, "name": "Formations au numérique en groupe en Meuse", "item": "https://numeduc.fr/formations"}]}]}</script>
 </head>
 <body>
@@ -41,7 +42,7 @@
 <header class="site-header">
   <div class="container header-inner">
     <a class="brand" href="/"><img src="/assets/logo/numeduc-logo-icone.svg" alt="" width="48" height="48"><span><span class="brand-name">Num<span class="brand-educ">Educ</span></span><span class="brand-sub">Éducateur &amp; formateur numérique</span></span><span class="visually-hidden"> – accueil</span></a>
-    <nav class="main-nav" aria-label="Navigation principale"><ul><li><a href="/">Accueil</a></li><li><a href="/accompagnement">Accompagnement</a></li><li><a href="/formations" aria-current="page">Formations</a></li><li><a href="/creation-applications">Applications</a></li><li><a href="/pictoeduc-app">PictoEduc</a></li><li><a href="/references">Références</a></li><li><a href="/contact">Contact</a></li></ul></nav>
+    <nav class="main-nav" aria-label="Navigation principale"><ul><li><a href="/">Accueil</a></li><li><a href="/references">Références</a></li><li><a href="/contact">Contact</a></li></ul></nav>
     <div class="a11y">
       <button type="button" class="a11y-toggle" aria-expanded="false" aria-controls="a11y-options"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg> Affichage</button>
       <div class="a11y-bar" id="a11y-options" role="group" aria-label="Options d’accessibilité">
@@ -53,6 +54,7 @@
       </div>
     </div>
   </div>
+  <nav class="app-nav" aria-label="Applications"><div class="container"><ul><li><a href="/creation-applications">Applications</a></li><li><a href="/pictoeduc-app">PictoEduc</a></li><li><a href="https://numadapt.numeduc.fr">NumAdapt</a></li></ul></div></nav>
 </header>
 <main id="contenu" tabindex="-1">
 <section class="page-hero">

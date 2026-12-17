@@ -36,8 +36,8 @@ CATS = {
     "ia": ("Intelligence artificielle", "Créer un agent IA, utiliser l’IA au quotidien."),
 }
 
-NAV = [("/", "Accueil"), ("/accompagnement", "Accompagnement"), ("/formations", "Formations"), ("/creation-applications", "Applications"),
-       ("/pictoeduc-app", "PictoEduc"), ("/references", "Références"), ("/contact", "Contact")]
+NAV = [("/", "Accueil"), ("/references", "Références"), ("/contact", "Contact")]
+APP_NAV = [("/creation-applications", "Applications"), ("/pictoeduc-app", "PictoEduc"), (NUMADAPT_URL_PUBLIC, "NumAdapt")]
 
 ANTIFLASH = """<script>
 (function (r) {
@@ -104,6 +104,10 @@ def page(path, filename, title, description, body, active=None, extra_head="", e
     for href, label in NAV:
         cur = ' aria-current="page"' if label == active else ""
         nav.append(f'<li><a href="{href}"{cur}>{label}</a></li>')
+    app_nav = []
+    for href, label in APP_NAV:
+        cur = ' aria-current="page"' if label == active else ""
+        app_nav.append(f'<li><a href="{href}"{cur}>{label}</a></li>')
     robots = '<meta name="robots" content="noindex">\n' if noindex else ""
     canon = "" if noindex else f'<link rel="canonical" href="{canonical}">\n'
     html = f"""<!DOCTYPE html>
@@ -132,6 +136,7 @@ def page(path, filename, title, description, body, active=None, extra_head="", e
 <link rel="stylesheet" href="/style.css">
 {extra_head}<script src="/a11y.js" defer></script>
 <script src="/anim.js" defer></script>
+<script src="/nav.js" defer></script>
 {extra_scripts}{ld_html + chr(10) if ld_html else ""}</head>
 <body{(' class="' + body_class + '"') if body_class else ""}>
 <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -150,6 +155,7 @@ def page(path, filename, title, description, body, active=None, extra_head="", e
       </div>
     </div>
   </div>
+  <nav class="app-nav" aria-label="Applications"><div class="container"><ul>{"".join(app_nav)}</ul></div></nav>
 </header>
 <main id="contenu" tabindex="-1">
 {body}
@@ -235,7 +241,7 @@ DEMARCHE = """<section class="section" aria-labelledby="demarche-titre">
 TRAVEL = "Frais de déplacement en supplément : <strong>0,80 €/km</strong> au départ de <strong>Verdun (55100)</strong>."
 
 # ================================================================ ACCUEIL
-NEEDS = '<ul class="needs">' + "".join(f"<li>{n}</li>" for n in ["Troubles DYS", "TSA", "TDA/H", "Malvoyance", "Difficultés de lecture", "Difficultés d’écriture", "Allophonie"]) + "</ul>"
+NEEDS = '<ul class="needs">' + "".join(f"<li>{n}</li>" for n in ["Troubles DYS", "Difficultés de lecture", "Difficultés d’écriture", "Allophonie"]) + "</ul>"
 
 home = f"""<section class="hero">
   <div class="container hero-grid">

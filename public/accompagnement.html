@@ -34,6 +34,7 @@
 <link rel="stylesheet" href="/style.css">
 <script src="/a11y.js" defer></script>
 <script src="/anim.js" defer></script>
+<script src="/nav.js" defer></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Service", "@id": "https://numeduc.fr/accompagnement#service", "name": "Accompagnement individuel au numérique", "description": "Accompagnement individuel au numérique, au fil des séances, à domicile ou en établissement scolaire : utiliser l’ordinateur en classe (dont troubles DYS et PAP), repères numériques en famille, autonomie numérique des seniors.", "url": "https://numeduc.fr/accompagnement", "serviceType": ["Accompagnement au numérique", "Aide à l’utilisation de l’ordinateur en classe", "Inclusion numérique des seniors"], "provider": {"@id": "https://numeduc.fr/#numeduc"}, "areaServed": [{"@type": "City", "name": "Verdun", "containedInPlace": {"@type": "AdministrativeArea", "name": "Meuse"}}, {"@type": "AdministrativeArea", "name": "Meuse"}, {"@type": "AdministrativeArea", "name": "Grand Est"}], "audience": [{"@type": "Audience", "audienceType": "Élèves du CM2 au bac"}, {"@type": "Audience", "audienceType": "Élèves avec troubles DYS"}, {"@type": "Audience", "audienceType": "Parents"}, {"@type": "Audience", "audienceType": "Seniors"}]}, {"@type": "BreadcrumbList", "@id": "https://numeduc.fr/accompagnement#fil", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://numeduc.fr/"}, {"@type": "ListItem", "position": 2, "name": "Accompagnement au numérique à Verdun", "item": "https://numeduc.fr/accompagnement"}]}]}</script>
 </head>
 <body>
@@ -41,7 +42,7 @@
 <header class="site-header">
   <div class="container header-inner">
     <a class="brand" href="/"><img src="/assets/logo/numeduc-logo-icone.svg" alt="" width="48" height="48"><span><span class="brand-name">Num<span class="brand-educ">Educ</span></span><span class="brand-sub">Éducateur &amp; formateur numérique</span></span><span class="visually-hidden"> – accueil</span></a>
-    <nav class="main-nav" aria-label="Navigation principale"><ul><li><a href="/">Accueil</a></li><li><a href="/accompagnement" aria-current="page">Accompagnement</a></li><li><a href="/formations">Formations</a></li><li><a href="/creation-applications">Applications</a></li><li><a href="/pictoeduc-app">PictoEduc</a></li><li><a href="/references">Références</a></li><li><a href="/contact">Contact</a></li></ul></nav>
+    <nav class="main-nav" aria-label="Navigation principale"><ul><li><a href="/">Accueil</a></li><li><a href="/references">Références</a></li><li><a href="/contact">Contact</a></li></ul></nav>
     <div class="a11y">
       <button type="button" class="a11y-toggle" aria-expanded="false" aria-controls="a11y-options"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg> Affichage</button>
       <div class="a11y-bar" id="a11y-options" role="group" aria-label="Options d’accessibilité">
@@ -53,6 +54,7 @@
       </div>
     </div>
   </div>
+  <nav class="app-nav" aria-label="Applications"><div class="container"><ul><li><a href="/creation-applications">Applications</a></li><li><a href="/pictoeduc-app">PictoEduc</a></li><li><a href="https://numadapt.numeduc.fr">NumAdapt</a></li></ul></div></nav>
 </header>
 <main id="contenu" tabindex="-1">
 <section class="page-hero">
@@ -79,7 +81,7 @@
     <div class="eleve-grid"><article class="card" id="eleve"><p class="tag">CM2 au bac</p><h3>Élève</h3><p class="hook">Utiliser son ordinateur pour réaliser toute une activité scolaire, du document reçu au devoir rendu.</p><p class="subhead">Ce que vous apprendrez</p><ul><li>Scanner ou récupérer une fiche.</li><li>Ouvrir, compléter et annoter un document.</li><li>Nommer, enregistrer et ranger son travail.</li><li>Transmettre le bon fichier à l’enseignant.</li><li>Retrouver sa correction et reprendre son travail.</li></ul><p class="note">Des séances qui simulent la classe, sur des supports proches de ceux de l’établissement. Clavier, lecture audio et dictée vocale : l’apprentissage s’adapte aux besoins et aux outils de l’élève. En milieu scolaire et à domicile.</p><div class="actions"><a class="btn" href="/contact?sujet=formation">Demander cet accompagnement<span class="visually-hidden"> : Élève</span></a><a class="btn btn--ghost" href="#outils-eleve">Toutes les fonctionnalités pour l’élève</a></div></article><aside class="besoins" id="besoins" aria-labelledby="besoins-titre">
   <h3 id="besoins-titre">Troubles DYS et besoins éducatifs particuliers</h3>
   <p>J’accompagne les élèves qui utilisent un ordinateur pour compenser leurs difficultés, avec les outils prévus pour eux et ceux autorisés par leur établissement, y compris dans le cadre d’un PAP.</p>
-  <ul class="needs"><li>Troubles DYS</li><li>TSA</li><li>TDA/H</li><li>Malvoyance</li><li>Difficultés de lecture</li><li>Difficultés d’écriture</li><li>Allophonie</li></ul>
+  <ul class="needs"><li>Troubles DYS</li><li>Difficultés de lecture</li><li>Difficultés d’écriture</li><li>Allophonie</li></ul>
   <div class="besoins-cols">
     <div><h4>Avec l’élève</h4><p>Prendre en main le clavier, la lecture audio, la dictée vocale et les outils d’adaptation des documents, puis s’entraîner sur des tâches proches de celles de sa classe, à son rythme.</p></div>
     <div><h4>Avec l’enseignant et la famille</h4><p>Préparer des supports faciles à compléter, installer des routines que l’élève peut suivre seul et garder les mêmes habitudes à la maison.</p></div>
