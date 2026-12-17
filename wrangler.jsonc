@@ -5,6 +5,10 @@
   "name": "numeduc",
   "main": "src/worker.js",
   "compatibility_date": "2026-12-01",
+  // Scan Manuscrit : le moteur de lecture repris de l'app Android utilise Buffer et zlib.
+  "compatibility_flags": ["nodejs_compat"],
+  // Listes de mots de Scan Manuscrit (src/scan-manuscrit/data), intégrées telles quelles.
+  "rules": [{ "type": "Data", "globs": ["**/*.gz"], "fallthrough": true }],
   "workers_dev": false,
   // Domaines déjà reliés à ce Worker (aucun changement DNS).
   "routes": [
@@ -20,7 +24,10 @@
     "run_worker_first": true
   },
   "vars": {
-    "CONTACT_FROM": "contact@numeduc.fr"
+    "CONTACT_FROM": "contact@numeduc.fr",
+    // Scan Manuscrit : pages lues par jour et par connexion ; indices lexicaux ("oui" demande l'offre Workers payante).
+    "SCAN_PAR_JOUR": "30",
+    "SCAN_LEXIQUE": "non"
   },
   // Bibliothèque partagée de PictoEduc. Sans identifiant : Wrangler (4.45 ou plus) crée l'espace
   // au premier déploiement et le garde relié ensuite.

@@ -120,7 +120,7 @@
     </div>
   </div>
 
-  <p class="confidentialite">🔒 La photo sert uniquement à lire l'écriture : elle est transmise au service de lecture de Google (Gemini) puis n'est conservée ni par NumEduc ni par ce site. Le texte et vos mots retenus restent dans votre navigateur.</p>
+  <p class="confidentialite">🔒 La photo sert uniquement à lire l'écriture : elle est transmise de façon chiffrée à Mistral AI (France), sans être enregistrée par numeduc.fr. Le texte et vos mots retenus restent dans votre navigateur.</p>
 </section>
 
 <!-- ========== MES MOTS ========== -->
@@ -148,15 +148,15 @@
     <li><strong>Prenez la page en photo</strong> avec « Prendre une photo » (téléphone, tablette) ou choisissez une image déjà enregistrée. Sur ordinateur, vous pouvez aussi la glisser dans le cadre.</li>
     <li><strong>Vérifiez le cadrage.</strong> Scan Manuscrit repère la feuille et place quatre coins orange. Déplacez-les au doigt ou à la souris pour suivre les bords de la page. « Tourner » remet la page à l'endroit.</li>
     <li><strong>Cliquez sur « Lire l'écriture ».</strong> Le texte apparaît en quelques secondes, avec les paragraphes de la page.</li>
-    <li><strong>Vérifiez les mots soulignés en orange.</strong> Ce sont les mots dont la lecture est incertaine. Touchez-en un pour le corriger ou le confirmer. Vous pouvez aussi modifier le texte directement, comme dans un traitement de texte.</li>
+    <li><strong>Vérifiez les mots soulignés en orange.</strong> Ce sont les mots dont la lecture est incertaine. Touchez-en un : d'autres lectures possibles sont proposées, choisissez la bonne ou tapez le mot. Vous pouvez aussi modifier le texte directement, comme dans un traitement de texte.</li>
     <li><strong>Copiez, partagez ou téléchargez</strong> le texte. « Page suivante » ajoute une autre page à la suite du même texte.</li>
   </ol>
   <h2>Mes mots</h2>
-  <p>Les prénoms et mots rares que vous retenez sont proposés à chaque lecture : ils seront mieux reconnus la fois suivante. Ils restent dans ce navigateur.</p>
+  <p>Les prénoms et mots rares que vous retenez sont envoyés avec chaque photo pour être mieux reconnus (200 au plus). Ils sont gardés dans ce navigateur, jamais sur nos serveurs.</p>
   <h2>Clavier</h2>
   <p>Tout se fait au clavier : <kbd>Tab</kbd> pour avancer, <kbd>Entrée</kbd> pour valider. Dans le cadrage, choisissez un coin avec <kbd>Tab</kbd> puis déplacez-le avec les flèches (<kbd>Maj</kbd> + flèche pour aller plus vite).</p>
   <h2>Confidentialité</h2>
-  <p>La photo est envoyée au service de lecture de Google (Gemini) le temps de lire l'écriture. Elle n'est enregistrée ni sur numeduc.fr, ni dans une bibliothèque partagée. Rien n'est gardé sur nos serveurs. Voir aussi la <a href="/confidentialite">politique de confidentialité</a>.</p>
+  <p>La photo est transmise de façon chiffrée à Mistral AI (Paris, France), qui lit l'écriture, comme dans l'application Android. numeduc.fr la fait suivre sans l'enregistrer, et ne garde ni la photo ni le texte. Selon ses conditions, Mistral AI peut conserver les données reçues 30 jours au plus pour détecter les abus, puis les supprime. Voir aussi la <a href="/confidentialite">politique de confidentialité</a>.</p>
   <p>Scan Manuscrit existe aussi en application Android : <a href="/contact">demandez un accès</a>.</p>
 </section>
 
@@ -171,6 +171,10 @@
 <div class="fenetre" id="fenetre-mot" role="dialog" aria-modal="true" aria-labelledby="fenetre-titre" hidden>
   <form id="form-correction">
     <p class="fenetre-titre" id="fenetre-titre">Ce mot est-il bien lu ?</p>
+    <div class="propositions" id="propositions" hidden>
+      <p class="petit">Autres lectures possibles :</p>
+      <div class="propositions-boutons" id="propositions-boutons"></div>
+    </div>
     <label for="champ-correction" class="petit">Corrigez-le si besoin :</label>
     <input id="champ-correction" type="text" autocomplete="off" spellcheck="true" lang="fr">
     <label class="case"><input type="checkbox" id="c-retenir"> Retenir ce mot pour les prochaines lectures</label>

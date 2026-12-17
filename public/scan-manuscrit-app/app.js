@@ -10,8 +10,7 @@
   const CLE_AFFICHAGE = "scanmanuscrit.affichage";
   const MAX_SOURCE = 3000; // côté max de la photo gardée en mémoire
   const MAX_SORTIE = 2000; // côté max de la page envoyée à la lecture
-  const DOUTE = /⟦([^⟦⟧]{1,80})⟧/g;
-
+  
   /* ---------- Affichage : taille du texte, contraste ---------- */
   const affichage = Object.assign({ taille: 100, contraste: false }, lireJSON(CLE_AFFICHAGE, {}));
   function appliquerAffichage() {
@@ -46,7 +45,7 @@
   const AIDES = {
     photo: "Prenez la feuille entière, posée à plat et bien éclairée. Cursive, script, stylo ou crayon : tout se lit, du moment que l'écriture est nette sur la photo.",
     cadrage: "Les quatre coins orange doivent suivre les bords de la feuille. Glissez-les au doigt ou à la souris, ou choisissez-en un avec Tab et déplacez-le avec les flèches. « Améliorer la lisibilité » éclaircit le fond et fonce l'écriture.",
-    texte: "Les mots surlignés en orange sont ceux dont la lecture est incertaine : touchez-en un pour le corriger ou le confirmer. Le reste du texte se modifie directement, comme dans un traitement de texte.",
+    texte: "Les mots surlignés en orange sont ceux dont la lecture est incertaine : touchez-en un pour voir les autres lectures possibles, puis choisissez ou corrigez. Le reste du texte se modifie directement, comme dans un traitement de texte.",
   };
   let boutonBulle = null;
   function fermerBulle() {
@@ -370,12 +369,12 @@
       });
       const donnees = await rep.json().catch(() => ({}));
       if (!rep.ok) throw new Error(donnees?.error?.message || "La lecture n'a pas abouti.");
-      const texte = String(donnees.texte || "").trim();
-      if (!texte) throw new Error("Aucune écriture n'a été trouvée sur cette photo.");
-      afficherTexte(texte, ajouterALaSuite);
+      const texte = String(donnees.texte || "");
+      if (!texte.trim()) throw new Error("Aucune écriture n'a été trouvée sur cette photo.");
+      afficherTexte(texte, Array.isArray(donnees.incertains) ? donnees.incertains : [], ajouterALaSuite);
     } catch (e) {
       if (!ajouterALaSuite) $("#texte").textContent = "";
-      afficherTexte("", true);
+      afficherTexte("", [], true);
       message((e.message || "Erreur") + " Vérifiez la connexion, puis réessayez avec « Nouvelle page ».", true);
     } finally {
       ajouterALaSuite = false;
@@ -384,28 +383,35 @@
     }
   }
 
-  function afficherTexte(brut, aLaSuite) {
+  // Le serveur renvoie le texte et les mots incertains (positions dans le texte + autres lectures possibles).
+  function afficherTexte(brut, incertains, aLaSuite) {
     const zoneTexte = $("#texte");
     if (!aLaSuite) zoneTexte.textContent = "";
     if (brut) {
       if (aLaSuite && zoneTexte.textContent.trim()) zoneTexte.appendChild(document.createTextNode("\n\n"));
+      const spans = incertains
+        .filter((u) => Number.isInteger(u?.debut) && Number.isInteger(u?.fin) && u.debut >= 0 && u.fin > u.debut && u.fin <= brut.length)
+        .sort((a, b) => a.debut - b.debut);
       let dernier = 0;
-      for (const m of brut.matchAll(DOUTE)) {
-        if (m.index > dernier) zoneTexte.appendChild(document.createTextNode(brut.slice(dernier, m.index)));
-        zoneTexte.appendChild(creerDouteux(m[1]));
-        dernier = m.index + m[0].length;
+      for (const u of spans) {
+        if (u.debut < dernier) continue;
+        if (u.debut > dernier) zoneTexte.appendChild(document.createTextNode(brut.slice(dernier, u.debut)));
+        const props = (Array.isArray(u.propositions) ? u.propositions : []).filter((p) => typeof p === "string" && p.trim()).slice(0, 3);
+        zoneTexte.appendChild(creerDouteux(brut.slice(u.debut, u.fin), props));
+        dernier = u.fin;
       }
       if (dernier < brut.length) zoneTexte.appendChild(document.createTextNode(brut.slice(dernier)));
     }
     compterDouteux();
   }
-  function creerDouteux(mot) {
+  function creerDouteux(mot, propositions) {
     const m = document.createElement("mark");
     m.className = "douteux";
     m.textContent = mot;
     m.tabIndex = 0;
+    m.dataset.propositions = JSON.stringify(propositions);
     m.setAttribute("role", "button");
-    m.setAttribute("aria-label", `Mot à vérifier : ${mot}`);
+    m.setAttribute("aria-label", `Mot à vérifier : ${mot}` + (propositions.length ? `, ou peut-être : ${propositions.join(", ")}` : ""));
     return m;
   }
   function compterDouteux() {
@@ -425,6 +431,19 @@
   function ouvrirCorrection(m) {
     motEnCours = m;
     $("#champ-correction").value = m.textContent;
+    let props = [];
+    try { props = JSON.parse(m.dataset.propositions || "[]"); } catch { props = []; }
+    const zoneProps = $("#propositions-boutons");
+    zoneProps.textContent = "";
+    for (const p of props) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "bouton bouton-secondaire";
+      b.textContent = p;
+      b.addEventListener("click", () => { $("#champ-correction").value = p; $("#champ-correction").focus(); });
+      zoneProps.appendChild(b);
+    }
+    $("#propositions").hidden = props.length === 0;
     $("#c-retenir").checked = /^\p{Lu}/u.test(m.textContent);
     $("#fenetre-mot").hidden = false;
     $("#champ-correction").select();

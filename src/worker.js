@@ -1,6 +1,6 @@
 import { handleContact, makeFormToken } from "./contact.js";
 import { handleBibliotheque, handleGemini } from "./gemini.js";
-import { handleScan } from "./scan.js";
+import { handleScan } from "./scan-manuscrit/index.ts";
 
 // En-têtes de sécurité (identiques à public/_headers) : comme le Worker passe en premier
 // (run_worker_first), on les ajoute ici aux réponses des fichiers statiques.

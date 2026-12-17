@@ -40,6 +40,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           PICTOEDUC_ADMIN: ${{ secrets.PICTOEDUC_ADMIN }}
+          MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
         run: |
           # Si le secret GitHub GEMINI_API_KEY existe, il est recopié en secret Cloudflare (jamais affiché).
           # Sinon, rien ne change : la clé déjà enregistrée dans Cloudflare est conservée.
@@ -51,6 +52,12 @@ jobs:
           # Code administrateur de PictoEduc (suppression dans la bibliothèque), même principe.
           if [ -n "$PICTOEDUC_ADMIN" ]; then
             printf '%s' "$PICTOEDUC_ADMIN" | npx --yes wrangler@4 secret put PICTOEDUC_ADMIN
+          fi
+          # Clé Mistral de Scan Manuscrit (la même que l'application Android), même principe.
+          if [ -n "$MISTRAL_API_KEY" ]; then
+            printf '%s' "$MISTRAL_API_KEY" | npx --yes wrangler@4 secret put MISTRAL_API_KEY
+          else
+            echo "Secret GitHub MISTRAL_API_KEY absent : Scan Manuscrit web restera indisponible tant que la clé n'est pas ajoutée."
           fi
       - name: Publier le relais NumAdapt (numadapt.numeduc.fr)
         if: steps.check.outputs.ok == 'true'

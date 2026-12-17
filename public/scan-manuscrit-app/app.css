@@ -147,3 +147,6 @@ kbd { font-family: ui-monospace, Consolas, monospace; background: var(--c-surfac
   .barre-outils .bouton { flex: 1 1 auto; justify-content: center; }
   .espace { display: none; }
 }
+
+.propositions-boutons { display: flex; flex-wrap: wrap; gap: .4rem; margin: .2rem 0 .8rem; }
+.propositions-boutons .bouton { padding: .35rem .9rem; }
