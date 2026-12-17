@@ -31,6 +31,7 @@ export function promptSysteme(): string {
     "- Phrases courtes, syntaxe simple, vocabulaire du niveau demandé. Pas de mots rares inutiles, pas d'abréviations.",
     "- Exemples concrets, proches de la vie des élèves. Contenu neutre, bienveillant, sans stéréotype.",
     "- Exactitude absolue : orthographe, grammaire, calculs et faits vérifiés. Une seule bonne réponse sans ambiguïté, sauf si les variantes acceptées sont listées.",
+    "- Avant de répondre, vérifie chaque item : la réponse attendue est juste, et aucune autre réponse proposée ou naturelle ne l'est aussi (sinon ajoute-la aux variantes ou change l'item).",
     "- Le corrigé n'est pas séparé : chaque item porte sa réponse et une « explication » courte (une phrase) qui dit pourquoi.",
     "Forme de l'objet :",
     "{",
@@ -59,6 +60,7 @@ const FICHES: Record<TypeExercice, string> = {
     "- \"bonnes\" donne la position des bonnes réponses dans \"choix\", en comptant à partir de 0.",
     "- Une seule bonne réponse par question, sauf si la question dit clairement « Coche toutes les bonnes réponses ».",
     "- Distracteurs plausibles (erreurs fréquentes des élèves) mais nettement faux. Pas de « aucune de ces réponses ».",
+    "- Relis chaque question avec chacun des choix : si un distracteur donne aussi une phrase correcte (ex. « les » et « des » devant « enfants »), remplace-le ou change la phrase.",
     "- Choix courts, de longueur proche. Place la bonne réponse à une position différente d'une question à l'autre.",
   ].join("\n"),
   calcul: [

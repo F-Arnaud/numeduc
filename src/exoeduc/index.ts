@@ -161,7 +161,7 @@ async function appelerMistral(messages: Message[], env: Env): Promise<string> {
     "/chat/completions",
     {
       model: env.EXOEDUC_MODELE || MODELE_DEFAUT,
-      temperature: 0.4,
+      temperature: 0.3,
       max_tokens: 6000,
       response_format: { type: "json_object" },
       messages,
