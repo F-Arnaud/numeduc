@@ -106,7 +106,6 @@ async function estAdmin(request, env) {
 // Images servant d'exemples de style dans PictoEduc (même liste que presets.ts) : jamais supprimées.
 const IDS_EXEMPLES = new Set([
   "8202490614647-09323458", // Semi-réaliste doux
-  "8202490170722-462d6940", // Dessin simple
   "8202676843137-38a95dea", // Réaliste
   "8202490139232-575edfb1", // Noir et blanc
   "8202490118744-5cc9957d", // BD franco-belge
