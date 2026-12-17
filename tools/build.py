@@ -243,102 +243,157 @@ TRAVEL = "Frais de déplacement en supplément : <strong>0,80 €/km</strong> au
 # ================================================================ ACCUEIL
 NEEDS = '<ul class="needs">' + "".join(f"<li>{n}</li>" for n in ["Troubles DYS", "Difficultés de lecture", "Difficultés d’écriture", "Allophonie"]) + "</ul>"
 
-home = f"""<section class="hero">
+def demo_card(slug, name, text, label, href):
+    return f"""<article class="card h-demo">
+  <figure class="h-screen">
+    <span class="h-screen-bar" aria-hidden="true"><i></i><i></i><i></i></span>
+    <video class="h-video" muted loop playsinline preload="none" width="960" height="600" poster="/assets/video/{slug}.webp" aria-label="{label}">
+      <source src="/assets/video/{slug}.mp4" type="video/mp4">
+    </video>
+    <button type="button" class="h-play" aria-pressed="false" hidden>Pause</button>
+  </figure>
+  <h3>{name}</h3>
+  <p>{text}</p>
+  <div class="actions"><a class="btn" href="{href}">Essayer {name}</a></div>
+</article>"""
+
+def h_card(icon_name, tag, title, items, links):
+    lis = "".join(f"<li>{i}</li>" for i in items)
+    btns = "".join(f'<a class="btn{" btn--ghost" if k else ""}" href="{h}">{t}</a>' for k, (t, h) in enumerate(links))
+    return f"""<article class="card h-who">
+  <p class="h-who-tag">{icon(icon_name)} {tag}</p>
+  <h3>{title}</h3>
+  <ul>{lis}</ul>
+  <div class="actions">{btns}</div>
+</article>"""
+
+home = f"""<section class="hero h-hero">
   <div class="container hero-grid">
-    <div class="hero-visual hv-warm" aria-hidden="true">
-      <div class="hv-window">
-        <span class="dots"><i></i><i></i><i></i></span>
-        <p class="hv-title">Mon parcours numérique</p>
-        <ul class="hv-list">
-          <li class="done">Scanner un document</li>
-          <li class="done">Envoyer une pièce jointe</li>
-          <li class="done">Repérer un faux SMS</li>
-          <li class="todo">Utiliser un assistant IA</li>
-        </ul>
-        <div class="hv-bar"><span></span></div>
-      </div>
-      <span class="hv-tile hv-t1">{icon("scolaire")} Élèves</span>
-      <span class="hv-tile hv-t2">{icon("securite")} Sécurité</span>
-      <span class="hv-tile hv-t3">{icon("ia")} IA</span>
-    </div>
     <div>
-      <p class="identity">Éducateur &amp; formateur numérique</p>
-      <h1>Un petit clic. Un grand pas vers l’autonomie.</h1>
-      <p class="lead">En classe, à la maison ou au quotidien : apprendre à utiliser ses outils, à son rythme, pour gagner en autonomie.</p>
+      <p class="identity">Projet participatif et solidaire · Verdun</p>
+      <h1>L’ordinateur, un vrai appui pour apprendre.</h1>
+      <p class="lead">NumEduc aide les enfants à maîtriser l’ordinateur à l’école. Et facilite le travail d’adaptation des cours des enseignants, grâce à des applications simples à utiliser.</p>
       <div class="btn-row">
-        <a class="btn" href="/accompagnement">Trouver mon parcours</a>
-        <a class="btn btn--ghost" href="/contact">Me contacter</a>
+        <a class="btn" href="/creation-applications#ecole">Découvrir les applications</a>
+        <a class="btn btn--ghost" href="/contact">Échanger avec NumEduc</a>
       </div>
-      <p class="mention">Pour apprendre, à tout âge et à son rythme, à Verdun et dans toute la Meuse.</p>
+      <ul class="h-for" aria-label="Pour qui">
+        <li>Parents</li><li>Enseignants</li><li>Éducateurs</li>
+      </ul>
+    </div>
+    <div class="h-visual" aria-hidden="true">
+      <div class="h-sheet h-before">
+        <p class="h-sheet-title">Fiche d’origine</p>
+        <p class="h-small">Le chat dort sur le canapé du salon pendant que la pluie tombe sur les vitres de la maison depuis le matin.</p>
+        <i></i><i></i><i class="short"></i>
+      </div>
+      <div class="h-arrow"><span>En quelques clics</span></div>
+      <div class="h-sheet h-after">
+        <p class="h-sheet-title">Fiche adaptée</p>
+        <p class="h-big"><b class="s1">Le</b> <b class="s2">chat</b> <b class="s3">dort</b> <b class="s1">sur</b> <b class="s2">le</b> <b class="s3">ca</b><b class="s1">na</b><b class="s2">pé</b>.</p>
+        <p class="h-gap">La <span>pluie</span> tombe.</p>
+        <p class="h-chips"><span>Police large</span><span>Interligne +</span><span>Lu à voix haute</span></p>
+      </div>
     </div>
   </div>
 </section>
-<section class="overlap" aria-labelledby="coeur-titre">
-  <div class="container">
-    <div class="hero-card">
-      <div>
-        <p class="eyebrow">Le cœur du projet</p>
-        <h2 id="coeur-titre">Un ordinateur en classe. Et l’autonomie pour s’en servir.</h2>
-      </div>
-      <div>
-        <p>Éducateur scolaire au Pôle d’Appui à la Scolarité, je porte NumEduc, un projet participatif et solidaire né du terrain. L’idée : entraîner les élèves dans de vraies situations de classe, donner aux enseignants des méthodes simples pour utiliser l’ordinateur, et construire les outils avec celles et ceux qui s’en servent.</p>
-        <p class="note"><strong>Le projet NumEduc est distinct de mes missions au PAS.</strong></p>
-      </div>
-    </div>
-  </div>
-</section>
-<section class="section" aria-labelledby="activites-titre">
+
+<section class="section" aria-labelledby="piliers-titre">
   <div class="container">
     <div class="section-head">
-      <p class="eyebrow">Ce que je propose</p>
-      <h2 id="activites-titre">Accompagner, former, créer</h2>
+      <p class="eyebrow">Deux façons d’aider</p>
+      <h2 id="piliers-titre">Apprendre à s’en servir. Et gagner du temps pour adapter.</h2>
     </div>
-    <div class="grid grid--3">
-      <article class="card activity">
-        <div class="icon-lg">{icon("people")}</div>
-        <h3>Accompagnement</h3>
-        <p>Un accompagnement individuel, au fil des séances, à Verdun et alentour : élèves (dont troubles DYS), parents et seniors.</p>
-        <div class="actions"><a class="btn" href="/accompagnement">Découvrir l’accompagnement</a></div>
+    <div class="grid grid--2 h-pillars">
+      <article class="card activity h-pillar h-pillar--learn">
+        <div class="icon-lg">{icon("scolaire")}</div>
+        <h3>Maîtriser l’ordinateur en classe</h3>
+        <p>Un ordinateur ne suffit pas : il faut apprendre à s’en servir. Taper, retrouver un fichier, suivre le rythme de la classe. On s’entraîne en vraies situations, pas à pas, jusqu’à l’autonomie.</p>
+        <div class="actions"><a class="btn" href="/accompagnement#eleve">Accompagnement des élèves</a><a class="btn btn--ghost" href="/formations">Formations</a></div>
       </article>
-      <article class="card activity">
-        <div class="icon-lg">{icon("securite")}</div>
-        <h3>Formations</h3>
-        <p>En groupe de 2 à 10 participants, sur 2 jours : enseignants, EHPAD, intelligence artificielle, sécurité et vie privée sur Internet et dans le jeu vidéo, ou formation à la carte.</p>
-        <div class="actions"><a class="btn" href="/formations">Voir les formations</a></div>
-      </article>
-      <article class="card activity">
+      <article class="card activity h-pillar h-pillar--apps">
         <div class="icon-lg">{icon("app")}</div>
-        <h3>Création de sites et d’applications</h3>
-        <p>Concevoir des applications et des outils numériques adaptés aux usages réels : cabinets paramédicaux, indépendants, catalogue de collections, scan d’écriture manuscrite, et bien d’autres besoins.</p>
-        <div class="actions"><a class="btn" href="/creation-applications">Voir les réalisations</a></div>
+        <h3>Adapter les supports facilement</h3>
+        <p>Adapter chaque texte et chaque exercice prend du temps. Les applications NumEduc le font en quelques clics : police, texte à trous, lecture à voix haute, pictogrammes.</p>
+        <div class="actions"><a class="btn" href="/creation-applications#ecole">Voir les applications</a></div>
       </article>
     </div>
   </div>
 </section>
-<section class="section section--alt" aria-labelledby="dys-titre">
+
+<section class="section section--alt" aria-labelledby="projet-titre">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Participatif et solidaire</p>
+      <h2 id="projet-titre">Un projet construit avec celles et ceux qui s’en servent</h2>
+    </div>
+    <ol class="steps">
+      <li><h3>Un besoin</h3><p>Repéré en classe, à la maison ou en établissement.</p></li>
+      <li><h3>Un outil simple</h3><p>Construit et testé avec les élèves, parents et professionnels.</p></li>
+      <li><h3>Partagé</h3><p>Mis à disposition de tous, pour aider le plus grand nombre.</p></li>
+    </ol>
+    <p class="callout">Un accompagnement éducatif et pédagogique, complémentaire des professionnels qui suivent l’élève. Aucun diagnostic ni acte de rééducation.</p>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="apps-titre">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Les applications</p>
+      <h2 id="apps-titre">Des outils nés en classe, simples à prendre en main</h2>
+      <p>Chaque application part d’un vrai besoin repéré sur le terrain.</p>
+    </div>
+    <div class="grid grid--2 h-apps">
+      {demo_card("numadapt", "NumAdapt", "Adapter un cours ou un exercice en quelques clics : texte à trous, QCM, lecture à voix haute, police et couleurs.", "Démonstration de NumAdapt : un texte collé devient un texte à trous avec boîte à mots, première lettre donnée, et son corrigé.", NUMADAPT_URL_PUBLIC)}
+      {demo_card("pictoeduc", "PictoEduc", "Créer un pictogramme sur mesure, avec le mot dessous, prêt à imprimer. Sept styles au choix, du dessin simple au noir et blanc.", "Démonstration de PictoEduc : la page de création, le choix parmi sept styles, le type de consigne, le texte sous l’image et la taille d’impression.", "/pictoeduc-app")}
+    </div>
+    <p class="h-also"><strong>Et aussi :</strong> <a href="/creation-applications#scan-manuscrit">Scan Manuscrit</a>, pour transformer une page écrite à la main en texte numérique.</p>
+    <div class="btn-row"><a class="btn btn--ghost" href="/creation-applications">Toutes les applications</a></div>
+  </div>
+</section>
+
+<section class="section section--alt" aria-labelledby="besoins-titre">
   <div class="container">
     <div class="section-head">
       <p class="eyebrow">Besoins éducatifs particuliers</p>
-      <h2 id="dys-titre">Troubles DYS : l’ordinateur comme appui, l’autonomie comme objectif</h2>
-      <p>J’accompagne les élèves qui utilisent un ordinateur pour compenser leurs difficultés, et les enseignants et parents qui les entourent.</p>
+      <h2 id="besoins-titre">Troubles DYS et besoins éducatifs particuliers</h2>
+      <p>NumEduc accompagne les élèves qui utilisent un ordinateur pour compenser leurs difficultés, avec les outils prévus pour eux et ceux autorisés par leur établissement, y compris dans le cadre d’un PAP.</p>
     </div>
     {NEEDS}
-    <a class="btn btn--ghost" href="/accompagnement#besoins">Voir comment je vous accompagne</a>
+    <div class="grid grid--2 h-duo">
+      <article class="card"><h3>Avec l’élève</h3><p>Prendre en main le clavier, la lecture audio, la dictée vocale et les outils d’adaptation des documents. Puis s’entraîner sur des tâches proches de celles de sa classe, à son rythme.</p></article>
+      <article class="card"><h3>Avec l’enseignant et la famille</h3><p>Préparer des supports faciles à compléter, installer des routines que l’élève peut suivre seul, et garder les mêmes habitudes à la maison.</p></article>
+    </div>
+    <div class="btn-row"><a class="btn btn--ghost" href="/accompagnement#besoins">Voir l’accompagnement</a></div>
   </div>
 </section>
-{DEMARCHE}
+
+<section class="section section--flush-bottom" aria-labelledby="pourqui-titre">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Pour qui</p>
+      <h2 id="pourqui-titre">Vous accompagnez un enfant ? NumEduc est pour vous.</h2>
+    </div>
+    <div class="grid grid--3">
+      {h_card("people", "Parents", "Aider votre enfant à devenir autonome", ["Comprendre l’ordinateur et les outils de votre enfant.", "L’aider pour les devoirs, sans faire à sa place.", "Des séances à Verdun et alentour."], [("Accompagnement des familles", "/accompagnement#parent")])}
+      {h_card("scolaire", "Enseignants et AESH", "Adapter sans y passer vos soirées", ["Une fiche adaptée pour un élève à PAP, en quelques minutes.", "Des méthodes simples pour l’ordinateur en classe.", "Des formations en petit groupe."], [("Essayer NumAdapt", NUMADAPT_URL_PUBLIC), ("Formations", "/formations")])}
+      {h_card("adultes", "Éducateurs", "Rendre les consignes visibles", ["Des pictogrammes sur mesure pour une consigne ou une règle de vie.", "Le mot écrit dessous, sans faute.", "Prêts à imprimer en 5 ou 7 cm."], [("Essayer PictoEduc", "/pictoeduc-app")])}
+    </div>
+  </div>
+</section>
+
 <section class="section">
   <div class="container">
     <div class="cta-band">
-      <h2>Un premier échange pour avancer</h2>
-      <p>Présentez votre situation et l’accompagnement que vous recherchez, ou votre projet d’application.</p>
-      <div class="btn-row"><a class="btn" href="/contact">Échangeons</a></div>
+      <h2>Parlons de votre élève ou de votre classe</h2>
+      <p>Un besoin, une idée d’outil, une question : écrivez, on cherche ensemble la solution la plus simple.</p>
+      <div class="btn-row"><a class="btn" href="/contact">Échanger avec NumEduc</a></div>
     </div>
   </div>
 </section>"""
 
 page("/", "index.html", "NumEduc – Projet numérique participatif et solidaire à Verdun (Meuse)",
-     "Accompagnement et formations au numérique à Verdun et en Meuse : élèves (dont DYS), enseignants, parents, seniors, sécurité, IA. Création d’applications.",
+     "Aider les enfants à maîtriser l’ordinateur à l’école, et des applications simples pour adapter exercices et textes : pour parents, enseignants et éducateurs, à Verdun et en Meuse.",
      home, active="Accueil", ld=[ORG, WEBSITE], body_class="warm")
 
 # ================================================================ ACCOMPAGNEMENT
