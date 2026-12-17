@@ -52,7 +52,7 @@
         "CONTACT_FROM": "contact@numeduc.fr",
         "SCAN_PAR_JOUR": "30",
         "SCAN_LEXIQUE": "non",
-        "EXOEDUC_PAR_JOUR": "40",
+        "EXOEDUC_PAR_JOUR": "500", // essais : limite haute sur la préversion seulement
         "EXOEDUC_MODELE": "mistral-medium-latest",
         "EXOEDUC_RELECTEUR": "mistral-large-latest",
         "APERCU": "oui"

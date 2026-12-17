@@ -82,10 +82,11 @@ const FICHES: Record<TypeExercice, string> = {
   ].join("\n"),
   association: [
     "Type : association (relier).",
-    'Item : { "id": "i1", "consigne": "Relie chaque mot à sa nature.", "gauche": ["…", "…", "…"], "droite": ["…", "…", "…"], "paires": [[0, 2], [1, 0], [2, 1]], "aide": "…", "explication": "…" }',
-    "- Un item est un tableau à relier : 3 à 5 éléments à gauche, autant à droite, expressions brèves.",
-    "- \"paires\" relie la position à gauche et la position à droite, en comptant à partir de 0. Chaque élément sert une seule fois.",
-    "- Mélange l'ordre de la colonne de droite pour que les paires ne soient pas en face.",
+    'Item : { "id": "i1", "consigne": "Relie chaque date à son événement.", "couples": [["1492", "Découverte de l\'Amérique"], ["1789", "Révolution française"], ["1914", "Début de la Première Guerre mondiale"]], "aide": "…", "explication": "…" }',
+    "- Un item est un tableau à relier : 3 à 5 couples [élément de gauche, élément de droite] qui vont ensemble, en texte, expressions brèves.",
+    "- Écris chaque couple dans le bon sens : le mélange de la colonne de droite est fait automatiquement.",
+    "- Chaque élément n'a qu'un seul partenaire possible : aucun élément de droite ne doit pouvoir aller avec deux éléments de gauche.",
+    "- Vérifie chaque couple un par un (dates, siècles, définitions) avant de répondre.",
   ].join("\n"),
   reponse_courte: [
     "Type : réponse courte.",

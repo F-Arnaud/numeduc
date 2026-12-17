@@ -75,12 +75,82 @@ export const egal = (a: number, b: number) => Math.abs(a - b) <= 0.0051 + Math.a
 export const plier = (v: unknown) =>
   String(v ?? "").normalize("NFC").toLowerCase().replace(/[’`]/g, "'").replace(/\s+/g, " ").replace(/^[\s.,;:!?«»"']+|[\s.,;:!?«»"']+$/g, "");
 
+const ROMAINS: Record<string, number> = { I: 1, V: 5, X: 10, L: 50, C: 100 };
+function romain(r: string): number | null {
+  let total = 0;
+  for (let k = 0; k < r.length; k++) {
+    const v = ROMAINS[r[k]];
+    const suivant = ROMAINS[r[k + 1]] ?? 0;
+    if (!v) return null;
+    total += v < suivant ? -v : v;
+  }
+  return total || null;
+}
+
+/** Siècle écrit seul (« XIXe siècle », « le XXe s. »), ou null. */
+function siecle(texte: string): number | null {
+  const m = /^\s*(?:le\s+)?([IVXLC]+)(?:e|ème|er)?\s*(?:siècle|s\.)?\s*(?:av\.?\s*J\.?-?C\.?)?\s*$/i.exec(texte);
+  if (!m || /av/i.test(texte)) return null;
+  return romain(m[1].toUpperCase());
+}
+/** Année écrite seule (« 1789 », « en 1492 »), ou null. */
+function annee(texte: string): number | null {
+  const m = /^\s*(?:en\s+)?(\d{3,4})\s*$/.exec(texte);
+  return m ? Number(m[1]) : null;
+}
+
+/** Une année et un siècle mis ensemble : faux si l'année n'est pas dans ce siècle (1800 est au XVIIIe). */
+export function anneeSiecle(a: string, b: string): string | null {
+  const [an, si] = annee(a) !== null ? [annee(a), siecle(b)] : [annee(b), siecle(a)];
+  if (an === null || si === null) return null;
+  const juste = Math.ceil(an / 100);
+  return juste === si ? null : `${an} est au ${juste}e siècle, pas au ${si}e`;
+}
+
+/** Couples [gauche, droite] du modèle -> colonnes et paires, colonne de droite mélangée. */
+export function depuisCouples(it: Record<string, unknown>, hasard: () => number = Math.random): Record<string, unknown> {
+  const couples = it.couples;
+  if (!Array.isArray(couples) || couples.length === 0) return it;
+  if (!couples.every((c) => Array.isArray(c) && c.length === 2 && c.every((x) => typeof x === "string" && x.trim()))) return it;
+  const n = couples.length;
+  const ordre = [...Array(n).keys()];
+  for (let essai = 0; essai < 5; essai++) {
+    for (let k = n - 1; k > 0; k--) {
+      const r = Math.floor(hasard() * (k + 1));
+      [ordre[k], ordre[r]] = [ordre[r], ordre[k]];
+    }
+    if (n < 2 || ordre.some((v, k) => v !== k)) break;
+  }
+  const { couples: _, ...reste } = it;
+  return {
+    ...reste,
+    gauche: couples.map((c) => c[0]),
+    droite: ordre.map((k) => couples[k][1]),
+    paires: couples.map((_c, k) => [k, ordre.indexOf(k)]),
+  };
+}
+
 export function controlerItem(type: TypeExercice, it: Objet): string | null {
   if (type === "calcul") {
     const attendu = valeur(it.operation);
     const donne = valeur(it.reponse);
     if (attendu !== null && donne !== null && !egal(donne, attendu)) {
       return `la réponse « ${it.reponse} » est fausse : ${it.operation} = ${Math.round(attendu * 1e6) / 1e6}`;
+    }
+  }
+  if (type === "association" && Array.isArray(it.paires)) {
+    for (const [g, d] of it.paires as [number, number][]) {
+      const pb = anneeSiecle(String((it.gauche as string[])[g]), String((it.droite as string[])[d]));
+      if (pb) return `couple faux : ${pb}`;
+    }
+  }
+  if (type === "qcm" && typeof it.question === "string" && Array.isArray(it.choix) && Array.isArray(it.bonnes)) {
+    const q = /(\d{3,4})/.exec(it.question);
+    if (q && /siècle/i.test(it.question)) {
+      for (const b of it.bonnes as number[]) {
+        const pb = anneeSiecle(q[1], String((it.choix as string[])[b]));
+        if (pb) return `bonne réponse fausse : ${pb}`;
+      }
     }
   }
   if (type === "qcm" && Array.isArray(it.choix) && Array.isArray(it.bonnes)) {

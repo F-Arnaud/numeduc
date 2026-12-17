@@ -28,7 +28,7 @@ import {
   verifItem,
   type TypeExercice,
 } from "./format";
-import { controlerItem, sansMarkdown } from "./controle";
+import { controlerItem, depuisCouples, sansMarkdown } from "./controle";
 import { type DemandeValide, promptCorrection, promptDemande, promptRemplacement, promptSysteme } from "./prompts";
 import { messagesRelecture, problemes } from "./relecture";
 
@@ -132,7 +132,7 @@ export function construireExercice(brut: unknown, d: DemandeValide, adaptations:
   const libelle = d.competence?.titre ?? (estTexte(notion.libelle) ? notion.libelle : undefined);
   if (!libelle) erreurs.push("notion.libelle manquant");
   if (!estObjet(data.consigne) || !estTexte(data.consigne.texte)) erreurs.push("consigne.texte manquant");
-  const items = Array.isArray(data.items) ? data.items : [];
+  const items = (Array.isArray(data.items) ? data.items : []).map((it) => (d.type === "association" && estObjet(it) ? depuisCouples(it) : it));
   if (items.length === 0) erreurs.push("aucun item");
   else if (items.length < d.nbItems) erreurs.push(`${d.nbItems} items attendus, ${items.length} reçus`);
   items.slice(0, d.nbItems).forEach((it, i) => {
