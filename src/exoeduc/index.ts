@@ -139,6 +139,10 @@ export function construireExercice(brut: unknown, d: DemandeValide, adaptations:
     const pb = estObjet(it) ? verifItem[d.type](it) ?? controlerItem(d.type, it) : "pas un objet";
     if (pb) erreurs.push(`item ${i + 1} : ${pb}`);
   });
+  if (!erreurs.length && d.type === "vrai_faux" && d.nbItems >= 4) {
+    const vrais = (items.slice(0, d.nbItems) as Objet[]).filter((it) => it.reponse === true).length;
+    if (vrais === 0 || vrais === d.nbItems) erreurs.push("mélange des affirmations vraies et des affirmations fausses (environ moitié-moitié)");
+  }
   if (erreurs.length) return { erreurs };
 
   const consigne = data.consigne as Objet;
