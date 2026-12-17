@@ -11,6 +11,7 @@ type Objet = Record<string, unknown>;
 export function valeur(texte: unknown): number | null {
   if (typeof texte !== "string" && typeof texte !== "number") return null;
   let s = String(texte)
+    .replace(/\*\*/g, "")
     .replace(/[\u00a0\u202f\s]/g, "")
     .replace(/[−–—]/g, "-")
     .replace(/[×xX*·]/g, "*")
@@ -73,7 +74,7 @@ export const egal = (a: number, b: number) => Math.abs(a - b) <= 0.0051 + Math.a
 
 /** Minuscules, sans espaces superflus ni ponctuation en bordure, pour comparer deux réponses. */
 export const plier = (v: unknown) =>
-  String(v ?? "").normalize("NFC").toLowerCase().replace(/[’`]/g, "'").replace(/\s+/g, " ").replace(/^[\s.,;:!?«»"']+|[\s.,;:!?«»"']+$/g, "");
+  String(v ?? "").replace(/\*\*/g, "").normalize("NFC").toLowerCase().replace(/[’`]/g, "'").replace(/\s+/g, " ").replace(/^[\s.,;:!?«»"']+|[\s.,;:!?«»"']+$/g, "");
 
 const ROMAINS: Record<string, number> = { I: 1, V: 5, X: 10, L: 50, C: 100 };
 function romain(r: string): number | null {
@@ -130,7 +131,17 @@ export function depuisCouples(it: Record<string, unknown>, hasard: () => number 
   };
 }
 
+/** Textes de l'item vus par l'élève. */
+export function textesItem(it: Objet): string {
+  return JSON.stringify([it.question, it.affirmation, it.segments, it.choix, it.gauche, it.droite, it.consigne, it.operation]);
+}
+const RENVOI_MARQUE = /en gras|soulign|encadr|surlign|en couleur|en italique/i;
+
 export function controlerItem(type: TypeExercice, it: Objet): string | null {
+  const vu = textesItem(it);
+  if (RENVOI_MARQUE.test(vu) && !vu.includes("**")) {
+    return "la question renvoie à un mot en gras (ou souligné), mais aucun mot n'est marqué avec **…**";
+  }
   if (type === "calcul") {
     const attendu = valeur(it.operation);
     const donne = valeur(it.reponse);
@@ -172,12 +183,27 @@ export function controlerItem(type: TypeExercice, it: Objet): string | null {
   return null;
 }
 
-/** Retire le markdown (gras, italique, code) de tous les textes de l'objet. */
-export function sansMarkdown<T>(v: T): T {
-  if (typeof v === "string") {
-    return v.replace(/\*\*|__|`/g, "").replace(/(^|[\s(«])\*(\S[^*\n]*?\S|\S)\*(?=[\s).,;:!?»]|$)/g, "$1$2") as T;
-  }
-  if (Array.isArray(v)) return v.map(sansMarkdown) as T;
-  if (estObjet(v)) return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, sansMarkdown(x)])) as T;
+const sansMd = (t: string) =>
+  t.replace(/\*\*|__|`/g, "").replace(/(^|[\s(«])\*(\S[^*\n]*?\S|\S)\*(?=[\s).,;:!?»]|$)/g, "$1$2");
+/** Garde seulement **gras** (mot visé par la question) ; gras déséquilibré retiré. */
+const grasSeul = (t: string) => {
+  const u = t.replace(/__(\S[^_]*?)__/g, "**$1**").replace(/`/g, "");
+  return (u.match(/\*\*/g) || []).length % 2 === 0 ? u : u.replace(/\*\*/g, "");
+};
+
+/** Retire le markdown de tous les textes de l'objet. */
+export function sansMarkdown<T>(v: T, garder = false): T {
+  if (typeof v === "string") return (garder ? grasSeul(v) : sansMd(v)) as T;
+  if (Array.isArray(v)) return v.map((x) => sansMarkdown(x, garder)) as T;
+  if (estObjet(v)) return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, sansMarkdown(x, garder)])) as T;
   return v;
+}
+
+/** Champs où le gras **…** marque le mot visé : gardé (l'app l'affiche en gras). Ailleurs : retiré. */
+export function nettoyerExercice(brut: unknown): unknown {
+  if (!estObjet(brut)) return brut;
+  const consigne = estObjet(brut.consigne)
+    ? { ...sansMarkdown(brut.consigne), ...(typeof brut.consigne.exemple === "string" ? { exemple: grasSeul(brut.consigne.exemple) } : {}) }
+    : brut.consigne;
+  return { ...sansMarkdown({ ...brut, items: undefined, consigne: undefined }), consigne, items: sansMarkdown(brut.items, true) };
 }

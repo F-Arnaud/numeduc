@@ -28,7 +28,7 @@ import {
   verifItem,
   type TypeExercice,
 } from "./format";
-import { controlerItem, depuisCouples, sansMarkdown } from "./controle";
+import { controlerItem, depuisCouples, nettoyerExercice } from "./controle";
 import { type DemandeValide, promptCorrection, promptDemande, promptRemplacement, promptSysteme } from "./prompts";
 import { messagesRelecture, problemes } from "./relecture";
 
@@ -37,6 +37,8 @@ interface Env {
   EXOEDUC_PAR_JOUR?: string;
   EXOEDUC_MODELE?: string;
   EXOEDUC_RELECTEUR?: string;
+  /** "oui" sur la préversion : les messages d'erreur donnent le détail, pour les essais. */
+  APERCU?: string;
   BIBLIO?: KVNamespace;
 }
 
@@ -46,6 +48,8 @@ const MODELE_DEFAUT = "mistral-medium-latest";
 const RELECTEUR_DEFAUT = "mistral-large-latest";
 export const NB_ITEMS_MAX = 15;
 const TIMEOUT_MS = 60_000;
+/** Tours « remplacer les items signalés puis les relire » au plus. */
+const TOURS_REMPLACEMENT = 2;
 
 type Objet = Record<string, unknown>;
 
@@ -125,7 +129,7 @@ function extraireJson(brut: string): unknown {
  */
 export function construireExercice(brut: unknown, d: DemandeValide, adaptations: Objet): { exercice: Objet } | { erreurs: string[] } {
   const erreurs: string[] = [];
-  const data = sansMarkdown(brut);
+  const data = nettoyerExercice(brut);
   if (!estObjet(data)) return { erreurs: ["la réponse n'est pas un objet"] };
   if (!estTexte(data.titre)) erreurs.push("titre manquant");
   const notion = estObjet(data.notion) ? data.notion : {};
@@ -141,7 +145,9 @@ export function construireExercice(brut: unknown, d: DemandeValide, adaptations:
   });
   if (!erreurs.length && d.type === "vrai_faux" && d.nbItems >= 4) {
     const vrais = (items.slice(0, d.nbItems) as Objet[]).filter((it) => it.reponse === true).length;
-    if (vrais === 0 || vrais === d.nbItems) erreurs.push("mélange des affirmations vraies et des affirmations fausses (environ moitié-moitié)");
+    const minimum = Math.floor(d.nbItems / 3);
+    if (vrais < minimum || d.nbItems - vrais < minimum)
+      erreurs.push(`${vrais} affirmations vraies sur ${d.nbItems} : mélange environ moitié vraies, moitié fausses`);
   }
   if (erreurs.length) return { erreurs };
 
@@ -237,16 +243,34 @@ export async function generer(d: DemandeValide, adaptations: Objet, env: Env): P
   const signales = await relire(d, exercice, null, env);
   if (!signales || signales.size === 0) return { exercice, essais: 1, signales: 0, retires: 0 };
 
+  // Jusqu'à 2 tours de remplacement ; on relit les items signalés et ceux que le modèle a changés.
   let douteux = new Set(signales.keys());
-  messages.push({ role: "user", content: promptRemplacement(signales) });
-  const second = await produire(messages, d, adaptations, env);
-  if ("exercice" in second) {
-    exercice = { ...second.exercice, id: exercice.id };
-    const encore = await relire(d, exercice, douteux, env);
-    douteux = encore ? new Set(encore.keys()) : new Set();
+  let aCorriger = signales;
+  for (let tour = 0; tour < TOURS_REMPLACEMENT && aCorriger.size; tour++) {
+    messages.push({ role: "user", content: promptRemplacement(aCorriger) });
+    let suivant: Awaited<ReturnType<typeof produire>>;
+    try {
+      suivant = await produire(messages, d, adaptations, env);
+    } catch (e) {
+      logWarn("exoeduc_remplacement_echec", { kind: e instanceof MistralError ? e.kind : "inconnu" });
+      break;
+    }
+    if ("erreurs" in suivant) break;
+    const avant = new Map((exercice.items as Objet[]).map((it) => [it.id as string, JSON.stringify(it)]));
+    const nouveau: Objet = { ...suivant.exercice, id: exercice.id };
+    const aRelire = new Set(douteux);
+    for (const it of nouveau.items as Objet[]) if (avant.get(it.id as string) !== JSON.stringify(it)) aRelire.add(it.id as string);
+    const encore = await relire(d, nouveau, aRelire, env);
+    exercice = nouveau;
+    if (!encore) {
+      douteux = new Set();
+      break;
+    }
+    douteux = new Set(encore.keys());
+    aCorriger = encore;
   }
   const items = (exercice.items as Objet[]).filter((it) => !douteux.has(it.id as string));
-  if (!items.length) return { erreurs: ["tous les items sont douteux"] };
+  if (!items.length) return { erreurs: ["tous les items sont restés douteux après relecture"] };
   exercice = { ...exercice, items: items.map((it, i) => ({ ...it, id: `i${i + 1}` })) };
   return { exercice, essais: 2, signales: signales.size, retires: douteux.size };
 }
@@ -278,7 +302,8 @@ export async function handleExoeduc(request: Request, env: Env, url: URL): Promi
     const r = await generer(d, adaptations, env);
     if ("erreurs" in r) {
       logWarn("exoeduc_format", { type: d.type, nb: d.nbItems, erreurs: r.erreurs.length, ms: Date.now() - debut });
-      return erreur(502, "L'exercice produit était incomplet. Relancez la génération.");
+      const detail = env.APERCU === "oui" ? ` (préversion : ${r.erreurs.slice(0, 5).join(" ; ")})` : "";
+      return erreur(502, "L'exercice produit était incomplet. Relancez la génération." + detail);
     }
     logInfo("exoeduc_ok", { type: d.type, matiere: d.matiere, nb: d.nbItems, signales: r.signales, retires: r.retires, ms: Date.now() - debut });
     return json(200, { exercice: r.exercice });

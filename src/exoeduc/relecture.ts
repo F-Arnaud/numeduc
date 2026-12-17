@@ -15,21 +15,25 @@ function copie(type: TypeExercice, it: Objet): Objet {
     case "texte_a_trous": {
       let n = 0;
       const texte = (it.segments as unknown[]).map((s) => (typeof s === "string" ? s : `[${++n}]`)).join("");
-      return { id: it.id, texte, trous: n };
+      return { id: it.id, texte, trous: n, explication: it.explication };
     }
-    case "qcm":
-      return { id: it.id, question: it.question, choix_a_juger: (it.choix as string[]).map((c, i) => `${i}. ${c}`) };
+    case "qcm": {
+      const q = String(it.question);
+      const trou = /_{2,}|…|\.{3}/;
+      const choix = (it.choix as string[]).map((c, i) => (trou.test(q) ? `${i}. ${c}  →  phrase complétée : « ${q.replace(trou, c)} »` : `${i}. ${c}`));
+      return { id: it.id, question: q, choix_a_juger: choix, explication: it.explication };
+    }
     case "calcul":
-      return { id: it.id, operation: it.operation };
+      return { id: it.id, operation: it.operation, explication: it.explication };
     case "vrai_faux":
-      return { id: it.id, affirmation: it.affirmation };
+      return { id: it.id, affirmation: it.affirmation, explication: it.explication };
     case "association": {
       const g = it.gauche as string[];
       const d = it.droite as string[];
-      return { id: it.id, consigne: it.consigne, couples_a_juger: (it.paires as [number, number][]).map(([a, b], i) => `${i}. ${g[a]} ↔ ${d[b]}`) };
+      return { id: it.id, consigne: it.consigne, couples_a_juger: (it.paires as [number, number][]).map(([a, b], i) => `${i}. ${g[a]} ↔ ${d[b]}`), explication: it.explication };
     }
     case "reponse_courte":
-      return { id: it.id, question: it.question };
+      return { id: it.id, question: it.question, explication: it.explication };
   }
 }
 
@@ -46,14 +50,16 @@ export function messagesRelecture(d: DemandeValide, consigne: string, items: Obj
   const c = d.competence;
   const systeme = [
     "Tu es un second enseignant, très rigoureux, qui relit une fiche d'exercices avant de la donner à des élèves.",
-    "Pour chaque item, résous-le toi-même avec soin, comme un excellent élève, puis vérifie l'item.",
     "Sois sévère : un item douteux est remplacé, un item faux donné à un élève est grave.",
-    "Tu réponds uniquement par un objet JSON : {\"items\": [{\"id\": \"i1\", \"reponse\": …, \"probleme\": \"\"}]}.",
+    "Pour chaque item : 1) résous-le toi-même, comme un excellent élève, sans lire l'explication ; 2) fais chacune des vérifications ci-dessous.",
+    "Tu réponds uniquement par un objet JSON :",
+    '{"items": [{"id": "i1", "reponse": …, "orthographe_ok": true, "competence_ok": true, "reponse_unique_ok": true, "explication_ok": true, "probleme": ""}]}',
     `Forme de "reponse" : ${FORME_REPONSE[d.type]}.`,
-    "\"probleme\" reste vide si l'item est bon. Sinon, une phrase courte qui dit ce qui ne va pas :",
-    "- plusieurs réponses justes possibles, ou aucune ; énoncé ambigu ;",
-    "- faute de français, erreur de calcul ou erreur sur les faits dans l'énoncé ;",
-    "- item qui ne travaille pas la compétence demandée (ex. un verbe en -ir dans un exercice sur les verbes en -er), ou hors du niveau.",
+    "- orthographe_ok : chaque texte de l'item (énoncé, choix, colonnes, explication) est sans faute d'orthographe, d'accord ou de conjugaison, en dehors des erreurs voulues des distracteurs et des affirmations fausses.",
+    "- competence_ok : l'item travaille exactement la compétence demandée, au niveau demandé (ex. faux si un verbe en -ir apparaît dans un exercice sur les verbes en -er, ou si un mot est classé avec son article).",
+    "- reponse_unique_ok : une seule réponse possible et sans ambiguïté ; l'énoncé ne renvoie à rien d'absent (un « mot en gras » doit être marqué **ainsi**).",
+    "- explication_ok : l'explication est juste et correspond à la réponse (ex. faux si elle donne « -es pour tu » alors que la réponse est « is »).",
+    "- probleme : vide si tout est bon ; sinon une phrase courte qui dit précisément ce qui ne va pas et comment le corriger.",
   ].join("\n");
   const utilisateur = [
     `Niveau : ${d.libelleNiveau}.`,
@@ -132,7 +138,17 @@ export function problemes(type: TypeExercice, items: Objet[], relu: unknown): Ma
     if (!estObjet(r) || typeof r.id !== "string") continue;
     const it = items.find((x) => x.id === r.id);
     if (!it) continue;
-    const motifs = [desaccord(type, it, r.reponse), typeof r.probleme === "string" && r.probleme.trim() ? `relecture : ${r.probleme.trim().slice(0, 300)}` : null].filter(Boolean);
+    const verifs = [
+      [r.orthographe_ok, "faute d'orthographe ou d'accord"],
+      [r.competence_ok, "hors de la compétence ou du niveau"],
+      [r.reponse_unique_ok, "réponse pas unique ou énoncé incomplet"],
+      [r.explication_ok, "explication fausse"],
+    ].filter(([v]) => v === false).map(([, m]) => m as string);
+    const motifs = [
+      desaccord(type, it, r.reponse),
+      verifs.length ? `relecture : ${verifs.join(", ")}` : null,
+      typeof r.probleme === "string" && r.probleme.trim() ? `relecture : ${r.probleme.trim().slice(0, 300)}` : null,
+    ].filter(Boolean);
     if (motifs.length) out.set(r.id, motifs.join(" ; "));
   }
   return out;
