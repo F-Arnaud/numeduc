@@ -18,10 +18,18 @@ for it in e["items"]:
         q = it["operation"] + " = " + it["reponse"]
     elif t == "vrai_faux":
         q = it["affirmation"] + " -> " + ("VRAI" if it["reponse"] else "FAUX")
-    elif t == "association":
+    elif t in ("association", "frise", "legende"):
         q = " ; ".join(it["gauche"][g] + " = " + it["droite"][dd] for g, dd in it["paires"])
+    elif t == "entourer":
+        q = it["question"] + " : " + " / ".join(("*" if i in it["bonnes"] else "") + c for i, c in enumerate(it["choix"]))
+    elif t == "surligner":
+        q = "".join(s if isinstance(s, str) else "[" + s["cible"] + "]" for s in it["segments"])
+    elif t == "barrer_intrus":
+        q = " / ".join(("X" if i == it["intrus"] else "") + c for i, c in enumerate(it["liste"]))
+    elif t == "colorier":
+        q = " ; ".join(c + "=" + it["code"][r]["couleur"] for c, r in zip(it["elements"], it["reponses"]))
     else:
         q = it["question"] + " -> " + it["reponse"] + (" (" + "|".join(it.get("variantes") or []) + ")" if it.get("variantes") else "")
-    lignes.append(f"{it['id']}. {q}  [expl. {it.get('explication', '')}]")
+    lignes.append(f"{it['id']}. {q}  [expl. {it.get('explication', '')}]" + (f" [source {it['source']}]" if it.get("source") else ""))
 texte = "%0A".join(l.replace("%", "%25").replace("\n", " ") for l in lignes)
 print("::notice title=Test /api/exoeduc::" + texte)

@@ -34,8 +34,27 @@ function copie(type: TypeExercice, it: Objet): Objet {
     }
     case "reponse_courte":
       return { id: it.id, question: it.question, explication: it.explication };
+    case "entourer":
+      return { id: it.id, question: it.question, choix_a_juger: (it.choix as string[]).map((c, i) => `${i}. ${c}`), explication: it.explication };
+    case "surligner": {
+      const phrase = (it.segments as unknown[]).map((x) => (typeof x === "string" ? x : String((x as Objet).cible))).join("");
+      return { id: it.id, phrase, explication: it.explication };
+    }
+    case "barrer_intrus":
+      return { id: it.id, liste: it.liste, explication: it.explication };
+    case "colorier":
+      return { id: it.id, categories: (it.code as Objet[]).map((c) => c.categorie), elements: it.elements, explication: it.explication };
+    case "frise":
+    case "legende": {
+      const g = it.gauche as string[];
+      const d = it.droite as string[];
+      return { id: it.id, consigne: it.consigne, couples_a_juger: (it.paires as [number, number][]).map(([a, b], i) => `${i}. ${g[a]} ↔ ${d[b]}`), explication: it.explication };
+    }
   }
 }
+
+/** Avec un extrait : l'item et sa ligne citée, pour juger s'il sort du document. */
+const avecSource = (type: TypeExercice, it: Objet) => ({ ...copie(type, it), ...(typeof it.source === "string" ? { source_citee: it.source } : {}) });
 
 const FORME_REPONSE: Record<TypeExercice, string> = {
   texte_a_trous: 'liste des mots qui vont dans les trous [1], [2]…, dans l\'ordre, ex. ["ons"]',
@@ -44,6 +63,12 @@ const FORME_REPONSE: Record<TypeExercice, string> = {
   vrai_faux: "true si l'affirmation est vraie, false sinon",
   association: "une liste de true/false, un par couple, dans l'ordre : true si les deux éléments vont vraiment ensemble (vérifie dates, siècles, définitions), ex. [true, false, true]",
   reponse_courte: 'la réponse, ex. "le verbe"',
+  entourer: "une liste de true/false, un par choix, dans l'ordre : true si ce choix est à entourer (répond juste à la question), ex. [true, false, true, false]",
+  surligner: 'la liste des mots de la phrase à surligner selon la consigne, dans l\'ordre, ex. ["chat", "canapé"]',
+  barrer_intrus: 'l\'élément intrus, tel qu\'il est écrit dans la liste, ex. "maison"',
+  colorier: 'pour chaque élément, dans l\'ordre, le nom de sa catégorie, ex. ["nom", "verbe", "nom"]',
+  frise: "une liste de true/false, un par couple, dans l'ordre : true si l'événement a bien eu lieu à cette date (vérifie chaque date)",
+  legende: "une liste de true/false, un par couple, dans l'ordre : true si le nom correspond bien à l'indication, sans autre possibilité",
 };
 
 export function messagesRelecture(d: DemandeValide, consigne: string, items: Objet[]) {
@@ -60,15 +85,27 @@ export function messagesRelecture(d: DemandeValide, consigne: string, items: Obj
     "- Pour un QCM à trou, lis la phrase complétée de CHAQUE choix et juge-la seule (« La chat » est faux, « L'a il est parti » est faux).",
     "- reponse_unique_ok : une seule réponse possible et sans ambiguïté ; l'énoncé ne renvoie à rien d'absent (un « mot en gras » doit être marqué **ainsi**).",
     "- explication_ok : l'explication est juste et correspond à la réponse (ex. faux si elle donne « -es pour tu » alors que la réponse est « is »).",
+    ...(d.orientation?.lignes?.length
+      ? [
+          '- source_ok (à ajouter pour chaque item) : true seulement si TOUS les faits de l\'item (noms, dates, chiffres, événements, réponse) sont écrits dans l\'extrait fourni' +
+            (d.lecon ? " ou annoncés par le titre de la leçon" : "") +
+            ", et si \"source_citee\" renvoie à la bonne ligne. false si l'item utilise une connaissance extérieure, même vraie.",
+        ]
+      : []),
     "- probleme : vide si tout est bon ; sinon une phrase courte qui dit précisément ce qui ne va pas et comment le corriger.",
   ].join("\n");
   const utilisateur = [
     `Niveau : ${d.libelleNiveau}.`,
     c ? `Compétence : ${c.titre}. ${c.description}` : `Notion : ${d.notionId}.`,
     d.lecon ? `Leçon suivie : « ${d.lecon.titre} » (${d.lecon.manuel}).` : null,
+    d.orientation?.texte ? `Thème précis demandé : ${d.orientation.texte}.` : null,
+    d.orientation?.sujet || d.orientation?.document
+      ? `Sujet : ${[d.orientation.sujet, d.orientation.periodeLieu, d.orientation.document].filter(Boolean).join(" ; ")}.`
+      : null,
+    d.orientation?.lignes?.length ? `Extrait fourni aux élèves :\n${d.orientation.lignes.map((l, k) => `L${k + 1} : ${l}`).join("\n")}` : null,
     `Consigne de la fiche : ${consigne}`,
     "Items :",
-    JSON.stringify(items.map((it) => copie(d.type, it)), null, 1),
+    JSON.stringify(items.map((it) => (d.orientation?.lignes?.length ? avecSource(d.type, it) : copie(d.type, it))), null, 1),
   ]
     .filter((l) => l !== null)
     .join("\n");
@@ -131,6 +168,31 @@ export function desaccord(type: TypeExercice, it: Objet, rep: unknown): string |
       const ok = [it.reponse, ...(Array.isArray(it.variantes) ? (it.variantes as unknown[]) : [])];
       return rep === undefined || rep === null || memeTexte(String(rep), ok) ? null : `réponse attendue « ${it.reponse} », la relecture trouve ${affiche(rep)} (si les deux conviennent, ajoute-la aux variantes)`;
     }
+    case "entourer":
+      return desaccord("qcm", it, rep)?.replace("une seule réponse doit être possible", "chaque choix doit être nettement juste ou faux") ?? null;
+    case "surligner": {
+      if (!Array.isArray(rep) || !rep.every((x) => typeof x === "string")) return null;
+      const attendues = (it.segments as unknown[]).filter(estObjet).map((x) => plier(x.cible));
+      const trouvees = (rep as string[]).map(plier);
+      const a = [...new Set(attendues)].sort().join(" | ");
+      const b = [...new Set(trouvees)].sort().join(" | ");
+      return a === b ? null : `mots à surligner attendus « ${a} », la relecture trouve « ${b || "aucun"} »`;
+    }
+    case "barrer_intrus": {
+      if (typeof rep !== "string") return null;
+      const intrus = (it.liste as string[])[it.intrus as number];
+      return plier(rep) === plier(intrus) ? null : `intrus attendu « ${intrus} », la relecture trouve ${affiche(rep)}`;
+    }
+    case "colorier": {
+      if (!Array.isArray(rep)) return null;
+      const code = it.code as Objet[];
+      const elements = it.elements as string[];
+      const faux = elements.filter((_e, k) => typeof rep[k] === "string" && plier(rep[k]) !== plier(code[(it.reponses as number[])[k]]?.categorie));
+      return faux.length ? `catégorie contestée par la relecture pour : ${faux.map((x) => `« ${x} »`).join(", ")}` : null;
+    }
+    case "frise":
+    case "legende":
+      return desaccord("association", it, rep);
   }
 }
 
@@ -147,6 +209,7 @@ export function problemes(type: TypeExercice, items: Objet[], relu: unknown): Ma
       [r.competence_ok, "hors de la compétence ou du niveau"],
       [r.reponse_unique_ok, "réponse pas unique ou énoncé incomplet"],
       [r.explication_ok, "explication fausse"],
+      [r.source_ok, "fait absent de l'extrait ou de la leçon (n'utilise que l'extrait)"],
     ].filter(([v]) => v === false).map(([, m]) => m as string);
     const motifs = [
       desaccord(type, it, r.reponse),

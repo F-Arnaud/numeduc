@@ -18,6 +18,7 @@ import { MistralError, postMistral } from "../scan-manuscrit/mistral/client";
 import { logInfo, logWarn } from "../scan-manuscrit/util/log";
 import {
   ADAPTATIONS_PAR_DEFAUT,
+  EN_COUPLES,
   MATIERES,
   TYPES_EXERCICE,
   VERSION_FORMAT,
@@ -29,7 +30,7 @@ import {
   type TypeExercice,
 } from "./format";
 import { controlerItem, depuisCouples, nettoyerExercice } from "./controle";
-import { type DemandeValide, type LeconSuivie, promptCorrection, promptDemande, promptRemplacement, promptSysteme } from "./prompts";
+import { type DemandeValide, type LeconSuivie, type OrientationValide, promptCorrection, promptDemande, promptRemplacement, promptSysteme } from "./prompts";
 import { messagesRelecture, problemes } from "./relecture";
 
 interface Env {
@@ -42,7 +43,7 @@ interface Env {
   BIBLIO?: KVNamespace;
 }
 
-const MAX_BODY = 8 * 1024;
+const MAX_BODY = 16 * 1024;
 const PAR_JOUR_DEFAUT = 40;
 const MODELE_DEFAUT = "mistral-medium-latest";
 const RELECTEUR_DEFAUT = "mistral-large-latest";
@@ -92,6 +93,46 @@ function lireLecon(v: unknown): LeconSuivie | undefined {
   return { titre, manuel, ...(source ? { source } : {}), ...(url ? { url } : {}) };
 }
 
+/**
+ * Lignes de l'extrait, numérotées ensuite L1, L2… dans le prompt et sur la fiche. Une ligne trop longue
+ * (un paragraphe collé d'un bloc) est coupée entre deux phrases, pour que le corrigé cite une ligne précise.
+ */
+export function decouperExtrait(extrait: string): string[] {
+  const lignes: string[] = [];
+  for (const brute of extrait.replace(/[\u0000-\u0009\u000b-\u001f]/g, " ").split(/\r?\n/)) {
+    const l = brute.replace(/\s+/g, " ").trim();
+    if (!l) continue;
+    if (l.length <= 180) {
+      lignes.push(l);
+      continue;
+    }
+    let courante = "";
+    for (const phrase of l.split(/(?<=[.!?;:»])\s+/)) {
+      if (courante && (courante + " " + phrase).length > 160) {
+        lignes.push(courante);
+        courante = phrase;
+      } else courante = courante ? `${courante} ${phrase}` : phrase;
+    }
+    if (courante) lignes.push(courante);
+  }
+  return lignes.slice(0, 40);
+}
+
+/** Orientation donnée par l'enseignant (thème précis, document, extrait), bornée. Absente si vide. */
+export function lireOrientation(v: unknown): OrientationValide | undefined {
+  if (!estObjet(v)) return undefined;
+  const o: OrientationValide = {
+    texte: texteCourt(v.texte, 300),
+    sujet: texteCourt(v.sujet, 100),
+    periodeLieu: texteCourt(v.periodeLieu, 100),
+    document: texteCourt(v.document, 150),
+    lignes: estTexte(v.extrait) ? decouperExtrait(v.extrait.slice(0, 1500)) : undefined,
+  };
+  if (!o.lignes?.length) delete o.lignes;
+  for (const k of Object.keys(o) as (keyof OrientationValide)[]) if (o[k] === undefined) delete o[k];
+  return Object.keys(o).length ? o : undefined;
+}
+
 /** Vérifie la demande ; renvoie un message d'erreur ou la demande prête pour les prompts. */
 export function lireDemande(c: unknown): DemandeValide | string {
   if (!estObjet(c)) return "Demande illisible.";
@@ -123,6 +164,8 @@ export function lireDemande(c: unknown): DemandeValide | string {
     lecon: lireLecon(c.lecon),
     difficulte: diff,
     choixMax,
+    orientation: lireOrientation(c.orientation),
+    consignesCourtes: adapt.consignesCourtes === true,
   };
 }
 
@@ -148,7 +191,9 @@ export function construireExercice(brut: unknown, d: DemandeValide, adaptations:
   const libelle = d.competence?.titre ?? (estTexte(notion.libelle) ? notion.libelle : undefined);
   if (!libelle) erreurs.push("notion.libelle manquant");
   if (!estObjet(data.consigne) || !estTexte(data.consigne.texte)) erreurs.push("consigne.texte manquant");
-  const items = (Array.isArray(data.items) ? data.items : []).map((it) => (d.type === "association" && estObjet(it) ? depuisCouples(it) : it));
+  const items = (Array.isArray(data.items) ? data.items : []).map((it) =>
+    EN_COUPLES.includes(d.type) && estObjet(it) ? depuisCouples(it, Math.random, d.type !== "association") : it,
+  );
   if (items.length === 0) erreurs.push("aucun item");
   else if (items.length < d.nbItems) erreurs.push(`${d.nbItems} items attendus, ${items.length} reçus`);
   items.slice(0, d.nbItems).forEach((it, i) => {
@@ -175,6 +220,7 @@ export function construireExercice(brut: unknown, d: DemandeValide, adaptations:
       type: d.type,
       notion: { id: d.notionId, libelle, ...(domaine ? { domaine } : {}) },
       ...(d.lecon ? { lecon: d.lecon } : {}),
+      ...(d.orientation ? { orientation: orientationRendue(d.orientation) } : {}),
       consigne: {
         texte: consigne.texte,
         ...(Array.isArray(consigne.motsCles) ? { motsCles: consigne.motsCles.filter(estTexte) } : {}),
@@ -186,6 +232,12 @@ export function construireExercice(brut: unknown, d: DemandeValide, adaptations:
       source: "ia",
     },
   };
+}
+
+/** Orientation renvoyée dans l'exercice : l'extrait garde le découpage en lignes cité par le corrigé. */
+function orientationRendue(o: OrientationValide): Objet {
+  const { lignes, ...reste } = o;
+  return { ...reste, ...(lignes?.length ? { extrait: lignes.join("\n") } : {}) };
 }
 
 type Message = { role: "system" | "user" | "assistant"; content: string };
