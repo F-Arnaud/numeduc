@@ -1,0 +1,441 @@
+[
+ {
+  "fiche": "histoire",
+  "titre": "Histoire 6e · L'Antiquité",
+  "n": 1,
+  "demande": {
+   "niveau": "6e",
+   "matiere": "histoire_geo",
+   "notionId": "hg-6e-hist-neolithique",
+   "type": "frise",
+   "nbItems": 5,
+   "difficulte": 2,
+   "adaptations": {
+    "police": "lexend",
+    "taillePolice": 14,
+    "interligne": 1.5,
+    "etiquettes": true,
+    "consignesCourtes": true,
+    "pictosConsigne": true,
+    "banqueDeMots": true
+   },
+   "lecon": {
+    "titre": "La « révolution » néolithique",
+    "manuel": "Histoire-Géographie-EMC 6e - 2022",
+    "source": "Lelivrescolaire.fr",
+    "url": "https://www.lelivrescolaire.fr/page/57357683"
+   }
+  }
+ },
+ {
+  "fiche": "histoire",
+  "titre": "Histoire 6e · L'Antiquité",
+  "n": 2,
+  "demande": {
+   "niveau": "6e",
+   "matiere": "histoire_geo",
+   "notionId": "hg-6e-hist-grecs",
+   "type": "entourer",
+   "nbItems": 5,
+   "difficulte": 2,
+   "adaptations": {
+    "police": "lexend",
+    "taillePolice": 14,
+    "interligne": 1.5,
+    "etiquettes": true,
+    "consignesCourtes": true,
+    "pictosConsigne": true,
+    "banqueDeMots": true
+   },
+   "lecon": {
+    "titre": "Le monde des cités grecques",
+    "manuel": "Histoire-Géographie-EMC 6e - 2022",
+    "source": "Lelivrescolaire.fr",
+    "url": "https://www.lelivrescolaire.fr/page/53729344"
+   }
+  }
+ },
+ {
+  "fiche": "histoire",
+  "titre": "Histoire 6e · L'Antiquité",
+  "n": 3,
+  "demande": {
+   "niveau": "6e",
+   "matiere": "histoire_geo",
+   "notionId": "hg-6e-hist-rome",
+   "type": "texte_a_trous",
+   "nbItems": 5,
+   "difficulte": 2,
+   "adaptations": {
+    "police": "lexend",
+    "taillePolice": 14,
+    "interligne": 1.5,
+    "etiquettes": true,
+    "consignesCourtes": true,
+    "pictosConsigne": true,
+    "banqueDeMots": true
+   },
+   "lecon": {
+    "titre": "Rome, du mythe à l'histoire",
+    "manuel": "Histoire-Géographie-EMC 6e - 2022",
+    "source": "Lelivrescolaire.fr",
+    "url": "https://www.lelivrescolaire.fr/page/53729511"
+   },
+   "orientation": {
+    "sujet": "La fondation de Rome",
+    "document": "La légende de Romulus et Rémus",
+    "extrait": "Selon la légende, Rome a été fondée en 753 avant J.-C. par Romulus.\nRomulus et son frère jumeau Rémus sont les fils du dieu Mars.\nAbandonnés dans un panier sur le Tibre, les deux bébés sont recueillis par une louve qui les nourrit.\nUn berger, Faustulus, les trouve et les élève.\nDevenus adultes, les jumeaux décident de fonder une ville sur les bords du Tibre.\nIls se disputent et Romulus tue Rémus.\nRomulus devient le premier roi de Rome et donne son nom à la ville.\nLes historiens et les archéologues montrent que Rome est d'abord un ensemble de villages sur des collines."
+   }
+  }
+ },
+ {
+  "fiche": "histoire",
+  "titre": "Histoire 6e · L'Antiquité",
+  "n": 4,
+  "demande": {
+   "niveau": "6e",
+   "matiere": "histoire_geo",
+   "notionId": "hg-6e-hist-empire-romain",
+   "type": "vrai_faux",
+   "nbItems": 5,
+   "difficulte": 2,
+   "adaptations": {
+    "police": "lexend",
+    "taillePolice": 14,
+    "interligne": 1.5,
+    "etiquettes": true,
+    "consignesCourtes": true,
+    "pictosConsigne": true,
+    "banqueDeMots": true
+   },
+   "lecon": {
+    "titre": "Conquêtes, paix romaine et romanisation",
+    "manuel": "Histoire-Géographie-EMC 6e - 2022",
+    "source": "Lelivrescolaire.fr",
+    "url": "https://www.lelivrescolaire.fr/page/53728583"
+   }
+  }
+ },
+ {
+  "fiche": "francais",
+  "titre": "Français 6e · Grammaire et orthographe",
+  "n": 1,
+  "demande": {
+   "niveau": "6e",
+   "matiere": "francais",
+   "notionId": "fr-6e-gram-classes",
+   "type": "colorier",
+   "nbItems": 5,
+   "difficulte": 2,
+   "adaptations": {
+    "police": "opendyslexic",
+    "taillePolice": 14,
+    "interligne": 1.8,
+    "reduireEcriture": true,
+    "alternanceLignes": true,
+    "pictosConsigne": true,
+    "choixMax": 3
+   },
+   "lecon": {
+    "titre": "Le nom",
+    "manuel": "Français 6e - 2025",
+    "source": "Lelivrescolaire.fr",
+    "url": "https://www.lelivrescolaire.fr/page/33093471"
+   }
+  }
+ },
+ {
+  "fiche": "francais",
+  "titre": "Français 6e · Grammaire et orthographe",
+  "n": 2,
+  "demande": {
+   "niveau": "6e",
+   "matiere": "francais",
+   "notionId": "fr-6e-orth-homophones",
+   "type": "texte_a_trous",
+   "nbItems": 5,
+   "difficulte": 2,
+   "adaptations": {
+    "police": "opendyslexic",
+    "taillePolice": 14,
+    "interligne": 1.8,
+    "reduireEcriture": true,
+    "alternanceLignes": true,
+    "pictosConsigne": true,
+    "choixMax": 3
+   },
+   "lecon": {
+    "titre": "Les homonymes grammaticaux (homophones)",
+    "manuel": "Éduscol, guide « La grammaire du français du CP à la 6e »",
+    "source": "Éduscol (ministère de l'Éducation nationale)",
+    "url": "https://eduscol.education.gouv.fr/sites/default/files/document/guide-la-grammaire-du-francais-du-cp-la-6e-97251.pdf#page=303"
+   }
+  }
+ },
+ {
+  "fiche": "francais",
+  "titre": "Français 6e · Grammaire et orthographe",
+  "n": 3,
+  "demande": {
+   "niveau": "6e",
+   "matiere": "francais",
+   "notionId": "fr-6e-lex-synonymes-antonymes",
+   "type": "association",
+   "nbItems": 5,
+   "difficulte": 2,
+   "adaptations": {
+    "police": "opendyslexic",
+    "taillePolice": 14,
+    "interligne": 1.8,
+    "reduireEcriture": true,
+    "alternanceLignes": true,
+    "pictosConsigne": true,
+    "choixMax": 3
+   },
+   "lecon": {
+    "titre": "Synonymes, antonymes et homonymes",
+    "manuel": "Français 6e - 2025",
+    "source": "Lelivrescolaire.fr",
+    "url": "https://www.lelivrescolaire.fr/page/33095565"
+   }
+  }
+ },
+ {
+  "fiche": "francais",
+  "titre": "Français 6e · Grammaire et orthographe",
+  "n": 4,
+  "demande": {
+   "niveau": "6e",
+   "matiere": "francais",
+   "notionId": "fr-6e-gram-gn",
+   "type": "surligner",
+   "nbItems": 5,
+   "difficulte": 2,
+   "adaptations": {
+    "police": "opendyslexic",
+    "taillePolice": 14,
+    "interligne": 1.8,
+    "reduireEcriture": true,
+    "alternanceLignes": true,
+    "pictosConsigne": true,
+    "choixMax": 3
+   },
+   "lecon": {
+    "titre": "Le groupe nominal : épithète et complément du nom",
+    "manuel": "Éduscol, guide « La grammaire du français du CP à la 6e »",
+    "source": "Éduscol (ministère de l'Éducation nationale)",
+    "url": "https://eduscol.education.gouv.fr/sites/default/files/document/guide-la-grammaire-du-francais-du-cp-la-6e-97251.pdf#page=52"
+   }
+  }
+ },
+ {
+  "fiche": "maths",
+  "titre": "Maths 6e · Nombres et géométrie",
+  "n": 1,
+  "demande": {
+   "niveau": "6e",
+   "matiere": "maths",
+   "notionId": "ma-6e-num-decimaux",
+   "type": "entourer",
+   "nbItems": 5,
+   "difficulte": 2,
+   "adaptations": {
+    "police": "atkinson",
+    "taillePolice": 15,
+    "interligne": 1.5,
+    "aideCalcul": true,
+    "uneConsigneParPage": true,
+    "pictosConsigne": true
+   },
+   "lecon": {
+    "titre": "Nombres décimaux",
+    "manuel": "Mathématiques 6e - 2025",
+    "source": "Lelivrescolaire.fr",
+    "url": "https://www.lelivrescolaire.fr/page/32429127"
+   }
+  }
+ },
+ {
+  "fiche": "maths",
+  "titre": "Maths 6e · Nombres et géométrie",
+  "n": 2,
+  "demande": {
+   "niveau": "6e",
+   "matiere": "maths",
+   "notionId": "ma-6e-num-fractions-egales",
+   "type": "barrer_intrus",
+   "nbItems": 5,
+   "difficulte": 2,
+   "adaptations": {
+    "police": "atkinson",
+    "taillePolice": 15,
+    "interligne": 1.5,
+    "aideCalcul": true,
+    "uneConsigneParPage": true,
+    "pictosConsigne": true
+   },
+   "lecon": {
+    "titre": "Notion de fraction",
+    "manuel": "Mathématiques 6e - 2025",
+    "source": "Lelivrescolaire.fr",
+    "url": "https://www.lelivrescolaire.fr/page/32429042"
+   }
+  }
+ },
+ {
+  "fiche": "maths",
+  "titre": "Maths 6e · Nombres et géométrie",
+  "n": 3,
+  "demande": {
+   "niveau": "6e",
+   "matiere": "maths",
+   "notionId": "ma-6e-calc-produit-decimaux",
+   "type": "calcul",
+   "nbItems": 5,
+   "difficulte": 2,
+   "adaptations": {
+    "police": "atkinson",
+    "taillePolice": 15,
+    "interligne": 1.5,
+    "aideCalcul": true,
+    "uneConsigneParPage": true,
+    "pictosConsigne": true
+   },
+   "lecon": {
+    "titre": "Nombres décimaux",
+    "manuel": "Mathématiques 6e - 2025",
+    "source": "Lelivrescolaire.fr",
+    "url": "https://www.lelivrescolaire.fr/page/32429127"
+   }
+  }
+ },
+ {
+  "fiche": "maths",
+  "titre": "Maths 6e · Nombres et géométrie",
+  "n": 4,
+  "demande": {
+   "niveau": "6e",
+   "matiere": "maths",
+   "notionId": "ma-6e-geo-vocabulaire-angles",
+   "type": "qcm",
+   "nbItems": 5,
+   "difficulte": 2,
+   "adaptations": {
+    "police": "atkinson",
+    "taillePolice": 15,
+    "interligne": 1.5,
+    "aideCalcul": true,
+    "uneConsigneParPage": true,
+    "pictosConsigne": true
+   },
+   "lecon": {
+    "titre": "Angles",
+    "manuel": "Mathématiques 6e - 2025",
+    "source": "Lelivrescolaire.fr",
+    "url": "https://www.lelivrescolaire.fr/page/32429236"
+   }
+  }
+ },
+ {
+  "fiche": "svt",
+  "titre": "SVT 6e · Le vivant",
+  "n": 1,
+  "demande": {
+   "niveau": "6e",
+   "matiere": "svt",
+   "notionId": "svt-6e-plante",
+   "type": "qcm",
+   "nbItems": 5,
+   "difficulte": 2,
+   "adaptations": {
+    "police": "verdana",
+    "taillePolice": 16,
+    "interligne": 2,
+    "reduireEcriture": true,
+    "etiquettes": true,
+    "questionsParPage": 5,
+    "consignesCourtes": true,
+    "pictosConsigne": true,
+    "banqueDeMots": true
+   }
+  }
+ },
+ {
+  "fiche": "svt",
+  "titre": "SVT 6e · Le vivant",
+  "n": 2,
+  "demande": {
+   "niveau": "6e",
+   "matiere": "svt",
+   "notionId": "svt-6e-pollinisation",
+   "type": "texte_a_trous",
+   "nbItems": 5,
+   "difficulte": 2,
+   "adaptations": {
+    "police": "verdana",
+    "taillePolice": 16,
+    "interligne": 2,
+    "reduireEcriture": true,
+    "etiquettes": true,
+    "questionsParPage": 5,
+    "consignesCourtes": true,
+    "pictosConsigne": true,
+    "banqueDeMots": true
+   }
+  }
+ },
+ {
+  "fiche": "svt",
+  "titre": "SVT 6e · Le vivant",
+  "n": 3,
+  "demande": {
+   "niveau": "6e",
+   "matiere": "svt",
+   "notionId": "svt-6e-decomposeurs",
+   "type": "vrai_faux",
+   "nbItems": 5,
+   "difficulte": 2,
+   "adaptations": {
+    "police": "verdana",
+    "taillePolice": 16,
+    "interligne": 2,
+    "reduireEcriture": true,
+    "etiquettes": true,
+    "questionsParPage": 5,
+    "consignesCourtes": true,
+    "pictosConsigne": true,
+    "banqueDeMots": true
+   }
+  }
+ },
+ {
+  "fiche": "svt",
+  "titre": "SVT 6e · Le vivant",
+  "n": 4,
+  "demande": {
+   "niveau": "6e",
+   "matiere": "svt",
+   "notionId": "svt-6e-biodiversite",
+   "type": "colorier",
+   "nbItems": 5,
+   "difficulte": 2,
+   "adaptations": {
+    "police": "verdana",
+    "taillePolice": 16,
+    "interligne": 2,
+    "reduireEcriture": true,
+    "etiquettes": true,
+    "questionsParPage": 5,
+    "consignesCourtes": true,
+    "pictosConsigne": true,
+    "banqueDeMots": true
+   },
+   "lecon": {
+    "titre": "Biodiversité actuelle et passée",
+    "manuel": "Sciences et Technologie 6e",
+    "source": "Lelivrescolaire.fr",
+    "url": "https://www.lelivrescolaire.fr/page/14000007"
+   }
+  }
+ }
+]

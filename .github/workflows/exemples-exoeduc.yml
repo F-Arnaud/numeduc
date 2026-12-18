@@ -1,0 +1,28 @@
+# Fiches d'exemple d'ExoEduc pour une présentation : génère sur la préversion, puis publie
+# dans la bibliothèque partagée de numeduc.fr quand exemples-exoeduc/PUBLIER existe.
+# Ne tourne que sur cette branche de travail.
+name: Exemples ExoEduc
+on:
+  push:
+    branches: [claude/project-thread-indujp]
+    paths: [exemples-exoeduc/**, .github/workflows/exemples-exoeduc.yml]
+permissions:
+  contents: write
+concurrency: exemples-exoeduc
+jobs:
+  exemples:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v6
+      - name: Générer ce qui manque
+        run: python3 exemples-exoeduc/generer.py
+      - name: Publier dans la bibliothèque partagée
+        if: hashFiles('exemples-exoeduc/PUBLIER') != ''
+        run: python3 exemples-exoeduc/publier.py
+      - name: Enregistrer les résultats
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          git add exemples-exoeduc
+          git diff --cached --quiet || { git commit -m "Exemples ExoEduc : résultats [skip ci]" && git push; }
