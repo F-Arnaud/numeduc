@@ -29,7 +29,7 @@ import {
   type TypeExercice,
 } from "./format";
 import { controlerItem, depuisCouples, nettoyerExercice } from "./controle";
-import { type DemandeValide, promptCorrection, promptDemande, promptRemplacement, promptSysteme } from "./prompts";
+import { type DemandeValide, type LeconSuivie, promptCorrection, promptDemande, promptRemplacement, promptSysteme } from "./prompts";
 import { messagesRelecture, problemes } from "./relecture";
 
 interface Env {
@@ -81,6 +81,17 @@ async function quotaDepasse(request: Request, env: Env): Promise<boolean> {
 const texteCourt = (v: unknown, max: number) =>
   estTexte(v) ? v.replace(/[\u0000-\u001f]/g, " ").trim().slice(0, max) : undefined;
 
+/** Leçon choisie dans l'app : titre et manuel obligatoires, lien https seulement. Absente si mal formée. */
+function lireLecon(v: unknown): LeconSuivie | undefined {
+  if (!estObjet(v)) return undefined;
+  const titre = texteCourt(v.titre, 200);
+  const manuel = texteCourt(v.manuel, 120);
+  if (!titre || !manuel) return undefined;
+  const source = texteCourt(v.source, 60);
+  const url = typeof v.url === "string" && /^https:\/\/[^\s"<>]{3,300}$/.test(v.url) ? v.url : undefined;
+  return { titre, manuel, ...(source ? { source } : {}), ...(url ? { url } : {}) };
+}
+
 /** Vérifie la demande ; renvoie un message d'erreur ou la demande prête pour les prompts. */
 export function lireDemande(c: unknown): DemandeValide | string {
   if (!estObjet(c)) return "Demande illisible.";
@@ -109,6 +120,7 @@ export function lireDemande(c: unknown): DemandeValide | string {
     type: c.type as TypeExercice,
     nbItems: nb,
     theme: texteCourt(c.theme, 200),
+    lecon: lireLecon(c.lecon),
     difficulte: diff,
     choixMax,
   };
@@ -162,6 +174,7 @@ export function construireExercice(brut: unknown, d: DemandeValide, adaptations:
       matiere: d.matiere,
       type: d.type,
       notion: { id: d.notionId, libelle, ...(domaine ? { domaine } : {}) },
+      ...(d.lecon ? { lecon: d.lecon } : {}),
       consigne: {
         texte: consigne.texte,
         ...(Array.isArray(consigne.motsCles) ? { motsCles: consigne.motsCles.filter(estTexte) } : {}),

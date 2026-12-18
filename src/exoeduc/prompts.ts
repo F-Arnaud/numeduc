@@ -18,8 +18,22 @@ export interface DemandeValide {
   type: TypeExercice;
   nbItems: number;
   theme?: string;
+  /** Leçon de manuel suivie (titre seulement : le contenu des manuels d'éditeurs n'est pas repris). */
+  lecon?: LeconSuivie;
   difficulte: 1 | 2 | 3;
   choixMax: number;
+}
+
+export interface LeconSuivie {
+  titre: string;
+  manuel: string;
+  source?: string;
+  url?: string;
+}
+
+/** Ligne de prompt qui relie l'exercice à la leçon choisie par l'enseignant. */
+export function ligneLecon(l: LeconSuivie): string {
+  return `Leçon suivie : « ${l.titre} » (${l.manuel}). L'exercice accompagne cette leçon : reprends les notions et le vocabulaire qu'annonce son titre, dans les limites de la compétence et du niveau. Si la leçon est plus large que la compétence, reste sur la compétence.`;
 }
 
 export function promptSysteme(): string {
@@ -131,8 +145,13 @@ export function promptDemande(d: DemandeValide): string {
     `Matière : ${MATIERES[d.matiere] ?? d.matiere}.`,
     d.matiere === "anglais" ? "Items en anglais, consigne en français simple." : null,
     notion,
+    d.lecon ? ligneLecon(d.lecon) : null,
     `Difficulté : ${DIFFICULTES[d.difficulte]}`,
-    d.theme ? `Thème des exemples : ${d.theme}. Utilise ce thème seulement s'il sert la notion.` : null,
+    d.theme
+      ? `Thème des exemples : ${d.theme}. Utilise ce thème seulement s'il sert la notion.`
+      : d.lecon
+        ? "Thème des exemples : tire-le de la leçon suivie (son sujet, ses exemples typiques) ; si son titre n'en suggère pas, prends des situations variées de la vie des élèves."
+        : null,
     "",
     FICHES[d.type],
     d.type === "qcm" ? `- ${d.choixMax} choix par question au plus.` : null,

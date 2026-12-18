@@ -60,8 +60,8 @@ jobs:
             '{"niveau":"CP","matiere":"francais","notionId":"fr-cp-lex-famille","type":"association","nbItems":4}' \
             '{"niveau":"CE1","matiere":"francais","notionId":"fr-ce1-orth-gn","type":"qcm","nbItems":5}' \
             '{"niveau":"CM1","matiere":"histoire_geo","notionId":"hg-cm1-frise","type":"association","nbItems":5}' \
-            '{"niveau":"CM2","matiere":"maths","notionId":"ma-cm2-calc-quatre","type":"calcul","nbItems":5}' \
-            '{"niveau":"6e","matiere":"francais","notionId":"fr-6e-lex-formation","type":"reponse_courte","nbItems":5}' \
+            '{"niveau":"CM2","matiere":"maths","notionId":"ma-cm2-calc-quatre","type":"calcul","nbItems":5,"lecon":{"titre":"Opérations sur les nombres décimaux","manuel":"Cahier Sésamath CM2 (2013)","source":"Sésamath","url":"https://manuel.sesamath.net/index.php?page=telechargement_cm2_2013"}}' \
+            '{"niveau":"6e","matiere":"francais","notionId":"fr-6e-lex-formation","type":"reponse_courte","nbItems":5,"lecon":{"titre":"Morphologie lexicale : préfixes, suffixes, familles de mots","manuel":"Éduscol, guide « La grammaire du français du CP à la 6e »","source":"Éduscol"}}' \
             '{"niveau":"Tle","matiere":"francais","notionId":"fr-tle-conj-concordance","type":"qcm","nbItems":5}'; do
             debut=$(date +%s)
             curl -s -o reponse.json -X POST "$URL/api/exoeduc" -H "content-type: application/json" -d "$d"
