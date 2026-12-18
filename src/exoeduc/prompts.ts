@@ -111,13 +111,16 @@ const FICHES: Record<TypeExercice, string> = {
     'Item : { "id": "i1", "question": "Entoure les noms.", "choix": ["chat", "manger", "table", "vite"], "bonnes": [0, 2], "aide": "…", "explication": "…" }',
     "- 3 à 6 choix très courts (un mot, un nombre, une petite expression), imprimés côte à côte et bien espacés.",
     "- Une ou plusieurs bonnes réponses : \"bonnes\" donne leurs positions dans \"choix\", en comptant à partir de 0.",
-    "- La question dit ce qu'il faut entourer. Chaque choix est nettement juste ou nettement faux.",
+    "- La question dit ce qu'il faut entourer. Chaque choix est nettement juste ou nettement faux : relis chaque choix seul (« les fleurs vertes » est un groupe nominal correct, ce n'est donc pas un distracteur pour « Entoure le groupe nominal correct »).",
+    "- Pas de gras dans les choix.",
   ].join("\n"),
   surligner: [
     "Type : surligner dans une phrase les mots qui répondent à la consigne (ex. les verbes, les mots d'une même famille, les nombres pairs).",
     'Item : { "id": "i1", "segments": ["Le ", { "cible": "chat" }, " dort sur le ", { "cible": "canapé" }, "."], "aide": "…", "explication": "…" }',
     "- \"segments\" donne la phrase dans l'ordre de lecture : du texte (chaîne) et les mots à surligner (objet avec \"cible\").",
-    "- 1 à 3 cibles par phrase. Tous les mots qui répondent à la consigne sont des cibles, et aucun autre : relis la phrase mot par mot.",
+    "- 1 à 3 cibles par phrase. Tous les mots qui répondent à la consigne sont des cibles, et aucun autre : relis la phrase mot par mot (un nom en -er ou -ier comme « jardinier » n'est pas un verbe ; « courent » vient de courir, pas d'un verbe en -er).",
+    "- L'explication nomme chaque cible et dit en quelques mots pourquoi elle répond à la consigne.",
+    "- Pas de gras : rien ne doit trahir la réponse.",
     "- Mets les espaces et la ponctuation dans les chaînes de texte, jamais dans une cible. Une phrase courte et naturelle par item.",
   ].join("\n"),
   barrer_intrus: [
@@ -125,7 +128,7 @@ const FICHES: Record<TypeExercice, string> = {
     'Item : { "id": "i1", "liste": ["chanter", "danser", "maison", "jouer"], "intrus": 2, "aide": "…", "explication": "…" }',
     "- 4 ou 5 éléments courts ; un seul n'appartient pas au groupe (\"intrus\" = sa position, en comptant à partir de 0).",
     "- Le point commun des autres est net et tient à la compétence ; l'explication le nomme.",
-    "- Vérifie qu'aucun autre élément ne pourrait aussi passer pour l'intrus.",
+    "- Vérifie qu'aucun autre élément ne pourrait aussi passer pour l'intrus. Tous les éléments sont bien écrits (pas de faute volontaire) et sans gras.",
   ].join("\n"),
   colorier: [
     "Type : colorier selon un code couleur.",

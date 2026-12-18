@@ -209,6 +209,11 @@ export function construireExercice(brut: unknown, d: DemandeValide, adaptations:
   if (erreurs.length) return { erreurs };
 
   const consigne = data.consigne as Objet;
+  // Types papier : le gras trahirait la réponse (mot à surligner, intrus, choix à entourer).
+  const sansGras = (v: unknown): unknown =>
+    typeof v === "string" ? v.replace(/\*\*/g, "") : Array.isArray(v) ? v.map(sansGras) : estObjet(v) ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, sansGras(x)])) : v;
+  const SANS_GRAS: Partial<Record<TypeExercice, string[]>> = { entourer: ["choix"], surligner: ["segments"], barrer_intrus: ["liste"], colorier: ["elements"] };
+  const champsSansGras = SANS_GRAS[d.type] ?? [];
   const domaine = d.competence?.domaine || (estTexte(notion.domaine) ? notion.domaine : undefined);
   return {
     exercice: {
@@ -226,7 +231,11 @@ export function construireExercice(brut: unknown, d: DemandeValide, adaptations:
         ...(Array.isArray(consigne.motsCles) ? { motsCles: consigne.motsCles.filter(estTexte) } : {}),
         // Pas d'exemple résolu (décision d'Arnaud du 18/12 : trop souvent faux) : jamais renvoyé.
       },
-      items: (items.slice(0, d.nbItems) as Objet[]).map((it, i) => ({ ...it, id: `i${i + 1}` })),
+      items: (items.slice(0, d.nbItems) as Objet[]).map((it, i) => ({
+        ...it,
+        ...Object.fromEntries(champsSansGras.map((k) => [k, sansGras(it[k])])),
+        id: `i${i + 1}`,
+      })),
       adaptations: { ...ADAPTATIONS_PAR_DEFAUT, ...adaptations },
       creeLe: new Date().toISOString(),
       source: "ia",
