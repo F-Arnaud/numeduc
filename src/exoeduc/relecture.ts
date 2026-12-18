@@ -177,10 +177,10 @@ export function desaccord(type: TypeExercice, it: Objet, rep: unknown): string |
     case "entourer":
       return desaccord("qcm", it, rep)?.replace("une seule réponse doit être possible", "chaque choix doit être nettement juste ou faux") ?? null;
     case "surligner": {
-      if (typeof rep === "string") rep = rep.split(/[,;/]+/).map((x) => x.trim()).filter(Boolean);
-      if (!Array.isArray(rep) || !rep.every((x) => typeof x === "string")) return null;
+      const mots: unknown = typeof rep === "string" ? rep.split(/[,;/]+/).map((x) => x.trim()).filter(Boolean) : rep;
+      if (!Array.isArray(mots) || !mots.every((x) => typeof x === "string")) return null;
       const attendues = (it.segments as unknown[]).filter(estObjet).map((x) => plier(x.cible));
-      const trouvees = (rep as string[]).map(plier);
+      const trouvees = (mots as string[]).map(plier);
       const a = [...new Set(attendues)].sort().join(" | ");
       const b = [...new Set(trouvees)].sort().join(" | ");
       return a === b ? null : `mots à surligner attendus « ${a} », la relecture trouve « ${b || "aucun"} »`;
