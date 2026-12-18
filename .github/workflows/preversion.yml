@@ -52,8 +52,16 @@ jobs:
           [ -n "$URL" ] || { echo "::error title=Adresse::Adresse workers.dev introuvable (sous-domaine workers.dev à activer dans Cloudflare ?)"; exit 1; }
           sleep 10
           code=$(curl -s -o /dev/null -w "%{http_code}" "$URL/exoeduc-app/"); echo "::notice title=Préversion::$URL/exoeduc-app/ -> $code"
-          # Cas qui posaient problème : verbes en -er, fractions égales, a / à, groupe nominal, frise.
+          # Types papier et documents d'abord : GitHub ne garde que 10 annotations par étape.
+          # Puis les cas qui posaient problème : verbes en -er, fractions égales, a / à, groupe nominal, frise.
           for d in \
+            '{"niveau":"CE1","matiere":"francais","notionId":"fr-ce1-orth-gn","type":"entourer","nbItems":4,"adaptations":{"consignesCourtes":true}}' \
+            '{"niveau":"CM1","matiere":"francais","notionId":"fr-cm1-gram-classes","type":"colorier","nbItems":3}' \
+            '{"niveau":"CE1","matiere":"francais","notionId":"fr-ce1-conj-present-er","type":"surligner","nbItems":4}' \
+            '{"niveau":"CE1","matiere":"francais","notionId":"fr-ce1-orth-gn","type":"barrer_intrus","nbItems":4}' \
+            '{"niveau":"CM1","matiere":"histoire_geo","notionId":"hg-cm1-frise","type":"frise","nbItems":2,"orientation":{"sujet":"La Révolution française","periodeLieu":"1789-1799, Paris","document":"Chronologie du manuel","extrait":"Le 5 mai 1789, les états généraux se réunissent à Versailles.\nLe 14 juillet 1789, les Parisiens prennent la Bastille.\nLe 26 août 1789, l’Assemblée adopte la Déclaration des droits de l’homme et du citoyen.\nLe 21 septembre 1792, la monarchie est abolie.\nLe 21 janvier 1793, Louis XVI est exécuté."}}' \
+            '{"niveau":"CM2","matiere":"histoire_geo","notionId":"hg-cm1-frise","type":"qcm","nbItems":4,"orientation":{"document":"Lettre d’un soldat","extrait":"Verdun, le 12 mars 1916. Ma chère maman, voilà huit jours que nous sommes dans la tranchée. Il pleut sans arrêt et la boue monte jusqu’aux genoux. Hier, un obus est tombé près de notre abri, mais personne n’a été blessé. Je pense à vous tous les soirs. Ton fils, Jean."}}' \
+            '{"niveau":"CE2","matiere":"questionner_le_monde","notionId":"qdm-ce2-carte","type":"legende","nbItems":1}' \
             '{"niveau":"CE1","matiere":"francais","notionId":"fr-ce1-conj-present-er","type":"texte_a_trous","nbItems":5,"theme":"la ferme"}' \
             '{"niveau":"CE1","matiere":"francais","notionId":"fr-ce1-orth-a-et","type":"vrai_faux","nbItems":6}' \
             '{"niveau":"CM2","matiere":"francais","notionId":"fr-cm2-orth-homophones","type":"qcm","nbItems":5}' \
@@ -62,14 +70,7 @@ jobs:
             '{"niveau":"CM1","matiere":"histoire_geo","notionId":"hg-cm1-frise","type":"association","nbItems":5}' \
             '{"niveau":"CM2","matiere":"maths","notionId":"ma-cm2-calc-quatre","type":"calcul","nbItems":5,"lecon":{"titre":"Opérations sur les nombres décimaux","manuel":"Cahier Sésamath CM2 (2013)","source":"Sésamath","url":"https://manuel.sesamath.net/index.php?page=telechargement_cm2_2013"}}' \
             '{"niveau":"6e","matiere":"francais","notionId":"fr-6e-lex-formation","type":"reponse_courte","nbItems":5,"lecon":{"titre":"Morphologie lexicale : préfixes, suffixes, familles de mots","manuel":"Éduscol, guide « La grammaire du français du CP à la 6e »","source":"Éduscol"}}' \
-            '{"niveau":"Tle","matiere":"francais","notionId":"fr-tle-conj-concordance","type":"qcm","nbItems":5}' \
-            '{"niveau":"CE1","matiere":"francais","notionId":"fr-ce1-orth-gn","type":"entourer","nbItems":4,"adaptations":{"consignesCourtes":true}}' \
-            '{"niveau":"CM1","matiere":"francais","notionId":"fr-cm1-gram-classes","type":"colorier","nbItems":3}' \
-            '{"niveau":"CE1","matiere":"francais","notionId":"fr-ce1-conj-present-er","type":"surligner","nbItems":4}' \
-            '{"niveau":"CE1","matiere":"francais","notionId":"fr-ce1-orth-gn","type":"barrer_intrus","nbItems":4}' \
-            '{"niveau":"CM1","matiere":"histoire_geo","notionId":"hg-cm1-frise","type":"frise","nbItems":2,"orientation":{"sujet":"La Révolution française","periodeLieu":"1789-1799, Paris","document":"Chronologie du manuel","extrait":"Le 5 mai 1789, les états généraux se réunissent à Versailles.\nLe 14 juillet 1789, les Parisiens prennent la Bastille.\nLe 26 août 1789, l’Assemblée adopte la Déclaration des droits de l’homme et du citoyen.\nLe 21 septembre 1792, la monarchie est abolie.\nLe 21 janvier 1793, Louis XVI est exécuté."}}' \
-            '{"niveau":"CM2","matiere":"histoire_geo","notionId":"hg-cm1-frise","type":"qcm","nbItems":4,"orientation":{"document":"Lettre d’un soldat","extrait":"Verdun, le 12 mars 1916. Ma chère maman, voilà huit jours que nous sommes dans la tranchée. Il pleut sans arrêt et la boue monte jusqu’aux genoux. Hier, un obus est tombé près de notre abri, mais personne n’a été blessé. Je pense à vous tous les soirs. Ton fils, Jean."}}' \
-            '{"niveau":"CE2","matiere":"questionner_le_monde","notionId":"qdm-ce2-carte","type":"legende","nbItems":1}'; do
+            '{"niveau":"Tle","matiere":"francais","notionId":"fr-tle-conj-concordance","type":"qcm","nbItems":5}'; do
             debut=$(date +%s)
             curl -s -o reponse.json -X POST "$URL/api/exoeduc" -H "content-type: application/json" -d "$d"
             DUREE=$(( $(date +%s) - debut )) python3 .github/workflows/resume_exercice.py reponse.json
