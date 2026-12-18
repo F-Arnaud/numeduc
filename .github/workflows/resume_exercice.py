@@ -6,7 +6,7 @@ if "erreur" in d:
     print("::warning title=Test /api/exoeduc::erreur : " + d["erreur"])
     sys.exit(0)
 e = d["exercice"]
-lignes = [f"{e['type']} | {e['niveau']} | {e['notion']['id']} | {e['titre']} | {len(e['items'])} items | {os.environ.get('DUREE', '?')} s",
+lignes = [f"{e['type']} | {e['niveau']} | {e['notion']['id']} | {e['titre']} | leçon : {e.get('lecon', {}).get('titre', '-')} | {len(e['items'])} items | {os.environ.get('DUREE', '?')} s",
           "Consigne : " + e["consigne"]["texte"] + (" | Exemple : " + e["consigne"]["exemple"] if e["consigne"].get("exemple") else "")]
 for it in e["items"]:
     t = e["type"]
