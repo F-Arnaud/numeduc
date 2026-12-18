@@ -165,7 +165,7 @@ export function construireExercice(brut: unknown, d: DemandeValide, adaptations:
       consigne: {
         texte: consigne.texte,
         ...(Array.isArray(consigne.motsCles) ? { motsCles: consigne.motsCles.filter(estTexte) } : {}),
-        ...(estTexte(consigne.exemple) ? { exemple: consigne.exemple } : {}),
+        // Pas d'exemple résolu (décision d'Arnaud du 18/12 : trop souvent faux) : jamais renvoyé.
       },
       items: (items.slice(0, d.nbItems) as Objet[]).map((it, i) => ({ ...it, id: `i${i + 1}` })),
       adaptations: { ...ADAPTATIONS_PAR_DEFAUT, ...adaptations },
@@ -192,18 +192,35 @@ async function appelerMistral(messages: Message[], env: Env, modele = env.EXOEDU
 /** Demande au modèle (conversation en cours) et vérifie ; redemande une fois avec la liste des erreurs. */
 async function produire(messages: Message[], d: DemandeValide, adaptations: Objet, env: Env): Promise<{ exercice: Objet } | { erreurs: string[] }> {
   let erreurs: string[] = [];
+  let data: unknown = null;
   for (let essai = 1; essai <= 2; essai++) {
     const brut = await appelerMistral(messages, env);
     messages.push({ role: "assistant", content: brut.slice(0, 12000) });
     let r: { exercice: Objet } | { erreurs: string[] };
     try {
-      r = construireExercice(extraireJson(brut), d, adaptations);
+      data = extraireJson(brut);
+      r = construireExercice(data, d, adaptations);
     } catch {
+      data = null;
       r = { erreurs: ["JSON illisible"] };
     }
     if ("exercice" in r) return r;
     erreurs = r.erreurs;
     if (essai < 2) messages.push({ role: "user", content: promptCorrection(erreurs) });
+  }
+  // Toujours faux après correction : si seuls quelques items posent problème, on les retire
+  // plutôt que de faire échouer toute la génération (il en faut au moins la moitié).
+  const fautifs = erreurs.map((e) => /^item (\d+) :/.exec(e)).filter((m): m is RegExpExecArray => m !== null);
+  if (data && estObjet(data) && Array.isArray(data.items) && fautifs.length === erreurs.length) {
+    const exclus = new Set(fautifs.map((m) => Number(m[1]) - 1));
+    const restants = data.items.slice(0, d.nbItems).filter((_it, i) => !exclus.has(i));
+    if (restants.length >= Math.max(1, Math.ceil(d.nbItems / 2))) {
+      const r = construireExercice({ ...data, items: restants }, { ...d, nbItems: restants.length }, adaptations);
+      if ("exercice" in r) {
+        logWarn("exoeduc_items_retires", { nb: exclus.size });
+        return r;
+      }
+    }
   }
   return { erreurs };
 }
@@ -214,7 +231,8 @@ async function relire(d: DemandeValide, exercice: Objet, ids: Set<string> | null
   if (!items.length) return new Map();
   try {
     const brut = await appelerMistral(messagesRelecture(d, String((exercice.consigne as Objet).texte), items), env, env.EXOEDUC_RELECTEUR || RELECTEUR_DEFAUT, 0);
-    return problemes(d.type, items, extraireJson(brut));
+    const relu = extraireJson(brut);
+    return problemes(d.type, items, relu);
   } catch (e) {
     logWarn("exoeduc_relecture_echec", { kind: e instanceof MistralError ? e.kind : "json" });
     return null;

@@ -42,10 +42,11 @@ export function promptSysteme(): string {
     "{",
     '  "titre": "titre court de l\'exercice",',
     '  "notion": { "id": "<identifiant donné>", "libelle": "nom clair de la notion", "domaine": "domaine du programme" },',
-    '  "consigne": { "texte": "consigne en une phrase", "motsCles": ["verbe d\'action", "mot important"], "exemple": "un exemple résolu, court" },',
+    '  "consigne": { "texte": "consigne en une phrase", "motsCles": ["verbe d\'action", "mot important"] },',
     '  "items": [ ... ]',
     "}",
     "Le titre et notion.libelle reprennent la compétence demandée, en mots simples.",
+    "Pas d'exemple résolu dans la consigne : les items suffisent.",
     "Les items suivent exactement la forme décrite pour le type demandé. Chaque item a un champ \"id\" (\"i1\", \"i2\"…).",
   ].join("\n");
 }

@@ -137,14 +137,18 @@ export function textesItem(it: Objet): string {
 }
 const RENVOI_MARQUE = /en gras|soulign|encadr|surlign|en couleur|en italique/i;
 
-const JUMEAUX: Record<string, string[]> = {
-  le: ["un", "ce", "mon", "ton", "son"], un: ["le", "ce", "mon", "ton", "son"],
-  la: ["une", "cette", "ma", "ta", "sa"], une: ["la", "cette", "ma", "ta", "sa"],
-  les: ["des", "ces", "mes", "tes", "ses", "leurs"], des: ["les", "ces", "mes", "tes", "ses", "leurs"],
-};
+const SINGULIER_M = ["le", "un", "ce", "cet", "mon", "ton", "son", "notre", "votre", "leur"];
+const SINGULIER_F = ["la", "une", "cette", "ma", "ta", "sa", "notre", "votre", "leur"];
+const PLURIEL = ["les", "des", "ces", "mes", "tes", "ses", "nos", "vos", "leurs"];
+/** Déterminants interchangeables (même genre et nombre) : les deux donnent une phrase correcte. */
+const JUMEAUX: Record<string, string[]> = {};
+for (const groupe of [SINGULIER_M, SINGULIER_F, PLURIEL]) for (const m of groupe) JUMEAUX[m] = [...(JUMEAUX[m] ?? []), ...groupe.filter((x) => x !== m)];
 
 export function controlerItem(type: TypeExercice, it: Objet): string | null {
   const vu = textesItem(it);
+  if (type === "qcm" && typeof it.question === "string" && (it.question.match(/_{2,}/g) || []).length > 1) {
+    return "la question a plusieurs trous ___ pour un seul choix : un seul trou par question";
+  }
   if (/\*\*_|_\*\*/.test(vu)) return "le trou ___ est mélangé avec le gras ** : écris le trou seul, sans gras autour";
   if (RENVOI_MARQUE.test(vu) && !vu.includes("**")) {
     return "la question renvoie à un mot en gras (ou souligné), mais aucun mot n'est marqué avec **…**";
