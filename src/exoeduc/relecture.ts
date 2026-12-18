@@ -38,7 +38,8 @@ function copie(type: TypeExercice, it: Objet): Objet {
       return { id: it.id, question: it.question, choix_a_juger: (it.choix as string[]).map((c, i) => `${i}. ${c}`), explication: it.explication };
     case "surligner": {
       const phrase = (it.segments as unknown[]).map((x) => (typeof x === "string" ? x : String((x as Objet).cible))).join("");
-      return { id: it.id, phrase, explication: it.explication };
+      const cibles = (it.segments as unknown[]).filter(estObjet).map((x) => String(x.cible));
+      return { id: it.id, phrase, cibles_proposees: cibles };
     }
     case "barrer_intrus":
       return { id: it.id, liste: it.liste, explication: it.explication };
@@ -90,6 +91,11 @@ export function messagesRelecture(d: DemandeValide, consigne: string, items: Obj
           '- source_ok (à ajouter pour chaque item) : true seulement si TOUS les faits de l\'item (noms, dates, chiffres, événements, réponse) sont écrits dans l\'extrait fourni' +
             (d.lecon ? " ou annoncés par le titre de la leçon" : "") +
             ", et si \"source_citee\" renvoie à la bonne ligne. false si l'item utilise une connaissance extérieure, même vraie.",
+        ]
+      : []),
+    ...(d.type === "surligner"
+      ? [
+          '- cibles_ok (à ajouter pour chaque item) : donne d\'abord la nature de chaque mot de la phrase, puis true seulement si CHAQUE mot de "cibles_proposees" répond à la consigne et si aucun autre mot de la phrase n\'y répond. Ex. « jardin » est un nom, pas un verbe ; « souris » (sourire) et « courent » (courir) ne sont pas des verbes en -er.',
         ]
       : []),
     "- probleme : vide si tout est bon ; sinon une phrase courte qui dit précisément ce qui ne va pas et comment le corriger.",
@@ -171,6 +177,7 @@ export function desaccord(type: TypeExercice, it: Objet, rep: unknown): string |
     case "entourer":
       return desaccord("qcm", it, rep)?.replace("une seule réponse doit être possible", "chaque choix doit être nettement juste ou faux") ?? null;
     case "surligner": {
+      if (typeof rep === "string") rep = rep.split(/[,;/]+/).map((x) => x.trim()).filter(Boolean);
       if (!Array.isArray(rep) || !rep.every((x) => typeof x === "string")) return null;
       const attendues = (it.segments as unknown[]).filter(estObjet).map((x) => plier(x.cible));
       const trouvees = (rep as string[]).map(plier);
@@ -210,6 +217,7 @@ export function problemes(type: TypeExercice, items: Objet[], relu: unknown): Ma
       [r.reponse_unique_ok, "réponse pas unique ou énoncé incomplet"],
       [r.explication_ok, "explication fausse"],
       [r.source_ok, "fait absent de l'extrait ou de la leçon (n'utilise que l'extrait)"],
+      [r.cibles_ok, "mot à surligner faux ou oublié"],
     ].filter(([v]) => v === false).map(([, m]) => m as string);
     const motifs = [
       desaccord(type, it, r.reponse),
