@@ -93,7 +93,7 @@ export async function handleGemini(request, env, url, ctx) {
 }
 
 // Suppression réservée à l'administrateur : code secret Cloudflare PICTOEDUC_ADMIN.
-async function estAdmin(request, env) {
+export async function estAdmin(request, env) {
   const donne = request.headers.get("X-PictoEduc-Admin") || "";
   if (!env.PICTOEDUC_ADMIN || !donne) return false;
   // Comparaison des empreintes, en temps constant.
