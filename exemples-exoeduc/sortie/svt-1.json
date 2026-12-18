@@ -1,0 +1,119 @@
+{
+ "version": 1,
+ "id": "f7708ca7-0a7c-4dd4-9ae3-1825c2ec1b5c",
+ "titre": "Besoins des végétaux chlorophylliens",
+ "niveau": "6e",
+ "matiere": "svt",
+ "type": "qcm",
+ "notion": {
+  "id": "svt-6e-plante",
+  "libelle": "Besoins des végétaux chlorophylliens",
+  "domaine": "Le vivant"
+ },
+ "consigne": {
+  "texte": "Coche la bonne réponse.",
+  "motsCles": [
+   "Coche",
+   "réponse"
+  ]
+ },
+ "items": [
+  {
+   "id": "i1",
+   "question": "Quelle substance une plante absorbe-t-elle par ses racines ?",
+   "choix": [
+    "de l'eau",
+    "du soleil",
+    "de l'air",
+    "des feuilles"
+   ],
+   "bonnes": [
+    0
+   ],
+   "aide": "Les racines puisent dans le sol.",
+   "explication": "Les plantes absorbent de l'eau par leurs racines pour se nourrir."
+  },
+  {
+   "id": "i2",
+   "question": "Où la plante trouve-t-elle la lumière nécessaire à sa croissance ?",
+   "choix": [
+    "dans le sol",
+    "dans l'air",
+    "dans le soleil",
+    "dans les feuilles"
+   ],
+   "bonnes": [
+    2
+   ],
+   "aide": "La lumière vient du ciel.",
+   "explication": "La lumière du soleil permet à la plante de faire la photosynthèse."
+  },
+  {
+   "id": "i3",
+   "question": "Quels éléments la plante absorbe-t-elle dans l'eau du sol ?",
+   "choix": [
+    "des sels minéraux",
+    "des graines",
+    "des fleurs",
+    "des racines"
+   ],
+   "bonnes": [
+    0
+   ],
+   "aide": "Ces éléments aident la plante à grandir.",
+   "explication": "Les sels minéraux, dissous dans l'eau, sont essentiels à la croissance de la plante."
+  },
+  {
+   "id": "i4",
+   "question": "Que fait la plante avec la lumière, l'eau et les sels minéraux ?",
+   "choix": [
+    "elle fabrique sa nourriture",
+    "elle boit de l'eau",
+    "elle respire",
+    "elle dort"
+   ],
+   "bonnes": [
+    0
+   ],
+   "aide": "La plante produit ce dont elle a besoin pour vivre.",
+   "explication": "Grâce à la photosynthèse, la plante fabrique sa propre nourriture avec la lumière, l'eau et les sels minéraux."
+  },
+  {
+   "id": "i5",
+   "question": "Sans ___ , la plante ne peut pas grandir.",
+   "choix": [
+    "eau",
+    "lune",
+    "vent",
+    "pluie"
+   ],
+   "bonnes": [
+    0
+   ],
+   "aide": "C'est un besoin vital pour la plante.",
+   "explication": "L'eau est indispensable à la croissance et à la survie de la plante."
+  }
+ ],
+ "adaptations": {
+  "police": "verdana",
+  "taillePolice": 16,
+  "interligne": 2,
+  "espacementLarge": true,
+  "syllabesColorees": false,
+  "alternanceLignes": false,
+  "consigneMotsClesGras": true,
+  "pictosConsigne": true,
+  "banqueDeMots": true,
+  "choixMax": 3,
+  "aideCalcul": false,
+  "lectureVoixHaute": true,
+  "unItemParPage": false,
+  "questionsParPage": 5,
+  "uneConsigneParPage": false,
+  "consignesCourtes": true,
+  "reduireEcriture": true,
+  "etiquettes": true
+ },
+ "creeLe": "2026-12-18T21:51:43.108Z",
+ "source": "ia"
+}

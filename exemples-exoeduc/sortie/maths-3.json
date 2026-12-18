@@ -1,0 +1,112 @@
+{
+ "version": 1,
+ "id": "d6909a73-1d9d-4874-9b97-58ff46b3077d",
+ "titre": "Multiplier deux nombres décimaux",
+ "niveau": "6e",
+ "matiere": "maths",
+ "type": "calcul",
+ "notion": {
+  "id": "ma-6e-calc-produit-decimaux",
+  "libelle": "Multiplier deux nombres décimaux",
+  "domaine": "Calcul"
+ },
+ "lecon": {
+  "titre": "Nombres décimaux",
+  "manuel": "Mathématiques 6e - 2025",
+  "source": "Lelivrescolaire.fr",
+  "url": "https://www.lelivrescolaire.fr/page/32429127"
+ },
+ "consigne": {
+  "texte": "Calcule les produits suivants.",
+  "motsCles": [
+   "Calcule",
+   "produits"
+  ]
+ },
+ "items": [
+  {
+   "id": "i1",
+   "operation": "2,5 × 4",
+   "reponse": "10",
+   "pose": false,
+   "etapes": [
+    "2,5 × 4 = (2 + 0,5) × 4",
+    "2 × 4 = 8",
+    "0,5 × 4 = 2",
+    "8 + 2 = 10"
+   ],
+   "aide": "Décompose 2,5 en 2 + 0,5.",
+   "explication": "On multiplie chaque partie du nombre décimal par 4, puis on additionne les résultats."
+  },
+  {
+   "id": "i2",
+   "operation": "0,3 × 0,2",
+   "reponse": "0,06",
+   "pose": false,
+   "etapes": [
+    "0,3 × 0,2 = 3 × 2 = 6",
+    "Il y a 2 chiffres après la virgule au total, donc 0,06"
+   ],
+   "aide": "Compte le nombre de chiffres après la virgule dans les deux nombres.",
+   "explication": "On multiplie les nombres sans virgule, puis on place la virgule pour avoir 2 chiffres après."
+  },
+  {
+   "id": "i3",
+   "operation": "1,2 × 3,5",
+   "reponse": "4,2",
+   "pose": true,
+   "etapes": [
+    "1,2 × 3,5 = 12 × 35 = 420",
+    "Il y a 2 chiffres après la virgule au total, donc 4,20 ou 4,2"
+   ],
+   "aide": "Multiplie 12 par 35, puis place la virgule.",
+   "explication": "On multiplie les nombres comme s’ils étaient entiers, puis on ajuste la virgule."
+  },
+  {
+   "id": "i4",
+   "operation": "0,07 × 0,4",
+   "reponse": "0,028",
+   "pose": false,
+   "etapes": [
+    "0,07 × 0,4 = 7 × 4 = 28",
+    "Il y a 3 chiffres après la virgule au total, donc 0,028"
+   ],
+   "aide": "Compte bien tous les chiffres après la virgule.",
+   "explication": "On multiplie les nombres sans virgule, puis on place la virgule pour avoir 3 chiffres après."
+  },
+  {
+   "id": "i5",
+   "operation": "2,6 × 1,05",
+   "reponse": "2,73",
+   "pose": true,
+   "etapes": [
+    "2,6 × 1,05 = 26 × 105 = 2730",
+    "Il y a 3 chiffres après la virgule au total, donc 2,730 ou 2,73"
+   ],
+   "aide": "Multiplie 26 par 105, puis place la virgule.",
+   "explication": "On multiplie les nombres comme s’ils étaient entiers, puis on ajuste la virgule."
+  }
+ ],
+ "adaptations": {
+  "police": "atkinson",
+  "taillePolice": 15,
+  "interligne": 1.5,
+  "espacementLarge": true,
+  "syllabesColorees": false,
+  "alternanceLignes": false,
+  "consigneMotsClesGras": true,
+  "pictosConsigne": true,
+  "banqueDeMots": true,
+  "choixMax": 3,
+  "aideCalcul": true,
+  "lectureVoixHaute": true,
+  "unItemParPage": false,
+  "questionsParPage": 0,
+  "uneConsigneParPage": true,
+  "consignesCourtes": false,
+  "reduireEcriture": false,
+  "etiquettes": false
+ },
+ "creeLe": "2026-12-18T21:51:07.237Z",
+ "source": "ia"
+}

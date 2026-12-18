@@ -1,0 +1,138 @@
+{
+ "version": 1,
+ "id": "f5182152-9364-42c9-bb2f-8f6cd93d0448",
+ "titre": "Ce qui unit les Grecs",
+ "niveau": "6e",
+ "matiere": "histoire_geo",
+ "type": "entourer",
+ "notion": {
+  "id": "hg-6e-hist-grecs",
+  "libelle": "Le monde des cités grecques",
+  "domaine": "Histoire"
+ },
+ "lecon": {
+  "titre": "Le monde des cités grecques",
+  "manuel": "Histoire-Géographie-EMC 6e - 2022",
+  "source": "Lelivrescolaire.fr",
+  "url": "https://www.lelivrescolaire.fr/page/53729344"
+ },
+ "consigne": {
+  "texte": "Entoure les bonnes réponses.",
+  "motsCles": [
+   "Entoure",
+   "bonnes réponses"
+  ]
+ },
+ "items": [
+  {
+   "id": "i1",
+   "question": "Entoure les dieux grecs.",
+   "choix": [
+    "Zeus",
+    "Athènes",
+    "Poséidon",
+    "Rome",
+    "Héra"
+   ],
+   "bonnes": [
+    0,
+    2,
+    4
+   ],
+   "aide": "Cherche les noms de dieux.",
+   "explication": "Zeus, Poséidon et Héra sont des dieux du polythéisme grec."
+  },
+  {
+   "id": "i2",
+   "question": "Entoure les lieux liés aux Jeux olympiques.",
+   "choix": [
+    "Olympie",
+    "Athènes",
+    "Sparte",
+    "Corinthe",
+    "Delphes"
+   ],
+   "bonnes": [
+    0
+   ],
+   "aide": "Les Jeux ont lieu dans une cité précise.",
+   "explication": "Olympie est la cité où se déroulaient les Jeux olympiques dans l'Antiquité."
+  },
+  {
+   "id": "i3",
+   "question": "Entoure les éléments qui unissent les Grecs.",
+   "choix": [
+    "la langue",
+    "les rois",
+    "les dieux",
+    "les montagnes",
+    "les mythes"
+   ],
+   "bonnes": [
+    0,
+    2,
+    4
+   ],
+   "aide": "Pense à ce qui est commun à toutes les cités.",
+   "explication": "La langue, les dieux et les mythes sont partagés par toutes les cités grecques."
+  },
+  {
+   "id": "i4",
+   "question": "Entoure les mythes grecs.",
+   "choix": [
+    "Hercule",
+    "la guerre de Troie",
+    "la prise de Rome",
+    "Thésée",
+    "le roi Arthur"
+   ],
+   "bonnes": [
+    0,
+    1,
+    3
+   ],
+   "aide": "Les mythes grecs parlent de héros et de récits célèbres.",
+   "explication": "Hercule, la guerre de Troie et Thésée sont des mythes grecs."
+  },
+  {
+   "id": "i5",
+   "question": "Entoure les cités grecques.",
+   "choix": [
+    "Athènes",
+    "Rome",
+    "Sparte",
+    "Corinthe",
+    "Cartage"
+   ],
+   "bonnes": [
+    0,
+    2,
+    3
+   ],
+   "aide": "Les cités grecques sont en Grèce.",
+   "explication": "Athènes, Sparte et Corinthe sont des cités grecques."
+  }
+ ],
+ "adaptations": {
+  "police": "lexend",
+  "taillePolice": 14,
+  "interligne": 1.5,
+  "espacementLarge": true,
+  "syllabesColorees": false,
+  "alternanceLignes": false,
+  "consigneMotsClesGras": true,
+  "pictosConsigne": true,
+  "banqueDeMots": true,
+  "choixMax": 3,
+  "aideCalcul": false,
+  "lectureVoixHaute": true,
+  "unItemParPage": false,
+  "questionsParPage": 0,
+  "uneConsigneParPage": false,
+  "consignesCourtes": true,
+  "reduireEcriture": false,
+  "etiquettes": true
+ },
+ "creeLe": "2026-12-18T21:48:17.043Z",
+ "source": "ia"
+}

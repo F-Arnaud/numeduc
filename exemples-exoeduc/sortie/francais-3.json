@@ -1,0 +1,197 @@
+{
+ "version": 1,
+ "id": "945ce322-8d3a-4f7f-8088-43c6e229665a",
+ "titre": "Synonymes et antonymes de même classe",
+ "niveau": "6e",
+ "matiere": "francais",
+ "type": "association",
+ "notion": {
+  "id": "fr-6e-lex-synonymes-antonymes",
+  "libelle": "Synonymes et antonymes de même classe",
+  "domaine": "Lexique"
+ },
+ "lecon": {
+  "titre": "Synonymes, antonymes et homonymes",
+  "manuel": "Français 6e - 2025",
+  "source": "Lelivrescolaire.fr",
+  "url": "https://www.lelivrescolaire.fr/page/33095565"
+ },
+ "consigne": {
+  "texte": "Relie chaque mot à son synonyme ou son antonyme de même classe grammaticale.",
+  "motsCles": [
+   "Relie",
+   "synonyme",
+   "antonyme",
+   "classe grammaticale"
+  ]
+ },
+ "items": [
+  {
+   "id": "i1",
+   "aide": "Cherche des mots qui veulent dire la même chose ou le contraire, et qui sont de la même nature (adjectif ici).",
+   "explication": "joyeux et content sont des adjectifs synonymes, triste et malheureux aussi, rapide et lent sont des adjectifs antonymes.",
+   "gauche": [
+    "joyeux",
+    "triste",
+    "rapide"
+   ],
+   "droite": [
+    "lent",
+    "malheureux",
+    "content"
+   ],
+   "paires": [
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     0
+    ]
+   ]
+  },
+  {
+   "id": "i2",
+   "aide": "Trouve des verbes qui veulent dire presque la même chose.",
+   "explication": "marcher et avancer, courir et galoper, sauter et bondir sont des verbes synonymes.",
+   "gauche": [
+    "marcher",
+    "courir",
+    "sauter"
+   ],
+   "droite": [
+    "galoper",
+    "bondir",
+    "avancer"
+   ],
+   "paires": [
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     2,
+     1
+    ]
+   ]
+  },
+  {
+   "id": "i3",
+   "aide": "Cherche des adjectifs qui veulent dire le contraire.",
+   "explication": "grand et petit, haut et bas, large et étroit sont des adjectifs antonymes.",
+   "gauche": [
+    "grand",
+    "haut",
+    "large"
+   ],
+   "droite": [
+    "étroit",
+    "bas",
+    "petit"
+   ],
+   "paires": [
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     0
+    ]
+   ]
+  },
+  {
+   "id": "i4",
+   "aide": "Trouve des verbes qui veulent dire le contraire ou presque.",
+   "explication": "parler et se taire, crier et chuchoter, écouter et ignorer sont des verbes antonymes ou de sens opposés.",
+   "gauche": [
+    "parler",
+    "crier",
+    "écouter"
+   ],
+   "droite": [
+    "chuchoter",
+    "ignorer",
+    "se taire"
+   ],
+   "paires": [
+    [
+     0,
+     2
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     2,
+     1
+    ]
+   ]
+  },
+  {
+   "id": "i5",
+   "aide": "Cherche des noms qui veulent dire la même chose ou presque, et qui sont de la même nature.",
+   "explication": "une maison et une demeure, un livre et un roman, un arbre et un chêne sont des noms synonymes ou de sens proche.",
+   "gauche": [
+    "une maison",
+    "un livre",
+    "un arbre"
+   ],
+   "droite": [
+    "un roman",
+    "une demeure",
+    "un chêne"
+   ],
+   "paires": [
+    [
+     0,
+     1
+    ],
+    [
+     1,
+     0
+    ],
+    [
+     2,
+     2
+    ]
+   ]
+  }
+ ],
+ "adaptations": {
+  "police": "opendyslexic",
+  "taillePolice": 14,
+  "interligne": 1.8,
+  "espacementLarge": true,
+  "syllabesColorees": false,
+  "alternanceLignes": true,
+  "consigneMotsClesGras": true,
+  "pictosConsigne": true,
+  "banqueDeMots": true,
+  "choixMax": 3,
+  "aideCalcul": false,
+  "lectureVoixHaute": true,
+  "unItemParPage": false,
+  "questionsParPage": 0,
+  "uneConsigneParPage": false,
+  "consignesCourtes": false,
+  "reduireEcriture": true,
+  "etiquettes": false
+ },
+ "creeLe": "2026-12-18T21:49:43.787Z",
+ "source": "ia"
+}

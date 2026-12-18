@@ -1,0 +1,124 @@
+{
+ "version": 1,
+ "id": "cc0ad4aa-34ba-4511-9296-23d20e49ac4a",
+ "titre": "Compléter le récit de la fondation de Rome",
+ "niveau": "6e",
+ "matiere": "histoire_geo",
+ "type": "texte_a_trous",
+ "notion": {
+  "id": "hg-6e-hist-rome",
+  "libelle": "Rome, du mythe à l’histoire",
+  "domaine": "Histoire"
+ },
+ "lecon": {
+  "titre": "Rome, du mythe à l'histoire",
+  "manuel": "Histoire-Géographie-EMC 6e - 2022",
+  "source": "Lelivrescolaire.fr",
+  "url": "https://www.lelivrescolaire.fr/page/53729511"
+ },
+ "orientation": {
+  "sujet": "La fondation de Rome",
+  "document": "La légende de Romulus et Rémus",
+  "extrait": "Selon la légende, Rome a été fondée en 753 avant J.-C. par Romulus.\nRomulus et son frère jumeau Rémus sont les fils du dieu Mars.\nAbandonnés dans un panier sur le Tibre, les deux bébés sont recueillis par une louve qui les nourrit.\nUn berger, Faustulus, les trouve et les élève.\nDevenus adultes, les jumeaux décident de fonder une ville sur les bords du Tibre.\nIls se disputent et Romulus tue Rémus.\nRomulus devient le premier roi de Rome et donne son nom à la ville.\nLes historiens et les archéologues montrent que Rome est d'abord un ensemble de villages sur des collines."
+ },
+ "consigne": {
+  "texte": "Complète les phrases.",
+  "motsCles": [
+   "Complète"
+  ]
+ },
+ "items": [
+  {
+   "id": "i1",
+   "segments": [
+    "Selon la légende, Rome a été fondée en ",
+    {
+     "trou": "753 avant J.-C.",
+     "variantes": []
+    },
+    "."
+   ],
+   "source": "L1 : Rome a été fondée en 753 avant J.-C.",
+   "aide": "Cherche la date dans la légende.",
+   "explication": "La légende donne la date de 753 avant J.-C. pour la fondation de Rome."
+  },
+  {
+   "id": "i2",
+   "segments": [
+    "Romulus et Rémus sont les fils du dieu ",
+    {
+     "trou": "Mars",
+     "variantes": []
+    },
+    "."
+   ],
+   "source": "L2 : Romulus et son frère jumeau Rémus sont les fils du dieu Mars.",
+   "aide": "Relis la ligne 2.",
+   "explication": "Le texte précise que Mars est le père de Romulus et Rémus."
+  },
+  {
+   "id": "i3",
+   "segments": [
+    "Les deux bébés sont recueillis par une ",
+    {
+     "trou": "louve",
+     "variantes": []
+    },
+    " qui les nourrit."
+   ],
+   "source": "L3 : Abandonnés dans un panier sur le Tibre, les deux bébés sont recueillis par une louve qui les nourrit.",
+   "aide": "Qui les a nourris ?",
+   "explication": "La légende raconte que c'est une louve qui a nourri Romulus et Rémus."
+  },
+  {
+   "id": "i4",
+   "segments": [
+    "Un berger, ",
+    {
+     "trou": "Faustulus",
+     "variantes": []
+    },
+    ", les trouve et les élève."
+   ],
+   "source": "L4 : Un berger, Faustulus, les trouve et les élève.",
+   "aide": "Cherche le nom du berger.",
+   "explication": "Faustulus est le nom du berger qui a élevé les jumeaux."
+  },
+  {
+   "id": "i5",
+   "segments": [
+    "Les historiens montrent que Rome est d'abord un ensemble de ",
+    {
+     "trou": "villages",
+     "variantes": []
+    },
+    " sur des collines."
+   ],
+   "source": "L8 : Les historiens et les archéologues montrent que Rome est d'abord un ensemble de villages sur des collines.",
+   "aide": "Que dit l'archéologie ?",
+   "explication": "L'archéologie révèle que Rome était à l'origine un groupe de villages."
+  }
+ ],
+ "adaptations": {
+  "police": "lexend",
+  "taillePolice": 14,
+  "interligne": 1.5,
+  "espacementLarge": true,
+  "syllabesColorees": false,
+  "alternanceLignes": false,
+  "consigneMotsClesGras": true,
+  "pictosConsigne": true,
+  "banqueDeMots": true,
+  "choixMax": 3,
+  "aideCalcul": false,
+  "lectureVoixHaute": true,
+  "unItemParPage": false,
+  "questionsParPage": 0,
+  "uneConsigneParPage": false,
+  "consignesCourtes": true,
+  "reduireEcriture": false,
+  "etiquettes": true
+ },
+ "creeLe": "2026-12-18T21:48:16.329Z",
+ "source": "ia"
+}

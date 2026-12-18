@@ -1,0 +1,126 @@
+{
+ "version": 1,
+ "id": "7484c0c4-bec7-432d-8f97-9e17fa70c0d3",
+ "titre": "Vocabulaire des angles",
+ "niveau": "6e",
+ "matiere": "maths",
+ "type": "qcm",
+ "notion": {
+  "id": "ma-6e-geo-vocabulaire-angles",
+  "libelle": "Vocabulaire des angles",
+  "domaine": "Géométrie"
+ },
+ "lecon": {
+  "titre": "Angles",
+  "manuel": "Mathématiques 6e - 2025",
+  "source": "Lelivrescolaire.fr",
+  "url": "https://www.lelivrescolaire.fr/page/32429236"
+ },
+ "consigne": {
+  "texte": "Coche la bonne réponse.",
+  "motsCles": [
+   "Coche",
+   "vocabulaire",
+   "angles"
+  ]
+ },
+ "items": [
+  {
+   "id": "i1",
+   "question": "Un angle qui mesure 90° est un angle ___.",
+   "choix": [
+    "aigu",
+    "obtus",
+    "droit",
+    "plat"
+   ],
+   "bonnes": [
+    2
+   ],
+   "aide": "Un angle droit mesure exactement 90°.",
+   "explication": "Un angle droit est celui qui mesure 90°."
+  },
+  {
+   "id": "i2",
+   "question": "Un angle qui mesure 180° est un angle ___.",
+   "choix": [
+    "aigu",
+    "obtus",
+    "droit",
+    "plat"
+   ],
+   "bonnes": [
+    3
+   ],
+   "aide": "Un angle plat forme une ligne droite.",
+   "explication": "Un angle plat mesure 180° et forme une ligne droite."
+  },
+  {
+   "id": "i3",
+   "question": "Deux angles dont la somme des mesures est 180° sont des angles ___.",
+   "choix": [
+    "adjacents",
+    "opposés par le sommet",
+    "supplémentaires",
+    "aigus"
+   ],
+   "bonnes": [
+    2
+   ],
+   "aide": "Leur somme fait 180°.",
+   "explication": "Deux angles supplémentaires ont une somme égale à 180°."
+  },
+  {
+   "id": "i4",
+   "question": "Deux angles qui partagent un côté commun et un sommet commun sont des angles ___.",
+   "choix": [
+    "opposés par le sommet",
+    "adjacents",
+    "supplémentaires",
+    "droits"
+   ],
+   "bonnes": [
+    1
+   ],
+   "aide": "Ils ont un côté et un sommet en commun.",
+   "explication": "Deux angles adjacents partagent un côté et un sommet commun."
+  },
+  {
+   "id": "i5",
+   "question": "La **bissectrice** d'un angle est une droite qui ___.",
+   "choix": [
+    "le divise en deux angles égaux",
+    "le mesure",
+    "le prolonge",
+    "le transforme en angle droit"
+   ],
+   "bonnes": [
+    0
+   ],
+   "aide": "Elle partage l'angle en deux parties identiques.",
+   "explication": "La bissectrice d'un angle le divise en deux angles de même mesure."
+  }
+ ],
+ "adaptations": {
+  "police": "atkinson",
+  "taillePolice": 15,
+  "interligne": 1.5,
+  "espacementLarge": true,
+  "syllabesColorees": false,
+  "alternanceLignes": false,
+  "consigneMotsClesGras": true,
+  "pictosConsigne": true,
+  "banqueDeMots": true,
+  "choixMax": 3,
+  "aideCalcul": true,
+  "lectureVoixHaute": true,
+  "unItemParPage": false,
+  "questionsParPage": 0,
+  "uneConsigneParPage": true,
+  "consignesCourtes": false,
+  "reduireEcriture": false,
+  "etiquettes": false
+ },
+ "creeLe": "2026-12-18T21:51:26.978Z",
+ "source": "ia"
+}

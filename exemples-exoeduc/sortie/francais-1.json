@@ -1,0 +1,208 @@
+{
+ "version": 1,
+ "id": "cc6ab425-0118-4cfb-ba52-d4ab04b0cfcc",
+ "titre": "Reconnaître les noms dans une liste",
+ "niveau": "6e",
+ "matiere": "francais",
+ "type": "colorier",
+ "notion": {
+  "id": "fr-6e-gram-classes",
+  "libelle": "Classes grammaticales",
+  "domaine": "Grammaire"
+ },
+ "lecon": {
+  "titre": "Le nom",
+  "manuel": "Français 6e - 2025",
+  "source": "Lelivrescolaire.fr",
+  "url": "https://www.lelivrescolaire.fr/page/33093471"
+ },
+ "consigne": {
+  "texte": "Colorie chaque mot selon le code.",
+  "motsCles": [
+   "Colorie",
+   "nom",
+   "verbe"
+  ]
+ },
+ "items": [
+  {
+   "id": "i1",
+   "code": [
+    {
+     "couleur": "bleu",
+     "categorie": "nom"
+    },
+    {
+     "couleur": "rouge",
+     "categorie": "verbe"
+    }
+   ],
+   "elements": [
+    "chat",
+    "manger",
+    "livre",
+    "dormir",
+    "table"
+   ],
+   "reponses": [
+    0,
+    1,
+    0,
+    1,
+    0
+   ],
+   "aide": "Un nom désigne une personne, un animal, un objet ou une idée.",
+   "explication": "Les noms sont des mots qui nomment des choses, des animaux ou des personnes."
+  },
+  {
+   "id": "i2",
+   "code": [
+    {
+     "couleur": "bleu",
+     "categorie": "nom"
+    },
+    {
+     "couleur": "rouge",
+     "categorie": "verbe"
+    }
+   ],
+   "elements": [
+    "courir",
+    "école",
+    "sauter",
+    "crayon",
+    "écrire"
+   ],
+   "reponses": [
+    1,
+    0,
+    1,
+    0,
+    1
+   ],
+   "aide": "Un verbe exprime une action ou un état.",
+   "explication": "Les verbes indiquent ce que font les personnes, les animaux ou les objets."
+  },
+  {
+   "id": "i3",
+   "code": [
+    {
+     "couleur": "bleu",
+     "categorie": "nom"
+    },
+    {
+     "couleur": "vert",
+     "categorie": "adjectif"
+    },
+    {
+     "couleur": "rouge",
+     "categorie": "verbe"
+    }
+   ],
+   "elements": [
+    "grand",
+    "arbre",
+    "courir",
+    "bleu",
+    "sauter"
+   ],
+   "reponses": [
+    1,
+    0,
+    2,
+    1,
+    2
+   ],
+   "aide": "Un adjectif donne une information sur le nom.",
+   "explication": "Les adjectifs décrivent les noms (taille, couleur, forme…)."
+  },
+  {
+   "id": "i4",
+   "code": [
+    {
+     "couleur": "bleu",
+     "categorie": "nom"
+    },
+    {
+     "couleur": "vert",
+     "categorie": "adjectif"
+    },
+    {
+     "couleur": "rouge",
+     "categorie": "verbe"
+    }
+   ],
+   "elements": [
+    "pomme",
+    "rouge",
+    "manger",
+    "doux",
+    "chien"
+   ],
+   "reponses": [
+    0,
+    1,
+    2,
+    1,
+    0
+   ],
+   "aide": "Un nom peut être accompagné d'un adjectif qui le décrit.",
+   "explication": "Les noms sont souvent suivis ou précédés d'un adjectif qui les qualifie."
+  },
+  {
+   "id": "i5",
+   "code": [
+    {
+     "couleur": "bleu",
+     "categorie": "nom"
+    },
+    {
+     "couleur": "vert",
+     "categorie": "adjectif"
+    },
+    {
+     "couleur": "rouge",
+     "categorie": "verbe"
+    }
+   ],
+   "elements": [
+    "sauter",
+    "haut",
+    "ballon",
+    "lancer",
+    "rond"
+   ],
+   "reponses": [
+    2,
+    1,
+    0,
+    2,
+    1
+   ],
+   "aide": "Un nom peut être un objet, un animal ou une personne.",
+   "explication": "Les noms désignent des éléments concrets ou abstraits, les verbes des actions, les adjectifs des qualités."
+  }
+ ],
+ "adaptations": {
+  "police": "opendyslexic",
+  "taillePolice": 14,
+  "interligne": 1.8,
+  "espacementLarge": true,
+  "syllabesColorees": false,
+  "alternanceLignes": true,
+  "consigneMotsClesGras": true,
+  "pictosConsigne": true,
+  "banqueDeMots": true,
+  "choixMax": 3,
+  "aideCalcul": false,
+  "lectureVoixHaute": true,
+  "unItemParPage": false,
+  "questionsParPage": 0,
+  "uneConsigneParPage": false,
+  "consignesCourtes": false,
+  "reduireEcriture": true,
+  "etiquettes": false
+ },
+ "creeLe": "2026-12-18T21:49:06.262Z",
+ "source": "ia"
+}

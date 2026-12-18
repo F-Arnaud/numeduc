@@ -1,0 +1,115 @@
+{
+ "version": 1,
+ "id": "4d0372af-a2ce-45ec-9274-6347e5e6dd57",
+ "titre": "Choisir entre ce/se, c'est/s'est, ces/ses, on/ont",
+ "niveau": "6e",
+ "matiere": "francais",
+ "type": "texte_a_trous",
+ "notion": {
+  "id": "fr-6e-orth-homophones",
+  "libelle": "Homophones grammaticaux fréquents",
+  "domaine": "Orthographe"
+ },
+ "lecon": {
+  "titre": "Les homonymes grammaticaux (homophones)",
+  "manuel": "Éduscol, guide « La grammaire du français du CP à la 6e »",
+  "source": "Éduscol (ministère de l'Éducation nationale)",
+  "url": "https://eduscol.education.gouv.fr/sites/default/files/document/guide-la-grammaire-du-francais-du-cp-la-6e-97251.pdf#page=303"
+ },
+ "consigne": {
+  "texte": "Complète chaque phrase avec le mot qui convient.",
+  "motsCles": [
+   "Complète",
+   "mot"
+  ]
+ },
+ "items": [
+  {
+   "id": "i1",
+   "segments": [
+    "Il faut que tu range ",
+    {
+     "trou": "tes",
+     "variantes": []
+    },
+    " affaires."
+   ],
+   "aide": "Remplace par *mes* : ma phrase reste correcte ?",
+   "explication": "« tes » est un déterminant possessif, comme *mes* ou *ses*."
+  },
+  {
+   "id": "i2",
+   "segments": [
+    " ",
+    {
+     "trou": "On",
+     "variantes": []
+    },
+    " va au parc cet après-midi."
+   ],
+   "aide": "Remplace par *nous* : ma phrase reste correcte ?",
+   "explication": "« on » est un pronom personnel, comme *nous* ou *ils*."
+  },
+  {
+   "id": "i3",
+   "segments": [
+    "Elle a mangé ",
+    {
+     "trou": "ce",
+     "variantes": []
+    },
+    " gâteau hier."
+   ],
+   "aide": "Remplace par *celui-là* : ma phrase reste correcte ?",
+   "explication": "« ce » est un déterminant démonstratif, comme *cet* ou *cette*."
+  },
+  {
+   "id": "i4",
+   "segments": [
+    "Les enfants ",
+    {
+     "trou": "ont",
+     "variantes": []
+    },
+    " fini leurs devoirs."
+   ],
+   "aide": "Remplace par *avait* : ma phrase reste correcte ?",
+   "explication": "« ont » est l'auxiliaire *avoir* conjugué à la 3e personne du pluriel."
+  },
+  {
+   "id": "i5",
+   "segments": [
+    " ",
+    {
+     "trou": "C'est",
+     "variantes": []
+    },
+    " mon frère qui court dans le jardin."
+   ],
+   "aide": "Remplace par *ce serait* : ma phrase reste correcte ?",
+   "explication": "« c'est » est la contraction de *ce* + *est* (verbe *être*)."
+  }
+ ],
+ "adaptations": {
+  "police": "opendyslexic",
+  "taillePolice": 14,
+  "interligne": 1.8,
+  "espacementLarge": true,
+  "syllabesColorees": false,
+  "alternanceLignes": true,
+  "consigneMotsClesGras": true,
+  "pictosConsigne": true,
+  "banqueDeMots": true,
+  "choixMax": 3,
+  "aideCalcul": false,
+  "lectureVoixHaute": true,
+  "unItemParPage": false,
+  "questionsParPage": 0,
+  "uneConsigneParPage": false,
+  "consignesCourtes": false,
+  "reduireEcriture": true,
+  "etiquettes": false
+ },
+ "creeLe": "2026-12-18T21:49:11.789Z",
+ "source": "ia"
+}

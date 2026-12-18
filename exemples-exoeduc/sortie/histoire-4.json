@@ -1,0 +1,85 @@
+{
+ "version": 1,
+ "id": "d071ed9d-595a-4863-b448-8cb02d650044",
+ "titre": "Vrai ou faux sur l’Empire romain",
+ "niveau": "6e",
+ "matiere": "histoire_geo",
+ "type": "vrai_faux",
+ "notion": {
+  "id": "hg-6e-hist-empire-romain",
+  "libelle": "L’Empire romain",
+  "domaine": "Histoire"
+ },
+ "lecon": {
+  "titre": "Conquêtes, paix romaine et romanisation",
+  "manuel": "Histoire-Géographie-EMC 6e - 2022",
+  "source": "Lelivrescolaire.fr",
+  "url": "https://www.lelivrescolaire.fr/page/53728583"
+ },
+ "consigne": {
+  "texte": "Coche vrai ou faux.",
+  "motsCles": [
+   "Coche",
+   "vrai ou faux"
+  ]
+ },
+ "items": [
+  {
+   "id": "i1",
+   "affirmation": "L’empereur est le chef de l’Empire romain.",
+   "reponse": true,
+   "aide": "L’empereur dirige Rome et ses territoires.",
+   "explication": "L’empereur est bien le dirigeant suprême de l’Empire romain."
+  },
+  {
+   "id": "i2",
+   "affirmation": "La romanisation, c’est l’adoption des coutumes romaines par les peuples conquis.",
+   "reponse": true,
+   "aide": "Les peuples conquis adoptent la langue, les lois et les modes de vie romains.",
+   "explication": "La romanisation désigne l’influence culturelle et politique de Rome sur les territoires conquis."
+  },
+  {
+   "id": "i3",
+   "affirmation": "Les provinces sont des territoires conquis par Rome et dirigés par des rois locaux.",
+   "reponse": false,
+   "aide": "Les provinces sont administrées par Rome, pas par des rois locaux.",
+   "explication": "Les provinces sont des territoires conquis et administrés directement par Rome."
+  },
+  {
+   "id": "i4",
+   "affirmation": "La paix romaine permet aux habitants de l’Empire de vivre sans guerre pendant longtemps.",
+   "reponse": true,
+   "aide": "La **pax romana** est une période de stabilité dans l’Empire.",
+   "explication": "La paix romaine (pax romana) est une longue période de stabilité et de sécurité dans l’Empire."
+  },
+  {
+   "id": "i5",
+   "affirmation": "Tous les habitants de l’Empire romain sont des citoyens romains.",
+   "reponse": false,
+   "aide": "Seuls certains habitants, comme ceux de Rome, sont citoyens au début.",
+   "explication": "Au début, seuls les habitants de Rome et quelques autres sont citoyens ; les autres deviennent citoyens progressivement."
+  }
+ ],
+ "adaptations": {
+  "police": "lexend",
+  "taillePolice": 14,
+  "interligne": 1.5,
+  "espacementLarge": true,
+  "syllabesColorees": false,
+  "alternanceLignes": false,
+  "consigneMotsClesGras": true,
+  "pictosConsigne": true,
+  "banqueDeMots": true,
+  "choixMax": 3,
+  "aideCalcul": false,
+  "lectureVoixHaute": true,
+  "unItemParPage": false,
+  "questionsParPage": 0,
+  "uneConsigneParPage": false,
+  "consignesCourtes": true,
+  "reduireEcriture": false,
+  "etiquettes": true
+ },
+ "creeLe": "2026-12-18T21:48:51.269Z",
+ "source": "ia"
+}

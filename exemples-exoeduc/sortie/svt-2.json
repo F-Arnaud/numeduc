@@ -1,0 +1,108 @@
+{
+ "version": 1,
+ "id": "9e241d46-65b0-4af2-9f8a-2ce9071c5206",
+ "titre": "La pollinisation : de la fleur au fruit",
+ "niveau": "6e",
+ "matiere": "svt",
+ "type": "texte_a_trous",
+ "notion": {
+  "id": "svt-6e-pollinisation",
+  "libelle": "La pollinisation",
+  "domaine": "Le vivant"
+ },
+ "consigne": {
+  "texte": "Complète les phrases.",
+  "motsCles": [
+   "Complète"
+  ]
+ },
+ "items": [
+  {
+   "id": "i1",
+   "segments": [
+    "Le ",
+    {
+     "trou": "pollen",
+     "variantes": []
+    },
+    " est produit par les étamines de la fleur."
+   ],
+   "aide": "Particule jaune transportée par les insectes.",
+   "explication": "Le pollen est la poudre jaune produite par les organes mâles de la fleur."
+  },
+  {
+   "id": "i2",
+   "segments": [
+    "L’abeille est un ",
+    {
+     "trou": "pollinisateur",
+     "variantes": []
+    },
+    "."
+   ],
+   "aide": "Animal qui transporte le pollen.",
+   "explication": "Un pollinisateur est un animal qui permet le transport du pollen d’une fleur à une autre."
+  },
+  {
+   "id": "i3",
+   "segments": [
+    "Le pollen doit atteindre l’",
+    {
+     "trou": "ovule",
+     "variantes": []
+    },
+    " pour former une graine."
+   ],
+   "aide": "Partie femelle de la fleur.",
+   "explication": "L’ovule est la cellule femelle de la fleur, qui sera fécondée par le pollen."
+  },
+  {
+   "id": "i4",
+   "segments": [
+    "Après la fécondation, l’ovule devient une ",
+    {
+     "trou": "graine",
+     "variantes": []
+    },
+    "."
+   ],
+   "aide": "Ce qui donnera une nouvelle plante.",
+   "explication": "La graine est le résultat de la fécondation et contient l’embryon de la future plante."
+  },
+  {
+   "id": "i5",
+   "segments": [
+    "La fleur se transforme en ",
+    {
+     "trou": "fruit",
+     "variantes": []
+    },
+    " après la pollinisation."
+   ],
+   "aide": "Ce qui protège les graines.",
+   "explication": "Le fruit se développe autour des graines pour les protéger et faciliter leur dispersion."
+  }
+ ],
+ "adaptations": {
+  "police": "verdana",
+  "taillePolice": 16,
+  "interligne": 2,
+  "espacementLarge": true,
+  "syllabesColorees": false,
+  "alternanceLignes": false,
+  "consigneMotsClesGras": true,
+  "pictosConsigne": true,
+  "banqueDeMots": true,
+  "choixMax": 3,
+  "aideCalcul": false,
+  "lectureVoixHaute": true,
+  "unItemParPage": false,
+  "questionsParPage": 5,
+  "uneConsigneParPage": false,
+  "consignesCourtes": true,
+  "reduireEcriture": true,
+  "etiquettes": true
+ },
+ "creeLe": "2026-12-18T21:51:54.077Z",
+ "source": "ia"
+}

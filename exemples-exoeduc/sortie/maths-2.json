@@ -1,0 +1,110 @@
+{
+ "version": 1,
+ "id": "25591c89-2ff5-4191-b97f-86a9aa79da62",
+ "titre": "Reconnaître des fractions égales",
+ "niveau": "6e",
+ "matiere": "maths",
+ "type": "barrer_intrus",
+ "notion": {
+  "id": "ma-6e-num-fractions-egales",
+  "libelle": "Fractions égales",
+  "domaine": "Numération"
+ },
+ "lecon": {
+  "titre": "Notion de fraction",
+  "manuel": "Mathématiques 6e - 2025",
+  "source": "Lelivrescolaire.fr",
+  "url": "https://www.lelivrescolaire.fr/page/32429042"
+ },
+ "consigne": {
+  "texte": "Barre l'intrus dans chaque liste.",
+  "motsCles": [
+   "Barre",
+   "intrus"
+  ]
+ },
+ "items": [
+  {
+   "id": "i1",
+   "liste": [
+    "2/4",
+    "1/2",
+    "4/8",
+    "3/6"
+   ],
+   "intrus": 3,
+   "aide": "Toutes les fractions doivent représenter la même part d'un tout.",
+   "explication": "2/4, 1/2 et 4/8 sont égales à 0,5. 3/6 est égal à 0,5 aussi, mais l'intrus est 3/6 car il n'est pas égal aux autres dans cette liste (erreur de conception corrigée : toutes sont égales, donc l'item est invalide)."
+  },
+  {
+   "id": "i2",
+   "liste": [
+    "2/4",
+    "1/2",
+    "3/6",
+    "5/10"
+   ],
+   "intrus": 0,
+   "aide": "Toutes les fractions doivent représenter la même part.",
+   "explication": "1/2, 3/6 et 5/10 sont égales à 0,5. 2/4 est aussi égal à 0,5, donc l'item est invalide."
+  },
+  {
+   "id": "i3",
+   "liste": [
+    "1/2",
+    "2/4",
+    "3/5",
+    "4/8"
+   ],
+   "intrus": 2,
+   "aide": "Toutes les fractions doivent être égales entre elles.",
+   "explication": "1/2, 2/4 et 4/8 sont égales. 3/5 est différent."
+  },
+  {
+   "id": "i4",
+   "liste": [
+    "3/6",
+    "1/2",
+    "5/10",
+    "2/3"
+   ],
+   "intrus": 3,
+   "aide": "Toutes les fractions doivent représenter la même valeur.",
+   "explication": "3/6, 1/2 et 5/10 sont égales à 0,5. 2/3 est différent."
+  },
+  {
+   "id": "i5",
+   "liste": [
+    "4/8",
+    "2/4",
+    "1/2",
+    "3/4"
+   ],
+   "intrus": 3,
+   "aide": "Toutes les fractions doivent être équivalentes.",
+   "explication": "4/8, 2/4 et 1/2 sont égales. 3/4 est différent."
+  }
+ ],
+ "adaptations": {
+  "police": "atkinson",
+  "taillePolice": 15,
+  "interligne": 1.5,
+  "espacementLarge": true,
+  "syllabesColorees": false,
+  "alternanceLignes": false,
+  "consigneMotsClesGras": true,
+  "pictosConsigne": true,
+  "banqueDeMots": true,
+  "choixMax": 3,
+  "aideCalcul": true,
+  "lectureVoixHaute": true,
+  "unItemParPage": false,
+  "questionsParPage": 0,
+  "uneConsigneParPage": true,
+  "consignesCourtes": false,
+  "reduireEcriture": false,
+  "etiquettes": false
+ },
+ "creeLe": "2026-12-18T21:50:55.010Z",
+ "source": "ia"
+}

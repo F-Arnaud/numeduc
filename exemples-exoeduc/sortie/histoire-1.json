@@ -1,0 +1,196 @@
+{
+ "version": 1,
+ "id": "f1c480ba-4de3-4221-ac8b-b417225f5e38",
+ "titre": "Placer les événements de la révolution néolithique sur une frise",
+ "niveau": "6e",
+ "matiere": "histoire_geo",
+ "type": "frise",
+ "notion": {
+  "id": "hg-6e-hist-neolithique",
+  "libelle": "La révolution néolithique",
+  "domaine": "Histoire"
+ },
+ "lecon": {
+  "titre": "La « révolution » néolithique",
+  "manuel": "Histoire-Géographie-EMC 6e - 2022",
+  "source": "Lelivrescolaire.fr",
+  "url": "https://www.lelivrescolaire.fr/page/57357683"
+ },
+ "consigne": {
+  "texte": "Place chaque événement sous sa date.",
+  "motsCles": [
+   "Place",
+   "événement",
+   "date"
+  ]
+ },
+ "items": [
+  {
+   "id": "i1",
+   "aide": "Les dates sont dans l’ordre chronologique.",
+   "explication": "La révolution néolithique commence vers 10 000 av. J.-C. avec l’agriculture, puis les villages apparaissent plus tard.",
+   "gauche": [
+    "10 000 av. J.-C.",
+    "8 000 av. J.-C.",
+    "6 000 av. J.-C."
+   ],
+   "droite": [
+    "Début de l’agriculture au Proche-Orient",
+    "Premières cultures de blé et d’orge",
+    "Apparition des premiers villages"
+   ],
+   "paires": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ]
+   ]
+  },
+  {
+   "id": "i2",
+   "aide": "L’élevage commence après l’agriculture.",
+   "explication": "Les animaux sont domestiqués progressivement, après le début de l’agriculture.",
+   "gauche": [
+    "9 000 av. J.-C.",
+    "7 000 av. J.-C.",
+    "5 000 av. J.-C."
+   ],
+   "droite": [
+    "Domestication du chien",
+    "Domestication des chèvres et des moutons",
+    "Domestication du porc"
+   ],
+   "paires": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ]
+   ]
+  },
+  {
+   "id": "i3",
+   "aide": "Les inventions suivent l’agriculture.",
+   "explication": "Les innovations comme la poterie et la meule apparaissent après le début de l’agriculture.",
+   "gauche": [
+    "10 000 av. J.-C.",
+    "8 000 av. J.-C.",
+    "6 000 av. J.-C."
+   ],
+   "droite": [
+    "Fin de la dernière glaciation",
+    "Premières poteries",
+    "Utilisation de la meule pour moudre le grain"
+   ],
+   "paires": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ]
+   ]
+  },
+  {
+   "id": "i4",
+   "aide": "Les outils et les constructions évoluent avec l’agriculture.",
+   "explication": "Les outils et les constructions s’améliorent pour répondre aux besoins de l’agriculture et de la sédentarisation.",
+   "gauche": [
+    "9 000 av. J.-C.",
+    "7 000 av. J.-C.",
+    "5 000 av. J.-C."
+   ],
+   "droite": [
+    "Premiers outils en pierre polie",
+    "Construction des premiers greniers",
+    "Développement du commerce"
+   ],
+   "paires": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ]
+   ]
+  },
+  {
+   "id": "i5",
+   "aide": "La sédentarisation est liée à l’agriculture.",
+   "explication": "Les hommes deviennent sédentaires quand ils commencent à cultiver et à construire des maisons.",
+   "gauche": [
+    "10 000 av. J.-C.",
+    "8 000 av. J.-C.",
+    "6 000 av. J.-C."
+   ],
+   "droite": [
+    "Passage à la sédentarisation",
+    "Premières maisons en briques crues",
+    "Développement des premiers villages permanents"
+   ],
+   "paires": [
+    [
+     0,
+     0
+    ],
+    [
+     1,
+     1
+    ],
+    [
+     2,
+     2
+    ]
+   ]
+  }
+ ],
+ "adaptations": {
+  "police": "lexend",
+  "taillePolice": 14,
+  "interligne": 1.5,
+  "espacementLarge": true,
+  "syllabesColorees": false,
+  "alternanceLignes": false,
+  "consigneMotsClesGras": true,
+  "pictosConsigne": true,
+  "banqueDeMots": true,
+  "choixMax": 3,
+  "aideCalcul": false,
+  "lectureVoixHaute": true,
+  "unItemParPage": false,
+  "questionsParPage": 0,
+  "uneConsigneParPage": false,
+  "consignesCourtes": true,
+  "reduireEcriture": false,
+  "etiquettes": true
+ },
+ "creeLe": "2026-12-18T21:48:17.576Z",
+ "source": "ia"
+}

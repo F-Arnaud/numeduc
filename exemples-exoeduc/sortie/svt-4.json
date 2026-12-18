@@ -1,0 +1,189 @@
+{
+ "version": 1,
+ "id": "51dfb26a-2c94-42f9-8b9f-82d1898ddb21",
+ "titre": "Biodiversité actuelle et passée",
+ "niveau": "6e",
+ "matiere": "svt",
+ "type": "colorier",
+ "notion": {
+  "id": "svt-6e-biodiversite",
+  "libelle": "Biodiversité actuelle et passée",
+  "domaine": "Le vivant"
+ },
+ "lecon": {
+  "titre": "Biodiversité actuelle et passée",
+  "manuel": "Sciences et Technologie 6e",
+  "source": "Lelivrescolaire.fr",
+  "url": "https://www.lelivrescolaire.fr/page/14000007"
+ },
+ "consigne": {
+  "texte": "Colorie selon le code.",
+  "motsCles": [
+   "Colorie",
+   "code"
+  ]
+ },
+ "items": [
+  {
+   "id": "i1",
+   "code": [
+    {
+     "couleur": "bleu",
+     "categorie": "espèce actuelle"
+    },
+    {
+     "couleur": "rouge",
+     "categorie": "espèce disparue"
+    }
+   ],
+   "elements": [
+    "chien",
+    "dinosaure",
+    "pigeon",
+    "trilobite",
+    "chat"
+   ],
+   "reponses": [
+    0,
+    1,
+    0,
+    1,
+    0
+   ],
+   "aide": "Les espèces actuelles vivent aujourd'hui.",
+   "explication": "Le chien, le pigeon et le chat existent aujourd'hui, le dinosaure et le trilobite ont disparu."
+  },
+  {
+   "id": "i2",
+   "code": [
+    {
+     "couleur": "vert",
+     "categorie": "fossile"
+    },
+    {
+     "couleur": "orange",
+     "categorie": "organisme vivant"
+    }
+   ],
+   "elements": [
+    "coquillage",
+    "ammonite",
+    "arbre",
+    "mammouth",
+    "fleur"
+   ],
+   "reponses": [
+    1,
+    0,
+    1,
+    0,
+    1
+   ],
+   "aide": "Un fossile est un reste d'organisme disparu.",
+   "explication": "L'ammonite et le mammouth sont des fossiles, les autres sont des organismes vivants."
+  },
+  {
+   "id": "i3",
+   "code": [
+    {
+     "couleur": "bleu",
+     "categorie": "biodiversité actuelle"
+    },
+    {
+     "couleur": "jaune",
+     "categorie": "biodiversité passée"
+    }
+   ],
+   "elements": [
+    "forêt amazonienne",
+    "forêt carbonifère",
+    "océan actuel",
+    "mer du Jurassique"
+   ],
+   "reponses": [
+    0,
+    1,
+    0,
+    1
+   ],
+   "aide": "La biodiversité actuelle existe aujourd'hui.",
+   "explication": "La forêt amazonienne et l'océan actuel font partie de la biodiversité actuelle, les autres de la biodiversité passée."
+  },
+  {
+   "id": "i4",
+   "code": [
+    {
+     "couleur": "rouge",
+     "categorie": "crise biologique"
+    },
+    {
+     "couleur": "vert",
+     "categorie": "période de stabilité"
+    }
+   ],
+   "elements": [
+    "extinction des dinosaures",
+    "ère tertiaire",
+    "disparition des trilobites",
+    "ère quaternaire"
+   ],
+   "reponses": [
+    0,
+    1,
+    0,
+    1
+   ],
+   "aide": "Une crise biologique est une période de disparition massive d'espèces.",
+   "explication": "L'extinction des dinosaures et la disparition des trilobites sont des crises biologiques, les autres sont des périodes de stabilité."
+  },
+  {
+   "id": "i5",
+   "code": [
+    {
+     "couleur": "violet",
+     "categorie": "cause naturelle"
+    },
+    {
+     "couleur": "bleu",
+     "categorie": "cause humaine"
+    }
+   ],
+   "elements": [
+    "éruption volcanique",
+    "changement climatique naturel",
+    "déforestation",
+    "pollution"
+   ],
+   "reponses": [
+    0,
+    0,
+    1,
+    1
+   ],
+   "aide": "Les causes naturelles ne sont pas liées à l'activité humaine.",
+   "explication": "L'éruption volcanique et le changement climatique naturel sont des causes naturelles, la déforestation et la pollution sont des causes humaines."
+  }
+ ],
+ "adaptations": {
+  "police": "verdana",
+  "taillePolice": 16,
+  "interligne": 2,
+  "espacementLarge": true,
+  "syllabesColorees": false,
+  "alternanceLignes": false,
+  "consigneMotsClesGras": true,
+  "pictosConsigne": true,
+  "banqueDeMots": true,
+  "choixMax": 3,
+  "aideCalcul": false,
+  "lectureVoixHaute": true,
+  "unItemParPage": false,
+  "questionsParPage": 5,
+  "uneConsigneParPage": false,
+  "consignesCourtes": true,
+  "reduireEcriture": true,
+  "etiquettes": true
+ },
+ "creeLe": "2026-12-18T21:52:42.705Z",
+ "source": "ia"
+}

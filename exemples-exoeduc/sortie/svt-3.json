@@ -1,0 +1,80 @@
+{
+ "version": 1,
+ "id": "230ad186-6704-48fa-8827-1a1d4c5ced15",
+ "titre": "Les décomposeurs du sol",
+ "niveau": "6e",
+ "matiere": "svt",
+ "type": "vrai_faux",
+ "notion": {
+  "id": "svt-6e-decomposeurs",
+  "libelle": "Les décomposeurs du sol",
+  "domaine": "Le vivant"
+ },
+ "consigne": {
+  "texte": "Coche vrai ou faux",
+  "motsCles": [
+   "Coche",
+   "vrai",
+   "faux"
+  ]
+ },
+ "items": [
+  {
+   "id": "i1",
+   "affirmation": "Les décomposeurs transforment la matière organique en éléments minéraux.",
+   "reponse": true,
+   "aide": "Les décomposeurs recyclent la matière organique.",
+   "explication": "Les décomposeurs comme les champignons et les bactéries décomposent la matière organique en éléments minéraux utilisables par les plantes."
+  },
+  {
+   "id": "i2",
+   "affirmation": "Les vers de terre sont des décomposeurs.",
+   "reponse": true,
+   "aide": "Les vers de terre aèrent le sol et aident à la décomposition.",
+   "explication": "Les vers de terre sont des décomposeurs car ils fragmentent la matière organique et favorisent son recyclage."
+  },
+  {
+   "id": "i3",
+   "affirmation": "La matière organique est toujours visible dans le sol.",
+   "reponse": false,
+   "aide": "La matière organique se décompose avec le temps.",
+   "explication": "La matière organique est décomposée par les décomposeurs et devient invisible une fois transformée en éléments minéraux."
+  },
+  {
+   "id": "i4",
+   "affirmation": "Les décomposeurs vivent uniquement à la surface du sol.",
+   "reponse": false,
+   "aide": "Les décomposeurs sont présents dans tout le sol.",
+   "explication": "Les décomposeurs comme les bactéries et les champignons vivent dans toute l’épaisseur du sol, pas seulement à la surface."
+  },
+  {
+   "id": "i5",
+   "affirmation": "Les feuilles mortes sont de la matière organique.",
+   "reponse": true,
+   "aide": "La matière organique vient des êtres vivants.",
+   "explication": "Les feuilles mortes sont de la matière organique car elles proviennent d’un être vivant (un arbre)."
+  }
+ ],
+ "adaptations": {
+  "police": "verdana",
+  "taillePolice": 16,
+  "interligne": 2,
+  "espacementLarge": true,
+  "syllabesColorees": false,
+  "alternanceLignes": false,
+  "consigneMotsClesGras": true,
+  "pictosConsigne": true,
+  "banqueDeMots": true,
+  "choixMax": 3,
+  "aideCalcul": false,
+  "lectureVoixHaute": true,
+  "unItemParPage": false,
+  "questionsParPage": 5,
+  "uneConsigneParPage": false,
+  "consignesCourtes": true,
+  "reduireEcriture": true,
+  "etiquettes": true
+ },
+ "creeLe": "2026-12-18T21:52:19.140Z",
+ "source": "ia"
+}
