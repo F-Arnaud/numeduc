@@ -58,43 +58,39 @@
   },
   {
    "id": "i3",
-   "question": "Entoure les nombres arrondis à l'unité.",
+   "question": "Entoure les arrondis à l’unité qui sont justes.",
    "choix": [
     "7,2 → 7",
     "5,6 → 6",
-    "3,4 → 3",
-    "2,8 → 3"
+    "3,4 → 4",
+    "2,8 → 2"
    ],
    "bonnes": [
     0,
-    1,
-    2,
-    3
+    1
    ],
    "aide": "Un arrondi à l'unité n'a pas de virgule.",
-   "explication": "Tous ces arrondis sont corrects : 7,2 ≈ 7 ; 5,6 ≈ 6 ; 3,4 ≈ 3 ; 2,8 ≈ 3."
+   "explication": "7,2 ≈ 7 et 5,6 ≈ 6 sont justes. 3,4 s’arrondit à 3 et 2,8 à 3."
   },
   {
    "id": "i4",
-   "question": "Entoure les nombres arrondis au dixième.",
+   "question": "Entoure les arrondis au dixième qui sont justes.",
    "choix": [
     "4,23 → 4,2",
-    "6,78 → 6,8",
-    "1,55 → 1,6",
-    "9,12 → 9,1"
+    "6,78 → 6,7",
+    "1,56 → 1,6",
+    "9,12 → 9,2"
    ],
    "bonnes": [
     0,
-    1,
-    2,
-    3
+    2
    ],
    "aide": "Un arrondi au dixième a un chiffre après la virgule.",
-   "explication": "Tous ces arrondis sont corrects : 4,23 ≈ 4,2 ; 6,78 ≈ 6,8 ; 1,55 ≈ 1,6 ; 9,12 ≈ 9,1."
+   "explication": "4,23 ≈ 4,2 et 1,56 ≈ 1,6 sont justes. 6,78 s’arrondit à 6,8 et 9,12 à 9,1."
   },
   {
    "id": "i5",
-   "question": "Entoure le nombre qui peut s'intercaler entre 8,3 et 8,4.",
+   "question": "Entoure les nombres compris entre 8,3 et 8,4.",
    "choix": [
     "8,32",
     "8,35",

@@ -44,7 +44,7 @@
   },
   {
    "id": "i2",
-   "question": "Entoure les lieux liés aux Jeux olympiques.",
+   "question": "Entoure le lieu des Jeux olympiques antiques.",
    "choix": [
     "Olympie",
     "Athènes",
@@ -102,7 +102,7 @@
     "Rome",
     "Sparte",
     "Corinthe",
-    "Cartage"
+    "Carthage"
    ],
    "bonnes": [
     0,

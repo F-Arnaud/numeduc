@@ -66,7 +66,7 @@
     }
    ],
    "elements": [
-    "coquillage",
+    "escargot",
     "ammonite",
     "arbre",
     "mammouth",
@@ -80,7 +80,7 @@
     1
    ],
    "aide": "Un fossile est un reste d'organisme disparu.",
-   "explication": "L'ammonite et le mammouth sont des fossiles, les autres sont des organismes vivants."
+   "explication": "L’ammonite et le mammouth ont disparu ; on les connaît par leurs fossiles. L’escargot, l’arbre et la fleur sont vivants aujourd’hui."
   },
   {
    "id": "i3",
@@ -114,27 +114,27 @@
    "code": [
     {
      "couleur": "rouge",
-     "categorie": "crise biologique"
+     "categorie": "vertébré"
     },
     {
      "couleur": "vert",
-     "categorie": "période de stabilité"
+     "categorie": "invertébré"
     }
    ],
    "elements": [
-    "extinction des dinosaures",
-    "ère tertiaire",
-    "disparition des trilobites",
-    "ère quaternaire"
+    "ammonite",
+    "mammouth",
+    "trilobite",
+    "dinosaure"
    ],
    "reponses": [
-    0,
     1,
     0,
-    1
+    1,
+    0
    ],
    "aide": "Une crise biologique est une période de disparition massive d'espèces.",
-   "explication": "L'extinction des dinosaures et la disparition des trilobites sont des crises biologiques, les autres sont des périodes de stabilité."
+   "explication": "Le mammouth et le dinosaure ont un squelette interne (vertébrés) ; l’ammonite et le trilobite n’en ont pas."
   },
   {
    "id": "i5",

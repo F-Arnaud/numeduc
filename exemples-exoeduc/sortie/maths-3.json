@@ -44,7 +44,7 @@
    "reponse": "0,06",
    "pose": false,
    "etapes": [
-    "0,3 × 0,2 = 3 × 2 = 6",
+    "3 × 2 = 6",
     "Il y a 2 chiffres après la virgule au total, donc 0,06"
    ],
    "aide": "Compte le nombre de chiffres après la virgule dans les deux nombres.",
@@ -56,7 +56,7 @@
    "reponse": "4,2",
    "pose": true,
    "etapes": [
-    "1,2 × 3,5 = 12 × 35 = 420",
+    "12 × 35 = 420",
     "Il y a 2 chiffres après la virgule au total, donc 4,20 ou 4,2"
    ],
    "aide": "Multiplie 12 par 35, puis place la virgule.",
@@ -68,7 +68,7 @@
    "reponse": "0,028",
    "pose": false,
    "etapes": [
-    "0,07 × 0,4 = 7 × 4 = 28",
+    "7 × 4 = 28",
     "Il y a 3 chiffres après la virgule au total, donc 0,028"
    ],
    "aide": "Compte bien tous les chiffres après la virgule.",
@@ -80,7 +80,7 @@
    "reponse": "2,73",
    "pose": true,
    "etapes": [
-    "2,6 × 1,05 = 26 × 105 = 2730",
+    "26 × 105 = 2 730",
     "Il y a 3 chiffres après la virgule au total, donc 2,730 ou 2,73"
    ],
    "aide": "Multiplie 26 par 105, puis place la virgule.",

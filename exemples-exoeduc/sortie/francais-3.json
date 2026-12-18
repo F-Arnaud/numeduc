@@ -116,15 +116,15 @@
   {
    "id": "i4",
    "aide": "Trouve des verbes qui veulent dire le contraire ou presque.",
-   "explication": "parler et se taire, crier et chuchoter, écouter et ignorer sont des verbes antonymes ou de sens opposés.",
+   "explication": "parler et se taire, crier et chuchoter, ouvrir et fermer sont des verbes de sens contraire.",
    "gauche": [
     "parler",
     "crier",
-    "écouter"
+    "ouvrir"
    ],
    "droite": [
     "chuchoter",
-    "ignorer",
+    "fermer",
     "se taire"
    ],
    "paires": [
@@ -144,17 +144,17 @@
   },
   {
    "id": "i5",
-   "aide": "Cherche des noms qui veulent dire la même chose ou presque, et qui sont de la même nature.",
-   "explication": "une maison et une demeure, un livre et un roman, un arbre et un chêne sont des noms synonymes ou de sens proche.",
+   "aide": "Cherche des noms qui veulent dire la même chose.",
+   "explication": "maison et demeure, voiture et automobile, peur et crainte sont des noms synonymes.",
    "gauche": [
     "une maison",
-    "un livre",
-    "un arbre"
+    "une voiture",
+    "la peur"
    ],
    "droite": [
-    "un roman",
+    "une crainte",
     "une demeure",
-    "un chêne"
+    "une automobile"
    ],
    "paires": [
     [
@@ -163,11 +163,11 @@
     ],
     [
      1,
-     0
+     2
     ],
     [
      2,
-     2
+     0
     ]
    ]
   }

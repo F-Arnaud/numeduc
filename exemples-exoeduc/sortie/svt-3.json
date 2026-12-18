@@ -11,7 +11,7 @@
   "domaine": "Le vivant"
  },
  "consigne": {
-  "texte": "Coche vrai ou faux",
+  "texte": "Coche vrai ou faux.",
   "motsCles": [
    "Coche",
    "vrai",
@@ -35,10 +35,10 @@
   },
   {
    "id": "i3",
-   "affirmation": "La matière organique est toujours visible dans le sol.",
-   "reponse": false,
+   "affirmation": "Sans décomposeurs, les feuilles mortes s’entasseraient sur le sol.",
+   "reponse": true,
    "aide": "La matière organique se décompose avec le temps.",
-   "explication": "La matière organique est décomposée par les décomposeurs et devient invisible une fois transformée en éléments minéraux."
+   "explication": "Les décomposeurs font disparaître peu à peu les feuilles mortes en les transformant en éléments minéraux."
   },
   {
    "id": "i4",

@@ -17,7 +17,7 @@
   "url": "https://eduscol.education.gouv.fr/sites/default/files/document/guide-la-grammaire-du-francais-du-cp-la-6e-97251.pdf#page=52"
  },
  "consigne": {
-  "texte": "Surligne les mots qui complètent le nom dans chaque phrase.",
+  "texte": "Surligne l’épithète et le complément du nom.",
   "motsCles": [
    "Surligne",
    "complètent",
@@ -32,30 +32,22 @@
     {
      "cible": "petite"
     },
-    " ",
-    {
-     "cible": "fille"
-    },
-    " joue dans le jardin."
+    " fille joue dans le jardin."
    ],
-   "aide": "Cherche l'adjectif qui décrit la fille et le nom principal.",
-   "explication": "petite est l'épithète de fille, fille est le nom principal."
+   "aide": "Trouve d’abord le nom, puis les mots qui le précisent.",
+   "explication": "petite est l’épithète du nom fille."
   },
   {
    "id": "i2",
    "segments": [
-    "Le ",
-    {
-     "cible": "livre"
-    },
-    " ",
+    "Le livre ",
     {
      "cible": "de maths"
     },
     " est sur la table."
    ],
-   "aide": "Trouve le nom et ce qui le précise.",
-   "explication": "livre est le nom principal, de maths est son complément du nom."
+   "aide": "Trouve d’abord le nom, puis les mots qui le précisent.",
+   "explication": "de maths est le complément du nom livre."
   },
   {
    "id": "i3",
@@ -64,27 +56,19 @@
     {
      "cible": "grand"
     },
-    " ",
-    {
-     "cible": "arbre"
-    },
-    " ",
+    " arbre ",
     {
      "cible": "du parc"
     },
     " donne de l'ombre."
    ],
-   "aide": "Repère ce qui décrit l'arbre et ce qui le précise.",
-   "explication": "grand est l'épithète de arbre, du parc est le complément du nom arbre."
+   "aide": "Trouve d’abord le nom, puis les mots qui le précisent.",
+   "explication": "grand est l’épithète du nom arbre ; du parc est son complément du nom."
   },
   {
    "id": "i4",
    "segments": [
-    "La ",
-    {
-     "cible": "voiture"
-    },
-    " ",
+    "La voiture ",
     {
      "cible": "rouge"
     },
@@ -94,17 +78,13 @@
     },
     " est garée."
    ],
-   "aide": "Identifie le nom, son adjectif et son complément.",
-   "explication": "voiture est le nom principal, rouge est son épithète, de mon père est son complément du nom."
+   "aide": "Trouve d’abord le nom, puis les mots qui le précisent.",
+   "explication": "rouge est l’épithète du nom voiture ; de mon père est son complément du nom."
   },
   {
    "id": "i5",
    "segments": [
-    "Les ",
-    {
-     "cible": "chaussures"
-    },
-    " ",
+    "Les chaussures ",
     {
      "cible": "noires"
     },
@@ -114,8 +94,8 @@
     },
     " sont neuves."
    ],
-   "aide": "Cherche le nom, son adjectif et ce qui le précise.",
-   "explication": "chaussures est le nom principal, noires est son épithète, de sport est son complément du nom."
+   "aide": "Trouve d’abord le nom, puis les mots qui le précisent.",
+   "explication": "noires est l’épithète du nom chaussures ; de sport est son complément du nom."
   }
  ],
  "adaptations": {

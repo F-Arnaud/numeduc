@@ -12,7 +12,7 @@ for f in sorted(glob.glob(os.path.join(ICI, "fiches", "*.json"))):
     req = urllib.request.Request(URL, data=open(f, "rb").read(), headers={"content-type": "application/json", "user-agent": "exemples-exoeduc"})
     try:
         with urllib.request.urlopen(req, timeout=60) as r:
-            pub[nom] = json.load(r)
+            pub[nom] = {"id": json.load(r)["id"]}  # le jeton n'est pas gardé : l'administrateur peut retirer la fiche
         print(f"::notice title=Publiée::{nom} -> {pub[nom]['id']}")
     except urllib.error.HTTPError as e:
         print(f"::error title={nom}::HTTP {e.code} {e.read()[:300]!r}")

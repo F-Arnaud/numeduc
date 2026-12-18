@@ -46,15 +46,15 @@
   {
    "id": "i3",
    "segments": [
-    "Le pollen doit atteindre l’",
+    "Le pollen doit atteindre le ",
     {
-     "trou": "ovule",
+     "trou": "pistil",
      "variantes": []
     },
-    " pour former une graine."
+    ", l’organe femelle de la fleur."
    ],
    "aide": "Partie femelle de la fleur.",
-   "explication": "L’ovule est la cellule femelle de la fleur, qui sera fécondée par le pollen."
+   "explication": "Le pistil est l’organe femelle de la fleur ; il contient les ovules."
   },
   {
    "id": "i4",
@@ -77,7 +77,7 @@
      "trou": "fruit",
      "variantes": []
     },
-    " après la pollinisation."
+    " après la fécondation."
    ],
    "aide": "Ce qui protège les graines.",
    "explication": "Le fruit se développe autour des graines pour les protéger et faciliter leur dispersion."

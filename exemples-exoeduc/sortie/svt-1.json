@@ -35,12 +35,12 @@
   },
   {
    "id": "i2",
-   "question": "Où la plante trouve-t-elle la lumière nécessaire à sa croissance ?",
+   "question": "D’où vient la lumière dont la plante a besoin ?",
    "choix": [
-    "dans le sol",
-    "dans l'air",
-    "dans le soleil",
-    "dans les feuilles"
+    "du sol",
+    "de l’eau",
+    "du Soleil",
+    "des racines"
    ],
    "bonnes": [
     2
@@ -76,7 +76,7 @@
     0
    ],
    "aide": "La plante produit ce dont elle a besoin pour vivre.",
-   "explication": "Grâce à la photosynthèse, la plante fabrique sa propre nourriture avec la lumière, l'eau et les sels minéraux."
+   "explication": "La plante fabrique sa propre matière avec la lumière, l’eau, les sels minéraux et le dioxyde de carbone de l’air."
   },
   {
    "id": "i5",
@@ -85,7 +85,7 @@
     "eau",
     "lune",
     "vent",
-    "pluie"
+    "sable"
    ],
    "bonnes": [
     0
