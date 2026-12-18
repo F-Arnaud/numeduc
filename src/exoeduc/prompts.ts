@@ -22,6 +22,45 @@ export interface DemandeValide {
   lecon?: LeconSuivie;
   difficulte: 1 | 2 | 3;
   choixMax: number;
+  /** Thème précis ou document étudié, donné par l'enseignant. */
+  orientation?: OrientationValide;
+  /** Consignes très courtes, verbe d'action en tête (fiches allégées). */
+  consignesCourtes?: boolean;
+}
+
+export interface OrientationValide {
+  texte?: string;
+  sujet?: string;
+  periodeLieu?: string;
+  document?: string;
+  /** Lignes non vides de l'extrait, numérotées L1, L2… dans le prompt et dans la fiche. */
+  lignes?: string[];
+}
+
+/** Lignes du prompt pour l'orientation : thème précis, document, extrait numéroté et règle des faits permis. */
+export function lignesOrientation(o: OrientationValide, avecLecon: boolean): string[] {
+  const l: string[] = [];
+  if (o.texte) l.push(`Thème précis donné par l'enseignant : ${o.texte}. Tous les items portent sur ce thème, dans les limites de la compétence.`);
+  if (o.sujet) l.push(`Sujet étudié : ${o.sujet}.`);
+  if (o.periodeLieu) l.push(`Période ou lieu : ${o.periodeLieu}.`);
+  if (o.document) l.push(`Document étudié en classe : ${o.document}. Les questions sont centrées sur ce document.`);
+  if (o.lignes?.length) {
+    l.push("Extrait étudié, lignes numérotées (les élèves l'ont sous les yeux, imprimé sur la fiche) :");
+    o.lignes.forEach((x, k) => l.push(`L${k + 1} : ${x}`));
+    l.push(
+      "Règle absolue : chaque item porte sur l'extrait. N'utilise QUE les faits, noms, dates et chiffres écrits dans l'extrait" +
+        (avecLecon ? " ou annoncés par le titre de la leçon" : "") +
+        ". N'ajoute aucune connaissance extérieure, même vraie.",
+      "Chaque item a un champ \"source\" qui cite la ligne d'où vient la réponse, sous la forme « L3 : quelques mots de la ligne ».",
+    );
+  } else if (o.sujet || o.periodeLieu || o.document) {
+    l.push(
+      "N'utilise que des faits sûrs, ceux qu'un manuel du niveau donne sur ce sujet" +
+        (avecLecon ? " et dans cette leçon" : "") +
+        " : aucune date, aucun nom ni chiffre incertain.",
+    );
+  }
+  return l;
 }
 
 export interface LeconSuivie {
@@ -62,10 +101,54 @@ export function promptSysteme(): string {
     "Le titre et notion.libelle reprennent la compétence demandée, en mots simples.",
     "Pas d'exemple résolu dans la consigne : les items suffisent.",
     "Les items suivent exactement la forme décrite pour le type demandé. Chaque item a un champ \"id\" (\"i1\", \"i2\"…).",
+    "La consigne dit le geste attendu sur une fiche papier (Coche, Entoure, Surligne, Barre, Colorie, Relie, Complète, Écris) : jamais « clique » ni « glisse ».",
   ].join("\n");
 }
 
 const FICHES: Record<TypeExercice, string> = {
+  entourer: [
+    "Type : entourer les bonnes réponses (fiche papier : l'élève entoure, il n'écrit pas).",
+    'Item : { "id": "i1", "question": "Entoure les noms.", "choix": ["chat", "manger", "table", "vite"], "bonnes": [0, 2], "aide": "…", "explication": "…" }',
+    "- 3 à 6 choix très courts (un mot, un nombre, une petite expression), imprimés côte à côte et bien espacés.",
+    "- Une ou plusieurs bonnes réponses : \"bonnes\" donne leurs positions dans \"choix\", en comptant à partir de 0.",
+    "- La question dit ce qu'il faut entourer. Chaque choix est nettement juste ou nettement faux : relis chaque choix seul (« les fleurs vertes » est un groupe nominal correct, ce n'est donc pas un distracteur pour « Entoure le groupe nominal correct »).",
+    "- Pas de gras dans les choix.",
+  ].join("\n"),
+  surligner: [
+    "Type : surligner dans une phrase les mots qui répondent à la consigne (ex. les verbes, les mots d'une même famille, les nombres pairs).",
+    'Item : { "id": "i1", "segments": ["Le ", { "cible": "chat" }, " dort sur le ", { "cible": "canapé" }, "."], "aide": "…", "explication": "…" }',
+    "- \"segments\" donne la phrase dans l'ordre de lecture : du texte (chaîne) et les mots à surligner (objet avec \"cible\").",
+    "- 1 à 3 cibles par phrase. Tous les mots qui répondent à la consigne sont des cibles, et aucun autre : relis la phrase mot par mot (un nom en -er ou -ier comme « jardinier » n'est pas un verbe ; « courent » vient de courir, pas d'un verbe en -er).",
+    "- L'explication nomme chaque cible et dit en quelques mots pourquoi elle répond à la consigne.",
+    "- Pas de gras : rien ne doit trahir la réponse.",
+    "- Mets les espaces et la ponctuation dans les chaînes de texte, jamais dans une cible. Une phrase courte et naturelle par item.",
+  ].join("\n"),
+  barrer_intrus: [
+    "Type : barrer l'intrus.",
+    'Item : { "id": "i1", "liste": ["chanter", "danser", "maison", "jouer"], "intrus": 2, "aide": "…", "explication": "…" }',
+    "- 4 ou 5 éléments courts ; un seul n'appartient pas au groupe (\"intrus\" = sa position, en comptant à partir de 0).",
+    "- Le point commun des autres est net et tient à la compétence ; l'explication le nomme.",
+    "- Vérifie qu'aucun autre élément ne pourrait aussi passer pour l'intrus. Tous les éléments sont bien écrits (pas de faute volontaire) et sans gras.",
+  ].join("\n"),
+  colorier: [
+    "Type : colorier selon un code couleur.",
+    'Item : { "id": "i1", "code": [{ "couleur": "bleu", "categorie": "nom" }, { "couleur": "rouge", "categorie": "verbe" }], "elements": ["chien", "courir", "lune", "chanter", "pomme"], "reponses": [0, 1, 0, 1, 0], "aide": "…", "explication": "…" }',
+    "- \"code\" : 2 ou 3 catégories de la compétence, chacune avec une couleur différente parmi rouge, bleu, vert, jaune, orange, violet.",
+    "- \"elements\" : 4 à 8 mots ou nombres courts. \"reponses\" donne pour chacun la position de sa catégorie dans \"code\" (à partir de 0).",
+    "- Chaque élément appartient à une seule catégorie, sans hésitation possible ; chaque catégorie a au moins un élément.",
+  ].join("\n"),
+  frise: [
+    "Type : compléter une frise chronologique.",
+    'Item : { "id": "i1", "consigne": "Place chaque événement sous sa date.", "couples": [["1789", "Prise de la Bastille"], ["1792", "Proclamation de la République"], ["1804", "Napoléon devient empereur"]], "aide": "…", "explication": "…" }',
+    "- Un item = une frise : 3 à 5 couples [date, événement], des dates toutes différentes, écrites comme dans un manuel (« 1492 », « 52 av. J.-C. »).",
+    "- Seulement des repères sûrs du programme (ou de l'extrait s'il y en a un). Événements en quelques mots.",
+  ].join("\n"),
+  legende: [
+    "Type : légender un croquis, une carte ou un schéma (l'enseignant imprime son document numéroté à côté).",
+    'Item : { "id": "i1", "consigne": "Écris le nom de chaque élément numéroté.", "couples": [["Le fleuve qui traverse Paris", "la Seine"], ["La mer au nord de la France", "la Manche"], ["La chaîne de montagnes au sud-ouest", "les Pyrénées"]], "aide": "…", "explication": "…" }',
+    "- 3 à 6 couples [indication, nom à écrire]. L'indication permet de trouver le nom sans voir le croquis (élément 1, 2, 3… dans l'ordre).",
+    "- Noms courts et exacts, vocabulaire du programme (légende, figurés, repères).",
+  ].join("\n"),
   texte_a_trous: [
     "Type : texte à trous.",
     'Item : { "id": "i1", "segments": ["Nous chant", { "trou": "ons", "variantes": [] }, " une chanson."], "aide": "…", "explication": "…" }',
@@ -129,6 +212,9 @@ const ETAPES: Record<Etape, string> = {
   lycée: "Lycée : notions et vocabulaire du programme du lycée (voie générale et technologique), formulations précises mais sans lourdeur.",
 };
 
+const CONSIGNE_COURTE =
+  "Consigne très courte : 6 mots au plus, le verbe d'action en premier (Entoure les noms. Coche vrai ou faux.). Une seule action.";
+
 export function promptDemande(d: DemandeValide): string {
   const c = d.competence;
   const notion = c
@@ -146,6 +232,7 @@ export function promptDemande(d: DemandeValide): string {
     d.matiere === "anglais" ? "Items en anglais, consigne en français simple." : null,
     notion,
     d.lecon ? ligneLecon(d.lecon) : null,
+    ...(d.orientation ? lignesOrientation(d.orientation, !!d.lecon) : []),
     `Difficulté : ${DIFFICULTES[d.difficulte]}`,
     d.theme
       ? `Thème des exemples : ${d.theme}. Utilise ce thème seulement s'il sert la notion.`
@@ -155,6 +242,7 @@ export function promptDemande(d: DemandeValide): string {
     "",
     FICHES[d.type],
     d.type === "qcm" ? `- ${d.choixMax} choix par question au plus.` : null,
+    d.consignesCourtes ? CONSIGNE_COURTE : null,
     "",
     `Produis exactement ${d.nbItems} item(s), du plus simple au plus difficile. Reprends l'identifiant de notion « ${d.notionId} » dans "notion.id".`,
   ];

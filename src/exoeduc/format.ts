@@ -9,8 +9,26 @@
 
 export const VERSION_FORMAT = 1;
 
-export const TYPES_EXERCICE = ["texte_a_trous", "qcm", "calcul", "vrai_faux", "association", "reponse_courte"] as const;
+export const TYPES_EXERCICE = [
+  "texte_a_trous",
+  "qcm",
+  "calcul",
+  "vrai_faux",
+  "association",
+  "reponse_courte",
+  "entourer",
+  "surligner",
+  "barrer_intrus",
+  "colorier",
+  "frise",
+  "legende",
+] as const;
 export type TypeExercice = (typeof TYPES_EXERCICE)[number];
+
+/** Types dont les items s'écrivent en couples [gauche, droite] (colonnes reconstruites par depuisCouples). */
+export const EN_COUPLES: readonly TypeExercice[] = ["association", "frise", "legende"];
+
+export const COULEURS = ["rouge", "bleu", "vert", "jaune", "orange", "violet"] as const;
 
 import programme from "./programme.json";
 
@@ -85,6 +103,11 @@ export const ADAPTATIONS_PAR_DEFAUT = {
   aideCalcul: false,
   lectureVoixHaute: true,
   unItemParPage: false,
+  questionsParPage: 0,
+  uneConsigneParPage: false,
+  consignesCourtes: false,
+  reduireEcriture: false,
+  etiquettes: false,
 };
 
 type Objet = Record<string, unknown>;
@@ -92,6 +115,26 @@ export const estObjet = (v: unknown): v is Objet => typeof v === "object" && v !
 export const estTexte = (v: unknown): v is string => typeof v === "string" && v.trim() !== "";
 const textes = (v: unknown): v is string[] => Array.isArray(v) && v.length > 0 && v.every(estTexte);
 const index = (v: unknown, n: number) => Number.isInteger(v) && (v as number) >= 0 && (v as number) < n;
+
+const verifChoix = (it: Objet) => {
+  if (!estTexte(it.question)) return "question manquante";
+  if (!textes(it.choix) || it.choix.length < 2) return "au moins 2 choix";
+  const n = it.choix.length;
+  if (!Array.isArray(it.bonnes) || it.bonnes.length === 0 || !it.bonnes.every((b) => index(b, n)))
+    return "bonnes réponses invalides";
+  return null;
+};
+
+const verifPaires = (it: Objet) => {
+  if (!textes(it.gauche) || !textes(it.droite)) return "colonnes manquantes";
+  const g = it.gauche.length;
+  const d = it.droite.length;
+  const ok =
+    Array.isArray(it.paires) &&
+    it.paires.length > 0 &&
+    it.paires.every((p) => Array.isArray(p) && p.length === 2 && index(p[0], g) && index(p[1], d));
+  return ok ? null : "paires invalides";
+};
 
 /** Même vérification que shared/valider.ts d'ExoEduc. */
 export const verifItem: Record<TypeExercice, (it: Objet) => string | null> = {
@@ -101,25 +144,29 @@ export const verifItem: Record<TypeExercice, (it: Objet) => string | null> = {
     if (!s.every((x) => typeof x === "string" || (estObjet(x) && estTexte(x.trou)))) return "segment invalide";
     return s.some((x) => estObjet(x)) ? null : "aucun trou";
   },
-  qcm: (it) => {
-    if (!estTexte(it.question)) return "question manquante";
-    if (!textes(it.choix) || it.choix.length < 2) return "au moins 2 choix";
-    const n = it.choix.length;
-    if (!Array.isArray(it.bonnes) || it.bonnes.length === 0 || !it.bonnes.every((b) => index(b, n)))
-      return "bonnes réponses invalides";
-    return null;
-  },
+  qcm: verifChoix,
   calcul: (it) => (estTexte(it.operation) && estTexte(it.reponse) ? null : "opération ou réponse manquante"),
   vrai_faux: (it) => (estTexte(it.affirmation) && typeof it.reponse === "boolean" ? null : "affirmation ou réponse manquante"),
-  association: (it) => {
-    if (!textes(it.gauche) || !textes(it.droite)) return "colonnes manquantes";
-    const g = it.gauche.length;
-    const d = it.droite.length;
-    const ok =
-      Array.isArray(it.paires) &&
-      it.paires.length > 0 &&
-      it.paires.every((p) => Array.isArray(p) && p.length === 2 && index(p[0], g) && index(p[1], d));
-    return ok ? null : "paires invalides";
-  },
+  association: verifPaires,
   reponse_courte: (it) => (estTexte(it.question) && estTexte(it.reponse) ? null : "question ou réponse manquante"),
+  entourer: verifChoix,
+  surligner: (it) => {
+    const s = it.segments;
+    if (!Array.isArray(s) || s.length === 0) return "segments manquants";
+    if (!s.every((x) => typeof x === "string" || (estObjet(x) && estTexte(x.cible)))) return "segment invalide";
+    return s.some((x) => estObjet(x)) ? null : "aucun mot à surligner";
+  },
+  barrer_intrus: (it) =>
+    textes(it.liste) && it.liste.length >= 3 && index(it.intrus, it.liste.length) ? null : "liste ou intrus invalide",
+  colorier: (it) => {
+    const code = it.code;
+    if (!Array.isArray(code) || code.length < 2 || !code.every((c) => estObjet(c) && COULEURS.includes(c.couleur as never) && estTexte(c.categorie)))
+      return "code couleur invalide (2 ou 3 couleurs parmi rouge, bleu, vert, jaune, orange, violet)";
+    if (new Set(code.map((c) => (c as Objet).couleur)).size !== code.length) return "deux fois la même couleur";
+    if (!textes(it.elements)) return "éléments manquants";
+    const r = it.reponses;
+    return Array.isArray(r) && r.length === it.elements.length && r.every((x) => index(x, code.length)) ? null : "réponses invalides";
+  },
+  frise: verifPaires,
+  legende: verifPaires,
 };

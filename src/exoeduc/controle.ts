@@ -109,13 +109,14 @@ export function anneeSiecle(a: string, b: string): string | null {
 }
 
 /** Couples [gauche, droite] du modèle -> colonnes et paires, colonne de droite mélangée. */
-export function depuisCouples(it: Record<string, unknown>, hasard: () => number = Math.random): Record<string, unknown> {
+export function depuisCouples(it: Record<string, unknown>, hasard: () => number = Math.random, garderOrdre = false): Record<string, unknown> {
   const couples = it.couples;
   if (!Array.isArray(couples) || couples.length === 0) return it;
   if (!couples.every((c) => Array.isArray(c) && c.length === 2 && c.every((x) => typeof x === "string" && x.trim()))) return it;
   const n = couples.length;
   const ordre = [...Array(n).keys()];
-  for (let essai = 0; essai < 5; essai++) {
+  // Frise et légende : l'app range et mélange elle-même ; l'ordre du modèle (chronologique, numéros) est gardé.
+  for (let essai = 0; essai < (garderOrdre ? 0 : 5); essai++) {
     for (let k = n - 1; k > 0; k--) {
       const r = Math.floor(hasard() * (k + 1));
       [ordre[k], ordre[r]] = [ordre[r], ordre[k]];
@@ -133,7 +134,7 @@ export function depuisCouples(it: Record<string, unknown>, hasard: () => number 
 
 /** Textes de l'item vus par l'élève. */
 export function textesItem(it: Objet): string {
-  return JSON.stringify([it.question, it.affirmation, it.segments, it.choix, it.gauche, it.droite, it.consigne, it.operation]);
+  return JSON.stringify([it.question, it.affirmation, it.segments, it.choix, it.gauche, it.droite, it.consigne, it.operation, it.liste, it.elements]);
 }
 const RENVOI_MARQUE = /en gras|soulign|encadr|surlign|en couleur|en italique/i;
 
@@ -184,7 +185,23 @@ export function controlerItem(type: TypeExercice, it: Objet): string | null {
       if (k >= 0) return `« ${(it.choix as string[])[b]} » et « ${(it.choix as string[])[k]} » conviennent tous les deux dans la phrase : remplace « ${(it.choix as string[])[k]} » par un choix vraiment faux`;
     }
   }
-  if (type === "qcm" && Array.isArray(it.choix) && Array.isArray(it.bonnes)) {
+  if (type === "colorier" && Array.isArray(it.code) && Array.isArray(it.reponses)) {
+    const vides = (it.code as Objet[]).filter((_c, k) => !(it.reponses as number[]).includes(k));
+    if (vides.length) return `aucun élément pour la catégorie « ${vides[0].categorie} » : chaque couleur doit servir`;
+  }
+  if (type === "barrer_intrus" && Array.isArray(it.liste)) {
+    const l = (it.liste as string[]).map(plier);
+    if (new Set(l).size !== l.length) return "la liste contient deux fois le même élément";
+  }
+  if (type === "frise" && Array.isArray(it.gauche)) {
+    const g = (it.gauche as string[]).map(plier);
+    if (new Set(g).size !== g.length) return "deux événements ont la même date : une date par événement";
+    for (const [a, b] of (it.paires as [number, number][]) ?? []) {
+      const pb = anneeSiecle(String((it.gauche as string[])[a]), String((it.droite as string[])[b]));
+      if (pb) return `couple faux : ${pb}`;
+    }
+  }
+  if ((type === "qcm" || type === "entourer") && Array.isArray(it.choix) && Array.isArray(it.bonnes)) {
     const choix = it.choix as string[];
     const bonnes = new Set(it.bonnes as number[]);
     for (let a = 0; a < choix.length; a++) {
