@@ -1,0 +1,34 @@
+# Provisoire (19/12/2026) : recopie les clés actuelles (secrets GitHub de ce dépôt) dans les nouveaux Workers
+# exoeduc, exoeduc-app, pictoeduc, pictoeduc-app, pour que l'IA y marche avant la création des clés séparées.
+# Aucune valeur n'est affichée. Fichier à supprimer juste après son passage.
+name: Copier les clés provisoires
+on:
+  push:
+    branches: [claude/project-thread-j17j5u]
+    paths: [.github/workflows/copier-cles-provisoires.yml]
+jobs:
+  copier:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Poser les clés
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PICTOEDUC_ADMIN: ${{ secrets.PICTOEDUC_ADMIN }}
+        run: |
+          poser() { # $1 = nom du secret, $2.. = Workers
+            nom=$1; shift
+            if [ -z "${!nom}" ]; then echo "::warning::$nom absent des secrets GitHub de numeduc"; return; fi
+            for w in "$@"; do
+              printf '%s' "${!nom}" | npx --yes wrangler@4 secret put "$nom" --name "$w" > /dev/null 2>log.txt \
+                && echo "$nom -> $w : ok" || { echo "::warning::$nom -> $w : échec"; grep -iv key log.txt | tail -3; }
+            done
+          }
+          poser MISTRAL_API_KEY exoeduc exoeduc-app
+          poser PICTOEDUC_ADMIN exoeduc exoeduc-app pictoeduc pictoeduc-app
+          poser GEMINI_API_KEY pictoeduc pictoeduc-app
