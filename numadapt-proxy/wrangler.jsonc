@@ -1,4 +1,4 @@
-// Worker « numadapt » : numadapt.numeduc.fr -> application NumAdapt hébergée sur Vercel.
+// Worker « numadapt » : numadapt.numeduc.fr (ancien nom de TextEduc) -> renvoie vers texteduc.numeduc.fr.
 {
   "name": "numadapt",
   "main": "worker.js",
