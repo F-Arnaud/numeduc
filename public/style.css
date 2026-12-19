@@ -1173,3 +1173,10 @@ html[data-contrast="high"] .warm :is(.card .tag, .senior-points li, .callout, .c
 html[data-contrast="high"] .app-card { border-top-color: #000; }
 html[data-contrast="high"] .app-card .app-pre, html[data-contrast="high"] .app-card .app-educ { color: #000; }
 html[data-contrast="high"] .app-card .btn { background: #000; border-color: #000; }
+
+/* Bandeau des applis : chaque nom écrit comme son logo (préfixe couleur de l'appli + « Educ » orange) */
+.app-nav .app-link { font-weight: 900; }
+.app-nav .app-pre { color: var(--app); }
+.app-nav .app-educ { color: #d96a00; }
+html[data-contrast="high"] .app-nav .app-pre, html[data-contrast="high"] .app-nav .app-educ { color: #000; }
+.app-nav .app-scan .app-educ { margin-left: 0.25em; }
