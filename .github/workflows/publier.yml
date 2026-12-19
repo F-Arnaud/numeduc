@@ -81,10 +81,17 @@ jobs:
         run: |
           set -e
           sleep 10
-          for p in / /accompagnement /formations /references /creation-applications /pictoeduc-app /contact /mentions-legales /confidentialite; do
+          for p in / /accompagnement /formations /references /creation-applications /contact /mentions-legales /confidentialite; do
             code=$(curl -s -o /dev/null -w "%{http_code}" "https://numeduc.fr$p"); echo "$p -> $code"; [ "$code" = "200" ]
           done
           loc=$(curl -s -o /dev/null -w "%{http_code} %{redirect_url}" "https://numeduc.fr/numadapt"); echo "/numadapt -> $loc"; [ "$loc" = "301 https://numadapt.numeduc.fr/" ]
+          # ExoEduc et PictoEduc ont leur propre adresse : les anciennes pages redirigent (REDIRECTION_APPS dans wrangler.jsonc).
+          if grep -q '"REDIRECTION_APPS": "oui"' wrangler.jsonc; then
+            loc=$(curl -s -o /dev/null -w "%{http_code} %{redirect_url}" "https://numeduc.fr/pictoeduc-app"); echo "/pictoeduc-app -> $loc"; [ "$loc" = "302 https://pictoeduc.numeduc.fr/" ]
+            loc=$(curl -s -o /dev/null -w "%{http_code} %{redirect_url}" "https://numeduc.fr/exoeduc-app/"); echo "/exoeduc-app/ -> $loc"; [ "$loc" = "302 https://exoeduc.numeduc.fr/" ]
+          else
+            code=$(curl -s -o /dev/null -w "%{http_code}" "https://numeduc.fr/pictoeduc-app"); echo "/pictoeduc-app -> $code"; [ "$code" = "200" ]
+          fi
           code=$(curl -s -o /dev/null -w "%{http_code}" "https://numeduc.fr/page-qui-n-existe-pas"); echo "404 -> $code"; [ "$code" = "404" ]
           code=$(curl -s -o /dev/null -w "%{http_code}" -X POST -d "" "https://numeduc.fr/api/contact"); echo "formulaire vide -> $code"; [ "$code" = "303" ]
           for u in https://afapf.github.io/EViC-Adapt-/ https://afapf.github.io/BCN-Bilan-Capacite-Numerique/; do
