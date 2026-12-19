@@ -53,6 +53,18 @@ export function verifierFiche(f: unknown): string | null {
   return questions > 30 ? "30 questions au plus" : null;
 }
 
+/** Adaptations qui distinguent la fiche, en clés courtes (lues par ExoEduc, src/resumeFiche.ts). */
+function adaptationsAbregees(a: Objet): Objet {
+  const r: Objet = {};
+  if (typeof a.police === "string") r.p = a.police.slice(0, 20);
+  if (typeof a.taillePolice === "number") r.t = a.taillePolice;
+  if (typeof a.interligne === "number") r.i = a.interligne;
+  if (typeof a.questionsParPage === "number" && a.questionsParPage > 0) r.q = a.questionsParPage;
+  for (const [k, cle] of [["r", "reduireEcriture"], ["e", "etiquettes"], ["u", "uneConsigneParPage"], ["l", "alternanceLignes"], ["c", "pictosConsigne"]])
+    if (a[cle] === true) r[k] = true;
+  return r;
+}
+
 /** Métadonnées de la liste (1 Ko au plus dans KV) : de quoi classer, filtrer et chercher sans ouvrir la fiche. */
 function resume(f: Objet): Objet {
   const ex = f.exercices as Objet[];
@@ -66,8 +78,12 @@ function resume(f: Objet): Objet {
     d: Date.now(),
     c: ex.map((e) => court((e.notion as Objet).id, 60)).join(","),
     l: ex.map((e) => court((e.notion as Objet).libelle, 90)).join(" | "),
+    // Résumé affiché dans la Bibliothèque : « notion~type~leçon » par exercice, et les adaptations abrégées.
+    e: ex.map((e) => [court((e.notion as Objet).id, 60), court(e.type, 20), court((e.lecon as Objet | undefined)?.titre, 60).replace(/[~|]/g, " ")].join("~")).join("|"),
+    a: adaptationsAbregees((ex[0]?.adaptations as Objet) || {}),
   };
-  while (JSON.stringify(meta).length > 1000) meta.l = String(meta.l).slice(0, -20);
+  while (JSON.stringify(meta).length > 1000 && String(meta.l).length) meta.l = String(meta.l).slice(0, -20);
+  if (JSON.stringify(meta).length > 1000) meta.e = String(meta.e).replace(/~[^~|]*(?=\||$)/g, "~");
   return meta;
 }
 
