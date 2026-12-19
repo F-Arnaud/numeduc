@@ -5,6 +5,7 @@
  *                      de la retirer ; seule son empreinte est gardée.
  * GET    /liste        fiches, les plus récentes d'abord (métadonnées seulement), par pages.
  * GET    /fiche/:id    la fiche complète.
+ * PUT    /fiche/:id    remplace la fiche (mêmes droits que DELETE).
  * DELETE /fiche/:id    administrateur (en-tête X-PictoEduc-Admin, même code que PictoEduc : secret
  *                      PICTOEDUC_ADMIN) ou auteur (en-tête X-ExoEduc-Jeton).
  * POST   /admin        vérifie le code administrateur.
@@ -125,14 +126,32 @@ export async function handleBibliothequeExo(request: Request, env: Env, url: URL
       const f = await env.BIBLIO.get(`exofiche:${m[1]}`);
       return f ? new Response(f, { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } }) : erreur(404, "Fiche introuvable.");
     }
-    if (request.method === "DELETE") {
+    if (request.method === "PUT" || request.method === "DELETE") {
+      const { value: actuelle, metadata } = await env.BIBLIO.getWithMetadata<{ j?: string }>(`exofiche:${m[1]}`);
+      if (actuelle === null) return erreur(404, "Fiche introuvable.");
       let permis = await estAdmin(request, env);
       const jeton = request.headers.get("X-ExoEduc-Jeton");
-      if (!permis && jeton) {
-        const { metadata } = await env.BIBLIO.getWithMetadata<{ j?: string }>(`exofiche:${m[1]}`);
-        permis = !!metadata?.j && metadata.j === (await sha256(jeton));
+      if (!permis && jeton) permis = !!metadata?.j && metadata.j === (await sha256(jeton));
+      if (!permis) return erreur(403, "Réservé à l'administrateur ou à l'auteur de la fiche.");
+      if (request.method === "PUT") {
+        const brut = await request.arrayBuffer();
+        if (brut.byteLength > MAX_FICHE) return erreur(413, "Fiche trop grande.");
+        let f: unknown;
+        try {
+          f = JSON.parse(new TextDecoder().decode(brut));
+        } catch {
+          return erreur(400, "Fiche illisible.");
+        }
+        const pb = verifierFiche(f);
+        if (pb) return erreur(400, `Fiche refusée : ${pb}.`);
+        const avant = JSON.parse(actuelle) as Objet;
+        const fiche = { ...(f as Objet), id: m[1], partageLe: avant.partageLe, modifieLe: new Date().toISOString() };
+        const meta = resume(fiche);
+        meta.d = Number(new Date(String(avant.partageLe))) || meta.d;
+        await env.BIBLIO.put(`exofiche:${m[1]}`, JSON.stringify(fiche), { metadata: metadata ?? {} });
+        await env.BIBLIO.put(`exoliste:${m[1]}`, "", { metadata: meta });
+        return json(200, { ok: true });
       }
-      if (!permis) return erreur(403, "Suppression réservée à l'administrateur ou à l'auteur de la fiche.");
       await env.BIBLIO.delete(`exofiche:${m[1]}`);
       await env.BIBLIO.delete(`exoliste:${m[1]}`);
       return json(200, { ok: true });
