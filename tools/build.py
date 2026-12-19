@@ -353,8 +353,8 @@ home = f"""<section class="hero h-hero">
       {demo_card("numadapt", "NumAdapt", "Adapter un cours ou un exercice en quelques clics : texte à trous, QCM, lecture à voix haute, police et couleurs.", "Démonstration de NumAdapt : un texte collé devient un texte à trous avec boîte à mots, première lettre donnée, et son corrigé.", NUMADAPT_URL_PUBLIC)}
       {demo_card("pictoeduc", "PictoEduc", "Créer un pictogramme sur mesure, avec le mot dessous, prêt à imprimer. Sept styles au choix, du dessin simple au noir et blanc.", "Démonstration de PictoEduc : la page de création, le choix parmi sept styles, le type de consigne, le texte sous l’image et la taille d’impression.", "/pictoeduc-app")}
       {demo_card("exoeduc", "ExoEduc", "Générer un exercice scolaire adapté aux élèves DYS, du CP à la 3e : programmes officiels, mise en page aérée, polices DYS, export imprimable A4 et Word.", "Démonstration d’ExoEduc : le choix d’une compétence du programme de CE1, le réglage du type d’exercice, puis la fiche adaptée qui s’affiche avec les coups de pouce et le corrigé.", "/exoeduc-app/")}
+      {demo_card("scan-manuscrit", "Scan Manuscrit", "Transformer une page écrite à la main, même en cursive, en texte numérique à corriger, copier ou partager.", "Démonstration de Scan Manuscrit : la photo d’une page écrite en cursive est recadrée, puis lue en texte numérique, avec un mot douteux à vérifier.", "/scan-manuscrit-app")}
     </div>
-    <p class="h-also"><strong>Et aussi :</strong> <a href="/creation-applications#scan-manuscrit">Scan Manuscrit</a>, pour transformer une page écrite à la main en texte numérique.</p>
     <div class="btn-row"><a class="btn btn--ghost" href="/creation-applications">Toutes les applications</a></div>
   </div>
 </section>

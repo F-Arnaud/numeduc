@@ -994,12 +994,11 @@ html[data-contrast="high"] .h-app-art { background: #fff; border: 1px solid #000
 .h-play { position: absolute; right: 0.6rem; bottom: 0.6rem; min-height: max(44px, 2.75rem); min-width: max(44px, 2.75rem); padding: 0.4rem 0.9rem; border-radius: 999px; border: 2px solid #fff; background: rgb(42 29 69 / 85%); color: #fff; font: inherit; font-weight: 800; font-size: 0.9rem; cursor: pointer; }
 .h-play:hover { background: var(--c-primary); }
 html[data-contrast="high"] .h-play { background: #000; }
-.h-also { margin-top: 1.5rem; color: var(--c-muted); }
 
-/* Trois cartes sur grand écran, une seule colonne en dessous : pas de carte isolée sur la seconde ligne. */
+/* Quatre cartes : grille 2 × 2 dès que la place le permet, une seule colonne en dessous. */
 .h-apps.grid--2 { grid-template-columns: 1fr; }
-@media (min-width: 62rem) {
-  .h-apps.grid--2 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (min-width: 48rem) {
+  .h-apps.grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* ==========================================================================
