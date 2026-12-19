@@ -1138,3 +1138,22 @@ html[data-contrast="high"] .warm :is(input, select, textarea, .carte-group, fiel
 html[data-contrast="high"] .warm :is(.card .tag, .senior-points li, .callout, .carte-group li:has(input:checked), .ref-nav a) {
   background: #fff; color: #000; border-color: #000;
 }
+
+/* ---------- En-tête centré : « Références » au milieu exact de la page ---------- */
+/* Les trois liens forment une grille 1fr auto 1fr : le lien du milieu est toujours centré. */
+.main-nav ul { display: grid; grid-template-columns: 1fr auto 1fr; justify-content: center; }
+.main-nav li:first-child { justify-self: end; }
+.main-nav li:last-child { justify-self: start; }
+/* Écran large : logo à gauche, menu au centre, réglages d'affichage à droite (colonnes latérales égales). */
+@media (min-width: 67rem) {
+  .header-inner { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); flex-wrap: nowrap; }
+  .brand { justify-self: start; margin-right: 0; }
+  .main-nav { justify-self: center; margin: 0; width: auto; order: 0; }
+  .header-inner > .a11y { justify-self: end; margin-left: 0; }
+}
+/* Écran moyen ou petit : le menu passe sur sa propre ligne, centré. */
+@media (max-width: 66.99rem) {
+  .header-inner { flex-wrap: wrap; }
+  .main-nav { order: 3; width: 100%; margin-left: 0; }
+  .main-nav ul { justify-content: center; }
+}
