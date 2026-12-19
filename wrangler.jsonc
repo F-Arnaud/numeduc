@@ -31,7 +31,10 @@
     // ExoEduc (/api/exoeduc) : exercices générés par jour et par connexion ; modèles Mistral (rédaction, relecture).
     "EXOEDUC_PAR_JOUR": "40",
     "EXOEDUC_MODELE": "mistral-medium-latest",
-    "EXOEDUC_RELECTEUR": "mistral-large-latest"
+    "EXOEDUC_RELECTEUR": "mistral-large-latest",
+    // "oui" : /exoeduc-app et /pictoeduc-app renvoient vers exoeduc.numeduc.fr et pictoeduc.numeduc.fr.
+    // Activée le 19/12/2026 (nouveaux Workers complets, clés IA comprises). "non" pour revenir en arrière.
+    "REDIRECTION_APPS": "oui"
   },
   // Bibliothèque partagée de PictoEduc. Sans identifiant : Wrangler (4.45 ou plus) crée l'espace
   // au premier déploiement et le garde relié ensuite.
@@ -57,7 +60,8 @@
         "EXOEDUC_PAR_JOUR": "500", // essais : limite haute sur la préversion seulement
         "EXOEDUC_MODELE": "mistral-medium-latest",
         "EXOEDUC_RELECTEUR": "mistral-large-latest",
-        "APERCU": "oui"
+        "APERCU": "oui",
+        "REDIRECTION_APPS": "oui" // essai de la bascule sur test.numeduc.fr seulement
       },
       "kv_namespaces": [
         { "binding": "BIBLIO" }

@@ -60,6 +60,13 @@ async function addFormToken(response, env) {
   return out;
 }
 
+// Pages d'entrée d'ExoEduc et PictoEduc sur numeduc.fr -> leur nouvelle adresse.
+const NOUVELLES_ADRESSES = {};
+for (const [chemins, cible] of [
+  [["/exoeduc", "/exoeduc/", "/exoeduc-app", "/exoeduc-app/", "/exoeduc-app/index.html"], "https://exoeduc.numeduc.fr/"],
+  [["/pictoeduc", "/pictoeduc/", "/pictoeduc-app", "/pictoeduc-app/", "/pictoeduc-app/index.html"], "https://pictoeduc.numeduc.fr/"],
+]) for (const c of chemins) NOUVELLES_ADRESSES[c] = cible;
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -67,6 +74,13 @@ export default {
     // Une seule adresse pour le référencement : www.numeduc.fr -> https://numeduc.fr (301).
     if (url.hostname === "www.numeduc.fr") {
       return Response.redirect("https://numeduc.fr" + pathname + url.search, 301);
+    }
+    // Bascule vers les adresses propres (exoeduc.numeduc.fr, pictoeduc.numeduc.fr), coupée tant que
+    // REDIRECTION_APPS ne vaut pas "oui" (à activer seulement quand leurs Workers ont les clés IA).
+    // Redirection temporaire (302) des pages d'entrée uniquement : les API et les fichiers restent servis ici.
+    if (env.REDIRECTION_APPS === "oui") {
+      const cible = NOUVELLES_ADRESSES[pathname];
+      if (cible) return Response.redirect(cible + url.search, 302);
     }
     // PictoEduc s'ouvre en plein écran.
     if (pathname === "/pictoeduc" || pathname === "/pictoeduc/") {
