@@ -263,21 +263,6 @@ def demo_card(slug, name, text, label, href):
   <div class="actions"><a class="btn" href="{href}">Essayer {name}</a></div>
 </article>"""
 
-def exo_card():
-    return """<article class="card h-demo">
-  <figure class="h-screen" aria-hidden="true">
-    <span class="h-screen-bar"><i></i><i></i><i></i></span>
-    <div class="h-exo">
-      <p class="h-exo-kicker">Français · CE2</p>
-      <p class="h-exo-line"><span class="s1">Le</span> <span class="s2">chat</span> <span class="s3">dort</span> sur le <span class="h-exo-blank"></span>.</p>
-      <p class="h-exo-meta"><span>Police DYS</span><span>Page aérée</span><span>A4</span><span>Word</span></p>
-    </div>
-  </figure>
-  <h3>ExoEduc</h3>
-  <p>Générer un exercice scolaire adapté aux élèves DYS, du CP à la 3e : programmes officiels, mise en page aérée, polices DYS, export imprimable A4 et Word.</p>
-  <div class="actions"><a class="btn" href="/exoeduc-app/">Essayer ExoEduc</a></div>
-</article>"""
-
 def h_card(icon_name, tag, title, items, links):
     lis = "".join(f"<li>{i}</li>" for i in items)
     btns = "".join(f'<a class="btn{" btn--ghost" if k else ""}" href="{h}">{t}</a>' for k, (t, h) in enumerate(links))
@@ -367,7 +352,7 @@ home = f"""<section class="hero h-hero">
     <div class="grid grid--2 h-apps">
       {demo_card("numadapt", "NumAdapt", "Adapter un cours ou un exercice en quelques clics : texte à trous, QCM, lecture à voix haute, police et couleurs.", "Démonstration de NumAdapt : un texte collé devient un texte à trous avec boîte à mots, première lettre donnée, et son corrigé.", NUMADAPT_URL_PUBLIC)}
       {demo_card("pictoeduc", "PictoEduc", "Créer un pictogramme sur mesure, avec le mot dessous, prêt à imprimer. Sept styles au choix, du dessin simple au noir et blanc.", "Démonstration de PictoEduc : la page de création, le choix parmi sept styles, le type de consigne, le texte sous l’image et la taille d’impression.", "/pictoeduc-app")}
-      {exo_card()}
+      {demo_card("exoeduc", "ExoEduc", "Générer un exercice scolaire adapté aux élèves DYS, du CP à la 3e : programmes officiels, mise en page aérée, polices DYS, export imprimable A4 et Word.", "Démonstration d’ExoEduc : le choix d’une compétence du programme de CE1, le réglage du type d’exercice, puis la fiche adaptée qui s’affiche avec les coups de pouce et le corrigé.", "/exoeduc-app/")}
     </div>
     <p class="h-also"><strong>Et aussi :</strong> <a href="/creation-applications#scan-manuscrit">Scan Manuscrit</a>, pour transformer une page écrite à la main en texte numérique.</p>
     <div class="btn-row"><a class="btn btn--ghost" href="/creation-applications">Toutes les applications</a></div>

@@ -1001,27 +1001,6 @@ html[data-contrast="high"] .h-play { background: #000; }
 @media (min-width: 62rem) {
   .h-apps.grid--2 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
-.h-exo {
-  aspect-ratio: 8 / 5;
-  display: flex; flex-direction: column; justify-content: center; gap: 0.55rem;
-  padding: 0.85rem 1rem; background: #fffdf9; color: var(--w-ink, #2a1d45);
-}
-.h-exo-kicker { margin: 0; font-family: var(--mono); font-size: 0.75rem; font-weight: 700; color: var(--w-orange, #96440b); }
-.h-exo-line { margin: 0; font-size: clamp(1.05rem, 0.55rem + 1.4vw, 1.45rem); line-height: 1.85; letter-spacing: 0.03em; font-weight: 700; }
-.h-exo-line .s1 { color: #1b4f9c; }
-.h-exo-line .s2 { color: #a31f34; }
-.h-exo-line .s3 { color: #1c6a3a; }
-.h-exo-blank { display: inline-block; min-width: 3.2rem; border-bottom: 3px solid #d96a00; transform: translateY(-0.12em); }
-.h-exo-meta { display: flex; flex-wrap: wrap; gap: 0.3rem; margin: 0.1rem 0 0; }
-.h-exo-meta span { font-family: var(--mono); font-size: 0.72rem; font-weight: 700; padding: 0.15rem 0.45rem; border-radius: 0.35rem; background: var(--w-cream-2, #f5ede2); color: var(--w-sub, #5b4f6b); }
-html[data-contrast="high"] .h-exo { background: #fff; }
-html[data-contrast="high"] .h-exo-kicker,
-html[data-contrast="high"] .h-exo-line,
-html[data-contrast="high"] .h-exo-line .s1,
-html[data-contrast="high"] .h-exo-line .s2,
-html[data-contrast="high"] .h-exo-line .s3 { color: #000; }
-html[data-contrast="high"] .h-exo-blank { border-bottom-color: #000; }
-html[data-contrast="high"] .h-exo-meta span { color: #000; background: #fff; border: 1px solid #000; }
 
 /* ==========================================================================
    Pages intérieures : même charte Warm Tech que l'accueil
