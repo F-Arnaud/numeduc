@@ -33,8 +33,8 @@
     "EXOEDUC_MODELE": "mistral-medium-latest",
     "EXOEDUC_RELECTEUR": "mistral-large-latest",
     // "oui" : /exoeduc-app et /pictoeduc-app renvoient vers exoeduc.numeduc.fr et pictoeduc.numeduc.fr.
-    // Laisser "non" tant que ces nouveaux Workers n'ont pas leurs clés IA.
-    "REDIRECTION_APPS": "non"
+    // Activée le 19/12/2026 (nouveaux Workers complets, clés IA comprises). "non" pour revenir en arrière.
+    "REDIRECTION_APPS": "oui"
   },
   // Bibliothèque partagée de PictoEduc. Sans identifiant : Wrangler (4.45 ou plus) crée l'espace
   // au premier déploiement et le garde relié ensuite.
