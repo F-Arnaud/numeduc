@@ -59,7 +59,7 @@ jobs:
           else
             echo "Secret GitHub MISTRAL_API_KEY absent : Scan Manuscrit web restera indisponible tant que la clé n'est pas ajoutée."
           fi
-      - name: Publier le relais NumAdapt (numadapt.numeduc.fr)
+      - name: Publier la redirection numadapt.numeduc.fr -> texteduc.numeduc.fr (TextEduc, anciennement NumAdapt)
         if: steps.check.outputs.ok == 'true'
         working-directory: numadapt-proxy
         env:
@@ -68,14 +68,18 @@ jobs:
         run: |
           npx --yes wrangler@4 deploy
           for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
-            code=$(curl -s -o /dev/null -w "%{http_code}" https://numadapt.numeduc.fr/ || true); echo "numadapt.numeduc.fr -> $code"
-            [ "$code" = "200" ] && break; sleep 15
+            loc=$(curl -s -o /dev/null -w "%{http_code} %{redirect_url}" https://numadapt.numeduc.fr/aide?x=1 || true); echo "numadapt.numeduc.fr -> $loc"
+            [ "$loc" = "301 https://texteduc.numeduc.fr/aide?x=1" ] && break; sleep 15
           done
-          curl -s https://numadapt.numeduc.fr/ | head -c 400; echo
-          for a in $(curl -s https://numadapt.numeduc.fr/ | grep -oE '(src|href)="/[^"]+\.(js|css)"' | cut -d'"' -f2); do
-            code=$(curl -s -o /dev/null -w "%{http_code}" "https://numadapt.numeduc.fr$a"); echo "$a -> $code"; [ "$code" = "200" ]
+          [ "$loc" = "301 https://texteduc.numeduc.fr/aide?x=1" ]
+          # TextEduc lui-même (Worker « texteduc », publié depuis le dépôt docadapt)
+          curl -s https://texteduc.numeduc.fr/ | head -c 400; echo
+          curl -s https://texteduc.numeduc.fr/ | grep -q "<title>TextEduc"
+          for a in $(curl -s https://texteduc.numeduc.fr/ | grep -oE '(src|href)="/[^"]+\.(js|css)"' | cut -d'"' -f2); do
+            code=$(curl -s -o /dev/null -w "%{http_code}" "https://texteduc.numeduc.fr$a"); echo "$a -> $code"; [ "$code" = "200" ]
           done
-          curl -sI https://numadapt.numeduc.fr/ | grep -iE "^(content-type|x-frame-options|content-security-policy)" || true
+          for h in app-texteduc.numeduc.fr; do code=$(curl -s -o /dev/null -w "%{http_code}" https://$h/); echo "$h -> $code"; [ "$code" = "200" ]; done
+          loc=$(curl -s -o /dev/null -w "%{http_code} %{redirect_url}" https://app-numadapt.numeduc.fr/); echo "app-numadapt.numeduc.fr -> $loc"
       - name: Vérifier le site en ligne
         if: steps.check.outputs.ok == 'true'
         run: |
@@ -84,7 +88,7 @@ jobs:
           for p in / /accompagnement /formations /references /creation-applications /contact /mentions-legales /confidentialite; do
             code=$(curl -s -o /dev/null -w "%{http_code}" "https://numeduc.fr$p"); echo "$p -> $code"; [ "$code" = "200" ]
           done
-          loc=$(curl -s -o /dev/null -w "%{http_code} %{redirect_url}" "https://numeduc.fr/numadapt"); echo "/numadapt -> $loc"; [ "$loc" = "301 https://numadapt.numeduc.fr/" ]
+          loc=$(curl -s -o /dev/null -w "%{http_code} %{redirect_url}" "https://numeduc.fr/numadapt"); echo "/numadapt -> $loc"; [ "$loc" = "301 https://texteduc.numeduc.fr/" ]
           # ExoEduc et PictoEduc ont leur propre adresse : les anciennes pages redirigent (REDIRECTION_APPS dans wrangler.jsonc).
           if grep -q '"REDIRECTION_APPS": "oui"' wrangler.jsonc; then
             loc=$(curl -s -o /dev/null -w "%{http_code} %{redirect_url}" "https://numeduc.fr/pictoeduc-app"); echo "/pictoeduc-app -> $loc"; [ "$loc" = "302 https://pictoeduc.numeduc.fr/" ]

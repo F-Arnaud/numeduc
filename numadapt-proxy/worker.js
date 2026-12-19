@@ -1,10 +1,15 @@
-// numadapt.numeduc.fr : relaie l'application NumAdapt (hébergée sur Vercel) sous l'adresse NumEduc.
+// numadapt.numeduc.fr : ancienne adresse de NumAdapt, renommée TextEduc (texteduc.numeduc.fr, Worker « texteduc » du dépôt docadapt).
+// Les pages renvoient vers la nouvelle adresse (301, même chemin). Les appels /api restent relayés vers Vercel,
+// pour qu'une appli déjà ouverte ou installée sur l'ancienne adresse continue de marcher.
+const NOUVELLE_ADRESSE = "https://texteduc.numeduc.fr";
 const ORIGIN = "https://docadapt.vercel.app";
-const ORIGIN_HOST = new URL(ORIGIN).host;
 
 export default {
   async fetch(request) {
     const url = new URL(request.url);
+    if (!url.pathname.startsWith("/api/")) {
+      return Response.redirect(new URL(url.pathname + url.search, NOUVELLE_ADRESSE).toString(), 301);
+    }
     const target = new URL(url.pathname + url.search, ORIGIN);
     const headers = new Headers(request.headers);
     headers.delete("host");
@@ -12,15 +17,6 @@ export default {
     if (headers.has("referer")) headers.set("referer", ORIGIN + "/");
     const init = { method: request.method, headers, redirect: "manual" };
     if (!["GET", "HEAD"].includes(request.method)) init.body = request.body;
-    const res = await fetch(target, init);
-    const out = new Response(res.body, res);
-    const loc = out.headers.get("location");
-    if (loc) {
-      try {
-        const l = new URL(loc, ORIGIN);
-        if (l.host === ORIGIN_HOST) { l.protocol = url.protocol; l.host = url.host; out.headers.set("location", l.toString()); }
-      } catch (e) { /* on garde l'en-tête tel quel */ }
-    }
-    return out;
+    return fetch(target, init);
   }
 };

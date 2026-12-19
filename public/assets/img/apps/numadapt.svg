@@ -11,6 +11,6 @@
     <rect x="294" y="116" width="52" height="7" rx="3" fill="#f7d774"/>
     <rect x="294" y="133" width="40" height="6" rx="3" fill="#2f5d8a"/>
     <rect x="294" y="149" width="30" height="6" rx="3" fill="#2f5d8a"/>
-  <text x="320" y="240" text-anchor="middle" font-family="system-ui, Segoe UI, DejaVu Sans, sans-serif" font-size="36" font-weight="700" fill="#1a5f7a">NumAdapt</text>
+  <text x="320" y="240" text-anchor="middle" font-family="system-ui, Segoe UI, DejaVu Sans, sans-serif" font-size="36" font-weight="700" fill="#1a5f7a">TextEduc</text>
   <text x="320" y="278" text-anchor="middle" font-family="system-ui, Segoe UI, DejaVu Sans, sans-serif" font-size="16" fill="#0c6b68">Application NumEduc</text>
 </svg>

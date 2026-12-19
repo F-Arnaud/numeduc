@@ -12,7 +12,7 @@ const SECURITY_HEADERS = {
   "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
   "Referrer-Policy": "strict-origin-when-cross-origin",
   "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()",
-  "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-src 'self' https://numadapt.numeduc.fr; frame-ancestors 'none'; form-action 'self'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests",
+  "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://cloudflareinsights.com; frame-src 'self' https://texteduc.numeduc.fr https://numadapt.numeduc.fr; frame-ancestors 'none'; form-action 'self'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests",
 };
 
 // PictoEduc (/pictoeduc-app/) s'affiche dans la page /pictoeduc du site : on l'autorise à être
@@ -86,9 +86,9 @@ export default {
     if (pathname === "/pictoeduc" || pathname === "/pictoeduc/") {
       return Response.redirect(url.origin + "/pictoeduc-app" + url.search, 301);
     }
-    // NumAdapt aussi : l'application s'ouvre directement, en pleine page.
-    if (pathname === "/numadapt" || pathname === "/numadapt/" || pathname === "/numadapt.html") {
-      return Response.redirect("https://numadapt.numeduc.fr/", 301);
+    // TextEduc (anciennement NumAdapt) : l'application s'ouvre directement, en pleine page, sur sa propre adresse.
+    if (["/texteduc", "/texteduc/", "/numadapt", "/numadapt/", "/numadapt.html"].includes(pathname)) {
+      return Response.redirect("https://texteduc.numeduc.fr/", 301);
     }
     // Scan Manuscrit aussi.
     if (pathname === "/scan-manuscrit" || pathname === "/scan-manuscrit/") {
