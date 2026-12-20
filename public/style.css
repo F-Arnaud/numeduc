@@ -1522,7 +1522,7 @@ html[data-contrast="high"] .card ul.h-chips > li { border-color: #000; color: #0
 }
 html[data-contrast="high"] .apps-jump .btn--outline-light { color: #000; border-color: #000; background: #fff; }
 
-/* Accueil : encart Services */
+/* Accueil : encart Création sur mesure */
 .services--home { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); margin-bottom: 1.25rem; }
 .services--home li { background: #fffdf9; border: 1px solid var(--w-line); border-radius: 1rem; }
 html[data-contrast="high"] .services--home li { background: #fff; border-color: #000; }

@@ -400,7 +400,7 @@ PAGE_0 = r"""<section class="hero h-hero">
 <section class="section" aria-labelledby="services-titre">
   <div class="container">
     <div class="section-head">
-      <p class="eyebrow">Services</p>
+      <p class="eyebrow">Création sur mesure</p>
       <h2 id="services-titre">Ce que je conçois pour vous</h2>
     </div>
     <ul class="services services--compact services--home">
