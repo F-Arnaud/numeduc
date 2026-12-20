@@ -1436,3 +1436,20 @@ html[data-contrast="high"] .g-avatar { background: #000; }
 /* Ligne « Pensé notamment pour » (section Comment ça marche) */
 .h-pour { margin: 1.75rem 0 0; font-weight: 800; color: var(--c-primary); }
 .h-pour + .needs { margin-top: 0.6rem; }
+
+/* Accueil : carte « Les outils », une fiche par application à ses couleurs */
+.h-tool-items { list-style: none; margin: 1rem 0 1.5rem; padding: 0; display: grid; gap: 0.75rem; }
+.h-tool-item { margin: 0; background: var(--app-tint); border-left: 0.35rem solid var(--app); border-radius: 0.7rem; padding: 0.8rem 1rem 0.85rem; }
+.h-tool-name { display: inline-block; font-weight: 900; font-size: 1.25rem; text-decoration: none; letter-spacing: -0.01em; margin-bottom: 0.3rem; }
+.h-tool-name .app-pre { color: var(--app); } .h-tool-name .app-educ { color: #b85a00; }
+.h-tool-name:hover { text-decoration: underline; text-decoration-color: var(--app); }
+.h-tool-item ul { margin: 0; padding-left: 1.1rem; }
+.h-tool-item ul li { margin: 0 0 0.25rem; line-height: 1.45; color: var(--w-ink); }
+.h-tool-item ul li::marker { color: var(--app); }
+html[data-contrast="high"] .h-tool-item { background: #fff; border: 1px solid #000; border-left-width: 0.35rem; }
+html[data-contrast="high"] .h-tool-name .app-pre, html[data-contrast="high"] .h-tool-name .app-educ { color: #000; }
+.card ul.h-tool-items > li::before { content: none; }
+.card ul.h-tool-items > li { padding-left: 1rem; }
+.card .h-tool-item ul li::before { background: var(--app); }
+.h-tool-why { margin: 0 0 0.4rem; font-weight: 800; color: var(--app-dark, var(--app)); }
+html[data-contrast="high"] .h-tool-why { color: #000; }
