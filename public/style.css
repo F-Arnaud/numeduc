@@ -1301,3 +1301,31 @@ html[data-contrast="high"] .h-opt[aria-pressed="true"]::before { background-colo
 .h-case .actions { margin-top: auto; }
 html[data-contrast="high"] .h-case-pb { background: #fff; border: 1px solid #000; }
 html[data-contrast="high"] .h-case-pb::after { display: none; }
+
+/* Accueil v7 : démo « adaptez une leçon » */
+.h-lesson-modes { display: flex; flex-wrap: wrap; gap: 0.4rem; padding: 0.8rem 1rem 0; }
+.h-mode { font: inherit; font-size: 0.88rem; font-weight: 800; min-height: 2.75rem; padding: 0.35rem 0.85rem; border-radius: 999px; border: 2px solid #d8c7ee; background: #fff; color: var(--c-primary); cursor: pointer; }
+.h-mode:hover { border-color: var(--c-primary); }
+.h-mode[aria-pressed="true"] { background: var(--c-primary); border-color: var(--c-primary); color: #fff; }
+html[data-contrast="high"] .h-mode { border-color: #000; color: #000; }
+html[data-contrast="high"] .h-mode[aria-pressed="true"] { background: #000; color: #fff; }
+.h-lesson { margin: 0.9rem 1rem 1rem; background: #fff; border: 2px solid var(--c-primary); border-radius: 0.8rem; padding: 1rem 1.2rem; min-height: 15.5rem; color: var(--w-ink); }
+.h-lesson-kicker { font-family: var(--mono); font-size: 0.8rem; font-weight: 700; color: #8f4300; margin: 0; }
+.h-lesson-title { font-weight: 900; font-size: 1.3rem; margin: 0.1rem 0 0.6rem; }
+.h-v { display: none; margin: 0; }
+.h-lesson[data-mode="orig"] .h-v-orig, .h-lesson[data-mode="syl"] .h-v-syl, .h-lesson[data-mode="aere"] .h-v-aere,
+.h-lesson[data-mode="trous"] .h-v-trous, .h-lesson[data-mode="voix"] .h-v-voix { display: block; }
+.h-v-orig { font-family: "Times New Roman", Times, serif; font-size: 0.95rem; line-height: 1.35; text-align: justify; color: #3a3346; }
+.h-v-syl, .h-v-aere, .h-v-trous, .h-voix-text { font-size: 1.2rem; line-height: 2; letter-spacing: 0.03em; }
+.h-v-syl b { font-weight: 700; }
+.h-v-syl .s1 { color: #1b4f9c; } .h-v-syl .s2 { color: #a31f34; } .h-v-syl .s3 { color: #1c6a3a; }
+.h-l-line { display: block; padding: 0.15rem 0; }
+.h-l-line + .h-l-line { border-top: 1px dashed var(--w-line); }
+.h-v-aere strong { background: #fff1c9; padding: 0 0.2rem; border-radius: 0.25rem; }
+.h-v-trous .gap { display: inline-block; width: 5rem; border-bottom: 2px solid var(--w-ink); vertical-align: -0.2rem; }
+.h-v-trous p { margin: 0; }
+.h-voix-text { margin: 0 0 0.4rem; }
+.h-voix-text .w { border-radius: 0.3rem; padding: 0 0.1rem; transition: background 0.15s; }
+.h-voix-text .w.on { background: #ffd36b; }
+html[data-contrast="high"] .h-v-syl b { color: #000; } html[data-contrast="high"] .h-voix-text .w.on { outline: 2px solid #000; }
+.h-tool-hint a { color: var(--c-primary); }

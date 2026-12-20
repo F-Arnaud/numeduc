@@ -74,30 +74,25 @@
     </div>
     <div class="h-tool" role="group" aria-labelledby="demo-titre">
       <div class="h-tool-win">
-        <div class="h-tool-bar"><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><span id="demo-titre">Essayez : adaptez cette fiche</span></div>
-        <div class="h-tool-body">
-          <div class="h-tool-opts">
-            <button type="button" class="h-opt" data-opt="police" aria-pressed="true">Police lisible</button>
-            <button type="button" class="h-opt" data-opt="consigne" aria-pressed="true">Consigne découpée</button>
-            <button type="button" class="h-opt" data-opt="mots" aria-pressed="true">Boîte à mots</button>
-            <button type="button" class="h-opt" data-opt="picto" aria-pressed="true">Pictogramme</button>
-            <button type="button" class="h-opt" data-opt="voix" aria-pressed="false">Lecture à voix haute</button>
-          </div>
-          <div class="h-tool-sheet is-police is-consigne is-mots is-picto" id="demo-fiche" aria-live="polite">
-            <p class="h-tool-title">Être ou avoir ?</p>
-            <p class="h-c-old">Exercice 4. Recopie les phrases suivantes dans ton cahier en les complétant avec le verbe être ou le verbe avoir conjugué au présent de l’indicatif, puis entoure le sujet.</p>
-            <div class="h-c-new">
-              <p class="h-tool-step"><svg class="h-picto" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4-1 10-10-3-3L5 16l-1 4z"/><path d="M13 7l3 3"/></svg> <span>Complète avec être ou avoir.</span></p>
-            </div>
-            <p class="h-tool-box" aria-label="Boîte à mots"><span>sont</span><span>avons</span><span>as</span></p>
-            <p class="h-tool-line">Les enfants <span class="gap"></span> contents.</p>
-            <p class="h-tool-line">Nous <span class="gap"></span> faim.</p>
-            <p class="h-tool-line">Tu <span class="gap"></span> un vélo.</p>
-            <button type="button" class="h-listen" hidden>Écouter la consigne</button>
-          </div>
+        <div class="h-tool-bar"><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i><span id="demo-titre">Essayez : adaptez une leçon</span></div>
+        <div class="h-lesson-modes" role="group" aria-label="Choisir une adaptation">
+          <button type="button" class="h-mode" data-mode="orig" aria-pressed="false">Texte d’origine</button>
+          <button type="button" class="h-mode" data-mode="syl" aria-pressed="true">Syllabes</button>
+          <button type="button" class="h-mode" data-mode="aere" aria-pressed="false">Texte aéré</button>
+          <button type="button" class="h-mode" data-mode="trous" aria-pressed="false">Texte à trous</button>
+          <button type="button" class="h-mode" data-mode="voix" aria-pressed="false">Lecture suivie</button>
+        </div>
+        <div class="h-lesson" id="demo-lecon" data-mode="syl" aria-live="polite">
+          <p class="h-lesson-kicker">Sciences · CM1</p>
+          <p class="h-lesson-title">Le cycle de l’eau</p>
+          <p class="h-v h-v-orig">Le soleil chauffe l’eau des mers. L’eau s’évapore et forme des nuages. Quand il fait froid, l’eau retombe en pluie. La pluie ruisselle jusqu’aux rivières qui rejoignent la mer, puis le cycle recommence.</p>
+          <p class="h-v h-v-syl"><span class="h-l-sent"><b class="s1">Le</b> <b class="s2">so</b><b class="s3">leil</b> <b class="s1">chauf</b><b class="s2">fe</b> <b class="s3">l’eau</b> <b class="s1">des</b> <b class="s2">mers.</b></span> <span class="h-l-sent"><b class="s3">L’eau</b> <b class="s1">s’é</b><b class="s2">va</b><b class="s3">po</b><b class="s1">re</b> <b class="s2">et</b> <b class="s3">for</b><b class="s1">me</b> <b class="s2">des</b> <b class="s3">nua</b><b class="s1">ges.</b></span> <span class="h-l-sent"><b class="s2">Quand</b> <b class="s3">il</b> <b class="s1">fait</b> <b class="s2">froid,</b> <b class="s3">l’eau</b> <b class="s1">re</b><b class="s2">tom</b><b class="s3">be</b> <b class="s1">en</b> <b class="s2">pluie.</b></span></p>
+          <p class="h-v h-v-aere"><span class="h-l-line">Le soleil <strong>chauffe</strong> l’eau des mers.</span><span class="h-l-line">L’eau <strong>s’évapore</strong> et forme des <strong>nuages.</strong></span><span class="h-l-line">Quand il fait froid, l’eau retombe en <strong>pluie.</strong></span></p>
+          <div class="h-v h-v-trous"><p class="h-tool-box" aria-label="Boîte à mots"><span>nuages</span><span>pluie</span><span>s’évapore</span></p><p>Le soleil chauffe l’eau des mers. L’eau <span class="gap"></span> et forme des <span class="gap"></span>. Quand il fait froid, l’eau retombe en <span class="gap"></span>.</p></div>
+          <div class="h-v h-v-voix"><p class="h-voix-text"><span class="w" data-i="0">Le</span> <span class="w" data-i="1">soleil</span> <span class="w" data-i="2">chauffe</span> <span class="w" data-i="3">l’eau</span> <span class="w" data-i="4">des</span> <span class="w" data-i="5">mers.</span> <span class="w" data-i="6">L’eau</span> <span class="w" data-i="7">s’évapore</span> <span class="w" data-i="8">et</span> <span class="w" data-i="9">forme</span> <span class="w" data-i="10">des</span> <span class="w" data-i="11">nuages.</span> <span class="w" data-i="12">Quand</span> <span class="w" data-i="13">il</span> <span class="w" data-i="14">fait</span> <span class="w" data-i="15">froid,</span> <span class="w" data-i="16">l’eau</span> <span class="w" data-i="17">retombe</span> <span class="w" data-i="18">en</span> <span class="w" data-i="19">pluie.</span></p><button type="button" class="h-listen">Écouter la leçon</button></div>
         </div>
       </div>
-      <p class="h-tool-hint">Touchez un réglage pour voir la différence.</p>
+      <p class="h-tool-hint">Choisissez une adaptation. Avec votre propre texte : <a href="https://texteduc.numeduc.fr">ouvrir TextEduc</a></p>
     </div>
   </div>
 </section>
@@ -176,8 +171,8 @@
   <div class="container">
     <div class="section-head">
       <p class="eyebrow">Les outils en vidéo</p>
-      <h2 id="apps-titre">Voyez-les fonctionner</h2>
-      <p>Chaque outil part d’un vrai besoin repéré en classe ou à la maison.</p>
+      <h2 id="apps-titre">Quatre outils pour préparer vos supports adaptés</h2>
+      <p>De votre document à la fiche adaptée, prête à imprimer : regardez chaque outil en action.</p>
     </div>
     <div class="grid grid--2 h-apps">
       <article class="card h-demo couleur-appli app-texte">
