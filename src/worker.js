@@ -99,6 +99,10 @@ export default {
     if (pathname === "/exoeduc" || pathname === "/exoeduc/") {
       return Response.redirect(url.origin + "/exoeduc-app/" + url.search, 301);
     }
+    // Page d'administration : nouvelle adresse /admin (ancienne : /testeur-admin).
+    if (pathname === "/testeur-admin" || pathname === "/testeur-admin.html") {
+      return Response.redirect(url.origin + "/admin" + url.search, 301);
+    }
     if (pathname === "/api/scan") {
       return handleScan(request, env, url);
     }
@@ -125,7 +129,7 @@ export default {
       // Préversion de test (Worker numeduc-preview) : jamais indexée par les moteurs de recherche.
       if (env.APERCU === "oui") res.headers.set("X-Robots-Tag", "noindex, nofollow");
       // Page d'administration des testeurs : jamais indexée.
-      if (pathname === "/testeur-admin" || pathname === "/testeur-admin.html") res.headers.set("X-Robots-Tag", "noindex, nofollow");
+      if (pathname === "/admin" || pathname === "/admin.html") res.headers.set("X-Robots-Tag", "noindex, nofollow");
       if (["/contact", "/contact.html", "/testeur", "/testeur.html"].includes(pathname) && res.status === 200) {
         return addFormToken(res, env);
       }

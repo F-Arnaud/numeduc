@@ -1,4 +1,4 @@
-// Inscription des testeurs NumEduc (page /testeur) et page d'administration (/testeur-admin).
+// Inscription des testeurs NumEduc (page /testeur) et page d'administration (/admin).
 //
 // Deux profils :
 //   - Éducation nationale (enseignant ou AESH) : adresse académique obligatoire ;
