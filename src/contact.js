@@ -55,7 +55,7 @@ export async function makeFormToken(env, now = Date.now()) {
   const ts = String(now);
   return ts + "." + await hmac(env, "contact|" + ts);
 }
-async function checkFormToken(env, token, now = Date.now()) {
+export async function checkFormToken(env, token, now = Date.now()) {
   const m = /^(\d{10,16})\.([A-Za-z0-9_-]{20,100})$/.exec(String(token || ""));
   if (!m) return "absent";
   const expected = await hmac(env, "contact|" + m[1]);
@@ -71,7 +71,7 @@ async function checkFormToken(env, token, now = Date.now()) {
 function countLinks(text) {
   return (text.match(/https?:\/\/|www\.|\[url|<a\s/gi) || []).length;
 }
-async function sendMail(env, message) {
+export async function sendMail(env, message) {
   if (env.EMAIL && typeof env.EMAIL.send === "function") {
     await env.EMAIL.send(message);
     return;
