@@ -5,7 +5,6 @@
 ## Pages principales
 
 - [Accueil](https://numeduc.fr/) : présentation du projet NumEduc et de ses trois volets.
-- [Accompagnement](https://numeduc.fr/accompagnement) : accompagnement individuel au numérique à Verdun et en Meuse (élèves, parents, seniors).
 - [Formations](https://numeduc.fr/formations) : formations en groupe de 2 à 10 participants sur 2 jours (enseignants, EHPAD, IA, sécurité en ligne, à la carte).
 - [Création de sites et d’applications](https://numeduc.fr/creation-applications) : réalisations (TextEduc, PictoEduc, ExoEduc, Pratilio, BabelTech, Mes RDV, Scan Manuscrit) et création sur mesure.
 - [TextEduc](https://texteduc.numeduc.fr) : adapter un cours ou un exercice pour un élève à PAP.
