@@ -1587,3 +1587,11 @@ html[data-contrast="high"] .h-objectif-float .h-objectif { box-shadow: none; }
 .pro-cta.pro-cta--doux .btn--light, .pro-cta.pro-cta--doux .btn { background: var(--c-primary); color: #fff; border-color: var(--c-primary); }
 html[data-contrast="high"] .pro-cta.pro-cta--doux { background: #fff; border: 2px solid #000; }
 html[data-contrast="high"] .pro-cta.pro-cta--doux h2, html[data-contrast="high"] .pro-cta.pro-cta--doux h3, html[data-contrast="high"] .pro-cta.pro-cta--doux p { color: #000; }
+
+/* Page Applications : bandeau « en cours de développement » (outils d'évaluation) */
+.dev-band { display: flex; align-items: center; gap: 0.85rem; background: repeating-linear-gradient(135deg, #fff4e0 0 18px, #ffecc9 18px 36px); border: 2px solid #d96a00; border-radius: 0.9rem; padding: 0.85rem 1.15rem; margin: 0 0 1.5rem; color: #3b2400; }
+.dev-band svg { flex: 0 0 auto; width: 1.7rem; height: 1.7rem; color: #b85a00; }
+.dev-band p { margin: 0; line-height: 1.5; }
+.dev-band strong { color: #8f4300; }
+html[data-contrast="high"] .dev-band { background: #fff; border-color: #000; color: #000; }
+html[data-contrast="high"] .dev-band strong, html[data-contrast="high"] .dev-band svg { color: #000; }
