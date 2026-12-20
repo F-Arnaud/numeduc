@@ -1,5 +1,5 @@
 const {chromium}=require('/opt/node-tools/node_modules/playwright');const {AxeBuilder}=require('/tmp/tools/node_modules/@axe-core/playwright');
-const pages=['/','/accompagnement','/creation-applications','/contact','/mentions-legales','/confidentialite','/nexiste-pas','/contact?status=success&sujet=application'];
+const pages=['/','/formations','/creation-applications','/contact','/mentions-legales','/confidentialite','/nexiste-pas','/contact?status=success&sujet=application'];
 let u0='';(async()=>{const b=await chromium.launch();let total=0;
 for(const w of [390,1280]) for(const st of [{},{s:'3'},{c:'high'},{s:'3',c:'high'},{s:'-1'}]){
  const ctx=await b.newContext({viewport:{width:w,height:900}});
@@ -13,7 +13,7 @@ for(const w of [390,1280]) for(const st of [{},{s:'3'},{c:'high'},{s:'3',c:'high
  await ctx.close();}
 if(!total)console.log('ALL CLEAN');
 const ctx=await b.newContext({viewport:{width:390,height:844}});const p=await ctx.newPage();
-for(const u of ['/','/accompagnement','/creation-applications','/contact']){await p.goto('http://localhost:8088'+u);await p.screenshot({path:'/tmp/shot'+u.replace(/\//g,'_')+'-390.png',fullPage:false});}
+for(const u of ['/','/formations','/creation-applications','/contact']){await p.goto('http://localhost:8088'+u);await p.screenshot({path:'/tmp/shot'+u.replace(/\//g,'_')+'-390.png',fullPage:false});}
 const p2=await (await b.newContext({viewport:{width:1280,height:900}})).newPage();
-for(const u of ['/','/accompagnement','/creation-applications','/contact']){await p2.goto('http://localhost:8088'+u);await p2.screenshot({path:'/tmp/shot'+u.replace(/\//g,'_')+'-1280.png',fullPage:true});}
+for(const u of ['/','/formations','/creation-applications','/contact']){await p2.goto('http://localhost:8088'+u);await p2.screenshot({path:'/tmp/shot'+u.replace(/\//g,'_')+'-1280.png',fullPage:true});}
 await b.close();})();
