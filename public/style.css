@@ -1337,3 +1337,11 @@ html[data-contrast="high"] .h-v-syl b { color: #000; } html[data-contrast="high"
 .h-shot--back { position: absolute; top: -2rem; left: 0; width: 70%; transform: rotate(-3deg); opacity: 0.95; }
 .h-shot--front { position: relative; margin-top: 3.5rem; box-shadow: 0 1.5rem 3rem rgb(42 29 69 / 22%); }
 @media (max-width: 40rem) { .h-shots { padding: 0 0 1rem 1.5rem; } .h-shot--front { margin-top: 2.5rem; } }
+
+/* Accueil v7 : accès d'un an inclus avec la formation */
+.h-pass { background: linear-gradient(135deg, #fff4e5, #fde7d2); border: 2px solid #d96a00; border-radius: 0.8rem; padding: 0.9rem 1.1rem; margin-bottom: 1.25rem; }
+.h-pass p { margin: 0; }
+.h-pass-title { font-weight: 900; font-size: 1.1rem; color: #8f4300; margin-bottom: 0.3rem !important; }
+.h-pass-title::before { content: "★ "; }
+html[data-contrast="high"] .h-pass { background: #fff; border-color: #000; }
+html[data-contrast="high"] .h-pass-title { color: #000; }
