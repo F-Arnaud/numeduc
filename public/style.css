@@ -1475,3 +1475,9 @@ html[data-contrast="high"] .card ul.h-chips > li { border-color: #000; color: #0
 @media (max-width: 760px) { .h-doors--stack .h-tool-item--wide { grid-template-columns: 1fr; } }
 .h-doors--apps { margin: 0 0 2rem; }
 .h-doors--apps .h-door { border-top: 0.4rem solid var(--c-primary); }
+/* Noms des applications : toujours leur police et leurs couleurs */
+.app-nom { font-family: "Nunito", var(--font-body, inherit); font-weight: 900; white-space: nowrap; letter-spacing: -0.01em; }
+.app-nom .app-pre { color: var(--app); }
+.app-nom .app-educ, .h-tool-name .app-educ, .g-apps .app-educ { color: #d96a00; }
+.btn .app-nom { background: #fff; border-radius: 0.4em; padding: 0.05em 0.4em; margin-left: 0.15em; }
+html[data-contrast="high"] .app-nom .app-pre, html[data-contrast="high"] .app-nom .app-educ { color: #000; }
