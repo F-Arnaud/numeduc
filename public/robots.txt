@@ -2,7 +2,7 @@
 User-agent: *
 Allow: /
 Disallow: /api/
-Disallow: /testeur-admin
+Disallow: /admin
 
 User-agent: Googlebot
 User-agent: Bingbot

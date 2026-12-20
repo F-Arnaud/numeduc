@@ -4,7 +4,7 @@
 // L'interrupteur est UNE valeur dans l'espace KV « numeduc-testeurs » (clé reglage:acces) :
 //   "tous"      -> tout le monde entre (valeur par défaut, aussi si la clé manque) ;
 //   "testeurs"  -> seules les personnes inscrites ET dont l'adresse est confirmée entrent.
-// On la change depuis la page https://numeduc.fr/testeur-admin (code administrateur).
+// On la change depuis la page https://numeduc.fr/admin (code administrateur).
 //
 // La personne est reconnue grâce au cookie « numeduc_testeur », posé sur numeduc.fr et tous ses
 // sous-domaines quand elle clique sur le lien reçu par mail. Le cookie est signé avec la clé
@@ -105,7 +105,7 @@ export async function verifierAcces(request, env) {
 }
 
 // ---------------------------------------------------------------- Session administrateur commune
-// Arnaud entre son code une seule fois, sur numeduc.fr/testeur-admin. Le site pose alors le cookie
+// Arnaud entre son code une seule fois, sur numeduc.fr/admin. Le site pose alors le cookie
 // « numeduc_admin » (numeduc.fr et tous ses sous-domaines, 90 jours), signé avec la même clé que le
 // cookie testeur. Les applis (ExoEduc, PictoEduc…) le lisent pour afficher et autoriser leurs boutons
 // « Supprimer » : elles n'ont plus de champ « code administrateur ».
