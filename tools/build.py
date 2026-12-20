@@ -262,8 +262,7 @@ PAGE_0 = r"""<section class="hero h-hero">
       </ul>
       <p class="lead">Textes à trous, exercices aérés, consignes en pictogrammes : des outils simples, pensés pour les enseignants et professeurs, de l’école au lycée, les éducateurs et les parents. Et une formation qui ouvre un an d’accès illimité aux applications.</p>
       <div class="btn-row">
-        <a class="btn" href="/creation-applications#outils">Découvrir les outils</a>
-        <a class="btn btn--ghost" href="#formations">Voir la formation</a>
+        <a class="btn" href="/projet">En savoir +</a>
       </div>
     </div>
     <div class="h-shots">
