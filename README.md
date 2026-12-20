@@ -53,3 +53,11 @@ de signature dérivée de `CONTACT_TO`.
   `npm i --no-save esbuild && node tools/exoeduc-programme.mjs ../ExoEduc`.
 - Préversion de test : `.github/workflows/preversion.yml` publie le Worker séparé `numeduc-preview` sur
   https://test.numeduc.fr (et son adresse workers.dev) ; numeduc.fr n'est pas touché, pages non indexées à chaque push sur une branche de préversion.
+
+## Scan Manuscrit : photo prise au téléphone depuis un ordinateur
+- Sur ordinateur, « Prendre une photo » affiche un QR code. Le téléphone ouvre `/scan-manuscrit-app?relais=CODE`,
+  prend la photo et l'envoie ; l'ordinateur la relève toutes les 2 secondes et passe au cadrage.
+- `src/scan-manuscrit/relais.ts` : `/api/scan/relais` (POST ouvre, PUT envoie, GET relève), un Durable Object
+  `RelaisPhoto` par code (lecture immédiate, contrairement au KV). Photo effacée dès qu'elle est relevée, relais effacé
+  30 min après la dernière activité. JPEG de 1,9 Mo au plus (le téléphone réduit la photo).
+- `public/scan-manuscrit-app/qrcode.js` : générateur de QR code de Kazuhiko Arase (licence MIT), servi tel quel.
