@@ -1329,3 +1329,11 @@ html[data-contrast="high"] .h-mode[aria-pressed="true"] { background: #000; colo
 .h-voix-text .w.on { background: #ffd36b; }
 html[data-contrast="high"] .h-v-syl b { color: #000; } html[data-contrast="high"] .h-voix-text .w.on { outline: 2px solid #000; }
 .h-tool-hint a { color: var(--c-primary); }
+
+/* Accueil v7 : visuel du héros = vraies captures des applis */
+.h-shots { position: relative; width: 100%; max-width: 36rem; margin-inline: auto; padding: 0 0 3rem 3rem; }
+.h-shot { margin: 0; border-top: 0; }
+.h-shot img { display: block; width: 100%; height: auto; }
+.h-shot--back { position: absolute; top: -2rem; left: 0; width: 70%; transform: rotate(-3deg); opacity: 0.95; }
+.h-shot--front { position: relative; margin-top: 3.5rem; box-shadow: 0 1.5rem 3rem rgb(42 29 69 / 22%); }
+@media (max-width: 40rem) { .h-shots { padding: 0 0 1rem 1.5rem; } .h-shot--front { margin-top: 2.5rem; } }
