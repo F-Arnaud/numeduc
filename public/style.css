@@ -1432,3 +1432,7 @@ html[data-contrast="high"] .g-avatar { background: #000; }
   .g-timeline li:hover .g-date { background: var(--c-primary); color: #fff; }
 }
 @keyframes g-beat { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.18); } 30% { transform: scale(1); } 45% { transform: scale(1.12); } }
+
+/* Ligne « Pensé notamment pour » (section Comment ça marche) */
+.h-pour { margin: 1.75rem 0 0; font-weight: 800; color: var(--c-primary); }
+.h-pour + .h-plans { margin: 0.6rem 0 0.5rem; }
