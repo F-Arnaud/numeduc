@@ -1451,3 +1451,8 @@ html[data-contrast="high"] .g-avatar { background: #000; }
 .f-acces-list li { margin-bottom: 0.35rem; }
 .f-cta { margin-top: 1.5rem; }
 html[data-contrast="high"] .f-acces-list { color: #000; }
+/* Noms des applications : toujours leur police et leurs couleurs */
+.app-nom { font-family: "Nunito", var(--font-body, inherit); font-weight: 900; white-space: nowrap; letter-spacing: -0.01em; }
+.app-nom .app-pre { color: var(--app); }
+.app-nom .app-educ { color: #d96a00; }
+html[data-contrast="high"] .app-nom .app-pre, html[data-contrast="high"] .app-nom .app-educ { color: #000; }
