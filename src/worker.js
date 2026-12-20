@@ -2,6 +2,7 @@ import { handleContact, makeFormToken } from "./contact.js";
 import { handleBibliotheque, handleGemini } from "./gemini.js";
 import { handleScan } from "./scan-manuscrit/index.ts";
 import { handleExoeduc } from "./exoeduc/index.ts";
+import { handleTesteur } from "./testeurs.js";
 import { handleBibliothequeExo } from "./exoeduc/bibliotheque.ts";
 
 // En-têtes de sécurité (identiques à public/_headers) : comme le Worker passe en premier
@@ -48,7 +49,7 @@ function withHeaders(response, pathname) {
 async function addFormToken(response, env) {
   const token = await makeFormToken(env);
   const res = new HTMLRewriter()
-    .on("form#ne-contact-form", {
+    .on("form#ne-contact-form, form.ne-testeur-form", {
       element(el) {
         el.prepend(`<input type="hidden" name="jeton" value="${token}">`, { html: true });
       }
@@ -107,6 +108,9 @@ export default {
     if (pathname === "/api/exoeduc") {
       return handleExoeduc(request, env, url);
     }
+    if (pathname === "/api/testeur" || pathname.startsWith("/api/testeur/")) {
+      return handleTesteur(request, env, url);
+    }
     if (pathname === "/api/contact") {
       return handleContact(request, env);
     }
@@ -120,7 +124,9 @@ export default {
       const res = withHeaders(await env.ASSETS.fetch(request), pathname);
       // Préversion de test (Worker numeduc-preview) : jamais indexée par les moteurs de recherche.
       if (env.APERCU === "oui") res.headers.set("X-Robots-Tag", "noindex, nofollow");
-      if ((pathname === "/contact" || pathname === "/contact.html") && res.status === 200) {
+      // Page d'administration des testeurs : jamais indexée.
+      if (pathname === "/testeur-admin" || pathname === "/testeur-admin.html") res.headers.set("X-Robots-Tag", "noindex, nofollow");
+      if (["/contact", "/contact.html", "/testeur", "/testeur.html"].includes(pathname) && res.status === 200) {
         return addFormToken(res, env);
       }
       return res;

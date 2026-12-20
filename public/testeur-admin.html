@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testeurs (administration) – NumEduc</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Devenez testeur des applications NumEduc : enseignants et AESH de l’Éducation nationale, professionnels d’APF France handicap.">
+<meta name="theme-color" content="#582f87">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="NumEduc">
+<meta property="og:title" content="Devenir testeur – NumEduc">
+<meta property="og:description" content="Devenez testeur des applications NumEduc : enseignants et AESH de l’Éducation nationale, professionnels d’APF France handicap.">
+<meta property="og:url" content="https://numeduc.fr/testeur">
+<meta property="og:image" content="https://numeduc.fr/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<script>
+(function (r) {
+  try {
+    var s = parseInt(localStorage.getItem("numeduc-text-size"), 10);
+    if (s >= -1 && s <= 3 && s !== 0) { r.setAttribute("data-text-size", String(s)); }
+    if (localStorage.getItem("numeduc-contrast") === "high") { r.setAttribute("data-contrast", "high"); }
+  } catch (e) { /* stockage indisponible */ }
+  r.classList.add("js");
+})(document.documentElement);
+</script>
+<link rel="stylesheet" href="/a11y.css">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/contact-form.css">
+<script src="/a11y.js" defer></script>
+<script src="/anim.js" defer></script>
+<script src="/nav.js" defer></script>
+<link rel="stylesheet" href="/testeur.css">
+<script src="/testeur-admin.js" defer></script>
+</head>
+<body class="warm">
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/"><img src="/assets/logo/numeduc-logo-icone.svg" alt="" width="48" height="48"><span><span class="brand-name">Num<span class="brand-educ">Educ</span></span><span class="brand-sub">Éducateur &amp; formateur numérique</span></span><span class="visually-hidden"> – accueil</span></a>
+    <nav class="main-nav" aria-label="Navigation principale"><ul><li><a href="/">Accueil</a></li><li><a href="/references">Références</a></li><li><a href="/contact">Contact</a></li></ul></nav>
+    <div class="a11y">
+      <button type="button" class="a11y-toggle" aria-expanded="false" aria-controls="a11y-options"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg> Affichage</button>
+      <div class="a11y-bar" id="a11y-options" role="group" aria-label="Options d’accessibilité">
+        <button type="button" data-a11y="smaller">A−<span class="visually-hidden"> : réduire le texte</span></button>
+        <button type="button" data-a11y="larger">A+<span class="visually-hidden"> : agrandir le texte</span></button>
+        <button type="button" data-a11y="contrast" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg> Contraste</button>
+        <button type="button" data-a11y="reset">Réinitialiser</button>
+        <span class="visually-hidden" role="status" aria-live="polite" data-a11y-status></span>
+      </div>
+    </div>
+  </div>
+  <nav class="app-nav" aria-label="Applications"><div class="container"><ul><li><a href="/creation-applications">Applications</a></li><li><a href="https://pictoeduc.numeduc.fr" class="app-link app-picto"><span class="app-pre">Picto</span><span class="app-educ">Educ</span></a></li><li><a href="https://texteduc.numeduc.fr" class="app-link app-texte"><span class="app-pre">Text</span><span class="app-educ">Educ</span></a></li><li><a href="/scan-manuscrit-app" class="app-link app-scan"><span class="app-pre">Scan</span> <span class="app-educ">Manuscrit</span></a></li><li><a href="https://exoeduc.numeduc.fr" class="app-link app-exo"><span class="app-pre">Exo</span><span class="app-educ">Educ</span></a></li></ul></div></nav>
+</header>
+<main id="contenu" tabindex="-1">
+<section class="page-hero">
+  <div class="container">
+    <p class="eyebrow">Administration</p>
+    <h1>Testeurs et accès aux applications</h1>
+  </div>
+</section>
+<section class="section section--flush">
+  <div class="container ne-form admin-testeurs">
+    <form id="admin-connexion" class="testeur-deja__form">
+      <div class="ne-form__field"><label for="code-admin">Code administrateur</label><input type="password" id="code-admin" autocomplete="current-password" required></div>
+      <button type="submit" class="btn">Ouvrir</button>
+    </form>
+    <p id="admin-message" class="ne-form__error" role="alert" hidden></p>
+
+    <div id="admin-contenu" hidden>
+      <h2>Accès aux applications</h2>
+      <p>TextEduc, PictoEduc et ExoEduc sur le site (les versions Play Store et Scan Manuscrit ne sont pas concernées).</p>
+      <div class="admin-interrupteur" role="radiogroup" aria-label="Accès aux applications">
+        <label class="admin-choix"><input type="radio" name="acces" value="tous"><span><strong>Accès à tous</strong><br>Tout le monde peut utiliser les applications.</span></label>
+        <label class="admin-choix"><input type="radio" name="acces" value="testeurs"><span><strong>Accès réservé aux testeurs</strong><br>Seuls les testeurs qui ont confirmé leur adresse entrent ; les autres sont envoyés vers l’inscription.</span></label>
+      </div>
+      <p id="admin-acces-etat" class="note" role="status" aria-live="polite"></p>
+
+      <h2>Testeurs inscrits <span id="admin-compte"></span></h2>
+      <div class="btn-row"><button type="button" class="btn btn--ghost" id="admin-export">Télécharger le tableau (CSV, Excel)</button><button type="button" class="btn btn--ghost" id="admin-actualiser">Actualiser</button></div>
+      <div class="admin-tableau"><table>
+        <thead><tr><th scope="col">Inscrit le</th><th scope="col">Profil</th><th scope="col">Nom</th><th scope="col">Prénom</th><th scope="col">Adresse</th><th scope="col">Détails</th><th scope="col">Statut</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+        <tbody id="admin-liste"></tbody>
+      </table></div>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <p>© 2026 NumEduc. Tous droits réservés.</p>
+    <nav aria-label="Informations légales"><ul>
+      <li><a href="/mentions-legales">Mentions légales</a></li>
+      <li><a href="/confidentialite">Confidentialité</a></li>
+      <li><a href="/contact">Contact</a></li>
+    </ul></nav>
+  </div>
+</footer>
+</body>
+</html>

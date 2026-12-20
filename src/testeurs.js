@@ -1,0 +1,280 @@
+// Inscription des testeurs NumEduc (page /testeur) et page d'administration (/testeur-admin).
+//
+// Deux profils :
+//   - Éducation nationale (enseignant ou AESH) : adresse académique obligatoire ;
+//   - APF France handicap : adresse APF obligatoire.
+// La personne reçoit un lien par mail ; tant qu'elle n'a pas cliqué, sa fiche reste « en_attente ».
+// Après confirmation, un cookie lui ouvre les applications (voir acces-testeurs.js), y compris
+// quand l'interrupteur de la page admin est sur « testeurs ».
+//
+// Base de données : espace KV « numeduc-testeurs » (lien TESTEURS)
+//   testeur:<email>   fiche complète (JSON)
+//   verif:<jeton>     lien de confirmation, valable 48 h
+//   envoi:<email>     anti-répétition : un mail toutes les 2 minutes au plus
+//   ip:<adresse IP>   anti-abus : 10 demandes par heure au plus
+//   reglage:acces     "tous" ou "testeurs" (interrupteur)
+//   reglage:secret    clé de signature du cookie (ne jamais l'afficher)
+
+import { sendMail, checkFormToken } from "./contact.js";
+import { fabriquerCookie, modeAcces } from "./acces-testeurs.js";
+
+// Domaines acceptés. Modifiables sans toucher au code avec les variables DOMAINES_EDUCNAT et
+// DOMAINES_APF (liste séparée par des virgules ; « ac-* » = toutes les académies).
+const DOMAINES_EDUCNAT_DEFAUT = "ac-*.fr,ac-*.pf,ac-*.nc,ac-*.wf,education.gouv.fr";
+const DOMAINES_APF_DEFAUT = "apf.asso.fr";
+
+export const MATIERES = [
+  "Professeur des écoles (toutes matières)", "Français", "Mathématiques", "Histoire-géographie et EMC",
+  "Sciences et SVT", "Physique-chimie", "Technologie", "Langues vivantes", "Arts plastiques",
+  "Éducation musicale", "EPS", "Enseignement spécialisé (ULIS, SEGPA…)", "Enseignement professionnel", "Autre",
+];
+export const CLASSES = [
+  "Maternelle", "CP", "CE1", "CE2", "CM1", "CM2", "6e", "5e", "4e", "3e", "Lycée", "Lycée professionnel", "ULIS", "SEGPA",
+];
+const STATUTS = { enseignant: "Enseignant", aesh: "AESH" };
+
+const HEURE = 3600;
+
+function nettoie(v, max) {
+  return String(v == null ? "" : v).replace(/[\r\n\0<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
+}
+function emailValide(e) {
+  return /^[a-z0-9._%+'-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(e) && e.length <= 254;
+}
+function domaineAccepte(email, liste) {
+  const domaine = email.split("@")[1] || "";
+  return liste.split(",").map((d) => d.trim().toLowerCase()).filter(Boolean).some((motif) => {
+    if (!motif.includes("*")) return domaine === motif;
+    const re = new RegExp("^" + motif.split("*").map((p) => p.replace(/[.+?^${}()|[\]\\]/g, "\\$&")).join("[a-z0-9-]+") + "$");
+    return re.test(domaine);
+  });
+}
+function departementValide(d) {
+  return /^(0[1-9]|[1-8]\d|9[0-5]|2A|2B|97[1-6]|98[6-8])$/.test(d);
+}
+function retourValide(r) {
+  try {
+    const u = new URL(r);
+    return u.protocol === "https:" && (u.hostname === "numeduc.fr" || u.hostname.endsWith(".numeduc.fr")) ? u.origin + u.pathname : "";
+  } catch { return ""; }
+}
+function jeton() {
+  const b = crypto.getRandomValues(new Uint8Array(24));
+  return Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
+}
+function vers(request, statut, profil, extra = {}) {
+  const url = new URL("/testeur", request.url);
+  url.searchParams.set("statut", statut);
+  for (const [k, v] of Object.entries(extra)) if (v) url.searchParams.set(k, v);
+  return new Response(null, {
+    status: 303,
+    headers: { Location: url.pathname + url.search + (profil ? "#" + profil : ""), "Cache-Control": "no-store" },
+  });
+}
+function memeOrigine(request) {
+  const o = request.headers.get("Origin");
+  if (!o) return true;
+  try { return new URL(o).host === new URL(request.url).host; } catch { return false; }
+}
+function json(data, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
+  });
+}
+
+async function tropDeDemandes(env, request) {
+  const ip = request.headers.get("CF-Connecting-IP") || "inconnue";
+  // Empreinte non réversible de l'adresse IP (l'adresse elle-même n'est jamais enregistrée).
+  const emp = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("testeur|" + ip));
+  const cle = "ip:" + Array.from(new Uint8Array(emp).slice(0, 12), (x) => x.toString(16).padStart(2, "0")).join("");
+  const n = Number(await env.TESTEURS.get(cle)) || 0;
+  if (n >= 10) return true;
+  await env.TESTEURS.put(cle, String(n + 1), { expirationTtl: HEURE });
+  return false;
+}
+
+// Envoie le lien de confirmation (ou de reconnexion). Renvoie "ok", "attendre" ou "indisponible".
+async function envoyerLien(env, request, email, prenom, retour, reconnexion) {
+  if (await env.TESTEURS.get("envoi:" + email)) return "attendre";
+  const t = jeton();
+  await env.TESTEURS.put("verif:" + t, JSON.stringify({ email, retour }), { expirationTtl: 48 * HEURE });
+  const lien = new URL("/testeur", request.url);
+  lien.searchParams.set("confirmer", t);
+  const texte = [
+    `Bonjour${prenom ? " " + prenom : ""},`,
+    "",
+    reconnexion
+      ? "Voici votre lien pour retrouver l'accès testeur aux applications NumEduc sur cet appareil :"
+      : "Merci de votre inscription comme testeur des applications NumEduc. Pour confirmer votre adresse, ouvrez ce lien :",
+    "",
+    lien.toString(),
+    "",
+    "Le lien est valable 48 heures. Si vous n'êtes pas à l'origine de cette demande, ignorez ce message : rien ne sera activé.",
+    "",
+    "NumEduc – https://numeduc.fr",
+  ].join("\n");
+  try {
+    await sendMail(env, {
+      to: email,
+      from: { email: env.CONTACT_FROM || "contact@numeduc.fr", name: "NumEduc" },
+      subject: reconnexion ? "NumEduc – votre lien d'accès testeur" : "NumEduc – confirmez votre inscription de testeur",
+      text: texte,
+    });
+  } catch (e) {
+    console.error("testeur: envoi impossible", e && (e.code || e.message));
+    await env.TESTEURS.delete("verif:" + t);
+    return "indisponible";
+  }
+  await env.TESTEURS.put("envoi:" + email, "1", { expirationTtl: 120 });
+  return "ok";
+}
+
+async function inscrire(request, env) {
+  let form;
+  try { form = await request.formData(); } catch { return vers(request, "erreur"); }
+  const profil = form.get("profil") === "apf" ? "apf" : "educ-nat";
+  if (nettoie(form.get("siteweb"), 200)) return vers(request, "envoye", profil);
+  const jt = await checkFormToken(env, form.get("jeton"));
+  if (jt === "rapide") return vers(request, "envoye", profil);
+  if (jt !== "ok") return vers(request, "expire", profil);
+  if (await tropDeDemandes(env, request)) return vers(request, "trop", profil);
+
+  const email = nettoie(form.get("email"), 254).toLowerCase();
+  const nom = nettoie(form.get("nom"), 100);
+  const prenom = nettoie(form.get("prenom"), 100);
+  const retour = retourValide(nettoie(form.get("retour"), 500));
+  if (!emailValide(email) || !nom || !prenom || form.get("consentement") !== "oui") return vers(request, "erreur", profil);
+
+  const fiche = { email, profil, nom, prenom, statut: "en_attente", inscrit: new Date().toISOString(), confirme: null };
+  if (profil === "educ-nat") {
+    if (!domaineAccepte(email, env.DOMAINES_EDUCNAT || DOMAINES_EDUCNAT_DEFAUT)) return vers(request, "domaine", profil);
+    const statut = String(form.get("statut") || "");
+    const matieres = form.getAll("matieres").map(String).filter((m) => MATIERES.includes(m));
+    const classes = form.getAll("classes").map(String).filter((c) => CLASSES.includes(c));
+    const departement = nettoie(form.get("departement"), 3).toUpperCase();
+    if (!STATUTS[statut] || !matieres.length || !classes.length || !departementValide(departement)) return vers(request, "erreur", profil);
+    Object.assign(fiche, { fonction: STATUTS[statut], matieres, classes, departement });
+  } else {
+    if (!domaineAccepte(email, env.DOMAINES_APF || DOMAINES_APF_DEFAUT)) return vers(request, "domaine", profil);
+    const structure = nettoie(form.get("structure"), 150);
+    const ville = nettoie(form.get("ville"), 100);
+    const metier = nettoie(form.get("metier"), 100);
+    if (!structure || !ville || !metier) return vers(request, "erreur", profil);
+    Object.assign(fiche, { structure, ville, metier });
+  }
+
+  const existante = await env.TESTEURS.get("testeur:" + email, { type: "json" });
+  if (existante && existante.statut === "confirme") {
+    // Déjà confirmée : on met à jour les réponses et on renvoie un lien de connexion.
+    Object.assign(fiche, { statut: "confirme", inscrit: existante.inscrit, confirme: existante.confirme });
+  }
+  await env.TESTEURS.put("testeur:" + email, JSON.stringify(fiche));
+  const envoi = await envoyerLien(env, request, email, prenom, retour, fiche.statut === "confirme");
+  if (envoi === "indisponible") return vers(request, "indisponible", profil);
+  return vers(request, "envoye", profil, { a: email });
+}
+
+// « Déjà inscrit » : renvoie un lien si l'adresse est connue (réponse identique sinon, pour ne
+// pas révéler qui est inscrit).
+async function renvoyerLien(request, env) {
+  let form;
+  try { form = await request.formData(); } catch { return vers(request, "erreur", "deja"); }
+  if (nettoie(form.get("siteweb"), 200)) return vers(request, "envoye", "deja");
+  const jt = await checkFormToken(env, form.get("jeton"));
+  if (jt === "rapide") return vers(request, "envoye", "deja");
+  if (jt !== "ok") return vers(request, "expire", "deja");
+  if (await tropDeDemandes(env, request)) return vers(request, "trop", "deja");
+  const email = nettoie(form.get("email"), 254).toLowerCase();
+  if (!emailValide(email)) return vers(request, "erreur", "deja");
+  const retour = retourValide(nettoie(form.get("retour"), 500));
+  const fiche = await env.TESTEURS.get("testeur:" + email, { type: "json" });
+  if (fiche) {
+    const envoi = await envoyerLien(env, request, email, fiche.prenom, retour, fiche.statut === "confirme");
+    if (envoi === "indisponible") return vers(request, "indisponible", "deja");
+  }
+  return vers(request, "envoye", "deja", { a: email });
+}
+
+// Le lien du mail ouvre /testeur?confirmer=<jeton>, qui affiche un bouton « Confirmer » : la
+// confirmation se fait par ce POST (les antivirus des messageries ouvrent les liens tout seuls).
+async function confirmer(request, env) {
+  let form;
+  try { form = await request.formData(); } catch { return vers(request, "lien"); }
+  const t = String(form.get("t") || "");
+  if (!/^[a-f0-9]{48}$/.test(t)) return vers(request, "lien");
+  const v = await env.TESTEURS.get("verif:" + t, { type: "json" });
+  if (!v) return vers(request, "lien");
+  const fiche = await env.TESTEURS.get("testeur:" + v.email, { type: "json" });
+  if (!fiche) return vers(request, "lien");
+  if (fiche.statut !== "confirme") {
+    fiche.statut = "confirme";
+    fiche.confirme = new Date().toISOString();
+    await env.TESTEURS.put("testeur:" + v.email, JSON.stringify(fiche));
+  }
+  await env.TESTEURS.delete("verif:" + t);
+  const res = vers(request, "confirme", "", { retour: v.retour });
+  res.headers.append("Set-Cookie", await fabriquerCookie(env.TESTEURS, v.email));
+  return res;
+}
+
+// ---------------------------------------------------------------- Administration
+function codeAdminOk(request, env) {
+  const attendu = env.NUMEDUC_ADMIN || env.PICTOEDUC_ADMIN || "";
+  const recu = request.headers.get("X-NumEduc-Admin") || "";
+  if (!attendu || recu.length !== attendu.length) return false;
+  let d = 0;
+  for (let i = 0; i < attendu.length; i++) d |= attendu.charCodeAt(i) ^ recu.charCodeAt(i);
+  return d === 0;
+}
+
+async function listeTesteurs(kv) {
+  const cles = [];
+  let curseur;
+  do {
+    const page = await kv.list({ prefix: "testeur:", cursor: curseur });
+    cles.push(...page.keys.map((k) => k.name));
+    curseur = page.list_complete ? undefined : page.cursor;
+  } while (curseur);
+  const fiches = [];
+  for (let i = 0; i < cles.length; i += 50) {
+    const lot = await Promise.all(cles.slice(i, i + 50).map((c) => kv.get(c, { type: "json" })));
+    fiches.push(...lot.filter(Boolean));
+  }
+  return fiches.sort((a, b) => String(b.inscrit).localeCompare(String(a.inscrit)));
+}
+
+async function admin(request, env, url) {
+  if (!memeOrigine(request)) return json({ erreur: "origine" }, 403);
+  if (!codeAdminOk(request, env)) return json({ erreur: "code" }, 401);
+  const action = url.pathname.slice("/api/testeur/admin".length);
+  if (action === "" && request.method === "GET") {
+    return json({ acces: await modeAcces(env.TESTEURS), testeurs: await listeTesteurs(env.TESTEURS) });
+  }
+  if (request.method !== "POST") return json({ erreur: "methode" }, 405);
+  let corps;
+  try { corps = await request.json(); } catch { return json({ erreur: "json" }, 400); }
+  if (action === "/acces") {
+    if (corps.acces !== "tous" && corps.acces !== "testeurs") return json({ erreur: "valeur" }, 400);
+    await env.TESTEURS.put("reglage:acces", corps.acces);
+    return json({ acces: corps.acces });
+  }
+  if (action === "/supprimer") {
+    const email = nettoie(corps.email, 254).toLowerCase();
+    if (!emailValide(email)) return json({ erreur: "email" }, 400);
+    await env.TESTEURS.delete("testeur:" + email);
+    return json({ supprime: email });
+  }
+  return json({ erreur: "inconnu" }, 404);
+}
+
+export async function handleTesteur(request, env, url) {
+  if (!env.TESTEURS) return json({ erreur: "base_absente" }, 503);
+  if (url.pathname.startsWith("/api/testeur/admin")) return admin(request, env, url);
+  if (request.method !== "POST") return new Response("Method Not Allowed", { status: 405, headers: { Allow: "POST" } });
+  if (!memeOrigine(request)) return new Response("Forbidden", { status: 403 });
+  if (url.pathname === "/api/testeur") return inscrire(request, env);
+  if (url.pathname === "/api/testeur/lien") return renvoyerLien(request, env);
+  if (url.pathname === "/api/testeur/confirmer") return confirmer(request, env);
+  return new Response("Not Found", { status: 404 });
+}

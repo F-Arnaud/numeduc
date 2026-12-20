@@ -39,7 +39,10 @@
   // Bibliothèque partagée de PictoEduc. Sans identifiant : Wrangler (4.45 ou plus) crée l'espace
   // au premier déploiement et le garde relié ensuite.
   "kv_namespaces": [
-    { "binding": "BIBLIO" }
+    { "binding": "BIBLIO" },
+    // Testeurs NumEduc (inscriptions, interrupteur d'accès aux applis) : espace « numeduc-testeurs »,
+    // créé le 20/12/2026 et partagé avec les Workers exoeduc, pictoeduc et texteduc.
+    { "binding": "TESTEURS", "id": "1b8451fe84aa426fb4adcbb7166d0b4b" }
   ],
   "send_email": [
     { "name": "EMAIL" }
@@ -64,7 +67,9 @@
         "REDIRECTION_APPS": "oui" // essai de la bascule sur test.numeduc.fr seulement
       },
       "kv_namespaces": [
-        { "binding": "BIBLIO" }
+        { "binding": "BIBLIO" },
+        // Testeurs de la préversion : espace à part (« numeduc-preview-testeurs »).
+        { "binding": "TESTEURS", "id": "d3c5aaa10fef4c5da33b0b1a6502e08b" }
       ]
     }
   }
