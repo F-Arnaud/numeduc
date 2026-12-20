@@ -1561,3 +1561,29 @@ html[data-contrast="high"] .app-nom .app-pre, html[data-contrast="high"] .app-no
   #ecole.app-grid--tools .ac-actions { flex-direction: column; align-items: stretch; min-height: 8rem; justify-content: flex-start; }
   #ecole.app-grid--tools .ac-actions .btn { width: 100%; justify-content: center; padding-left: 0.75rem; padding-right: 0.75rem; }
 }
+
+/* Accueil : objectif NumEduc en carte flottante entre le héros et la section suivante */
+.h-objectif-float { position: relative; z-index: 3; height: 0; }
+.h-objectif-float .container { display: flex; justify-content: center; transform: translateY(-50%); }
+.h-objectif-float .h-objectif { margin: 0; max-width: 46rem; width: 100%; background: #fff; box-shadow: 0 1rem 2.5rem rgb(60 30 100 / 18%); }
+.h-hero { padding-bottom: clamp(4.5rem, 3rem + 4vw, 6.5rem); }
+.h-objectif-float + .section { padding-top: clamp(5.5rem, 4rem + 4vw, 7.5rem); }
+@media (max-width: 40rem) { .h-objectif-float .h-objectif p { font-size: 1rem; } }
+html[data-contrast="high"] .h-objectif-float .h-objectif { box-shadow: none; }
+
+/* Encart violet « Création sur mesure » : titre lisible sur le fond violet */
+.pro-cta h2, .pro-cta h3, .warm .pro-cta h3 { color: #fff; }
+.pro-cta p { color: #fff; }
+@media (max-width: 47.99rem) {
+  .h-objectif-float { height: auto; }
+  .h-objectif-float .container { transform: none; margin-top: -2.5rem; margin-bottom: -2.5rem; }
+  .h-hero { padding-bottom: 4rem; }
+  .h-objectif-float + .section { padding-top: 4.5rem; }
+}
+/* Accueil : encart « Création sur mesure » en pastel doux */
+.pro-cta.pro-cta--doux { background: linear-gradient(120deg, #f1e9fb, #e6f0fb); border: 1px solid #d9c8ef; color: #2a1d45; }
+.pro-cta.pro-cta--doux h2, .pro-cta.pro-cta--doux h3 { color: #3e1f63; }
+.pro-cta.pro-cta--doux p { color: #2a1d45; }
+.pro-cta.pro-cta--doux .btn--light, .pro-cta.pro-cta--doux .btn { background: var(--c-primary); color: #fff; border-color: var(--c-primary); }
+html[data-contrast="high"] .pro-cta.pro-cta--doux { background: #fff; border: 2px solid #000; }
+html[data-contrast="high"] .pro-cta.pro-cta--doux h2, html[data-contrast="high"] .pro-cta.pro-cta--doux h3, html[data-contrast="high"] .pro-cta.pro-cta--doux p { color: #000; }
