@@ -64,7 +64,7 @@
         "EXOEDUC_MODELE": "mistral-medium-latest",
         "EXOEDUC_RELECTEUR": "mistral-large-latest",
         "APERCU": "oui",
-        "REDIRECTION_APPS": "non" // préversion accueil v7 : PictoEduc servi depuis /pictoeduc-app pour le test
+        "REDIRECTION_APPS": "oui" // essai de la bascule sur test.numeduc.fr seulement
       },
       "kv_namespaces": [
         { "binding": "BIBLIO" },
