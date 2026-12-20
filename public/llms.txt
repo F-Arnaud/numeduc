@@ -5,13 +5,14 @@
 ## Pages principales
 
 - [Accueil](https://numeduc.fr/) : présentation du projet NumEduc et de ses trois volets.
-- [Formations](https://numeduc.fr/formations) : formations en groupe de 2 à 10 participants sur 2 jours (enseignants, EHPAD, IA, sécurité en ligne, à la carte).
+- [Formations](https://numeduc.fr/formations) : formation de 2 jours en groupe de 2 à 10 participants (enseignants, éducateurs, AESH et parents), avec prise en main des outils NumEduc.
 - [Création de sites et d’applications](https://numeduc.fr/creation-applications) : réalisations (TextEduc, PictoEduc, ExoEduc, Pratilio, BabelTech, Mes RDV, Scan Manuscrit) et création sur mesure.
 - [TextEduc](https://texteduc.numeduc.fr) : adapter un cours ou un exercice pour un élève à PAP.
 - [PictoEduc](https://pictoeduc.numeduc.fr) : créer des pictogrammes sur mesure, prêts à imprimer en 5, 7, 10 ou 15 cm.
 - [ExoEduc](https://exoeduc.numeduc.fr) : générer un exercice scolaire adapté aux élèves DYS, du CP à la 3e, à imprimer en A4 ou à enregistrer en Word.
 - [Scan Manuscrit](https://numeduc.fr/scan-manuscrit-app) : transformer une page écrite à la main en texte numérique.
 - [Références](https://numeduc.fr/references) : textes officiels, troubles DYS, outils numériques de l’école.
+- [À propos](https://numeduc.fr/projet) : la genèse de NumEduc, son fonctionnement et comment le soutenir.
 - [Contact](https://numeduc.fr/contact) : formulaire de contact.
 
 ## Informations légales
