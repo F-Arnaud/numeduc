@@ -54,6 +54,7 @@
       donnees = j.testeurs; etatAcces(j.acces); afficher();
     }).catch(function (e) {
       if (e.statut === 401) { var tape = !!code; code = ""; $("admin-connexion").hidden = false; $("admin-contenu").hidden = true; message(tape ? "Code administrateur incorrect." : ""); }
+      else if (e.statut === 429) { code = ""; $("admin-connexion").hidden = false; $("admin-contenu").hidden = true; message("Trop d’essais : réessayez dans 15 minutes."); }
       else message("Erreur : " + e.message);
     });
   }
