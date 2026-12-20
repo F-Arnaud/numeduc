@@ -1644,3 +1644,5 @@ html[data-contrast="high"] .h-form2-facts strong { color: #000; }
 /* Page Applications : vraies captures d'écran */
 .ac-visual--capture { background: #fff; }
 .ac-visual--capture img { object-fit: cover; object-position: top left; }
+/* Page Applications : applications du quotidien, 3 par ligne */
+@media (min-width: 900px) { .app-grid.app-grid--trois { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
