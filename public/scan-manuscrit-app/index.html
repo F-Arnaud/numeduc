@@ -8,29 +8,32 @@
   <link rel="canonical" href="https://numeduc.fr/scan-manuscrit-app">
   <link rel="icon" type="image/svg+xml" href="/scan-manuscrit-app/favicon.svg">
   <link rel="stylesheet" href="/scan-manuscrit-app/app.css">
+  <link rel="stylesheet" href="/scan-manuscrit-app/entete-commun.css">
   <script src="/scan-manuscrit-app/app.js" defer></script>
 </head>
 <body>
 <a class="evitement" href="#contenu">Aller au contenu</a>
 
-<header class="entete">
-  <div class="entete-haut">
-    <a class="marque" href="/scan-manuscrit-app" aria-label="Scan Manuscrit, accueil de l'application">
+<header class="ne-entete">
+  <div class="ne-barre">
+    <a class="ne-retour" href="https://numeduc.fr/"><span aria-hidden="true">←</span> <span class="ne-txt">numeduc.fr</span><span class="ne-cache"> : retour au site</span></a>
+    <a class="ne-marque" href="/scan-manuscrit-app" aria-label="Scan Manuscrit, accueil de l'application">
       <img src="/scan-manuscrit-app/favicon.svg" alt="" width="48" height="48">
-      <span><strong>Scan <em>Manuscrit</em></strong><small>Écriture manuscrite par NumEduc</small></span>
+      <span><span class="ne-nom">Scan <em>Manuscrit</em></span><span class="ne-sous">Écriture manuscrite par NumEduc</span></span>
     </a>
-    <a class="bouton-pilule" href="/creation-applications">← Retour à numeduc.fr</a>
-    <nav class="onglets" aria-label="Sections de l'application">
+    <nav class="ne-onglets" aria-label="Sections de l'application">
       <button type="button" class="onglet" data-onglet="application" aria-current="page">Application</button>
       <button type="button" class="onglet" data-onglet="mots">Mes mots</button>
-      <button type="button" class="onglet" data-onglet="aide">Aide</button>
     </nav>
-  </div>
-  <div class="reglages" role="group" aria-label="Affichage">
-    <button type="button" class="bouton-pilule" data-reglage="moins" aria-label="Réduire la taille du texte">A−</button>
-    <button type="button" class="bouton-pilule" data-reglage="plus" aria-label="Agrandir la taille du texte">A+</button>
-    <button type="button" class="bouton-pilule" data-reglage="contraste" aria-pressed="false">◐ Contraste</button>
-    <button type="button" class="bouton-pilule" data-reglage="reinit">Réinitialiser</button>
+    <span class="ne-espace"></span>
+    <button type="button" class="ne-btn ne-aa" aria-expanded="false" aria-controls="ne-affichage">Aa<span class="ne-cache"> : réglages d'affichage</span></button>
+    <div id="ne-affichage" class="ne-affichage reglages" role="group" aria-label="Affichage">
+      <button type="button" class="ne-btn" data-reglage="moins" aria-label="Réduire la taille du texte">A−</button>
+      <button type="button" class="ne-btn" data-reglage="plus" aria-label="Agrandir la taille du texte">A+</button>
+      <button type="button" class="ne-btn" data-reglage="contraste" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg> Contraste</button>
+      <button type="button" class="ne-btn" data-reglage="reinit" title="Réinitialiser l'affichage"><span aria-hidden="true">↺</span><span class="ne-mobile" aria-hidden="true">Réinitialiser</span><span class="ne-cache">Réinitialiser l'affichage</span></button>
+    </div>
+    <button type="button" class="ne-btn onglet" data-onglet="aide"><span aria-hidden="true">?</span> <span class="ne-txt">Aide</span></button>
   </div>
 </header>
 
