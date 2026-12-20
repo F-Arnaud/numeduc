@@ -1473,3 +1473,5 @@ html[data-contrast="high"] .card ul.h-chips > li { border-color: #000; color: #0
 .h-tool-item--wide .h-tool-main ul { margin-bottom: 0; }
 .h-tool-item--wide .h-chips { margin-bottom: 0; }
 @media (max-width: 760px) { .h-doors--stack .h-tool-item--wide { grid-template-columns: 1fr; } }
+.h-doors--apps { margin: 0 0 2rem; }
+.h-doors--apps .h-door { border-top: 0.4rem solid var(--c-primary); }
