@@ -1453,3 +1453,23 @@ html[data-contrast="high"] .h-tool-name .app-pre, html[data-contrast="high"] .h-
 .card .h-tool-item ul li::before { background: var(--app); }
 .h-tool-why { margin: 0 0 0.4rem; font-weight: 800; color: var(--app-dark, var(--app)); }
 html[data-contrast="high"] .h-tool-why { color: #000; }
+/* Accueil : outils pleine largeur, grille 2×2 équilibrée */
+.h-doors--stack { display: grid; gap: clamp(1.25rem, 1rem + 1vw, 2rem); }
+.h-doors--stack .h-tool-items { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.h-doors--stack .h-tool-item { display: flex; flex-direction: column; padding: 1.1rem 1.25rem 1.15rem; }
+.h-tool-sub { margin: 0.2rem 0 0.5rem; font-size: 0.95rem; }
+.card ul.h-chips { list-style: none; display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0 0 0.7rem; padding: 0; }
+.card ul.h-chips > li { margin: 0; padding: 0.22rem 0.65rem; border-radius: 999px; background: #fff; border: 1.5px solid var(--app); color: var(--app-dark, var(--app)); font-weight: 700; font-size: 0.9rem; line-height: 1.3; }
+.card ul.h-chips > li::before { content: none; }
+.h-form-cols { display: grid; grid-template-columns: 1.3fr 1fr; gap: 1.5rem 2rem; align-items: start; }
+.h-form-side .h-pass { margin-top: 0.75rem; }
+.h-form-side .actions { margin-top: 1rem; }
+@media (max-width: 760px) {
+  .h-doors--stack .h-tool-items, .h-form-cols { grid-template-columns: 1fr; }
+}
+html[data-contrast="high"] .card ul.h-chips > li { border-color: #000; color: #000; }
+.h-doors--stack .h-tool-item--wide { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 0.5rem 1.75rem; align-items: start; }
+.h-tool-item--wide .h-tool-side { padding-top: 0.3rem; }
+.h-tool-item--wide .h-tool-main ul { margin-bottom: 0; }
+.h-tool-item--wide .h-chips { margin-bottom: 0; }
+@media (max-width: 760px) { .h-doors--stack .h-tool-item--wide { grid-template-columns: 1fr; } }
