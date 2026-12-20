@@ -2,8 +2,8 @@
 var JOURS_OK = /* @__PURE__ */ new Set(["", "lundi", "mardi", "mercredi", "jeudi", "vendredi"]);
 var CRENEAUX_OK = /* @__PURE__ */ new Set(["", "matin", "apres-midi", "soir"]);
 var SUJETS_OK = {
-  formation: "Accompagnement / formation",
-  application: "Cr\xE9ation d'application",
+  formation: "Formation en groupe",
+  application: "Application (acc\xE8s ou projet sur mesure)",
   autre: "Autre"
 };
 function redirectTo(request, status) {
