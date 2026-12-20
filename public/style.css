@@ -1658,3 +1658,6 @@ html[data-contrast="high"] .h-form2-facts strong { color: #000; }
 .warm .hero h1 .h1-question { color: #5a1d85; }
 .warm .hero h1 .h1-reponse { color: #b85a00; }
 html[data-contrast="high"] .hero h1 .h1-question, html[data-contrast="high"] .hero h1 .h1-reponse { color: #000; }
+/* À propos : « Les freins… » remonté, en face du titre de la section */
+.g-split--haut .section-head { margin-bottom: 1.25rem; }
+@media (min-width: 60rem) { .g-split--haut .g-sub { margin-top: 0.35rem; font-size: 1.3rem; color: var(--c-primary); } }
