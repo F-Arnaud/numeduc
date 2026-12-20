@@ -1641,3 +1641,6 @@ html[data-contrast="high"] .h-form2-facts strong { color: #000; }
   .a11y-bar button { padding-left: 0.6rem; padding-right: 0.6rem; }
   .main-nav a { font-size: 0.95rem; padding-left: 0.45rem; padding-right: 0.45rem; }
 }
+/* Page Applications : vraies captures d'écran */
+.ac-visual--capture { background: #fff; }
+.ac-visual--capture img { object-fit: cover; object-position: top left; }
