@@ -9,6 +9,7 @@
   <link rel="icon" type="image/svg+xml" href="/scan-manuscrit-app/favicon.svg">
   <link rel="stylesheet" href="/scan-manuscrit-app/app.css">
   <link rel="stylesheet" href="/scan-manuscrit-app/entete-commun.css">
+  <script src="/scan-manuscrit-app/qrcode.js" defer></script>
   <script src="/scan-manuscrit-app/app.js" defer></script>
 </head>
 <body>
@@ -126,6 +127,26 @@
   <p class="confidentialite">🔒 La photo sert uniquement à lire l'écriture : elle est transmise de façon chiffrée à Mistral AI (France), sans être enregistrée par numeduc.fr. Le texte et vos mots retenus restent dans votre navigateur.</p>
 </section>
 
+<!-- ========== TÉLÉPHONE (ouvert par le QR code affiché sur l'ordinateur) ========== -->
+<section class="vue etroite" data-vue="telephone" hidden>
+  <p class="surtitre">Photo pour l'ordinateur</p>
+  <h1>Prenez la page en photo</h1>
+  <span class="trait" aria-hidden="true"></span>
+  <p class="intro">La photo part directement sur l'ordinateur, où vous continuerez (cadrage, lecture).</p>
+  <div class="carte tel-carte">
+    <label class="bouton bouton-principal bouton-grand">
+      <input type="file" accept="image/*" capture="environment" id="entree-tel" class="cache-fichier">
+      📷 <span id="tel-libelle">Prendre la photo</span>
+    </label>
+    <p class="message" id="tel-message" role="status" aria-live="polite"></p>
+  </div>
+  <ul class="conseils" aria-label="Conseils pour une bonne photo">
+    <li>Posez la feuille à plat, sur un fond plus sombre qu'elle.</li>
+    <li>Une lumière régulière, sans ombre de la main ou du téléphone.</li>
+    <li>Toute la page dans le cadre : les bords seront recadrés ensuite.</li>
+  </ul>
+</section>
+
 <!-- ========== MES MOTS ========== -->
 <section class="vue etroite" data-vue="mots" hidden>
   <h1>Mes mots</h1>
@@ -148,7 +169,7 @@
   <h1>Aide</h1>
   <span class="trait" aria-hidden="true"></span>
   <ol class="aide-liste">
-    <li><strong>Prenez la page en photo</strong> avec « Prendre une photo » (téléphone, tablette) ou choisissez une image déjà enregistrée. Sur ordinateur, vous pouvez aussi la glisser dans le cadre.</li>
+    <li><strong>Prenez la page en photo</strong> avec « Prendre une photo » ou choisissez une image déjà enregistrée. Sur ordinateur, « Prendre une photo » affiche un QR code : scannez-le avec le téléphone, prenez la photo, elle arrive sur l'ordinateur. Vous pouvez aussi glisser une image dans le cadre.</li>
     <li><strong>Vérifiez le cadrage.</strong> Scan Manuscrit repère la feuille et place quatre coins orange. Déplacez-les au doigt ou à la souris pour suivre les bords de la page. « Tourner » remet la page à l'endroit.</li>
     <li><strong>Cliquez sur « Lire l'écriture ».</strong> Le texte apparaît en quelques secondes, avec les paragraphes de la page.</li>
     <li><strong>Vérifiez les mots soulignés en orange.</strong> Ce sont les mots dont la lecture est incertaine. Touchez-en un : d'autres lectures possibles sont proposées, choisissez la bonne ou tapez le mot. Vous pouvez aussi modifier le texte directement, comme dans un traitement de texte.</li>
@@ -159,7 +180,7 @@
   <h2>Clavier</h2>
   <p>Tout se fait au clavier : <kbd>Tab</kbd> pour avancer, <kbd>Entrée</kbd> pour valider. Dans le cadrage, choisissez un coin avec <kbd>Tab</kbd> puis déplacez-le avec les flèches (<kbd>Maj</kbd> + flèche pour aller plus vite).</p>
   <h2>Confidentialité</h2>
-  <p>La photo est transmise de façon chiffrée à Mistral AI (Paris, France), qui lit l'écriture, comme dans l'application Android. numeduc.fr la fait suivre sans l'enregistrer, et ne garde ni la photo ni le texte. Selon ses conditions, Mistral AI peut conserver les données reçues 30 jours au plus pour détecter les abus, puis les supprime. Voir aussi la <a href="/confidentialite">politique de confidentialité</a>.</p>
+  <p>La photo est transmise de façon chiffrée à Mistral AI (Paris, France), qui lit l'écriture, comme dans l'application Android. numeduc.fr la fait suivre sans l'enregistrer, et ne garde ni la photo ni le texte. Quand la photo est prise au téléphone pour l'ordinateur, elle attend sur numeduc.fr le temps que l'ordinateur la récupère (quelques secondes), puis elle est effacée ; un lien non utilisé s'efface au bout de 30 minutes. Selon ses conditions, Mistral AI peut conserver les données reçues 30 jours au plus pour détecter les abus, puis les supprime. Voir aussi la <a href="/confidentialite">politique de confidentialité</a>.</p>
   <p>Scan Manuscrit existe aussi en application Android : <a href="/contact">demandez un accès</a>.</p>
 </section>
 
@@ -186,6 +207,24 @@
       <button class="bouton bouton-secondaire" type="button" id="b-annuler-mot">Annuler</button>
     </div>
   </form>
+</div>
+
+<!-- Ordinateur : QR code pour prendre la photo avec le téléphone -->
+<div class="fenetre" id="fenetre-qr" role="dialog" aria-modal="true" aria-labelledby="qr-titre" hidden>
+  <div class="fenetre-boite qr-boite">
+    <p class="fenetre-titre" id="qr-titre">Prenez la photo avec votre téléphone</p>
+    <ol class="qr-etapes">
+      <li>Ouvrez l'appareil photo du téléphone et visez ce QR code.</li>
+      <li>Touchez le lien qui apparaît, puis « Prendre la photo ».</li>
+      <li>La photo arrive ici toute seule.</li>
+    </ol>
+    <div class="qr-zone"><canvas id="qr-toile" width="264" height="264" role="img" aria-label="QR code à scanner avec le téléphone"></canvas></div>
+    <p class="qr-etat" id="qr-etat" role="status" aria-live="polite">Préparation du QR code…</p>
+    <div class="barre-outils">
+      <button class="bouton bouton-secondaire" type="button" id="b-qr-local">Utiliser cet ordinateur</button>
+      <button class="bouton bouton-secondaire" type="button" id="b-qr-fermer">Fermer</button>
+    </div>
+  </div>
 </div>
 
 <footer class="pied">Scan Manuscrit, une application <a href="/">NumEduc</a> · <a href="/confidentialite#scan-manuscrit">Confidentialité</a></footer>

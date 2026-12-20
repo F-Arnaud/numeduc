@@ -1,6 +1,10 @@
 import { handleContact, makeFormToken } from "./contact.js";
 import { handleBibliotheque, handleGemini } from "./gemini.js";
 import { handleScan } from "./scan-manuscrit/index.ts";
+import { handleRelais } from "./scan-manuscrit/relais.ts";
+
+// Durable Object du relais photo ordinateur ↔ téléphone (Scan Manuscrit).
+export { RelaisPhoto } from "./scan-manuscrit/relais.ts";
 import { handleExoeduc } from "./exoeduc/index.ts";
 import { handleTesteur } from "./testeurs.js";
 import { handleBibliothequeExo } from "./exoeduc/bibliotheque.ts";
@@ -106,6 +110,9 @@ export default {
     // Page d'administration : nouvelle adresse /admin (ancienne : /testeur-admin).
     if (pathname === "/testeur-admin" || pathname === "/testeur-admin.html") {
       return Response.redirect(url.origin + "/admin" + url.search, 301);
+    }
+    if (pathname === "/api/scan/relais" || pathname.startsWith("/api/scan/relais/")) {
+      return handleRelais(request, env, url);
     }
     if (pathname === "/api/scan") {
       return handleScan(request, env, url);

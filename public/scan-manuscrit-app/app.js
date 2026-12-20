@@ -544,4 +544,131 @@
   $("#b-vider-mots").addEventListener("click", () => {
     if (window.confirm("Effacer tous vos mots retenus ?")) { ecrireMots([]); afficherMots(); }
   });
+
+  /* ---------- « Prendre une photo » depuis un ordinateur : la photo est prise au téléphone ----------
+     L'ordinateur ouvre un relais (/api/scan/relais) et affiche son adresse en QR code. Le téléphone
+     ouvre cette adresse (?relais=CODE), prend la photo et l'envoie ; l'ordinateur la relève toutes
+     les 2 secondes et passe directement au cadrage. */
+  const CODE_RELAIS = /^[A-Za-z0-9_-]{22}$/;
+  const surOrdinateur = matchMedia("(hover: hover) and (pointer: fine)").matches;
+  let relais = null; // code du relais ouvert par cet ordinateur
+  let releve = null; // minuteur de la relève
+  let photoLocale = false; // « Utiliser cet ordinateur » : ouvre le sélecteur habituel
+  const adresseRelais = (code) => `${location.origin}/scan-manuscrit-app?relais=${code}`;
+
+  function etatQR(t, classe = "") { const e = $("#qr-etat"); e.textContent = t; e.className = "qr-etat " + classe; }
+
+  function dessinerQR(texte) {
+    const qr = qrcode(0, "M");
+    qr.addData(texte);
+    qr.make();
+    const n = qr.getModuleCount(), marge = 4, toileQR = $("#qr-toile");
+    const k = Math.floor(toileQR.width / (n + 2 * marge)), dec = Math.floor((toileQR.width - k * n) / 2);
+    const ctx = toileQR.getContext("2d");
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, toileQR.width, toileQR.height);
+    ctx.fillStyle = "#000";
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (qr.isDark(y, x)) ctx.fillRect(dec + x * k, dec + y * k, k, k);
+    toileQR.setAttribute("aria-label", "QR code à scanner avec le téléphone. Adresse : " + texte);
+  }
+
+  async function ouvrirRelais() {
+    relais = null;
+    etatQR("Préparation du QR code…");
+    try {
+      const rep = await fetch("/api/scan/relais", { method: "POST" });
+      const d = await rep.json().catch(() => ({}));
+      if (!rep.ok || !CODE_RELAIS.test(d.code || "")) throw new Error(d?.error?.message || "Le QR code n'a pas pu être préparé.");
+      relais = d.code;
+      dessinerQR(adresseRelais(relais));
+      etatQR("En attente de la photo du téléphone…");
+      relever();
+    } catch (e) {
+      etatQR((e.message || "Erreur") + " Vérifiez la connexion, ou utilisez cet ordinateur.", "erreur");
+    }
+  }
+
+  async function relever() {
+    clearTimeout(releve);
+    if ($("#fenetre-qr").hidden || !relais) return;
+    try {
+      const rep = await fetch(`/api/scan/relais/${relais}`, { cache: "no-store" });
+      if (rep.status === 404) return ouvrirRelais(); // relais expiré : nouveau QR code
+      if (rep.status === 200) {
+        const blob = await rep.blob();
+        etatQR("✓ Photo reçue.", "ok");
+        fermerQR(false);
+        chargerFichier(new File([blob], "photo-telephone.jpg", { type: "image/jpeg" }));
+        return;
+      }
+    } catch { /* coupure passagère : on réessaie */ }
+    releve = setTimeout(relever, 2000);
+  }
+
+  function ouvrirQR() {
+    $("#fenetre-qr").hidden = false;
+    $("#b-qr-fermer").focus();
+    if (relais) { dessinerQR(adresseRelais(relais)); etatQR("En attente de la photo du téléphone…"); relever(); }
+    else ouvrirRelais();
+  }
+  function fermerQR(rendreFocus = true) {
+    clearTimeout(releve);
+    $("#fenetre-qr").hidden = true;
+    if (rendreFocus) $("#entree-photo").focus();
+  }
+  $("#entree-photo").addEventListener("click", (e) => {
+    if (!surOrdinateur || photoLocale) { photoLocale = false; return; }
+    e.preventDefault();
+    ouvrirQR();
+  });
+  $("#b-qr-fermer").addEventListener("click", () => fermerQR());
+  $("#b-qr-local").addEventListener("click", () => { fermerQR(false); photoLocale = true; $("#entree-photo").click(); });
+  $("#fenetre-qr").addEventListener("keydown", (e) => { if (e.key === "Escape") fermerQR(); });
+  $("#fenetre-qr").addEventListener("click", (e) => { if (e.target.id === "fenetre-qr") fermerQR(); });
+
+  /* ---------- Côté téléphone : page ouverte par le QR code ---------- */
+  const codeTel = new URLSearchParams(location.search).get("relais");
+  if (codeTel && CODE_RELAIS.test(codeTel)) {
+    montrerVue("telephone");
+    document.querySelector(".ne-onglets").hidden = true;
+    $(".onglet[data-onglet='aide']").hidden = true;
+    const msgTel = (t, erreur = false) => { const m = $("#tel-message"); m.textContent = t; m.classList.toggle("erreur", erreur); };
+
+    // JPEG de 1,8 Mo au plus (limite du relais) : on réduit la taille puis la qualité si besoin.
+    async function photoReduite(fichier) {
+      let img;
+      try { img = await createImageBitmap(fichier, { imageOrientation: "from-image" }); }
+      catch {
+        img = await new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = URL.createObjectURL(fichier); });
+      }
+      for (const [cote, qualite] of [[2600, 0.85], [2200, 0.8], [1800, 0.75], [1400, 0.7]]) {
+        const k = Math.min(1, cote / Math.max(img.width, img.height));
+        const c = document.createElement("canvas");
+        c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        const b = await new Promise((ok) => c.toBlob(ok, "image/jpeg", qualite));
+        if (b && b.size <= 1_800_000) return b;
+      }
+      throw new Error("Photo trop lourde.");
+    }
+
+    $("#entree-tel").addEventListener("change", async (e) => {
+      const fichier = e.target.files[0];
+      e.target.value = "";
+      if (!fichier) return;
+      if (!fichier.type.startsWith("image/")) return msgTel("Ce fichier n'est pas une image.", true);
+      msgTel("Envoi de la photo à l'ordinateur…");
+      try {
+        const photo = await photoReduite(fichier);
+        const rep = await fetch(`/api/scan/relais/${codeTel}`, { method: "PUT", headers: { "Content-Type": "image/jpeg" }, body: photo });
+        if (!rep.ok) {
+          const d = await rep.json().catch(() => ({}));
+          throw new Error(d?.error?.message || "L'envoi n'a pas abouti.");
+        }
+        msgTel("✓ Photo envoyée. Continuez sur l'ordinateur. Pour une autre page, reprenez une photo ici.");
+        $("#tel-libelle").textContent = "Prendre une autre photo";
+      } catch (err) {
+        msgTel((err.message || "Erreur") + " Vérifiez la connexion, puis réessayez.", true);
+      }
+    });
+  }
 })();

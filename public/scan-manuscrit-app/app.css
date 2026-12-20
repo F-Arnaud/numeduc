@@ -152,3 +152,14 @@ kbd { font-family: ui-monospace, Consolas, monospace; background: var(--c-surfac
 
 /* En-tête commun NumEduc (voir entete-commun.css) : couleur de Scan Manuscrit. */
 .ne-entete { --ne-c: var(--c-primary); }
+
+/* Photo prise au téléphone (QR code) */
+.fenetre-boite { background: var(--c-surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 1.3rem 1.4rem; width: min(26rem, 100%); border: 2px solid var(--c-primary); max-height: calc(100vh - 2rem); overflow: auto; }
+.qr-etapes { margin: 0 0 .8rem; padding-left: 1.3rem; }
+.qr-zone { display: grid; place-items: center; background: #fff; border-radius: var(--radius-sm); padding: .5rem; }
+.qr-zone canvas { width: 264px; height: 264px; max-width: 100%; image-rendering: pixelated; }
+.qr-etat { font-weight: 700; margin: .7rem 0; }
+.qr-etat.ok { color: var(--c-ok); }
+.qr-etat.erreur { color: var(--c-error); }
+.tel-carte { text-align: center; }
+.bouton-grand { font-size: 1.25rem; padding: 1rem 1.8rem; }
