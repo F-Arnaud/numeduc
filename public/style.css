@@ -1354,3 +1354,7 @@ html[data-contrast="high"] .h-pass-title { color: #000; }
 .p-prose p { font-size: 1.1rem; }
 .p-don { max-width: 48rem; background: #fffdf9; border: 2px solid #d96a00; border-radius: 1rem; padding: clamp(1.25rem, 1rem + 2vw, 2.5rem); }
 html[data-contrast="high"] .h-soutien, html[data-contrast="high"] .p-don { border-color: #000; }
+.p-freins-titre { font-size: 1.25rem; margin: 1.5rem 0 0.75rem; }
+.p-freins { list-style: none; padding: 0; margin: 0 0 1.5rem; display: grid; gap: 0.6rem; }
+.p-freins li { margin: 0; background: #fffdf9; border: 1px solid var(--w-line); border-left: 0.35rem solid #d96a00; border-radius: 0.6rem; padding: 0.7rem 1rem; font-size: 1.05rem; }
+html[data-contrast="high"] .p-freins li { border-color: #000; }
