@@ -262,7 +262,7 @@ PAGE_0 = r"""<section class="hero h-hero">
       </ul>
       <p class="lead">Textes à trous, exercices aérés, consignes en pictogrammes : des outils simples, pensés pour les enseignants et professeurs, de l’école au lycée, les éducateurs et les parents. Et une formation qui ouvre un an d’accès illimité aux applications.</p>
       <div class="btn-row">
-        <a class="btn" href="/projet">En savoir +</a>
+        <a class="btn" href="/projet">En savoir plus sur NumEduc</a>
       </div>
     </div>
     <div class="h-shots">
@@ -396,18 +396,37 @@ PAGE_0 = r"""<section class="hero h-hero">
   </div>
 </section>
 
-<section class="section" aria-labelledby="services-titre">
+<section class="section pro-section pro-section--alt" id="sur-mesure" aria-labelledby="sur-mesure-titre">
   <div class="container">
     <div class="section-head">
-      <p class="eyebrow">Création sur mesure</p>
-      <h2 id="services-titre">Ce que je conçois pour vous</h2>
+      <p class="pro-eyebrow pro-eyebrow--dark">Création sur mesure</p>
+      <h2 id="sur-mesure-titre">Un site ou un outil adapté à votre structure</h2>
+      <p>Sites internet, applications mobiles et web, outils pour une structure, un cabinet ou un établissement.</p>
     </div>
-    <ul class="services services--compact services--home">
-      <li><span class="svc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M9.5 13h7M9.5 16.5h5"/></svg></span><h3>Sites internet</h3><p>Clairs, accessibles et faciles à faire évoluer.</p></li>
-      <li><span class="svc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/><path d="M9.5 7.5h5M9.5 11h5"/></svg></span><h3>Applications mobiles et web</h3><p>Téléphone et ordinateur, avec ou sans compte.</p></li>
-      <li><span class="svc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 13.6c2.9 0 5 1.9 5 4.9"/></svg></span><h3>Outils sur mesure</h3><p>Pour une structure, un cabinet ou un établissement.</p></li>
-    </ul>
-    <div class="btn-row"><a class="btn btn--ghost" href="/creation-applications#sur-mesure">Voir la création sur mesure</a></div>
+    <div class="svc-method">
+      <div>
+        <ul class="services services--compact">
+          <li><span class="svc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M9.5 13h7M9.5 16.5h5"/></svg></span><h3>Sites internet</h3><p>Clairs, accessibles et faciles à faire évoluer.</p></li>
+          <li><span class="svc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/><path d="M9.5 7.5h5M9.5 11h5"/></svg></span><h3>Applications mobiles et web</h3><p>Téléphone et ordinateur, avec ou sans compte.</p></li>
+          <li><span class="svc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 13.6c2.9 0 5 1.9 5 4.9"/></svg></span><h3>Outils sur mesure</h3><p>Pour une structure, un cabinet ou un établissement.</p></li>
+        </ul>
+      </div>
+      <div>
+        <p class="pro-eyebrow pro-eyebrow--dark">Méthode</p>
+        <h3>Du besoin à la mise en ligne</h3>
+        <ol class="process process--compact">
+          <li><h3>Comprendre votre besoin</h3></li>
+          <li><h3>Proposer une maquette</h3></li>
+          <li><h3>Développer et tester</h3></li>
+          <li><h3>Mettre en ligne et faire évoluer</h3></li>
+        </ol>
+      </div>
+    </div>
+    <div class="pro-cta">
+      <h3>Besoin d’une création adaptée à votre activité ?</h3>
+      <p>Je conçois des solutions personnalisées, simples à utiliser au quotidien.</p>
+      <div class="btn-row"><a class="btn btn--light" href="/contact?sujet=application">Demander une création</a></div>
+    </div>
   </div>
 </section>"""
 
