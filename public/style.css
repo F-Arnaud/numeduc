@@ -1641,3 +1641,28 @@ html[data-contrast="high"] .h-form2-facts strong { color: #000; }
   .a11y-bar button { padding-left: 0.6rem; padding-right: 0.6rem; }
   .main-nav a { font-size: 0.95rem; padding-left: 0.45rem; padding-right: 0.45rem; }
 }
+/* Page Applications : vraies captures d'écran */
+.ac-visual--capture { background: #fff; }
+.ac-visual--capture img { object-fit: cover; object-position: top left; }
+/* Page Applications : applications du quotidien, 3 par ligne */
+@media (min-width: 900px) { .app-grid.app-grid--trois { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* À propos : 4 cartes sur une ligne, RGPD en pleine largeur dessous */
+@media (min-width: 1000px) { .g-fonct.g-fonct--quatre { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 640px) and (max-width: 999px) { .g-fonct.g-fonct--quatre { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.g-fonct--quatre > li { display: flex; flex-direction: column; }
+.g-fonct--quatre > li.g-fonct-large { grid-column: 1 / -1; display: grid; grid-template-columns: auto 1fr; column-gap: 1.1rem; align-items: start; }
+.g-fonct--quatre > li.g-fonct-large .g-ico { grid-row: span 2; }
+.g-fonct--quatre > li.g-fonct-large h3, .g-fonct--quatre > li.g-fonct-large p { grid-column: 2; }
+.g-fonct--quatre > li.g-fonct-large p { max-width: 70rem; }
+/* Accueil : grand titre en deux couleurs (question violette, réponse orange) */
+.warm .hero h1 .h1-question { color: #5a1d85; }
+.warm .hero h1 .h1-reponse { color: #b85a00; }
+html[data-contrast="high"] .hero h1 .h1-question, html[data-contrast="high"] .hero h1 .h1-reponse { color: #000; }
+/* À propos : « Les freins… » remonté, en face du titre de la section */
+.g-split--haut .section-head { margin-bottom: 1.25rem; }
+@media (min-width: 60rem) { .g-split--haut .g-sub { margin-top: 0.35rem; font-size: 1.3rem; color: var(--c-primary); } }
+/* À propos : nom NumEduc aux couleurs du logo dans le grand titre */
+.h1-marque { white-space: nowrap; }
+.h1-marque .h1-num { color: #5a1d85; }
+.h1-marque .h1-educ { color: #d96a00; }
+html[data-contrast="high"] .h1-marque .h1-num, html[data-contrast="high"] .h1-marque .h1-educ { color: #000; }
