@@ -1546,3 +1546,18 @@ html[data-contrast="high"] .services--home li { background: #fff; border-color: 
 .app-nom .app-educ, .h-tool-name .app-educ, .g-apps .app-educ { color: #d96a00; }
 .btn .app-nom { background: #fff; border-radius: 0.4em; padding: 0.05em 0.4em; margin-left: 0.15em; }
 html[data-contrast="high"] .app-nom .app-pre, html[data-contrast="high"] .app-nom .app-educ { color: #000; }
+
+/* Page Applications : les 4 outils NumEduc sur une ligne, même hauteur */
+@media (min-width: 1100px) {
+  #ecole.app-grid--tools { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 721px) and (max-width: 1099px) {
+  #ecole.app-grid--tools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.app-grid--tools .ac-body > p:not(.ac-plat) { flex: 0 0 auto; }
+.app-grid--tools .ac-more { margin-top: auto; }
+.app-grid--tools .ac-actions { margin-top: 0; }
+@media (min-width: 1100px) {
+  #ecole.app-grid--tools .ac-actions { flex-direction: column; align-items: stretch; min-height: 8rem; justify-content: flex-start; }
+  #ecole.app-grid--tools .ac-actions .btn { width: 100%; justify-content: center; padding-left: 0.75rem; padding-right: 0.75rem; }
+}
