@@ -260,7 +260,7 @@ PAGE_0 = r"""<section class="hero h-hero">
       <ul class="h-plans" aria-label="Plans d’accompagnement concernés">
         <li>PAP</li><li>PPRE</li><li>PPS</li><li>Troubles DYS</li>
       </ul>
-      <p class="lead">Textes à trous, exercices aérés, consignes en pictogrammes : des outils simples, pensés pour les enseignants et professeurs, de l’école au lycée, les éducateurs et les parents. Et une formation en petit groupe qui ouvre un an d’accès illimité aux applications.</p>
+      <p class="lead">Textes à trous, exercices aérés, consignes en pictogrammes : des outils simples, pensés pour les enseignants et professeurs, de l’école au lycée, les éducateurs et les parents. Et une formation qui ouvre un an d’accès illimité aux applications.</p>
       <div class="btn-row">
         <a class="btn" href="/creation-applications#outils">Découvrir les outils</a>
         <a class="btn btn--ghost" href="#formations">Voir la formation</a>
@@ -357,15 +357,14 @@ PAGE_0 = r"""<section class="hero h-hero">
     <div class="h-doors h-doors--stack">
       <article class="card h-door h-door--form" id="formations">
         <p class="h-door-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 13.6c2.9 0 5 1.9 5 4.9"/></svg> La formation</p>
-        <h3>Une formation pour tous, en petit groupe</h3>
+        <h3>Une formation pour tous</h3>
         <p>Pour les <strong>enseignants et professeurs</strong>, les <strong>éducateurs et AESH</strong> et les <strong>parents</strong>, en groupes de <strong>2 à 10 personnes</strong>.</p>
         <div class="h-form-cols">
           <div><ul class="h-door-list">
           <li><strong>Prise en main des outils NumEduc</strong> : TextEduc, ExoEduc, PictoEduc et Scan Manuscrit, avec de la pratique concrète.</li>
-          <li>Formation de <strong>2 jours</strong>, en petit groupe.</li>
+          <li>Formation de <strong>2 jours</strong>.</li>
           <li>Des temps d’échange pour partager vos pratiques et choisir les adaptations selon les profils (troubles DYS, PAP, PPRE, PPS).</li>
           <li><strong>Apportez vos cours, leçons et exercices</strong> : vous repartez avec des documents prêts à l’emploi.</li>
-          <li>Bonnes pratiques d’accessibilité et de mise en page adaptée, et un volet sécurité, vie privée et RGPD avec les élèves.</li>
           <li>Prérequis : un ordinateur et une connexion internet.</li>
         </ul></div>
           <div class="h-form-side"><div class="h-pass">
@@ -398,7 +397,7 @@ PAGE_0 = r"""<section class="hero h-hero">
   </div>
 </section>"""
 
-page('/', 'index.html', 'NumEduc – Outils pour adapter cours et exercices aux élèves DYS et à besoins particuliers', 'Des outils simples pour adapter cours, leçons et exercices aux élèves DYS et à besoins éducatifs particuliers (PAP, PPRE, PPS), et des formations en petit groupe de 2 à 10 personnes. Projet participatif à Verdun (Meuse).',
+page('/', 'index.html', 'NumEduc – Outils pour adapter cours et exercices aux élèves DYS et à besoins particuliers', 'Des outils simples pour adapter cours, leçons et exercices aux élèves DYS et à besoins éducatifs particuliers (PAP, PPRE, PPS), et des formations de 2 à 10 personnes. Projet participatif à Verdun (Meuse).',
      PAGE_0, active='Accueil', extra_head='<link rel="stylesheet" href="/testeur.css">\n', ld_html='<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "ProfessionalService", "@id": "https://numeduc.fr/#numeduc", "name": "NumEduc", "url": "https://numeduc.fr/", "logo": "https://numeduc.fr/assets/logo/numeduc-logo-google-720.png", "image": "https://numeduc.fr/assets/og-image.png", "description": "Projet numérique participatif à Verdun (Meuse) : formations au numérique pour élèves (dont troubles DYS), enseignants, parents, seniors et EHPAD, sécurité numérique, intelligence artificielle, et création de sites et d’applications.", "slogan": "Un petit clic. Un grand pas vers l’autonomie.", "taxID": "25869745821458", "address": {"@type": "PostalAddress", "addressLocality": "Verdun", "addressRegion": "Grand Est", "addressCountry": "FR"}, "areaServed": [{"@type": "City", "name": "Verdun", "containedInPlace": {"@type": "AdministrativeArea", "name": "Meuse"}}, {"@type": "AdministrativeArea", "name": "Meuse"}, {"@type": "AdministrativeArea", "name": "Grand Est"}], "knowsAbout": ["Inclusion numérique", "Troubles DYS", "Plan d’accompagnement personnalisé (PAP)", "Ordinateur en classe", "Sécurité numérique", "Intelligence artificielle", "Création d’applications"], "contactPoint": {"@type": "ContactPoint", "contactType": "customer service", "url": "https://numeduc.fr/contact", "availableLanguage": "fr"}}, {"@type": "WebSite", "@id": "https://numeduc.fr/#site", "url": "https://numeduc.fr/", "name": "NumEduc", "inLanguage": "fr-FR", "publisher": {"@id": "https://numeduc.fr/#numeduc"}}]}</script>')
 
 PAGE_1 = r"""<section class="page-hero g-hero">
@@ -406,7 +405,7 @@ PAGE_1 = r"""<section class="page-hero g-hero">
     <div>
       <p class="eyebrow">Formation</p>
       <h1>Une formation pour tous, pour adapter vos supports</h1>
-      <p class="lead">Deux jours en petit groupe : prise en main des outils NumEduc, des temps d’échange, et vos propres cours, leçons et exercices adaptés ensemble. À Verdun, en Meuse et dans le Grand Est.</p>
+      <p class="lead">Deux jours : prise en main des outils NumEduc, des temps d’échange, et vos propres cours, leçons et exercices adaptés ensemble. À Verdun, en Meuse et dans le Grand Est.</p>
       <div class="btn-row"><a class="btn" href="/contact?sujet=formation">Demander la formation</a></div>
     </div>
     <ul class="g-facts" aria-label="La formation en bref">
@@ -484,8 +483,6 @@ PAGE_1 = r"""<section class="page-hero g-hero">
       <h2 id="apports-titre">Des apports concrets, tout de suite utiles</h2>
     </div>
     <ul class="g-fonct f-pourqui">
-      <li><h3>Accessibilité et mise en page</h3><p>Police lisible, texte aéré, consignes claires, contraste : les gestes simples qui rendent un document plus facile à lire.</p></li>
-      <li><h3>Sécurité, vie privée et RGPD</h3><p>Partager sans exposer les données des élèves, mots de passe, et les bons réflexes numériques avec les élèves.</p></li>
       <li><h3>Des documents prêts</h3><p>Imprimer, partager et réutiliser les fiches adaptées pendant la formation, puis les reprendre ensuite avec les applications.</p></li>
     </ul>
   </div>
@@ -516,15 +513,15 @@ PAGE_1 = r"""<section class="page-hero g-hero">
     <ol class="steps">
       <li><h3>Vous écrivez</h3><p>Via le formulaire de contact : votre groupe, vos besoins, vos disponibilités.</p></li>
       <li><h3>On s’organise</h3><p>Dates et lieu fixés ensemble, dans votre établissement ou à Verdun.</p></li>
-      <li><h3>Deux jours de formation</h3><p>En petit groupe, avec prise en main des outils NumEduc et vos propres supports.</p></li>
+      <li><h3>Deux jours de formation</h3><p>Avec prise en main des outils NumEduc et vos propres supports.</p></li>
       <li><h3>Un an d’accès</h3><p>Les applications restent à votre disposition, sans limite.</p></li>
     </ol>
     <div class="btn-row f-cta"><a class="btn" href="/contact?sujet=formation">Demander la formation</a></div>
   </div>
 </section>"""
 
-page('/formations', 'formations.html', 'Une formation pour adapter ses supports, en petit groupe – NumEduc', 'Une formation de 2 jours en petit groupe (2 à 10 personnes) pour les enseignants, éducateurs, AESH et parents : prise en main des outils NumEduc, des temps d’échange, et vos propres supports adaptés. Inclus : 1 an d’accès illimité aux applications.',
-     PAGE_1, ld_html='<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Course", "@id": "https://numeduc.fr/formations#formation", "name": "Adapter ses supports avec les outils NumEduc", "description": "Une formation de 2 jours en petit groupe (2 à 10 personnes) pour les enseignants, éducateurs, AESH et parents : prise en main des outils NumEduc et adaptation de ses propres cours. Inclus : 1 an d’accès illimité aux applications.", "inLanguage": "fr-FR", "url": "https://numeduc.fr/formations", "provider": {"@id": "https://numeduc.fr/#numeduc"}, "audience": {"@type": "EducationalAudience", "educationalRole": ["enseignant", "éducateur", "AESH", "parent"]}, "hasCourseInstance": {"@type": "CourseInstance", "courseMode": "onsite", "duration": "P2D", "location": {"@type": "Place", "address": {"@type": "PostalAddress", "addressLocality": "Verdun", "addressRegion": "Grand Est", "addressCountry": "FR"}}}}, {"@type": "BreadcrumbList", "@id": "https://numeduc.fr/formations#fil", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://numeduc.fr/"}, {"@type": "ListItem", "position": 2, "name": "Formation", "item": "https://numeduc.fr/formations"}]}]}</script>')
+page('/formations', 'formations.html', 'Une formation pour adapter ses supports – NumEduc', 'Une formation de 2 jours (2 à 10 personnes) pour les enseignants, éducateurs, AESH et parents : prise en main des outils NumEduc, des temps d’échange, et vos propres supports adaptés. Inclus : 1 an d’accès illimité aux applications.',
+     PAGE_1, ld_html='<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Course", "@id": "https://numeduc.fr/formations#formation", "name": "Adapter ses supports avec les outils NumEduc", "description": "Une formation de 2 jours (2 à 10 personnes) pour les enseignants, éducateurs, AESH et parents : prise en main des outils NumEduc et adaptation de ses propres cours. Inclus : 1 an d’accès illimité aux applications.", "inLanguage": "fr-FR", "url": "https://numeduc.fr/formations", "provider": {"@id": "https://numeduc.fr/#numeduc"}, "audience": {"@type": "EducationalAudience", "educationalRole": ["enseignant", "éducateur", "AESH", "parent"]}, "hasCourseInstance": {"@type": "CourseInstance", "courseMode": "onsite", "duration": "P2D", "location": {"@type": "Place", "address": {"@type": "PostalAddress", "addressLocality": "Verdun", "addressRegion": "Grand Est", "addressCountry": "FR"}}}}, {"@type": "BreadcrumbList", "@id": "https://numeduc.fr/formations#fil", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://numeduc.fr/"}, {"@type": "ListItem", "position": 2, "name": "Formation", "item": "https://numeduc.fr/formations"}]}]}</script>')
 
 PAGE_2 = r"""<section class="pro-hero pro-hero--compact">
   <div class="container pro-hero-grid">
