@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La genèse du projet NumEduc et son fonctionnement – NumEduc</title>
+<meta name="description" content="D’où vient NumEduc, qui le porte et comment il fonctionne : serveurs, sécurité, RGPD, coût des générations. Un projet participatif, sans publicité, qui vit grâce à vos dons.">
+<link rel="canonical" href="https://numeduc.fr/projet">
+<meta name="theme-color" content="#582f87">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="NumEduc">
+<meta property="og:title" content="La genèse du projet NumEduc et son fonctionnement – NumEduc">
+<meta property="og:description" content="D’où vient NumEduc, qui le porte et comment il fonctionne : serveurs, sécurité, RGPD, coût des générations. Un projet participatif, sans publicité, qui vit grâce à vos dons.">
+<meta property="og:url" content="https://numeduc.fr/projet">
+<meta property="og:image" content="https://numeduc.fr/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<script>
+(function (r) {
+  try {
+    var s = parseInt(localStorage.getItem("numeduc-text-size"), 10);
+    if (s >= -1 && s <= 3 && s !== 0) { r.setAttribute("data-text-size", String(s)); }
+    if (localStorage.getItem("numeduc-contrast") === "high") { r.setAttribute("data-contrast", "high"); }
+  } catch (e) { /* stockage indisponible */ }
+  r.classList.add("js");
+})(document.documentElement);
+</script>
+<link rel="stylesheet" href="/a11y.css">
+<link rel="stylesheet" href="/style.css">
+<script src="/a11y.js" defer></script>
+<script src="/anim.js" defer></script>
+<script src="/nav.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "@id": "https://numeduc.fr/projet#fil", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://numeduc.fr/"}, {"@type": "ListItem", "position": 2, "name": "La genèse du projet NumEduc", "item": "https://numeduc.fr/projet"}]}]}</script>
+</head>
+<body class="warm">
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/"><img src="/assets/logo/numeduc-logo-icone.svg" alt="" width="48" height="48"><span><span class="brand-name">Num<span class="brand-educ">Educ</span></span><span class="brand-sub">Éducateur &amp; formateur numérique</span></span><span class="visually-hidden"> – accueil</span></a>
+    <nav class="main-nav" aria-label="Navigation principale"><ul><li><a href="/">Accueil</a></li><li><a href="/references">Références</a></li><li><a href="/contact">Contact</a></li></ul></nav>
+    <div class="a11y">
+      <button type="button" class="a11y-toggle" aria-expanded="false" aria-controls="a11y-options"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg> Affichage</button>
+      <div class="a11y-bar" id="a11y-options" role="group" aria-label="Options d’accessibilité">
+        <button type="button" data-a11y="smaller">A−<span class="visually-hidden"> : réduire le texte</span></button>
+        <button type="button" data-a11y="larger">A+<span class="visually-hidden"> : agrandir le texte</span></button>
+        <button type="button" data-a11y="contrast" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg> Contraste</button>
+        <button type="button" data-a11y="reset">Réinitialiser</button>
+        <span class="visually-hidden" role="status" aria-live="polite" data-a11y-status></span>
+      </div>
+    </div>
+  </div>
+  <nav class="app-nav" aria-label="Applications"><div class="container"><ul><li><a href="/creation-applications">Applications</a></li><li><a href="https://pictoeduc.numeduc.fr" class="app-link app-picto"><span class="app-pre">Picto</span><span class="app-educ">Educ</span></a></li><li><a href="https://texteduc.numeduc.fr" class="app-link app-texte"><span class="app-pre">Text</span><span class="app-educ">Educ</span></a></li><li><a href="/scan-manuscrit-app" class="app-link app-scan"><span class="app-pre">Scan</span> <span class="app-educ">Manuscrit</span></a></li><li><a href="https://exoeduc.numeduc.fr" class="app-link app-exo"><span class="app-pre">Exo</span><span class="app-educ">Educ</span></a></li></ul></div></nav>
+</header>
+<main id="contenu" tabindex="-1">
+<section class="page-hero g-hero">
+  <div class="container g-hero-grid">
+    <div>
+      <p class="eyebrow">Le projet</p>
+      <h1>La genèse de NumEduc</h1>
+      <p class="lead">D’où vient le projet, qui le porte, et comment il fonctionne au quotidien. Un projet participatif, sans publicité, qui vit grâce à votre soutien.</p>
+    </div>
+    <ul class="g-facts" aria-label="NumEduc en bref">
+      <li><strong>Septembre 2026</strong><span>début du projet</span></li>
+      <li><strong>Verdun</strong><span>Meuse</span></li>
+      <li><strong>4 applications</strong><span>pour adapter les supports</span></li>
+      <li><strong>0 publicité</strong><span>sur le site et les applis</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="origine-titre">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">01 · Au départ</p>
+      <h2 id="origine-titre">Un besoin repéré en classe</h2>
+    </div>
+    <div class="g-split">
+      <div class="g-text">
+        <p>Le projet NumEduc et ses applications ont commencé en <strong>septembre 2026</strong>, sur le terrain, au contact d’élèves à besoins éducatifs particuliers.</p>
+        <p>Certains élèves disposent d’un ordinateur pour compenser leurs difficultés. Mais beaucoup ne sont pas encore à l’aise avec l’outil, et pour d’autres, comme les élèves DYS qui ont aussi un trouble de l’attention, rester concentré sur un écran en classe est très difficile.</p>
+      </div>
+      <div>
+        <h3 class="g-sub">Les freins à l’utilisation d’un ordinateur en classe</h3>
+        <ul class="g-freins"><li><span class="g-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><strong>Le regard des autres</strong><span>Être le seul élève de la classe avec un ordinateur.</span></li><li><span class="g-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="7.5" r="3.2"/><path d="M6 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M3 4l18 16" opacity=".5"/></svg></span><strong>Le sentiment d’isolement</strong><span>Travailler sur un autre support que ses camarades.</span></li><li><span class="g-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="7" y="7" width="10" height="12" rx="5"/><path d="M12 7V4M9 4l1.5 2M15 4l-1.5 2M3 12h4M17 12h4M4 7l3 2M20 7l-3 2M4 18l3-2M20 18l-3-2"/></svg></span><strong>Les pannes et les bugs</strong><span>Une batterie vide ou un logiciel bloqué, et la séance est perdue.</span></li><li><span class="g-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 9a8 8 0 0 1 8-5M20 15a8 8 0 0 1-8 5"/><path d="M4 4v5h5M20 20v-5h-5"/></svg></span><strong>La double tâche</strong><span>Écouter l’enseignant et taper en même temps.</span></li><li><span class="g-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg></span><strong>Le manque de maîtrise du clavier</strong><span>Taper trop lentement pour suivre le rythme.</span></li><li><span class="g-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><strong>La gestion des fichiers</strong><span>Enregistrer, retrouver et rendre ses documents.</span></li></ul>
+      </div>
+    </div>
+    <div class="g-conclusion">
+      <p><strong>L’ordinateur ne suffit donc pas :</strong> les leçons et les exercices sur papier doivent eux aussi être adaptés. Or les enseignants manquent de temps et d’outils simples pour adapter chaque texte, chaque leçon, chaque exercice.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section section--alt" aria-labelledby="apps-titre">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">02 · La réponse</p>
+      <h2 id="apps-titre">Des outils simples, nés de ce constat</h2>
+      <p>De ce constat sont nées les premières applications : des outils simples, que j’ai construits et testés moi-même, puis partagés avec des enseignants, des parents et des éducateurs, pour leur faire gagner du temps sur l’adaptation des supports.</p>
+    </div>
+    <ol class="g-timeline">
+      <li><span class="g-date">Septembre 2026</span><h3>Les premiers outils</h3><p>Construits et testés sur le terrain.</p></li>
+      <li><span class="g-date">Décembre 2026</span><h3>Quatre applications en ligne</h3><p class="g-apps"><a class="app-link app-texte" href="https://texteduc.numeduc.fr"><span class="app-pre">Text</span><span class="app-educ">Educ</span></a> <a class="app-link app-picto" href="https://pictoeduc.numeduc.fr"><span class="app-pre">Picto</span><span class="app-educ">Educ</span></a> <a class="app-link app-exo" href="https://exoeduc.numeduc.fr"><span class="app-pre">Exo</span><span class="app-educ">Educ</span></a> <a class="app-link app-scan" href="/scan-manuscrit-app"><span class="app-pre">Scan</span> <span class="app-educ">Manuscrit</span></a></p></li>
+      <li><span class="g-date">Prochainement</span><h3>Le Play Store</h3><p>Les applications sur téléphone et tablette.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="moi-titre">
+  <div class="container">
+    <div class="g-person">
+      <div class="g-avatar" aria-hidden="true">A.F.</div>
+      <div>
+        <p class="eyebrow">03 · Qui est derrière NumEduc</p>
+        <h2 id="moi-titre">Arnaud.F., éducateur passionné d’informatique</h2>
+        <p>Derrière NumEduc, il y a <strong>Arnaud.F.</strong>, éducateur scolaire à Verdun et passionné d’informatique. J’accompagne au quotidien des élèves DYS et à besoins particuliers, et je conçois les applications NumEduc.</p>
+        <blockquote class="g-quote"><p>Mon objectif pour NumEduc est simple : que numeduc.fr devienne un vrai appui pour adapter les supports, afin que ce travail ne repose plus uniquement sur les soirées des enseignants et sur leurs compétences en informatique.</p></blockquote>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--alt" aria-labelledby="fonctionnement-titre">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">04 · Comment ça fonctionne</p>
+      <h2 id="fonctionnement-titre">Ce qui se cache derrière le site et les applications</h2>
+      <p>Pour que le site et les applications restent rapides, sûrs et respectueux de vos données, plusieurs services sont nécessaires.</p>
+    </div>
+    <ul class="g-fonct"><li><span class="g-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="7" rx="1.5"/><rect x="3" y="13" width="18" height="7" rx="1.5"/><path d="M7 7.5h.01M7 16.5h.01"/></svg></span><h3>Des serveurs loués</h3><p>Le site et chaque application sont hébergés sur des serveurs loués, pour rester disponibles à toute heure, partout.</p></li><li><span class="g-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6L12 3z"/><path d="M8.8 12.2l2.2 2.2 4.3-4.4"/></svg></span><h3>La sécurité du site</h3><p>Des services dédiés protègent le site : connexions chiffrées, protection contre les robots, mises à jour régulières.</p></li><li><span class="g-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span><h3>Le respect du RGPD</h3><p>Pas de compte à créer, pas de cookies publicitaires, le moins de données possible : vos informations sont protégées.</p></li><li><span class="g-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8L12 3z"/></svg></span><h3>Le coût des générations</h3><p>Chaque pictogramme dessiné, chaque exercice ou page générés par intelligence artificielle a un coût, payé à chaque utilisation.</p></li><li><span class="g-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg></span><h3>Bientôt sur le Play Store</h3><p>Les applications arrivent prochainement sur le Play Store. Chacune y coûte aussi de l’argent pour être publiée et maintenue.</p></li></ul>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="soutenir-titre">
+  <div class="container">
+    <div class="g-don">
+      <span class="g-don-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></span>
+      <div>
+        <h2 id="soutenir-titre">Un budget que j’assume seul</h2>
+        <p>Aujourd’hui, l’ensemble de ces frais est assumé par une seule personne. Pour vous éviter la publicité sur le site et dans les applications, NumEduc compte sur vous.</p>
+        <p><strong>Vos dons sont indispensables à la pérennité de NumEduc et de ses applications.</strong></p>
+        <div class="btn-row"><a class="btn g-btn-don" href="https://revolut.me/numeduc" target="_blank" rel="noopener noreferrer">Faire un don<span class="visually-hidden"> (ouvre Revolut dans un nouvel onglet)</span></a><a class="btn btn--ghost g-btn-ghost" href="/contact?sujet=application">Proposer une idée d’outil</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <p>© 2026 NumEduc. Tous droits réservés.</p>
+    <nav aria-label="Informations légales"><ul>
+      <li><a href="/mentions-legales">Mentions légales</a></li>
+      <li><a href="/confidentialite">Confidentialité</a></li>
+      <li><a href="/contact">Contact</a></li>
+    </ul></nav>
+  </div>
+</footer>
+</body>
+</html>

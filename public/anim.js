@@ -4,7 +4,7 @@
   if (!document.body || !document.body.classList.contains("warm")) { return; }
   if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) { return; }
   if (!("IntersectionObserver" in window)) { return; }
-  var sel = ".section-head, .card, .work, .services li, .process li, .steps li, .price-summary li, .cta-band, .pro-cta, .app, .hero-card, .needs";
+  var sel = ".section-head, .card, .work, .services li, .process li, .steps li, .price-summary li, .cta-band, .pro-cta, .app, .hero-card, .needs, .g-facts li, .g-text, .g-freins li, .g-conclusion, .g-timeline li, .g-person, .g-fonct li, .g-don";
   var items = Array.prototype.slice.call(document.querySelectorAll(sel));
   var io = new IntersectionObserver(function (entries) {
     entries.forEach(function (e) {

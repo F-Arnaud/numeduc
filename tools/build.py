@@ -69,7 +69,7 @@ ORG = {
     "url": BASE + "/",
     "logo": BASE + "/assets/logo/numeduc-logo-google-720.png",
     "image": BASE + "/assets/og-image.png",
-    "description": "Projet numérique participatif et solidaire à Verdun (Meuse) : accompagnement individuel et formations au numérique pour élèves (dont troubles DYS), enseignants, parents, seniors et EHPAD, sécurité numérique, intelligence artificielle, et création de sites et d’applications.",
+    "description": "Projet numérique participatif à Verdun (Meuse) : accompagnement individuel et formations au numérique pour élèves (dont troubles DYS), enseignants, parents, seniors et EHPAD, sécurité numérique, intelligence artificielle, et création de sites et d’applications.",
     "slogan": "Un petit clic. Un grand pas vers l’autonomie.",
     "taxID": "25869745821458",
     "address": {"@type": "PostalAddress", "addressLocality": "Verdun", "addressRegion": "Grand Est", "addressCountry": "FR"},
@@ -276,7 +276,7 @@ def h_card(icon_name, tag, title, items, links):
 home = f"""<section class="hero h-hero">
   <div class="container hero-grid">
     <div>
-      <p class="identity">Projet participatif et solidaire · Verdun</p>
+      <p class="identity">Projet participatif · Verdun</p>
       <h1>L’ordinateur, un vrai appui pour apprendre.</h1>
       <p class="lead">NumEduc aide les enfants à maîtriser l’ordinateur à l’école. Et facilite le travail d’adaptation des cours des enseignants, grâce à des applications simples à utiliser.</p>
       <div class="btn-row">
@@ -330,7 +330,7 @@ home = f"""<section class="hero h-hero">
 <section class="section section--alt" aria-labelledby="projet-titre">
   <div class="container">
     <div class="section-head">
-      <p class="eyebrow">Participatif et solidaire</p>
+      <p class="eyebrow">Participatif</p>
       <h2 id="projet-titre">Un projet construit avec celles et ceux qui s’en servent</h2>
     </div>
     <ol class="steps">
@@ -399,7 +399,7 @@ home = f"""<section class="hero h-hero">
   </div>
 </section>"""
 
-page("/", "index.html", "NumEduc – Projet numérique participatif et solidaire à Verdun (Meuse)",
+page("/", "index.html", "NumEduc – Projet numérique participatif à Verdun (Meuse)",
      "Aider les enfants à maîtriser l’ordinateur à l’école, et des applications simples pour adapter exercices et textes : pour parents, enseignants et éducateurs, à Verdun et en Meuse.",
      home, active="Accueil", ld=[ORG, WEBSITE], body_class="warm")
 
@@ -1102,7 +1102,7 @@ contact = f"""<section class="page-hero">
   <div class="container">
     <p class="eyebrow">Écrire à NumEduc</p>
     <h1>Contact</h1>
-    <p class="lead">NumEduc – Un projet numérique participatif et solidaire</p>
+    <p class="lead">NumEduc – Un projet numérique participatif</p>
   </div>
 </section>
 <section class="section section--flush">
@@ -1143,7 +1143,7 @@ contact = f"""<section class="page-hero">
 </section>"""
 
 page("/contact", "contact.html", "Contact – NumEduc",
-     "Contactez NumEduc, projet numérique participatif et solidaire à Verdun (Meuse) : accompagnement, formation, site ou application.",
+     "Contactez NumEduc, projet numérique participatif à Verdun (Meuse) : accompagnement, formation, site ou application.",
      contact, active="Contact", ld=[{"@type": "ContactPage", "@id": BASE + "/contact#page", "url": BASE + "/contact", "name": "Contact – NumEduc", "about": ORG_REF}, ORG],
      extra_head='<link rel="stylesheet" href="/contact-form.css">\n',
      extra_scripts='<script src="/contact-form.js" defer></script>\n')
@@ -1154,7 +1154,7 @@ mentions = """<section class="page-hero"><div class="container narrow"><p class=
 <h2>Éditeur du site</h2>
 <p>Le site numeduc.fr est édité par :</p>
 <ul>
-<li>Éditeur : safe.dev, pour NumEduc</li>
+<li>Éditeur : Arnaud.F., pour NumEduc</li>
 <li>Statut juridique : entrepreneur individuel (EI)</li>
 <li>SIRET : 258 697 458 21458</li>
 <li>SIREN : 258 697 458</li>
@@ -1162,7 +1162,7 @@ mentions = """<section class="page-hero"><div class="container narrow"><p class=
 <li>Contact : via le <a href="/contact">formulaire de contact</a></li>
 </ul>
 <h2>Directeur de la publication</h2>
-<p>safe.dev.</p>
+<p>Arnaud.F.</p>
 <h2>Hébergement</h2>
 <p>Le site est hébergé par :</p>
 <address>Cloudflare, Inc.<br>101 Townsend St<br>San Francisco, CA 94107<br>États-Unis<br><a href="https://www.cloudflare.com/fr-fr/">www.cloudflare.com</a></address>
@@ -1181,7 +1181,7 @@ conf = """<section class="page-hero"><div class="container narrow"><p class="eye
 <p class="lead">La présente politique décrit le traitement des données personnelles réalisé sur le site numeduc.fr, conformément au règlement général sur la protection des données (RGPD) et à la loi Informatique et Libertés.</p></div></section>
 <section class="section legal section--flush"><div class="container narrow">
 <h2>Responsable du traitement</h2>
-<p>NumEduc (safe.dev), entrepreneur individuel (EI)<br>Contact : via le <a href="/contact">formulaire de contact</a></p>
+<p>NumEduc (Arnaud.F.), entrepreneur individuel (EI)<br>Contact : via le <a href="/contact">formulaire de contact</a></p>
 <h2>Données collectées</h2>
 <p>Le site collecte uniquement les données que vous transmettez via le formulaire de contact :</p>
 <ul>
@@ -1201,7 +1201,7 @@ conf = """<section class="page-hero"><div class="container narrow"><p class="eye
 </ul>
 <p>La base légale est votre consentement, recueilli par la case à cocher du formulaire. Vous pouvez le retirer à tout moment en écrivant via le formulaire de contact.</p>
 <h2>Destinataires</h2>
-<p>Les messages sont reçus par NumEduc (safe.dev). Ils transitent par l’hébergeur du site et par le service d’envoi d’email du formulaire, tous deux fournis par Cloudflare, Inc. (États-Unis), qui agit en tant que sous-traitant technique. Les données ne sont pas vendues ni cédées à des tiers à des fins commerciales.</p>
+<p>Les messages sont reçus par NumEduc (Arnaud.F.). Ils transitent par l’hébergeur du site et par le service d’envoi d’email du formulaire, tous deux fournis par Cloudflare, Inc. (États-Unis), qui agit en tant que sous-traitant technique. Les données ne sont pas vendues ni cédées à des tiers à des fins commerciales.</p>
 <h2>Durée de conservation</h2>
 <p>Les messages sont conservés le temps nécessaire au traitement de la demande, puis <strong>au plus 12 mois</strong>.</p>
 <h2>Vos droits</h2>
@@ -1349,7 +1349,7 @@ sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps
 (OUT / "sitemap.xml").write_text(sm, encoding="utf-8")
 LLMS = """# NumEduc
 
-> NumEduc : projet numérique participatif et solidaire à Verdun (Meuse, Grand Est). Accompagnement individuel et formations au numérique (élèves dont troubles DYS et PAP, enseignants, parents, seniors, EHPAD, sécurité numérique, intelligence artificielle), et création de sites internet et d’applications. Contact uniquement via le formulaire du site.
+> NumEduc : projet numérique participatif à Verdun (Meuse, Grand Est). Accompagnement individuel et formations au numérique (élèves dont troubles DYS et PAP, enseignants, parents, seniors, EHPAD, sécurité numérique, intelligence artificielle), et création de sites internet et d’applications. Contact uniquement via le formulaire du site.
 
 ## Pages principales
 
