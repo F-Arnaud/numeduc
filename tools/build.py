@@ -37,7 +37,7 @@ CATS = {
     "ia": ("Intelligence artificielle", "Créer un agent IA, utiliser l’IA au quotidien."),
 }
 
-NAV = [("/", "Accueil"), ("/references", "Références"), ("/projet", "À propos"), ("/contact", "Contact")]
+NAV = [("/", "Accueil"), ("/formations", "Formation"), ("/references", "Références"), ("/projet", "À propos"), ("/contact", "Contact")]
 APP_NAV = [
     ("/creation-applications", "Applications", "", "Applications"),
     (PICTOEDUC_URL_PUBLIC, '<span class="app-pre">Picto</span><span class="app-educ">Educ</span>', "app-link app-picto", "PictoEduc"),

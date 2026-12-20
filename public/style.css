@@ -1602,3 +1602,42 @@ html[data-contrast="high"] .dev-band strong, html[data-contrast="high"] .dev-ban
 @media (max-width: 30rem) { .main-nav a { padding-left: 0.5rem; padding-right: 0.5rem; font-size: 0.95rem; } }
 /* Formations : 6 points du programme, 3 par ligne */
 @media (min-width: 900px) { .f-programme { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } }
+
+/* Accueil : encart formation refondu */
+.h-form2 { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 1.5rem 2.5rem; align-items: center; }
+.h-form2 h3 { font-size: clamp(1.4rem, 1.1rem + 1vw, 1.8rem); margin: 0.6rem 0 0.5rem; }
+.h-form2-main > p { margin: 0 0 0.9rem; line-height: 1.6; }
+.card ul.h-form2-pour { list-style: none; display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 0 0 1.1rem; padding: 0; }
+.card ul.h-form2-pour li { margin: 0; padding: 0.3rem 0.8rem; border-radius: 999px; background: #f1e9fb; color: #3e1f63; font-weight: 700; font-size: 0.95rem; }
+.card ul.h-form2-pour li::before, .card ul.h-form2-facts li::before { content: none; }
+.card ul.h-form2-facts { list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; margin: 0; padding: 0; }
+.card ul.h-form2-facts li { margin: 0; padding: 0.8rem 0.9rem; border-radius: 0.8rem; background: #fff7ee; border: 1px solid #f1d3b3; text-align: center; }
+.h-form2-facts strong { display: block; font-size: 1.5rem; font-weight: 900; color: #b85a00; line-height: 1.1; }
+.h-form2-facts span { display: block; font-size: 0.9rem; color: var(--w-sub, #4a3d5c); margin-top: 0.2rem; }
+.h-form2-side .h-pass { margin-bottom: 1rem; }
+.h-form2-btns { display: flex; flex-direction: column; gap: 0.6rem; }
+.h-form2-btns .btn { width: 100%; justify-content: center; }
+@media (max-width: 860px) { .h-form2 { grid-template-columns: 1fr; } }
+@media (max-width: 30rem) { .card ul.h-form2-facts { grid-template-columns: 1fr; } }
+html[data-contrast="high"] .card ul.h-form2-pour li, html[data-contrast="high"] .card ul.h-form2-facts li { background: #fff; border: 1px solid #000; color: #000; }
+html[data-contrast="high"] .h-form2-facts strong { color: #000; }
+
+/* Formations : les 4 encarts d'applications sur une ligne, aux couleurs des applis */
+@media (min-width: 1100px) { .f-jours { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; } }
+.f-jours > li:nth-child(1) { border-top-color: #0e6e64; }
+.f-jours > li:nth-child(2) { border-top-color: #1b4f9c; }
+.f-jours > li:nth-child(3) { border-top-color: #b0175b; }
+.f-jours > li:nth-child(4) { border-top-color: #4338ca; }
+.f-jours > li > h3 .app-nom { font-size: 1.35rem; }
+@media (min-width: 721px) and (max-width: 1099px) { .f-jours { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
+.main-nav ul { grid-template-columns: 1fr auto auto auto 1fr; }
+/* En-tête à 5 liens : tout tient sur une ligne en écran large */
+@media (min-width: 67rem) {
+  .main-nav a { padding-left: 0.6rem; padding-right: 0.6rem; }
+  .a11y-bar { flex-wrap: nowrap; }
+  .a11y-bar .btn, .a11y-bar button { white-space: nowrap; }
+}
+@media (min-width: 67rem) and (max-width: 80rem) {
+  .a11y-bar button { padding-left: 0.6rem; padding-right: 0.6rem; }
+  .main-nav a { font-size: 0.95rem; padding-left: 0.45rem; padding-right: 0.45rem; }
+}
