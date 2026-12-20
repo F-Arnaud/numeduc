@@ -1,8 +1,9 @@
 // numadapt.numeduc.fr : ancienne adresse de NumAdapt, renommée TextEduc (texteduc.numeduc.fr, Worker « texteduc » du dépôt docadapt).
-// Les pages renvoient vers la nouvelle adresse (301, même chemin). Les appels /api restent relayés vers Vercel,
+// Les pages renvoient vers la nouvelle adresse (301, même chemin). Les appels /api restent relayés vers TextEduc
+// (texteduc.numeduc.fr, désormais servi par Cloudflare et plus par Vercel),
 // pour qu'une appli déjà ouverte ou installée sur l'ancienne adresse continue de marcher.
 const NOUVELLE_ADRESSE = "https://texteduc.numeduc.fr";
-const ORIGIN = "https://docadapt.vercel.app";
+const ORIGIN = NOUVELLE_ADRESSE;
 
 export default {
   async fetch(request) {
