@@ -265,6 +265,7 @@ PAGE_0 = r"""<section class="hero h-hero">
         <a class="btn" href="/projet">En savoir plus sur NumEduc</a>
       </div>
     </div>
+    <blockquote class="g-quote h-objectif"><p>Mon objectif pour NumEduc est simple : que numeduc.fr devienne un vrai appui pour adapter les supports, afin que ce travail ne repose plus uniquement sur les soirées des enseignants et sur leurs compétences en informatique.</p></blockquote>
     <div class="h-shots">
       <figure class="h-screen h-shot h-shot--back couleur-appli app-exo" aria-hidden="true">
         <span class="h-screen-bar"><i></i><i></i><i></i></span>
