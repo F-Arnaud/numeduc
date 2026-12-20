@@ -392,7 +392,7 @@ PAGE_0 = r"""<section class="hero h-hero">
     <div class="h-soutien">
       <h3>Un projet sans publicité, qui vit de votre soutien</h3>
       <p>Serveurs, sécurité du site, respect du RGPD, coût de chaque exercice ou pictogramme généré : tout est aujourd’hui financé par une seule personne. Un don, même petit, permet de garder les outils en ligne et sans publicité.</p>
-      <div class="btn-row"><a class="btn" href="https://revolut.me/numeduc" target="_blank" rel="noopener noreferrer">Faire un don<span class="visually-hidden"> (ouvre Revolut dans un nouvel onglet)</span></a><a class="btn btn--ghost" href="/projet">La genèse du projet</a><a class="btn btn--ghost" href="/testeur">Devenir testeur</a></div>
+      <div class="btn-row"><a class="btn" href="https://revolut.me/numeduc" target="_blank" rel="noopener noreferrer">Faire un don<span class="visually-hidden"> (ouvre Revolut dans un nouvel onglet)</span></a><a class="btn btn--ghost" href="/projet">À propos du projet</a><a class="btn btn--ghost" href="/testeur">Devenir testeur</a></div>
     </div>
   </div>
 </section>
@@ -748,7 +748,7 @@ PAGE_3 = r"""<section class="page-hero g-hero">
   <div class="container g-hero-grid">
     <div>
       <p class="eyebrow">Le projet</p>
-      <h1>La genèse de NumEduc</h1>
+      <h1>Né en classe, pensé pour les enseignants</h1>
       <p class="lead">D’où vient le projet, qui le porte, et comment il fonctionne au quotidien. Un projet participatif, sans publicité, qui vit grâce à votre soutien.</p>
     </div>
     <ul class="g-facts" aria-label="NumEduc en bref">
@@ -836,8 +836,8 @@ PAGE_3 = r"""<section class="page-hero g-hero">
   </div>
 </section>"""
 
-page('/projet', 'projet.html', 'La genèse du projet NumEduc et son fonctionnement – NumEduc', 'D’où vient NumEduc, qui le porte et comment il fonctionne : serveurs, sécurité, RGPD, coût des générations. Un projet participatif, sans publicité, qui vit grâce à vos dons.',
-     PAGE_3, ld_html='<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "@id": "https://numeduc.fr/projet#fil", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://numeduc.fr/"}, {"@type": "ListItem", "position": 2, "name": "La genèse du projet NumEduc", "item": "https://numeduc.fr/projet"}]}]}</script>')
+page('/projet', 'projet.html', 'À propos de NumEduc : né en classe, pensé pour les enseignants – NumEduc', 'D’où vient NumEduc, qui le porte et comment il fonctionne : serveurs, sécurité, RGPD, coût des générations. Un projet participatif, sans publicité, qui vit grâce à vos dons.',
+     PAGE_3, ld_html='<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "@id": "https://numeduc.fr/projet#fil", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://numeduc.fr/"}, {"@type": "ListItem", "position": 2, "name": "À propos de NumEduc", "item": "https://numeduc.fr/projet"}]}]}</script>')
 
 PAGE_4 = r"""<section class="page-hero">
   <div class="container">
