@@ -363,7 +363,7 @@ PAGE_0 = r"""<section class="hero h-hero">
           <div><ul class="h-door-list">
           <li><strong>Prise en main des outils NumEduc</strong> : TextEduc, ExoEduc, PictoEduc et Scan Manuscrit, avec de la pratique concrète.</li>
           <li>Formation de <strong>2 jours</strong>.</li>
-          <li>Des temps d’échange pour partager vos pratiques et choisir les adaptations selon les profils (troubles DYS, PAP, PPRE, PPS).</li>
+          <li>Temps d’échanges sur les pratiques, retours d’expérience sur les adaptations (PAP, PPRE, PPS) en classe.</li>
           <li><strong>Apportez vos cours, leçons et exercices</strong> : vous repartez avec des documents prêts à l’emploi.</li>
           <li>Prérequis : un ordinateur et une connexion internet.</li>
         </ul></div>
@@ -434,6 +434,7 @@ PAGE_1 = r"""<section class="page-hero g-hero">
       <p class="eyebrow">Le programme</p>
       <h2 id="programme-titre">Prise en main des outils NumEduc, avec de la pratique</h2>
       <p>Deux jours pour découvrir les outils, puis les utiliser sur des supports concrets.</p>
+      <p>Temps d’échanges sur les pratiques, retours d’expérience sur les adaptations (PAP, PPRE, PPS) en classe.</p>
     </div>
     <ol class="g-timeline f-jours">
       <li><h3>TextEduc</h3>
@@ -465,8 +466,8 @@ PAGE_1 = r"""<section class="page-hero g-hero">
   <div class="container">
     <div class="section-head">
       <p class="eyebrow">Échanger</p>
-      <h2 id="echanges-titre">Des temps d’échange autour des pratiques et des adaptations</h2>
-      <p>La formation laisse de la place au partage : ce qui marche déjà, ce qui bloque, et le choix des adaptations selon les profils.</p>
+      <h2 id="echanges-titre">Partager ses pratiques et choisir les adaptations</h2>
+      <p>Chacun apporte des situations de classe, de suivi ou de maison, pour comparer ce qui aide vraiment l’élève.</p>
     </div>
     <ul class="g-fonct f-pourqui">
       <li><h3>Partager ses pratiques</h3><p>Chacun apporte des situations de classe, de suivi ou de maison. On compare les façons de préparer un support, de donner une consigne et d’accompagner l’élève.</p></li>
