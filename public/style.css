@@ -1661,3 +1661,8 @@ html[data-contrast="high"] .hero h1 .h1-question, html[data-contrast="high"] .he
 /* À propos : « Les freins… » remonté, en face du titre de la section */
 .g-split--haut .section-head { margin-bottom: 1.25rem; }
 @media (min-width: 60rem) { .g-split--haut .g-sub { margin-top: 0.35rem; font-size: 1.3rem; color: var(--c-primary); } }
+/* À propos : nom NumEduc aux couleurs du logo dans le grand titre */
+.h1-marque { white-space: nowrap; }
+.h1-marque .h1-num { color: #5a1d85; }
+.h1-marque .h1-educ { color: #d96a00; }
+html[data-contrast="high"] .h1-marque .h1-num, html[data-contrast="high"] .h1-marque .h1-educ { color: #000; }
