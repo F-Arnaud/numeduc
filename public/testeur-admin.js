@@ -1,13 +1,14 @@
 // Page d'administration des testeurs : interrupteur d'accès, liste, export CSV, suppression.
 (function () {
   "use strict";
-  var code = sessionStorage.getItem("numeduc-admin") || "";
+  var code = ""; // envoyé une seule fois, à la connexion ; ensuite le cookie numeduc_admin suffit
   var donnees = [];
   var $ = function (id) { return document.getElementById(id); };
 
   function api(chemin, options) {
     options = options || {};
-    options.headers = Object.assign({ "X-NumEduc-Admin": code }, options.headers || {});
+    options.headers = Object.assign(code ? { "X-NumEduc-Admin": code } : {}, options.headers || {});
+    options.credentials = "same-origin";
     return fetch("/api/testeur/admin" + chemin, options).then(function (r) {
       return r.json().then(function (j) { if (!r.ok) throw Object.assign(new Error(j.erreur || r.status), { statut: r.status }); return j; });
     });
@@ -48,15 +49,16 @@
   }
   function charger() {
     return api("").then(function (j) {
+      code = ""; $("code-admin").value = "";
       message(""); $("admin-connexion").hidden = true; $("admin-contenu").hidden = false;
       donnees = j.testeurs; etatAcces(j.acces); afficher();
     }).catch(function (e) {
-      if (e.statut === 401) { sessionStorage.removeItem("numeduc-admin"); code = ""; $("admin-connexion").hidden = false; $("admin-contenu").hidden = true; message("Code administrateur incorrect."); }
+      if (e.statut === 401) { var tape = !!code; code = ""; $("admin-connexion").hidden = false; $("admin-contenu").hidden = true; message(tape ? "Code administrateur incorrect." : ""); }
       else message("Erreur : " + e.message);
     });
   }
   $("admin-connexion").addEventListener("submit", function (e) {
-    e.preventDefault(); code = $("code-admin").value; sessionStorage.setItem("numeduc-admin", code); charger();
+    e.preventDefault(); code = $("code-admin").value; charger();
   });
   document.querySelectorAll("input[name=acces]").forEach(function (i) {
     i.addEventListener("change", function () {
@@ -75,5 +77,10 @@
     var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "testeurs-numeduc-" + new Date().toISOString().slice(0, 10) + ".csv"; a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
   });
-  if (code) charger();
+  $("admin-deconnexion").addEventListener("click", function () {
+    fetch("/api/testeur/admin/deconnexion", { method: "POST", credentials: "same-origin" }).then(function () {
+      $("admin-contenu").hidden = true; $("admin-connexion").hidden = false; message("");
+    });
+  });
+  charger(); // session déjà ouverte ? (cookie)
 })();

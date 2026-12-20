@@ -16,7 +16,7 @@
 //   reglage:secret    clé de signature du cookie (ne jamais l'afficher)
 
 import { sendMail, checkFormToken } from "./contact.js";
-import { fabriquerCookie, modeAcces } from "./acces-testeurs.js";
+import { fabriquerCookie, modeAcces, fabriquerCookieAdmin, effacerCookieAdmin, adminConnecte } from "./acces-testeurs.js";
 
 // Domaines acceptés. Modifiables sans toucher au code avec les variables DOMAINES_EDUCNAT et
 // DOMAINES_APF (liste séparée par des virgules ; « ac-* » = toutes les académies).
@@ -246,10 +246,19 @@ async function listeTesteurs(kv) {
 
 async function admin(request, env, url) {
   if (!memeOrigine(request)) return json({ erreur: "origine" }, 403);
-  if (!codeAdminOk(request, env)) return json({ erreur: "code" }, 401);
   const action = url.pathname.slice("/api/testeur/admin".length);
+  if (action === "/deconnexion" && request.method === "POST") {
+    const res = json({ ok: true });
+    res.headers.append("Set-Cookie", effacerCookieAdmin());
+    return res;
+  }
+  // Code tapé (connexion) ou session déjà ouverte (cookie numeduc_admin, valable aussi dans les applis).
+  const parCode = codeAdminOk(request, env);
+  if (!parCode && !(await adminConnecte(request, env.TESTEURS))) return json({ erreur: "code" }, 401);
   if (action === "" && request.method === "GET") {
-    return json({ acces: await modeAcces(env.TESTEURS), testeurs: await listeTesteurs(env.TESTEURS) });
+    const res = json({ acces: await modeAcces(env.TESTEURS), testeurs: await listeTesteurs(env.TESTEURS) });
+    if (parCode) res.headers.append("Set-Cookie", await fabriquerCookieAdmin(env.TESTEURS));
+    return res;
   }
   if (request.method !== "POST") return json({ erreur: "methode" }, 405);
   let corps;

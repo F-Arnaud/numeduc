@@ -103,3 +103,40 @@ export async function verifierAcces(request, env) {
   cible.searchParams.set("retour", url.origin + url.pathname);
   return new Response(null, { status: 302, headers: { Location: cible.toString(), "Cache-Control": "no-store" } });
 }
+
+// ---------------------------------------------------------------- Session administrateur commune
+// Arnaud entre son code une seule fois, sur numeduc.fr/testeur-admin. Le site pose alors le cookie
+// « numeduc_admin » (numeduc.fr et tous ses sous-domaines, 90 jours), signé avec la même clé que le
+// cookie testeur. Les applis (ExoEduc, PictoEduc…) le lisent pour afficher et autoriser leurs boutons
+// « Supprimer » : elles n'ont plus de champ « code administrateur ».
+export const COOKIE_ADMIN = "numeduc_admin";
+const DUREE_ADMIN_JOURS = 90;
+
+export async function fabriquerCookieAdmin(kv) {
+  const exp = Math.floor(Date.now() / 1000) + DUREE_ADMIN_JOURS * 86400;
+  const corps = "v1." + exp;
+  const valeur = corps + "." + (await signer(kv, "admin|" + corps));
+  return `${COOKIE_ADMIN}=${valeur}; Domain=numeduc.fr; Path=/; Max-Age=${DUREE_ADMIN_JOURS * 86400}; Secure; HttpOnly; SameSite=Lax`;
+}
+
+export function effacerCookieAdmin() {
+  return `${COOKIE_ADMIN}=; Domain=numeduc.fr; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Lax`;
+}
+
+// true si la requête porte une session administrateur valide.
+export async function adminConnecte(request, kv) {
+  if (!kv) return false;
+  const brut = request.headers.get("Cookie") || "";
+  let valeur = "";
+  for (const part of brut.split(/;\s*/)) {
+    const i = part.indexOf("=");
+    if (i > 0 && part.slice(0, i) === COOKIE_ADMIN) valeur = part.slice(i + 1);
+  }
+  const m = /^(v1\.(\d{9,12}))\.([A-Za-z0-9_-]{40,60})$/.exec(valeur);
+  if (!m || Number(m[2]) * 1000 < Date.now()) return false;
+  try {
+    return egal(await signer(kv, "admin|" + m[1]), m[3]);
+  } catch {
+    return false;
+  }
+}
