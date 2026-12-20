@@ -363,7 +363,7 @@ PAGE_0 = r"""<section class="hero h-hero">
           <div><ul class="h-door-list">
           <li><strong>Prise en main des outils NumEduc</strong> : TextEduc, ExoEduc, PictoEduc et Scan Manuscrit, avec de la pratique concrète.</li>
           <li>Formation de <strong>2 jours</strong>.</li>
-          <li>Temps d’échanges sur les pratiques, retours d’expérience sur les adaptations (PAP, PPRE, PPS) en classe.</li>
+          <li>Temps d’échanges sur les pratiques, retours d’expérience sur les matériels pédagogiques adaptés (MPA) en classe.</li>
           <li><strong>Apportez vos cours, leçons et exercices</strong> : vous repartez avec des documents prêts à l’emploi.</li>
           <li>Prérequis : un ordinateur et une connexion internet.</li>
         </ul></div>
@@ -434,7 +434,7 @@ PAGE_1 = r"""<section class="page-hero g-hero">
       <p class="eyebrow">Le programme</p>
       <h2 id="programme-titre">Prise en main des outils NumEduc, avec de la pratique</h2>
       <p>Deux jours pour découvrir les outils, puis les utiliser sur des supports concrets.</p>
-      <p>Temps d’échanges sur les pratiques, retours d’expérience sur les adaptations (PAP, PPRE, PPS) en classe.</p>
+      <p>Temps d’échanges sur les pratiques, retours d’expérience sur les matériels pédagogiques adaptés (MPA) en classe.</p>
     </div>
     <ol class="g-timeline f-jours">
       <li><h3>TextEduc</h3>
