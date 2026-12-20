@@ -85,9 +85,10 @@ jobs:
         run: |
           set -e
           sleep 10
-          for p in / /accompagnement /formations /references /creation-applications /contact /mentions-legales /confidentialite; do
+          for p in / /formations /references /creation-applications /contact /mentions-legales /confidentialite; do
             code=$(curl -s -o /dev/null -w "%{http_code}" "https://numeduc.fr$p"); echo "$p -> $code"; [ "$code" = "200" ]
           done
+          loc=$(curl -s -o /dev/null -w "%{http_code} %{redirect_url}" "https://numeduc.fr/accompagnement"); echo "/accompagnement -> $loc"; [ "$loc" = "301 https://numeduc.fr/" ]
           loc=$(curl -s -o /dev/null -w "%{http_code} %{redirect_url}" "https://numeduc.fr/numadapt"); echo "/numadapt -> $loc"; [ "$loc" = "301 https://texteduc.numeduc.fr/" ]
           # ExoEduc et PictoEduc ont leur propre adresse : les anciennes pages redirigent (REDIRECTION_APPS dans wrangler.jsonc).
           if grep -q '"REDIRECTION_APPS": "oui"' wrangler.jsonc; then

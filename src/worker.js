@@ -83,6 +83,10 @@ export default {
       const cible = NOUVELLES_ADRESSES[pathname];
       if (cible) return Response.redirect(cible + url.search, 302);
     }
+    // Page Accompagnement supprimée (20/12/2026) : l'ancienne adresse renvoie vers l'accueil.
+    if (["/accompagnement", "/accompagnement/", "/accompagnement.html"].includes(pathname)) {
+      return Response.redirect(url.origin + "/", 301);
+    }
     // PictoEduc s'ouvre en plein écran.
     if (pathname === "/pictoeduc" || pathname === "/pictoeduc/") {
       return Response.redirect(url.origin + "/pictoeduc-app" + url.search, 301);

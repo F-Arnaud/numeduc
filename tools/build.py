@@ -69,7 +69,7 @@ ORG = {
     "url": BASE + "/",
     "logo": BASE + "/assets/logo/numeduc-logo-google-720.png",
     "image": BASE + "/assets/og-image.png",
-    "description": "Projet numérique participatif à Verdun (Meuse) : accompagnement individuel et formations au numérique pour élèves (dont troubles DYS), enseignants, parents, seniors et EHPAD, sécurité numérique, intelligence artificielle, et création de sites et d’applications.",
+    "description": "Projet numérique participatif à Verdun (Meuse) : formations au numérique pour élèves (dont troubles DYS), enseignants, parents, seniors et EHPAD, sécurité numérique, intelligence artificielle, et création de sites et d’applications.",
     "slogan": "Un petit clic. Un grand pas vers l’autonomie.",
     "taxID": "25869745821458",
     "address": {"@type": "PostalAddress", "addressLocality": "Verdun", "addressRegion": "Grand Est", "addressCountry": "FR"},
