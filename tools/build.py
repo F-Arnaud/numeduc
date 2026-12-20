@@ -378,22 +378,7 @@ PAGE_0 = r"""<section class="hero h-hero">
   </div>
 </section>
 
-<section class="section section--alt" aria-labelledby="services-titre">
-  <div class="container">
-    <div class="section-head">
-      <p class="eyebrow">Services</p>
-      <h2 id="services-titre">Ce que je conçois pour vous</h2>
-    </div>
-    <ul class="services services--compact services--home">
-      <li><span class="svc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M9.5 13h7M9.5 16.5h5"/></svg></span><h3>Sites internet</h3><p>Clairs, accessibles et faciles à faire évoluer.</p></li>
-      <li><span class="svc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/><path d="M9.5 7.5h5M9.5 11h5"/></svg></span><h3>Applications mobiles et web</h3><p>Téléphone et ordinateur, avec ou sans compte.</p></li>
-      <li><span class="svc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 13.6c2.9 0 5 1.9 5 4.9"/></svg></span><h3>Outils sur mesure</h3><p>Pour une structure, un cabinet ou un établissement.</p></li>
-    </ul>
-    <div class="btn-row"><a class="btn btn--ghost" href="/creation-applications#sur-mesure">Voir la création sur mesure</a></div>
-  </div>
-</section>
-
-<section class="section" aria-labelledby="projet-titre">
+<section class="section section--alt" aria-labelledby="projet-titre">
   <div class="container">
     <div class="section-head">
       <p class="eyebrow">Un projet participatif</p>
@@ -409,6 +394,21 @@ PAGE_0 = r"""<section class="hero h-hero">
       <p>Serveurs, sécurité du site, respect du RGPD, coût de chaque exercice ou pictogramme généré : tout est aujourd’hui financé par une seule personne. Un don, même petit, permet de garder les outils en ligne et sans publicité.</p>
       <div class="btn-row"><a class="btn" href="https://revolut.me/numeduc" target="_blank" rel="noopener noreferrer">Faire un don<span class="visually-hidden"> (ouvre Revolut dans un nouvel onglet)</span></a><a class="btn btn--ghost" href="/projet">La genèse du projet</a><a class="btn btn--ghost" href="/testeur">Devenir testeur</a></div>
     </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="services-titre">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Services</p>
+      <h2 id="services-titre">Ce que je conçois pour vous</h2>
+    </div>
+    <ul class="services services--compact services--home">
+      <li><span class="svc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M9.5 13h7M9.5 16.5h5"/></svg></span><h3>Sites internet</h3><p>Clairs, accessibles et faciles à faire évoluer.</p></li>
+      <li><span class="svc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/><path d="M9.5 7.5h5M9.5 11h5"/></svg></span><h3>Applications mobiles et web</h3><p>Téléphone et ordinateur, avec ou sans compte.</p></li>
+      <li><span class="svc-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 13.6c2.9 0 5 1.9 5 4.9"/></svg></span><h3>Outils sur mesure</h3><p>Pour une structure, un cabinet ou un établissement.</p></li>
+    </ul>
+    <div class="btn-row"><a class="btn btn--ghost" href="/creation-applications#sur-mesure">Voir la création sur mesure</a></div>
   </div>
 </section>"""
 
