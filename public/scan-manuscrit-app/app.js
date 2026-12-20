@@ -29,6 +29,11 @@
     appliquerAffichage();
   });
   appliquerAffichage();
+  // Téléphone : le bouton « Aa » montre ou cache les réglages d'affichage.
+  $(".ne-aa").addEventListener("click", (e) => {
+    const ouvert = $("#ne-affichage").classList.toggle("ouvert");
+    e.currentTarget.setAttribute("aria-expanded", String(ouvert));
+  });
 
   /* ---------- Onglets ---------- */
   function montrerVue(nom) {
