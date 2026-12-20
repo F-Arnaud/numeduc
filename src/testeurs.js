@@ -228,6 +228,15 @@ function codeAdminOk(request, env) {
   return d === 0;
 }
 
+const ESSAIS_ADMIN_MAX = 5;
+const ESSAIS_ADMIN_DUREE = 15 * 60; // secondes (minimum KV : 60)
+
+async function cleEssaisAdmin(request) {
+  const ip = request.headers.get("CF-Connecting-IP") || "inconnue";
+  const emp = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("admin|" + ip));
+  return "essais-admin:" + Array.from(new Uint8Array(emp).slice(0, 12), (x) => x.toString(16).padStart(2, "0")).join("");
+}
+
 async function listeTesteurs(kv) {
   const cles = [];
   let curseur;
@@ -253,7 +262,17 @@ async function admin(request, env, url) {
     return res;
   }
   // Code tapé (connexion) ou session déjà ouverte (cookie numeduc_admin, valable aussi dans les applis).
+  // Anti-essais : au plus 5 codes faux par 15 minutes et par connexion (empreinte de l'IP, jamais l'adresse).
+  const codeTape = request.headers.has("X-NumEduc-Admin");
+  const cleEssais = codeTape ? await cleEssaisAdmin(request) : "";
+  if (codeTape && (Number(await env.TESTEURS.get(cleEssais)) || 0) >= ESSAIS_ADMIN_MAX) {
+    return json({ erreur: "trop_essais" }, 429);
+  }
   const parCode = codeAdminOk(request, env);
+  if (codeTape && !parCode) {
+    const n = (Number(await env.TESTEURS.get(cleEssais)) || 0) + 1;
+    await env.TESTEURS.put(cleEssais, String(n), { expirationTtl: ESSAIS_ADMIN_DUREE });
+  }
   if (!parCode && !(await adminConnecte(request, env.TESTEURS))) return json({ erreur: "code" }, 401);
   if (action === "" && request.method === "GET") {
     const res = json({ acces: await modeAcces(env.TESTEURS), testeurs: await listeTesteurs(env.TESTEURS) });
