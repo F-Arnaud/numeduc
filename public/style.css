@@ -1491,3 +1491,38 @@ html[data-contrast="high"] .card ul.h-chips > li { border-color: #000; color: #0
 @media (max-width: 760px) { .h-doors--stack .h-tool-item--wide { grid-template-columns: 1fr; } }
 .h-doors--apps { margin: 0 0 2rem; }
 .h-doors--apps .h-door { border-top: 0.4rem solid var(--c-primary); }
+
+
+/* Page Applications : sections distinctes, cartes de même taille */
+.apps-jump { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.25rem; }
+.app-grid.app-grid--tools {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  align-items: stretch;
+}
+.app-grid--tools .app-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.app-grid--tools .ac-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+}
+.app-grid--tools .ac-actions {
+  margin-top: auto;
+  padding-top: 0.75rem;
+}
+.app-grid--tools .ac-body > p { line-height: 1.45; }
+.app-grid--tools .ac-body h3 { min-height: 2.6rem; }
+@media (max-width: 720px) {
+  .app-grid.app-grid--tools { grid-template-columns: 1fr; }
+}
+html[data-contrast="high"] .apps-jump .btn--outline-light { color: #000; border-color: #000; background: #fff; }
+
+/* Accueil : encart Services */
+.services--home { grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); margin-bottom: 1.25rem; }
+.services--home li { background: #fffdf9; border: 1px solid var(--w-line); border-radius: 1rem; }
+html[data-contrast="high"] .services--home li { background: #fff; border-color: #000; }
