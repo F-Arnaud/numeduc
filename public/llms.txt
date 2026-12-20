@@ -5,7 +5,7 @@
 ## Pages principales
 
 - [Accueil](https://numeduc.fr/) : présentation du projet NumEduc et de ses trois volets.
-- [Formations](https://numeduc.fr/formations) : formation en groupe de 2 à 10 participants (enseignants, éducateurs, AESH et parents), avec prise en main des outils NumEduc.
+- [Formations](https://numeduc.fr/formations) : formation de 2 jours en groupe de 2 à 10 participants (enseignants, éducateurs, AESH et parents), avec prise en main des outils NumEduc.
 - [Création de sites et d’applications](https://numeduc.fr/creation-applications) : réalisations (TextEduc, PictoEduc, ExoEduc, Pratilio, BabelTech, Mes RDV, Scan Manuscrit) et création sur mesure.
 - [TextEduc](https://texteduc.numeduc.fr) : adapter un cours ou un exercice pour un élève à PAP.
 - [PictoEduc](https://pictoeduc.numeduc.fr) : créer des pictogrammes sur mesure, prêts à imprimer en 5, 7, 10 ou 15 cm.
