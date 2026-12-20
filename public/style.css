@@ -1646,3 +1646,11 @@ html[data-contrast="high"] .h-form2-facts strong { color: #000; }
 .ac-visual--capture img { object-fit: cover; object-position: top left; }
 /* Page Applications : applications du quotidien, 3 par ligne */
 @media (min-width: 900px) { .app-grid.app-grid--trois { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* À propos : 4 cartes sur une ligne, RGPD en pleine largeur dessous */
+@media (min-width: 1000px) { .g-fonct.g-fonct--quatre { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 640px) and (max-width: 999px) { .g-fonct.g-fonct--quatre { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.g-fonct--quatre > li { display: flex; flex-direction: column; }
+.g-fonct--quatre > li.g-fonct-large { grid-column: 1 / -1; display: grid; grid-template-columns: auto 1fr; column-gap: 1.1rem; align-items: start; }
+.g-fonct--quatre > li.g-fonct-large .g-ico { grid-row: span 2; }
+.g-fonct--quatre > li.g-fonct-large h3, .g-fonct--quatre > li.g-fonct-large p { grid-column: 2; }
+.g-fonct--quatre > li.g-fonct-large p { max-width: 70rem; }
