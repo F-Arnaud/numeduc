@@ -279,36 +279,7 @@ PAGE_0 = r"""<section class="hero h-hero">
   </div>
 </section>
 
-<section class="section section--alt" aria-labelledby="portes-titre">
-  <div class="container">
-    <div class="section-head">
-      <p class="eyebrow">Ce que propose NumEduc</p>
-      <h2 id="portes-titre">Une formation pour adapter vos supports</h2>
-    </div>
-    <div class="h-doors h-doors--stack">
-      <article class="card h-door h-door--form" id="formations">
-        <p class="h-door-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 13.6c2.9 0 5 1.9 5 4.9"/></svg> La formation</p>
-        <h3>Une formation pour tous, en petit groupe</h3>
-        <p>Pour les <strong>enseignants et professeurs</strong>, les <strong>éducateurs et AESH</strong> et les <strong>parents</strong>, en groupes de <strong>2 à 10 personnes</strong>.</p>
-        <div class="h-form-cols">
-          <div><ul class="h-door-list">
-          <li>Prendre en main les outils d’adaptation et l’ordinateur en classe.</li>
-          <li><strong>Apportez vos cours, leçons et exercices</strong> : on les adapte ensemble pendant la formation.</li>
-          <li>Deux jours de formation, un chapitre sécurité et vie privée inclus.</li>
-          <li>Prérequis : un ordinateur et une connexion internet.</li>
-        </ul></div>
-          <div class="h-form-side"><div class="h-pass">
-          <p class="h-pass-title">Inclus : 1 an d’accès illimité aux applications</p>
-          <p>Mises à jour et améliorations des applications existantes, et accès aux nouvelles applications en cours de développement.</p>
-        </div>
-          <div class="actions"><a class="btn" href="/contact?sujet=formation">Demander la formation</a></div></div>
-        </div>
-      </article>
-    </div>
-  </div>
-</section>
-
-<section class="section" aria-labelledby="apps-titre">
+<section class="section section--alt" aria-labelledby="apps-titre">
   <div class="container">
     <div class="section-head">
       <p class="eyebrow">Les outils en vidéo</p>
@@ -377,6 +348,36 @@ PAGE_0 = r"""<section class="hero h-hero">
   </div>
 </section>
 
+<section class="section" aria-labelledby="portes-titre">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">La formation</p>
+      <h2 id="portes-titre">Une formation pour adapter vos supports</h2>
+    </div>
+    <div class="h-doors h-doors--stack">
+      <article class="card h-door h-door--form" id="formations">
+        <p class="h-door-tag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 13.6c2.9 0 5 1.9 5 4.9"/></svg> La formation</p>
+        <h3>Une formation pour tous, en petit groupe</h3>
+        <p>Pour les <strong>enseignants et professeurs</strong>, les <strong>éducateurs et AESH</strong> et les <strong>parents</strong>, en groupes de <strong>2 à 10 personnes</strong>.</p>
+        <div class="h-form-cols">
+          <div><ul class="h-door-list">
+          <li><strong>Prise en main des outils NumEduc</strong>, un outil par demi-journée : TextEduc, ExoEduc, PictoEduc et Scan Manuscrit, avec de la pratique concrète.</li>
+          <li>Des temps d’échange pour partager vos pratiques et choisir les adaptations selon les profils (troubles DYS, PAP, PPRE, PPS).</li>
+          <li><strong>Apportez vos cours, leçons et exercices</strong> : vous repartez avec des documents prêts à l’emploi.</li>
+          <li>Bonnes pratiques d’accessibilité et de mise en page adaptée, et un volet sécurité, vie privée et RGPD avec les élèves.</li>
+          <li>Prérequis : un ordinateur et une connexion internet.</li>
+        </ul></div>
+          <div class="h-form-side"><div class="h-pass">
+          <p class="h-pass-title">Inclus : 1 an d’accès illimité aux applications</p>
+          <p>Mises à jour et améliorations des applications existantes, et accès aux nouvelles applications en cours de développement.</p>
+        </div>
+          <div class="actions"><a class="btn" href="/contact?sujet=formation">Demander la formation</a></div></div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
 <section class="section section--alt" aria-labelledby="projet-titre">
   <div class="container">
     <div class="section-head">
@@ -404,12 +405,12 @@ PAGE_1 = r"""<section class="page-hero g-hero">
     <div>
       <p class="eyebrow">Formation</p>
       <h1>Une formation pour tous, pour adapter vos supports</h1>
-      <p class="lead">Deux jours en petit groupe pour prendre en main les outils NumEduc et adapter vos propres cours, leçons et exercices. À Verdun, en Meuse et dans le Grand Est.</p>
+      <p class="lead">En petit groupe : prise en main des outils NumEduc, un outil par demi-journée, des temps d’échange, et vos propres cours, leçons et exercices adaptés ensemble. À Verdun, en Meuse et dans le Grand Est.</p>
       <div class="btn-row"><a class="btn" href="/contact?sujet=formation">Demander la formation</a></div>
     </div>
     <ul class="g-facts" aria-label="La formation en bref">
       <li><strong>2 à 10</strong><span>participants</span></li>
-      <li><strong>2 jours</strong><span>de formation</span></li>
+      <li><strong>Outils</strong><span>prise en main de NumEduc</span></li>
       <li><strong>1 an</strong><span>d’accès illimité aux applications</span></li>
       <li><strong>Prérequis</strong><span>un ordinateur et une connexion internet</span></li>
     </ul>
@@ -431,23 +432,61 @@ PAGE_1 = r"""<section class="page-hero g-hero">
   <div class="container">
     <div class="section-head">
       <p class="eyebrow">Le programme</p>
-      <h2 id="programme-titre">Deux jours, de la prise en main à vos propres supports</h2>
+      <h2 id="programme-titre">Un outil par demi-journée, avec de la pratique</h2>
+      <p>Prise en main des outils NumEduc : chaque outil est découvert, puis utilisé sur des supports concrets.</p>
     </div>
     <ol class="g-timeline f-jours">
-      <li><span class="g-date">Jour 1</span><h3>Prendre en main</h3>
+      <li><span class="g-date">Demi-journée</span><h3>TextEduc</h3>
         <ul class="f-list">
-          <li>L’ordinateur en classe : clavier, fichiers, double tâche, routines que l’élève peut suivre seul.</li>
-          <li>Les principes d’une fiche adaptée : une consigne par action, texte aéré, police lisible, boîte à mots.</li>
-          <li>Découvrir les applications : TextEduc, ExoEduc, PictoEduc et Scan Manuscrit.</li>
+          <li>Adapter un cours ou une leçon : texte à trous, boîte à mots, QCM, police et couleurs.</li>
+          <li>Chacun travaille un document de son quotidien, pour repartir avec une fiche déjà utilisable.</li>
         </ul></li>
-      <li><span class="g-date">Jour 2</span><h3>Adapter vos supports</h3>
+      <li><span class="g-date">Demi-journée</span><h3>ExoEduc</h3>
         <ul class="f-list">
-          <li><strong>Apportez vos cours, leçons et exercices</strong> : on les adapte ensemble.</li>
-          <li>Imprimer, partager et réutiliser les fiches adaptées.</li>
-          <li>Chapitre sécurité et vie privée : partager sans exposer les données des élèves, mots de passe, RGPD.</li>
+          <li>Créer un exercice adapté : type, niveau, coups de pouce, corrigé, export A4 ou Word.</li>
+          <li>Relire ensemble une fiche produite pendant l’atelier, et ajuster ce qui aide vraiment l’élève.</li>
+        </ul></li>
+      <li><span class="g-date">Demi-journée</span><h3>PictoEduc</h3>
+        <ul class="f-list">
+          <li>Rédiger une consigne en pictogrammes, choisir le style et la taille d’impression.</li>
+          <li>Préparer une consigne utile pour la classe, le groupe ou la maison.</li>
+        </ul></li>
+      <li><span class="g-date">Demi-journée</span><h3>Scan Manuscrit</h3>
+        <ul class="f-list">
+          <li>Photographier une page écrite à la main, relire le texte obtenu, corriger et partager.</li>
+          <li>Relier l’outil au travail de l’élève et au suivi, sans perdre le temps de la relecture.</li>
         </ul></li>
     </ol>
     <p class="callout">Une formation pédagogique, complémentaire de l’équipe éducative et des professionnels qui suivent l’enfant. Elle met en pratique les aménagements décidés pour l’élève (PAP, PPRE, PPS).</p>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="echanges-titre">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Échanger</p>
+      <h2 id="echanges-titre">Des temps d’échange autour des pratiques et des adaptations</h2>
+      <p>La formation laisse de la place au partage : ce qui marche déjà, ce qui bloque, et le choix des adaptations selon les profils.</p>
+    </div>
+    <ul class="g-fonct f-pourqui">
+      <li><h3>Partager ses pratiques</h3><p>Chacun apporte des situations de classe, de suivi ou de maison. On compare les façons de préparer un support, de donner une consigne et d’accompagner l’élève.</p></li>
+      <li><h3>Choisir l’adaptation</h3><p>Troubles DYS, PAP, PPRE, PPS : on voit comment choisir une adaptation utile, sans multiplier les aménagements inutiles.</p></li>
+      <li><h3>Travailler ses propres supports</h3><p><strong>Apportez vos cours, leçons et exercices.</strong> On les adapte ensemble, pour repartir avec des documents prêts à l’emploi.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="section section--alt" aria-labelledby="apports-titre">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Ce que vous emportez</p>
+      <h2 id="apports-titre">Des apports concrets, tout de suite utiles</h2>
+    </div>
+    <ul class="g-fonct f-pourqui">
+      <li><h3>Accessibilité et mise en page</h3><p>Police lisible, texte aéré, consignes claires, contraste : les gestes simples qui rendent un document plus facile à lire.</p></li>
+      <li><h3>Sécurité, vie privée et RGPD</h3><p>Partager sans exposer les données des élèves, mots de passe, et les bons réflexes numériques avec les élèves.</p></li>
+      <li><h3>Des documents prêts</h3><p>Imprimer, partager et réutiliser les fiches adaptées pendant la formation, puis les reprendre ensuite avec les applications.</p></li>
+    </ul>
   </div>
 </section>
 
@@ -476,15 +515,15 @@ PAGE_1 = r"""<section class="page-hero g-hero">
     <ol class="steps">
       <li><h3>Vous écrivez</h3><p>Via le formulaire de contact : votre groupe, vos besoins, vos disponibilités.</p></li>
       <li><h3>On s’organise</h3><p>Dates et lieu fixés ensemble, dans votre établissement ou à Verdun.</p></li>
-      <li><h3>Deux jours de formation</h3><p>En petit groupe, avec vos propres supports.</p></li>
+      <li><h3>La formation</h3><p>En petit groupe, avec prise en main des outils NumEduc et vos propres supports.</p></li>
       <li><h3>Un an d’accès</h3><p>Les applications restent à votre disposition, sans limite.</p></li>
     </ol>
     <div class="btn-row f-cta"><a class="btn" href="/contact?sujet=formation">Demander la formation</a></div>
   </div>
 </section>"""
 
-page('/formations', 'formations.html', 'Une formation pour adapter ses supports, en petit groupe – NumEduc', 'Une formation de 2 jours en petit groupe (2 à 10 personnes) pour les enseignants, éducateurs, AESH et parents : prendre en main les outils NumEduc et adapter ses propres cours. Inclus : 1 an d’accès illimité aux applications.',
-     PAGE_1, ld_html='<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Course", "@id": "https://numeduc.fr/formations#formation", "name": "Adapter ses supports avec les outils NumEduc", "description": "Une formation de 2 jours en petit groupe (2 à 10 personnes) pour les enseignants, éducateurs, AESH et parents : prendre en main les outils NumEduc et adapter ses propres cours. Inclus : 1 an d’accès illimité aux applications.", "inLanguage": "fr-FR", "url": "https://numeduc.fr/formations", "provider": {"@id": "https://numeduc.fr/#numeduc"}, "audience": {"@type": "EducationalAudience", "educationalRole": ["enseignant", "éducateur", "AESH", "parent"]}, "hasCourseInstance": {"@type": "CourseInstance", "courseMode": "onsite", "duration": "P2D", "location": {"@type": "Place", "address": {"@type": "PostalAddress", "addressLocality": "Verdun", "addressRegion": "Grand Est", "addressCountry": "FR"}}}}, {"@type": "BreadcrumbList", "@id": "https://numeduc.fr/formations#fil", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://numeduc.fr/"}, {"@type": "ListItem", "position": 2, "name": "Formation", "item": "https://numeduc.fr/formations"}]}]}</script>')
+page('/formations', 'formations.html', 'Une formation pour adapter ses supports, en petit groupe – NumEduc', 'Une formation en petit groupe (2 à 10 personnes) pour les enseignants, éducateurs, AESH et parents : prise en main des outils NumEduc, un outil par demi-journée, des temps d’échange, et vos propres supports adaptés. Inclus : 1 an d’accès illimité aux applications.',
+     PAGE_1, ld_html='<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Course", "@id": "https://numeduc.fr/formations#formation", "name": "Adapter ses supports avec les outils NumEduc", "description": "Une formation en petit groupe (2 à 10 personnes) pour les enseignants, éducateurs, AESH et parents : prise en main des outils NumEduc et adaptation de ses propres cours. Inclus : 1 an d’accès illimité aux applications.", "inLanguage": "fr-FR", "url": "https://numeduc.fr/formations", "provider": {"@id": "https://numeduc.fr/#numeduc"}, "audience": {"@type": "EducationalAudience", "educationalRole": ["enseignant", "éducateur", "AESH", "parent"]}, "hasCourseInstance": {"@type": "CourseInstance", "courseMode": "onsite",  "location": {"@type": "Place", "address": {"@type": "PostalAddress", "addressLocality": "Verdun", "addressRegion": "Grand Est", "addressCountry": "FR"}}}}, {"@type": "BreadcrumbList", "@id": "https://numeduc.fr/formations#fil", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://numeduc.fr/"}, {"@type": "ListItem", "position": 2, "name": "Formation", "item": "https://numeduc.fr/formations"}]}]}</script>')
 
 PAGE_2 = r"""<section class="pro-hero pro-hero--compact">
   <div class="container pro-hero-grid">
@@ -1031,7 +1070,7 @@ ROBOTS = '# numeduc.fr : tout le site est ouvert aux moteurs de recherche et aux
 (OUT / "robots.txt").write_text(ROBOTS, encoding="utf-8")
 SITEMAP = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://numeduc.fr/</loc><lastmod>2026-12-17</lastmod></url>\n  <url><loc>https://numeduc.fr/formations</loc><lastmod>2026-12-17</lastmod></url>\n  <url><loc>https://numeduc.fr/references</loc><lastmod>2026-12-17</lastmod></url>\n  <url><loc>https://numeduc.fr/creation-applications</loc><lastmod>2026-12-17</lastmod></url>\n  <url><loc>https://numeduc.fr/scan-manuscrit-app</loc><lastmod>2026-12-17</lastmod></url>\n  <url><loc>https://numeduc.fr/testeur</loc><lastmod>2026-12-20</lastmod></url>\n  <url><loc>https://numeduc.fr/contact</loc><lastmod>2026-12-17</lastmod></url>\n  <url><loc>https://numeduc.fr/mentions-legales</loc><lastmod>2026-12-17</lastmod></url>\n  <url><loc>https://numeduc.fr/confidentialite</loc><lastmod>2026-12-17</lastmod></url>\n  <url><loc>https://numeduc.fr/projet</loc><lastmod>2026-12-20</lastmod></url>\n</urlset>\n'
 (OUT / "sitemap.xml").write_text(SITEMAP, encoding="utf-8")
-LLMS = '# NumEduc\n\n> NumEduc : projet numérique participatif à Verdun (Meuse, Grand Est). Formations au numérique (élèves dont troubles DYS et PAP, enseignants, parents, seniors, EHPAD, sécurité numérique, intelligence artificielle), et création de sites internet et d’applications. Contact uniquement via le formulaire du site.\n\n## Pages principales\n\n- [Accueil](https://numeduc.fr/) : présentation du projet NumEduc et de ses trois volets.\n- [Formations](https://numeduc.fr/formations) : formations en groupe de 2 à 10 participants sur 2 jours (enseignants, EHPAD, IA, sécurité en ligne, à la carte).\n- [Création de sites et d’applications](https://numeduc.fr/creation-applications) : réalisations (TextEduc, PictoEduc, ExoEduc, Pratilio, BabelTech, Mes RDV, Scan Manuscrit) et création sur mesure.\n- [TextEduc](https://texteduc.numeduc.fr) : adapter un cours ou un exercice pour un élève à PAP.\n- [PictoEduc](https://pictoeduc.numeduc.fr) : créer des pictogrammes sur mesure, prêts à imprimer en 5, 7, 10 ou 15 cm.\n- [ExoEduc](https://exoeduc.numeduc.fr) : générer un exercice scolaire adapté aux élèves DYS, du CP à la 3e, à imprimer en A4 ou à enregistrer en Word.\n- [Scan Manuscrit](https://numeduc.fr/scan-manuscrit-app) : transformer une page écrite à la main en texte numérique.\n- [Références](https://numeduc.fr/references) : textes officiels, troubles DYS, outils numériques de l’école.\n- [Contact](https://numeduc.fr/contact) : formulaire de contact.\n\n## Informations légales\n\n- [Mentions légales](https://numeduc.fr/mentions-legales)\n- [Confidentialité](https://numeduc.fr/confidentialite)\n'
+LLMS = '# NumEduc\n\n> NumEduc : projet numérique participatif à Verdun (Meuse, Grand Est). Formations au numérique (élèves dont troubles DYS et PAP, enseignants, parents, seniors, EHPAD, sécurité numérique, intelligence artificielle), et création de sites internet et d’applications. Contact uniquement via le formulaire du site.\n\n## Pages principales\n\n- [Accueil](https://numeduc.fr/) : présentation du projet NumEduc et de ses trois volets.\n- [Formations](https://numeduc.fr/formations) : formation en groupe de 2 à 10 participants (enseignants, éducateurs, AESH et parents), avec prise en main des outils NumEduc.\n- [Création de sites et d’applications](https://numeduc.fr/creation-applications) : réalisations (TextEduc, PictoEduc, ExoEduc, Pratilio, BabelTech, Mes RDV, Scan Manuscrit) et création sur mesure.\n- [TextEduc](https://texteduc.numeduc.fr) : adapter un cours ou un exercice pour un élève à PAP.\n- [PictoEduc](https://pictoeduc.numeduc.fr) : créer des pictogrammes sur mesure, prêts à imprimer en 5, 7, 10 ou 15 cm.\n- [ExoEduc](https://exoeduc.numeduc.fr) : générer un exercice scolaire adapté aux élèves DYS, du CP à la 3e, à imprimer en A4 ou à enregistrer en Word.\n- [Scan Manuscrit](https://numeduc.fr/scan-manuscrit-app) : transformer une page écrite à la main en texte numérique.\n- [Références](https://numeduc.fr/references) : textes officiels, troubles DYS, outils numériques de l’école.\n- [Contact](https://numeduc.fr/contact) : formulaire de contact.\n\n## Informations légales\n\n- [Mentions légales](https://numeduc.fr/mentions-legales)\n- [Confidentialité](https://numeduc.fr/confidentialite)\n'
 (OUT / "llms.txt").write_text(LLMS, encoding="utf-8")
 # Ancienne page Accompagnement : ne plus la régénérer.
 ancien = OUT / "accompagnement.html"

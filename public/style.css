@@ -1379,6 +1379,7 @@ html[data-contrast="high"] .h-soutien { border-color: #000; }
 .g-timeline li { margin: 0; position: relative; background: #fffdf9; border: 1px solid var(--w-line); border-radius: 1rem; padding: 1.25rem 1.25rem 1.25rem; border-top: 0.4rem solid var(--c-primary); }
 .g-timeline li:nth-child(2) { border-top-color: #d96a00; }
 .g-timeline li:nth-child(3) { border-top-color: #1c6a3a; }
+.g-timeline li:nth-child(4) { border-top-color: #4338ca; }
 .g-date { display: inline-block; font-family: var(--mono); font-weight: 700; font-size: 0.85rem; padding: 0.2rem 0.6rem; border-radius: 999px; background: #efe7f8; color: var(--c-primary); margin-bottom: 0.5rem; }
 .g-timeline h3 { font-size: 1.2rem; margin-bottom: 0.35rem; }
 .g-timeline p { margin: 0; color: var(--w-sub); }
