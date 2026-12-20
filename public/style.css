@@ -1433,6 +1433,9 @@ html[data-contrast="high"] .g-avatar { background: #000; }
 }
 @keyframes g-beat { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.18); } 30% { transform: scale(1); } 45% { transform: scale(1.12); } }
 
+/* Ligne « Pensé notamment pour » (section Comment ça marche) */
+.h-pour { margin: 1.75rem 0 0; font-weight: 800; color: var(--c-primary); }
+.h-pour + .needs { margin-top: 0.6rem; }
 /* Page Formation (formation pour tous) */
 .f-pourqui { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
 .f-pourqui h3 { font-size: 1.2rem; }
