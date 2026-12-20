@@ -1345,3 +1345,12 @@ html[data-contrast="high"] .h-v-syl b { color: #000; } html[data-contrast="high"
 .h-pass-title::before { content: "★ "; }
 html[data-contrast="high"] .h-pass { background: #fff; border-color: #000; }
 html[data-contrast="high"] .h-pass-title { color: #000; }
+
+/* Soutien (accueil) et page « La genèse du projet » */
+.h-soutien { margin-top: 2rem; background: #fffdf9; border: 2px solid #d96a00; border-radius: 1rem; padding: clamp(1.25rem, 1rem + 1.5vw, 2rem); }
+.h-soutien h3 { font-size: 1.35rem; margin-bottom: 0.5rem; }
+.h-soutien p { max-width: 60rem; }
+.p-prose > * { max-width: 48rem; }
+.p-prose p { font-size: 1.1rem; }
+.p-don { max-width: 48rem; background: #fffdf9; border: 2px solid #d96a00; border-radius: 1rem; padding: clamp(1.25rem, 1rem + 2vw, 2.5rem); }
+html[data-contrast="high"] .h-soutien, html[data-contrast="high"] .p-don { border-color: #000; }
