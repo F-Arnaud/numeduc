@@ -1595,3 +1595,8 @@ html[data-contrast="high"] .pro-cta.pro-cta--doux h2, html[data-contrast="high"]
 .dev-band strong { color: #8f4300; }
 html[data-contrast="high"] .dev-band { background: #fff; border-color: #000; color: #000; }
 html[data-contrast="high"] .dev-band strong, html[data-contrast="high"] .dev-band svg { color: #000; }
+
+/* En-tête : 4 liens (Accueil, Références, À propos, Contact) sur une seule ligne */
+.main-nav ul { grid-template-columns: 1fr auto auto 1fr; }
+.main-nav a { white-space: nowrap; }
+@media (max-width: 30rem) { .main-nav a { padding-left: 0.5rem; padding-right: 0.5rem; font-size: 0.95rem; } }
