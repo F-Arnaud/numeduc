@@ -1654,3 +1654,7 @@ html[data-contrast="high"] .h-form2-facts strong { color: #000; }
 .g-fonct--quatre > li.g-fonct-large .g-ico { grid-row: span 2; }
 .g-fonct--quatre > li.g-fonct-large h3, .g-fonct--quatre > li.g-fonct-large p { grid-column: 2; }
 .g-fonct--quatre > li.g-fonct-large p { max-width: 70rem; }
+/* Accueil : grand titre en deux couleurs (question violette, réponse orange) */
+.warm .hero h1 .h1-question { color: #5a1d85; }
+.warm .hero h1 .h1-reponse { color: #b85a00; }
+html[data-contrast="high"] .hero h1 .h1-question, html[data-contrast="high"] .hero h1 .h1-reponse { color: #000; }
