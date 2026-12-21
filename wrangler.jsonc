@@ -44,6 +44,11 @@
     // créé le 20/12/2026 et partagé avec les Workers exoeduc, pictoeduc et texteduc.
     { "binding": "TESTEURS", "id": "1b8451fe84aa426fb4adcbb7166d0b4b" }
   ],
+  // Tableau de bord Budget (numeduc.fr/admin/budget, privé) : base D1 « numeduc-budget », créée le 21/12/2026.
+  // Secret BUDGET_TOKEN (jeton Bearer de la routine qui pousse les relevés) : dans Cloudflare, pas ici.
+  "d1_databases": [
+    { "binding": "BUDGET", "database_name": "numeduc-budget", "database_id": "7ecf097b-4993-4474-bc35-08afdbcdd959" }
+  ],
   // Scan Manuscrit : relais de la photo prise au téléphone vers l'ordinateur (src/scan-manuscrit/relais.ts).
   "durable_objects": { "bindings": [{ "name": "RELAIS_PHOTO", "class_name": "RelaisPhoto" }] },
   "migrations": [{ "tag": "relais-photo-v1", "new_sqlite_classes": ["RelaisPhoto"] }],
@@ -73,6 +78,9 @@
         { "binding": "BIBLIO" },
         // Testeurs de la préversion : espace à part (« numeduc-preview-testeurs »).
         { "binding": "TESTEURS", "id": "d3c5aaa10fef4c5da33b0b1a6502e08b" }
+      ],
+      "d1_databases": [
+        { "binding": "BUDGET", "database_name": "numeduc-preview-budget", "database_id": "1e45f8cd-1d43-4fe7-8f43-465e2c1c5854" }
       ],
       "durable_objects": { "bindings": [{ "name": "RELAIS_PHOTO", "class_name": "RelaisPhoto" }] }
     }

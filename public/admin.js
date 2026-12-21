@@ -50,6 +50,9 @@
   function charger() {
     return api("").then(function (j) {
       code = ""; $("code-admin").value = "";
+      // Arrivé ici depuis une page privée (ex. /admin/budget) sans session : on y retourne.
+      var suite = new URLSearchParams(location.search).get("suite") || "";
+      if (/^\/admin\/[a-z0-9/-]+$/.test(suite)) { location.replace(suite); return; }
       message(""); $("admin-connexion").hidden = true; $("admin-contenu").hidden = false;
       donnees = j.testeurs; etatAcces(j.acces); afficher();
     }).catch(function (e) {

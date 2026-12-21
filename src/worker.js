@@ -8,6 +8,8 @@ export { RelaisPhoto } from "./scan-manuscrit/relais.ts";
 import { handleExoeduc } from "./exoeduc/index.ts";
 import { handleTesteur } from "./testeurs.js";
 import { handleBibliothequeExo } from "./exoeduc/bibliotheque.ts";
+import { handleBudget } from "./budget.js";
+import { adminConnecte } from "./acces-testeurs.js";
 
 // En-têtes de sécurité (identiques à public/_headers) : comme le Worker passe en premier
 // (run_worker_first), on les ajoute ici aux réponses des fichiers statiques.
@@ -111,6 +113,19 @@ export default {
     if (pathname === "/testeur-admin" || pathname === "/testeur-admin.html") {
       return Response.redirect(url.origin + "/admin" + url.search, 301);
     }
+    // Tableau de bord Budget (privé) : API de l'interface et point d'entrée de la routine automatique.
+    if (pathname === "/api/admin/budget" || pathname.startsWith("/api/admin/budget/")) {
+      return handleBudget(request, env, url);
+    }
+    // Espace admin privé (/admin/budget et ses fichiers) : rien n'est servi sans la session
+    // administrateur ; sinon retour à la page de connexion /admin.
+    if (pathname.startsWith("/admin/") && !(await adminConnecte(request, env.TESTEURS))) {
+      const res = Response.redirect(url.origin + "/admin?suite=" + encodeURIComponent(pathname), 302);
+      const out = new Response(null, res);
+      out.headers.set("Cache-Control", "no-store");
+      out.headers.set("X-Robots-Tag", "noindex, nofollow");
+      return out;
+    }
     if (pathname === "/api/scan/relais" || pathname.startsWith("/api/scan/relais/")) {
       return handleRelais(request, env, url);
     }
@@ -140,7 +155,10 @@ export default {
       // Préversion de test (Worker numeduc-preview) : jamais indexée par les moteurs de recherche.
       if (env.APERCU === "oui") res.headers.set("X-Robots-Tag", "noindex, nofollow");
       // Page d'administration des testeurs : jamais indexée.
-      if (pathname === "/admin" || pathname === "/admin.html") res.headers.set("X-Robots-Tag", "noindex, nofollow");
+      if (pathname === "/admin" || pathname.startsWith("/admin/") || pathname === "/admin.html") {
+        res.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
+        if (pathname.startsWith("/admin/")) res.headers.set("Cache-Control", "private, no-store");
+      }
       if (["/contact", "/contact.html", "/testeur", "/testeur.html"].includes(pathname) && res.status === 200) {
         return addFormToken(res, env);
       }
