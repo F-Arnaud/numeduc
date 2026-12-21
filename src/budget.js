@@ -101,7 +101,7 @@ const SCHEMA = [
 // Données de départ (relevées par Arnaud au 21/12/2026), modifiables ensuite dans le tableau.
 // Les références de factures et de comptes restent hors du dépôt (public) : à saisir dans les notes.
 const FRAIS_DEPART = [
-  ["Achat du nom de domaine numeduc.fr", "Domaine", "OVHcloud", 18.70, "EUR", 1, "paye", "Facture OVHcloud. Date de paiement à indiquer.", null],
+  ["Achat du nom de domaine numeduc.fr (3 ans)", "Domaine", "OVHcloud", 18.70, "EUR", 1, "paye", "Facture OVHcloud du 7 déc. 2026 : .fr enregistré jusqu'au 07/12/2029, zone DNS et boîte Zimbra Starter offertes la 1re année.", "2026-12-07"],
   ["Compte développeur Google Play Console", "Play Store", "Google", 23.50, "EUR", 1, "paye", "25 $ US, paiement unique à vie (oct. 2026), compte Safe.dev. Jour de paiement à indiquer.", null],
   ["Testers Community : pack Starter n° 1", "Play Store", "Testers Community", 14, "EUR", 1, "paye", "14 € TTC (facture du 30 oct. 2026).", "2026-10-30"],
   ["Testers Community : pack Starter n° 2", "Play Store", "Testers Community", 14, "EUR", 1, "paye", "14 € TTC (facture du 9 déc. 2026).", "2026-12-09"],
@@ -115,11 +115,12 @@ const SERVICES_DEPART = [
   ["Cloudflare (10 Workers, 6 KV, D1, DNS)", "Hébergement", "Cloudflare", "Free", 0, "USD", "mois", 1, "cloudflare", "Gratuit tant que < 1 000 écritures KV/jour et < 10 ms de CPU par requête."],
   ["Cloudflare Workers Paid", "Hébergement", "Cloudflare", "Workers Paid", 5, "USD", "mois", 0, "cloudflare_paid", "5 $/mois pour tout le compte (≈ 4,60 €). À activer si les quotas gratuits ne suffisent plus."],
   ["Firebase / Google Cloud (Scan Manuscrit Android)", "Android", "Google Cloud", "Blaze (pay-as-you-go)", 0, "EUR", "mois", 1, "firebase", "Quotas gratuits mensuels (2 M d'appels de fonctions) ; payé seulement au-delà. Montant réel : relevés Google Cloud Billing."],
-  ["Renouvellement du domaine numeduc.fr", "Domaine", "OVHcloud", "Annuel", 9.35, "EUR", "an", 1, "domaine", "9,35 € TTC par an, lissé à 0,78 € par mois."],
+  ["Renouvellement du domaine numeduc.fr", "Domaine", "OVHcloud", "Annuel", 9.35, "EUR", "an", 1, "domaine", "Déjà payé jusqu'au 07/12/2029 : première échéance à cette date. Lissé dans les projections comme réserve (≈ 0,78 €/mois).", "2029-12-07"],
   ["GitHub", "Code", "GitHub", "Free", 0, "USD", "mois", 1, "github", "Free suffit (dépôts + GitHub Actions)."],
   ["GitHub Pro (option)", "Code", "GitHub", "Pro", 4, "USD", "mois", 0, "github_pro", "4 $/mois (≈ 3,70 €), facultatif."],
   ["Routage email contact@numeduc.fr", "Email", "Cloudflare", "Email Routing", 0, "EUR", "mois", 1, "email", "Gratuit (Email Routing + Email Sending)."],
   ["Boîte mail dédiée (option)", "Email", "À choisir", "Mail pro", 6, "EUR", "mois", 0, "mail_pro", "≈ 6 €/mois, facultatif."],
+  ["Boîte mail Zimbra Starter", "Email", "OVHcloud", "Zimbra Starter", 4.32, "EUR", "an", 1, "zimbra", "3,60 € HT (4,32 € TTC) par an, 1re année offerte avec le domaine : première échéance le 07/12/2027.", "2027-12-07"],
   ["Abonnement Claude", "Outils", "Anthropic", "À préciser", 0, "EUR", "mois", 1, "claude", "Montant et date de début à compléter avec la facture."],
 ];
 
@@ -170,8 +171,8 @@ async function preparer(db) {
       "INSERT INTO frais (id, libelle, categorie, fournisseur, montant, devise, quantite, statut, note, date, ordre, maj) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)"
     ).bind(idNouveau(), f[0], f[1], f[2], f[3], f[4], f[5], f[6], f[7], f[8], i, maintenant)));
     SERVICES_DEPART.forEach((s, i) => req.push(db.prepare(
-      "INSERT INTO services (id, libelle, categorie, fournisseur, offre, montant, devise, periodicite, actif, cle, note, ordre, maj) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)"
-    ).bind(idNouveau(), s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7], s[8], s[9], i, maintenant)));
+      "INSERT INTO services (id, libelle, categorie, fournisseur, offre, montant, devise, periodicite, actif, cle, note, debut, ordre, maj) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
+    ).bind(idNouveau(), s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7], s[8], s[9], s[10] || null, i, maintenant)));
     for (const [cle, valeur] of Object.entries(REGLAGES_DEPART)) {
       req.push(db.prepare("INSERT OR IGNORE INTO reglages (cle, valeur) VALUES (?, ?)").bind(cle, valeur));
     }
