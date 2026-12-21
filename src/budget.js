@@ -124,6 +124,12 @@ const SERVICES_DEPART = [
   ["Abonnement Claude", "Outils", "Anthropic", "Claude Pro", 18, "EUR", "mois", 1, "claude", "Claude Pro, 18 € TTC par mois, prélevé le 7 (facture du 7 déc. 2026).", "2026-12-07"],
 ];
 
+// Échéances passées d'abonnements arrêtés (montants réels des factures, donnés par Arnaud le 21/12/2026).
+const JOURNAL_DEPART = [
+  ["2026-10-28", "recurrent", "Abonnement Grok (arrêté en décembre 2026)", "Outils", "xAI", 16, "Facture payée. Remplacé par Claude en décembre 2026."],
+  ["2026-11-28", "recurrent", "Abonnement Grok (arrêté en décembre 2026)", "Outils", "xAI", 31, "Facture payée. Remplacé par Claude en décembre 2026."],
+];
+
 const REGLAGES_DEPART = {
   taux_usd_eur: "0.92",
   seuil_recharge: "10",
@@ -173,6 +179,9 @@ async function preparer(db) {
     SERVICES_DEPART.forEach((s, i) => req.push(db.prepare(
       "INSERT INTO services (id, libelle, categorie, fournisseur, offre, montant, devise, periodicite, actif, cle, note, debut, ordre, maj) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
     ).bind(idNouveau(), s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7], s[8], s[9], s[10] || null, i, maintenant)));
+    JOURNAL_DEPART.forEach((j) => req.push(db.prepare(
+      "INSERT INTO journal (id, mois, date, type, libelle, categorie, fournisseur, montant, devise, montant_eur, ref, note, maj) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)"
+    ).bind(idNouveau(), j[0].slice(0, 7), j[0], j[1], j[2], j[3], j[4], j[5], "EUR", j[5], null, j[6], maintenant)));
     for (const [cle, valeur] of Object.entries(REGLAGES_DEPART)) {
       req.push(db.prepare("INSERT OR IGNORE INTO reglages (cle, valeur) VALUES (?, ?)").bind(cle, valeur));
     }
@@ -388,7 +397,8 @@ const CHAMPS_SERVICES = {
 };
 const CHAMPS_JOURNAL = {
   date: (v) => (/^\d{4}-\d{2}-\d{2}$/.test(v || "") ? v : null),
-  type: (v) => (v === "conso" ? "conso" : "ponctuel"),
+  // « recurrent » à la main : échéance passée d'un abonnement arrêté (montant réel de la facture).
+  type: (v) => (v === "conso" || v === "recurrent" ? v : "ponctuel"),
   libelle: (v) => texte(v, 160), categorie: (v) => texte(v, 60), fournisseur: (v) => texte(v, 80),
   montant: (v) => nombre(v) ?? 0, devise: (v) => (texte(v, 3).toUpperCase() === "USD" ? "USD" : "EUR"),
   note: (v) => texte(v, 400), ref: (v) => (v ? texte(v, 80) : null),
