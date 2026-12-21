@@ -70,7 +70,7 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS services (
     id TEXT PRIMARY KEY, libelle TEXT NOT NULL, categorie TEXT, fournisseur TEXT, offre TEXT,
     montant REAL NOT NULL DEFAULT 0, devise TEXT NOT NULL DEFAULT 'EUR', periodicite TEXT NOT NULL DEFAULT 'mois',
-    actif INTEGER NOT NULL DEFAULT 1, note TEXT, ordre INTEGER NOT NULL DEFAULT 0, maj TEXT, cle TEXT)`,
+    actif INTEGER NOT NULL DEFAULT 1, note TEXT, ordre INTEGER NOT NULL DEFAULT 0, maj TEXT, cle TEXT, debut TEXT, fin TEXT)`,
   `CREATE TABLE IF NOT EXISTS releves (
     id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT NOT NULL, periode TEXT NOT NULL, source TEXT NOT NULL,
     projet TEXT NOT NULL DEFAULT '', cout_mois REAL, devise TEXT NOT NULL DEFAULT 'EUR', cout_eur REAL,
@@ -78,6 +78,17 @@ const SCHEMA = [
     en_attente REAL, modeles TEXT, origine TEXT NOT NULL DEFAULT 'api', note TEXT)`,
   `CREATE INDEX IF NOT EXISTS releves_periode ON releves (periode, source, projet, ts)`,
   `CREATE TABLE IF NOT EXISTS reglages (cle TEXT PRIMARY KEY, valeur TEXT NOT NULL)`,
+  // Journal des dépenses, classé par mois (AAAA-MM) :
+  //   type « recurrent » : échéance d'un abonnement (générée chaque mois, ou chaque année, à partir de sa date
+  //                        de début ; montant figé au moment de l'échéance) ;
+  //   type « ponctuel »  : dépense datée saisie à la main (recharge de clé API, achat…) ;
+  //   type « conso »     : consommation API d'un mois terminé, figée à la fin du mois (pour mémoire).
+  // Les frais fixes non récurrents (création) restent dans la table frais et sont classés par leur date.
+  `CREATE TABLE IF NOT EXISTS journal (
+    id TEXT PRIMARY KEY, mois TEXT NOT NULL, date TEXT, type TEXT NOT NULL, libelle TEXT NOT NULL, categorie TEXT,
+    fournisseur TEXT, montant REAL NOT NULL DEFAULT 0, devise TEXT NOT NULL DEFAULT 'EUR', montant_eur REAL NOT NULL DEFAULT 0,
+    ref TEXT, note TEXT, maj TEXT)`,
+  `CREATE UNIQUE INDEX IF NOT EXISTS journal_echeance ON journal (type, ref, mois) WHERE ref IS NOT NULL`,
   // Compteur tenu par les applis elles-mêmes (ExoEduc, TextEduc… : voir compteur-budget.js dans leurs dépôts) :
   // une ligne par jour (heure de Paris), source, clé d'API et modèle. Le coût est calculé à l'affichage
   // avec les prix des réglages (prix_mistral), modifiables dans le tableau de bord.
@@ -90,12 +101,13 @@ const SCHEMA = [
 // Données de départ (relevées par Arnaud au 21/12/2026), modifiables ensuite dans le tableau.
 // Les références de factures et de comptes restent hors du dépôt (public) : à saisir dans les notes.
 const FRAIS_DEPART = [
-  ["Achat du nom de domaine numeduc.fr", "Domaine", "OVHcloud", 18.70, "EUR", 1, "paye", "Facture OVHcloud."],
-  ["Compte développeur Google Play Console", "Play Store", "Google", 23.50, "EUR", 1, "paye", "25 $ US, paiement unique à vie (oct. 2026), compte Safe.dev."],
-  ["Testers Community : 2 packs Starter", "Play Store", "Testers Community", 14, "EUR", 2, "paye", "2 × 14 € TTC (factures du 30 oct. et du 9 déc. 2026)."],
-  ["Testers Community : TextEduc (Android)", "Play Store", "Testers Community", 14, "EUR", 1, "a_prevoir", "Pack Starter (12 testeurs, 14 jours). Pro : 25 $ ≈ 23 € ; échange communautaire : 0 €."],
-  ["Testers Community : PictoEduc (Android)", "Play Store", "Testers Community", 14, "EUR", 1, "a_prevoir", "Pack Starter (12 testeurs, 14 jours)."],
-  ["Testers Community : ExoEduc (Android)", "Play Store", "Testers Community", 14, "EUR", 1, "a_prevoir", "Pack Starter (12 testeurs, 14 jours)."],
+  ["Achat du nom de domaine numeduc.fr", "Domaine", "OVHcloud", 18.70, "EUR", 1, "paye", "Facture OVHcloud. Date de paiement à indiquer.", null],
+  ["Compte développeur Google Play Console", "Play Store", "Google", 23.50, "EUR", 1, "paye", "25 $ US, paiement unique à vie (oct. 2026), compte Safe.dev. Jour de paiement à indiquer.", null],
+  ["Testers Community : pack Starter n° 1", "Play Store", "Testers Community", 14, "EUR", 1, "paye", "14 € TTC (facture du 30 oct. 2026).", "2026-10-30"],
+  ["Testers Community : pack Starter n° 2", "Play Store", "Testers Community", 14, "EUR", 1, "paye", "14 € TTC (facture du 9 déc. 2026).", "2026-12-09"],
+  ["Testers Community : TextEduc (Android)", "Play Store", "Testers Community", 14, "EUR", 1, "a_prevoir", "Pack Starter (12 testeurs, 14 jours). Pro : 25 $ ≈ 23 € ; échange communautaire : 0 €.", null],
+  ["Testers Community : PictoEduc (Android)", "Play Store", "Testers Community", 14, "EUR", 1, "a_prevoir", "Pack Starter (12 testeurs, 14 jours).", null],
+  ["Testers Community : ExoEduc (Android)", "Play Store", "Testers Community", 14, "EUR", 1, "a_prevoir", "Pack Starter (12 testeurs, 14 jours).", null],
 ];
 
 // cle : repère utilisé par le simulateur (les options payantes y sont activées ou non).
@@ -108,6 +120,7 @@ const SERVICES_DEPART = [
   ["GitHub Pro (option)", "Code", "GitHub", "Pro", 4, "USD", "mois", 0, "github_pro", "4 $/mois (≈ 3,70 €), facultatif."],
   ["Routage email contact@numeduc.fr", "Email", "Cloudflare", "Email Routing", 0, "EUR", "mois", 1, "email", "Gratuit (Email Routing + Email Sending)."],
   ["Boîte mail dédiée (option)", "Email", "À choisir", "Mail pro", 6, "EUR", "mois", 0, "mail_pro", "≈ 6 €/mois, facultatif."],
+  ["Abonnement Claude", "Outils", "Anthropic", "À préciser", 0, "EUR", "mois", 1, "claude", "Montant et date de début à compléter avec la facture."],
 ];
 
 const REGLAGES_DEPART = {
@@ -146,13 +159,16 @@ let schemaPret = false;
 async function preparer(db) {
   if (schemaPret) return;
   await db.batch(SCHEMA.map((s) => db.prepare(s)));
+  // Bases créées avant le journal : colonnes et ligne ajoutées une fois.
+  const cols = (await db.prepare("PRAGMA table_info(services)").all()).results.map((c) => c.name);
+  for (const c of ["debut", "fin"]) if (!cols.includes(c)) await db.prepare(`ALTER TABLE services ADD COLUMN ${c} TEXT`).run();
   const deja = await db.prepare("SELECT valeur FROM reglages WHERE cle = 'initialise'").first();
   if (!deja) {
     const maintenant = new Date().toISOString();
     const req = [];
     FRAIS_DEPART.forEach((f, i) => req.push(db.prepare(
-      "INSERT INTO frais (id, libelle, categorie, fournisseur, montant, devise, quantite, statut, note, ordre, maj) VALUES (?,?,?,?,?,?,?,?,?,?,?)"
-    ).bind(idNouveau(), f[0], f[1], f[2], f[3], f[4], f[5], f[6], f[7], i, maintenant)));
+      "INSERT INTO frais (id, libelle, categorie, fournisseur, montant, devise, quantite, statut, note, date, ordre, maj) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)"
+    ).bind(idNouveau(), f[0], f[1], f[2], f[3], f[4], f[5], f[6], f[7], f[8], i, maintenant)));
     SERVICES_DEPART.forEach((s, i) => req.push(db.prepare(
       "INSERT INTO services (id, libelle, categorie, fournisseur, offre, montant, devise, periodicite, actif, cle, note, ordre, maj) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)"
     ).bind(idNouveau(), s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7], s[8], s[9], i, maintenant)));
@@ -161,6 +177,10 @@ async function preparer(db) {
     }
     req.push(db.prepare("INSERT OR REPLACE INTO reglages (cle, valeur) VALUES ('initialise', ?)").bind(maintenant));
     await db.batch(req);
+  }
+  if (!(await db.prepare("SELECT id FROM services WHERE cle = 'claude'").first())) {
+    await db.prepare("INSERT INTO services (id, libelle, categorie, fournisseur, offre, montant, devise, periodicite, actif, cle, note, ordre, maj) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)")
+      .bind(idNouveau(), "Abonnement Claude", "Outils", "Anthropic", "À préciser", 0, "EUR", "mois", 1, "claude", "Montant et date de début à compléter avec la facture.", 99, new Date().toISOString()).run();
   }
   schemaPret = true;
 }
@@ -290,16 +310,54 @@ export async function synchroniserGoogle(env) {
   return etat;
 }
 
+// ------------------------------------------------------------------ Journal mensuel
+
+function moisParisDe(date) {
+  return new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit" }).format(date).slice(0, 7);
+}
+function moisSuivant(m) {
+  const [a, mo] = m.split("-").map(Number);
+  return mo === 12 ? `${a + 1}-01` : `${a}-${String(mo + 1).padStart(2, "0")}`;
+}
+
+// Crée les échéances manquantes des abonnements actifs (montant > 0 et date de début connue), du mois de
+// début jusqu'au mois en cours. Une échéance déjà enregistrée n'est jamais réécrite (montant figé).
+async function genererEcheances(db, taux) {
+  const { results } = await db.prepare("SELECT * FROM services WHERE actif = 1 AND montant > 0 AND debut IS NOT NULL").all();
+  const actuel = moisParisDe(new Date());
+  const req = [];
+  for (const sv of results) {
+    const jour = sv.debut.slice(8, 10);
+    const finMois = sv.fin ? sv.fin.slice(0, 7) : actuel;
+    let m = sv.debut.slice(0, 7), n = 0;
+    while (m <= actuel && m <= finMois && n < 120) {
+      const anniversaire = sv.periodicite !== "an" || m.slice(5, 7) === sv.debut.slice(5, 7);
+      if (anniversaire) {
+        const eur = Math.round((sv.devise === "USD" ? sv.montant * taux : sv.montant) * 100) / 100;
+        req.push(db.prepare(
+          "INSERT OR IGNORE INTO journal (id, mois, date, type, libelle, categorie, fournisseur, montant, devise, montant_eur, ref, note, maj) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)"
+        ).bind(idNouveau(), m, `${m}-${jour}`, "recurrent", sv.libelle, sv.categorie, sv.fournisseur, sv.montant, sv.devise, eur, sv.id,
+          sv.periodicite === "an" ? "Échéance annuelle" : "Échéance mensuelle", new Date().toISOString()));
+      }
+      m = moisSuivant(m); n++;
+    }
+  }
+  for (let i = 0; i < req.length; i += 50) await db.batch(req.slice(i, i + 50));
+}
+
 // ------------------------------------------------------------------ Lecture de tout le tableau
 
 async function donnees(db) {
   const debut = new Date(Date.now() - 400 * 86400 * 1000).toISOString();
-  const [frais, services, releves, reglages, conso] = await Promise.all([
+  const tauxActuel = nombre((await lireReglages(db)).taux_usd_eur) || 0.92;
+  await genererEcheances(db, tauxActuel);
+  const [frais, services, releves, reglages, conso, journal] = await Promise.all([
     db.prepare("SELECT * FROM frais ORDER BY ordre, libelle").all(),
     db.prepare("SELECT * FROM services ORDER BY ordre, libelle").all(),
     db.prepare("SELECT * FROM releves WHERE ts >= ? ORDER BY ts DESC LIMIT 5000").bind(debut).all(),
     lireReglages(db),
     db.prepare("SELECT * FROM conso WHERE jour >= ? ORDER BY jour").bind(debut.slice(0, 10)).all(),
+    db.prepare("SELECT * FROM journal ORDER BY mois DESC, date DESC").all(),
   ]);
   return {
     maintenant: new Date().toISOString(),
@@ -307,6 +365,7 @@ async function donnees(db) {
     services: services.results,
     releves: releves.results.map((r) => ({ ...r, modeles: r.modeles ? JSON.parse(r.modeles) : null })),
     conso: conso.results,
+    journal: journal.results,
     reglages,
   };
 }
@@ -324,6 +383,14 @@ const CHAMPS_SERVICES = {
   montant: (v) => nombre(v) ?? 0, devise: (v) => (texte(v, 3).toUpperCase() === "USD" ? "USD" : "EUR"),
   periodicite: (v) => (v === "an" ? "an" : "mois"), actif: (v) => (v === false || v === 0 || v === "0" ? 0 : 1),
   note: (v) => texte(v, 400), ordre: (v) => entier(v) ?? 0, cle: (v) => texte(v, 40),
+  debut: (v) => (/^\d{4}-\d{2}-\d{2}$/.test(v || "") ? v : null), fin: (v) => (/^\d{4}-\d{2}-\d{2}$/.test(v || "") ? v : null),
+};
+const CHAMPS_JOURNAL = {
+  date: (v) => (/^\d{4}-\d{2}-\d{2}$/.test(v || "") ? v : null),
+  type: (v) => (v === "conso" ? "conso" : "ponctuel"),
+  libelle: (v) => texte(v, 160), categorie: (v) => texte(v, 60), fournisseur: (v) => texte(v, 80),
+  montant: (v) => nombre(v) ?? 0, devise: (v) => (texte(v, 3).toUpperCase() === "USD" ? "USD" : "EUR"),
+  note: (v) => texte(v, 400), ref: (v) => (v ? texte(v, 80) : null),
 };
 const REGLAGES_MODIFIABLES = {
   taux_usd_eur: (v) => { const n = nombre(v); return n && n > 0.3 && n < 3 ? String(n) : null; },
@@ -426,6 +493,35 @@ export async function handleBudget(request, env, url) {
   }
   if (action === "/services/supprimer") {
     await db.prepare("DELETE FROM services WHERE id = ?").bind(String(corps.id || "")).run();
+    return json({ ok: true });
+  }
+  if (action === "/journal") {
+    // Dépense ponctuelle (ou consommation figée d'un mois) : montant en € calculé au taux du jour.
+    const taux = nombre((await lireReglages(db)).taux_usd_eur) || 0.92;
+    const id = /^[a-z0-9-]{4,40}$/.test(corps.id || "") ? corps.id : null;
+    const v = {};
+    for (const [c, f] of Object.entries(CHAMPS_JOURNAL)) if (c in corps || !id) v[c] = f(corps[c]);
+    if (id) {
+      const ancien = await db.prepare("SELECT * FROM journal WHERE id = ?").bind(id).first();
+      if (!ancien) return json({ erreur: "introuvable" }, 404);
+      Object.assign(ancien, v);
+      ancien.mois = ancien.date ? ancien.date.slice(0, 7) : ancien.mois;
+      ancien.montant_eur = Math.round((ancien.devise === "USD" ? ancien.montant * taux : ancien.montant) * 100) / 100;
+      await db.prepare("UPDATE journal SET mois=?, date=?, libelle=?, categorie=?, fournisseur=?, montant=?, devise=?, montant_eur=?, note=?, maj=? WHERE id=?")
+        .bind(ancien.mois, ancien.date, ancien.libelle, ancien.categorie, ancien.fournisseur, ancien.montant, ancien.devise, ancien.montant_eur, ancien.note, new Date().toISOString(), id).run();
+      return json({ id });
+    }
+    if (!v.libelle) return json({ erreur: "libelle" }, 400);
+    const mois = v.date ? v.date.slice(0, 7) : (/^\d{4}-\d{2}$/.test(corps.mois || "") ? corps.mois : null);
+    if (!mois) return json({ erreur: "date" }, 400);
+    const nouvel = idNouveau();
+    const eur = Math.round((v.devise === "USD" ? v.montant * taux : v.montant) * 100) / 100;
+    await db.prepare("INSERT OR IGNORE INTO journal (id, mois, date, type, libelle, categorie, fournisseur, montant, devise, montant_eur, ref, note, maj) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)")
+      .bind(nouvel, mois, v.date, v.type, v.libelle, v.categorie, v.fournisseur, v.montant, v.devise, eur, v.ref, v.note, new Date().toISOString()).run();
+    return json({ id: nouvel }, 201);
+  }
+  if (action === "/journal/supprimer") {
+    await db.prepare("DELETE FROM journal WHERE id = ?").bind(String(corps.id || "")).run();
     return json({ ok: true });
   }
   if (action === "/google") {

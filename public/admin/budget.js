@@ -10,6 +10,14 @@
   var PROJETS_MISTRAL = ["exoeduc-web", "exoeduc-app", "numadapt-web", "numadapt-app", "scanmanuscrit-web", "scanmanuscrit-app"];
   var SOURCES = { mistral: "Mistral", gemini: "Gemini", cloudflare: "Cloudflare", firebase: "Firebase", google_cloud: "Google Cloud", autre: "Autre" };
   var COULEURS = { mistral: "var(--s-mistral)", gemini: "var(--s-gemini)", autre: "var(--s-autre)" };
+  // Quatre familles du coût du projet (palette catégorielle validée, ordre fixe).
+  var FAMILLES = [
+    { cle: "creation", nom: "Création", couleur: "var(--f-creation)" },
+    { cle: "abos", nom: "Abonnements", couleur: "var(--f-abos)" },
+    { cle: "ponct", nom: "Ponctuels", couleur: "var(--f-ponct)" },
+    { cle: "google", nom: "API Google", couleur: "var(--f-google)" }
+  ];
+  var CATEGORIES_PONCT = [["recharge_api", "Recharge d’API"], ["achat", "Achat"], ["service", "Service"], ["autre", "Autre"]];
 
   // Scénarios du simulateur (montants mensuels en €, calibrés avec Arnaud le 21/12/2026).
   var SCENARIOS = {
@@ -214,6 +222,148 @@
     };
   }
 
+  // ---------------------------------------------------------------- Coût du projet mois par mois
+  function moisDecale(periode, k) {
+    var p = periode.split("-"), d = new Date(Date.UTC(+p[0], +p[1] - 1 + k, 15));
+    return d.toISOString().slice(0, 7);
+  }
+  function journalDu(per, type, ref) {
+    return (etat.d.journal || []).filter(function (j) { return j.mois === per && j.type === type && (ref === undefined || j.ref === ref); });
+  }
+  // API facturée après coup (Google : Gemini, Cloud, Firebase…) et Mistral (payé d'avance par les recharges).
+  function apiDuMois(per) {
+    var s = sommeParSource(derniersParProjet(per));
+    var figeG = journalDu(per, "conso", "api-google")[0], figeM = journalDu(per, "conso", "api-mistral")[0];
+    return {
+      google: figeG ? figeG.montant_eur : Math.round((s.gemini + s.autre) * 100) / 100,
+      mistral: figeM ? figeM.montant_eur : Math.round(s.mistral * 100) / 100
+    };
+  }
+  function coutProjet(per) {
+    var r = { periode: per, creation: 0, abos: 0, ponct: 0, google: 0, mistral: 0, lignes: [] };
+    etat.d.frais.forEach(function (f) {
+      if (f.statut !== "paye" || !f.date || f.date.slice(0, 7) !== per) return;
+      var t = totalFrais(f); r.creation += t;
+      r.lignes.push({ famille: "Création", date: f.date, libelle: f.libelle, fournisseur: f.fournisseur, eur: t });
+    });
+    (etat.d.journal || []).forEach(function (j) {
+      if (j.mois !== per || (j.type !== "recurrent" && j.type !== "ponctuel")) return;
+      if (j.type === "recurrent") r.abos += j.montant_eur; else r.ponct += j.montant_eur;
+      r.lignes.push({ famille: j.type === "recurrent" ? "Abonnement" : "Ponctuel", date: j.date, libelle: j.libelle, fournisseur: j.fournisseur, eur: j.montant_eur });
+    });
+    var a = apiDuMois(per);
+    r.google = a.google; r.mistral = a.mistral;
+    if (a.google) r.lignes.push({ famille: "API Google", date: null, libelle: "Consommation Gemini et Google Cloud", fournisseur: "Google", eur: a.google });
+    r.total = r.creation + r.abos + r.ponct + r.google;
+    r.lignes.sort(function (x, y) { return (x.date || "9") < (y.date || "9") ? -1 : 1; });
+    return r;
+  }
+  function douzeMois(periode) {
+    var l = [];
+    for (var k = 11; k >= 0; k--) l.push(coutProjet(moisDecale(periode, -k)));
+    return l;
+  }
+  // Fige la consommation API des mois terminés dans le journal (gardée même quand les relevés vieillissent).
+  function figerMoisPasses() {
+    var actuel = moisParis(new Date(etat.d.maintenant)), envois = [];
+    for (var k = 1; k <= 11; k++) {
+      var per = moisDecale(actuel, -k), s = sommeParSource(derniersParProjet(per));
+      var g = Math.round((s.gemini + s.autre) * 100) / 100, m = Math.round(s.mistral * 100) / 100;
+      if (g > 0 && !journalDu(per, "conso", "api-google").length)
+        envois.push({ type: "conso", mois: per, ref: "api-google", libelle: "Consommation API Google (" + nomMois(per) + ")", fournisseur: "Google", montant: g, devise: "EUR", note: "Figé automatiquement à la fin du mois" });
+      if (m > 0 && !journalDu(per, "conso", "api-mistral").length)
+        envois.push({ type: "conso", mois: per, ref: "api-mistral", libelle: "Consommation Mistral (" + nomMois(per) + ")", fournisseur: "Mistral AI", montant: m, devise: "EUR", note: "Information : payé d’avance par les recharges" });
+    }
+    if (!envois.length) return;
+    Promise.all(envois.map(function (e) { return api("/journal", e).catch(function () {}); })).then(function () { charger(true); });
+  }
+
+  function rendreParMois(c) {
+    var liste = douzeMois(c.periode);
+    legende("leg-projet", FAMILLES);
+    barres($("g-projet"), liste.map(function (m, i) {
+      var d = new Date(m.periode + "-15T12:00:00Z");
+      return { etiquette: d.toLocaleDateString("fr-FR", { month: "narrow", timeZone: "UTC" }) + (d.getUTCMonth() === 0 || i === 0 ? " " + String(d.getUTCFullYear()).slice(2) : ""),
+        long: nomMois(m.periode), valeurs: m };
+    }), FAMILLES, "Coût du projet par mois sur 12 mois, par famille de frais");
+    var tbody = vider($("table-mois").tBodies[0]), t = { creation: 0, abos: 0, ponct: 0, google: 0, total: 0, mistral: 0 };
+    liste.slice().reverse().forEach(function (m) {
+      Object.keys(t).forEach(function (k) { t[k] += m[k]; });
+      var tr = el("tr", m.periode === c.periode ? { classe: "mois-actuel" } : null, [
+        el("th", { scope: "row", texte: nomMois(m.periode) + (m.periode === c.periode ? " (en cours)" : "") }),
+        el("td", { classe: "num", texte: eur(m.creation) }), el("td", { classe: "num", texte: eur(m.abos) }),
+        el("td", { classe: "num", texte: eur(m.ponct) }), el("td", { classe: "num", texte: eur(m.google) }),
+        el("td", { classe: "num fort", texte: eur(m.total) }), el("td", { classe: "num discret", texte: eur(m.mistral) })
+      ]);
+      tbody.appendChild(tr);
+    });
+    $("mois-t-creation").textContent = eur(t.creation); $("mois-t-abos").textContent = eur(t.abos);
+    $("mois-t-ponct").textContent = eur(t.ponct); $("mois-t-google").textContent = eur(t.google);
+    $("mois-t-total").textContent = eur(t.total); $("mois-t-mistral").textContent = eur(t.mistral);
+    // Sélecteur de mois et détail.
+    var sel = $("choix-mois"), choisi = sel.value || c.periode;
+    vider(sel);
+    liste.slice().reverse().forEach(function (m) { var o = el("option", { value: m.periode, texte: nomMois(m.periode) }); if (m.periode === choisi) o.selected = true; sel.appendChild(o); });
+    var m = liste.filter(function (x) { return x.periode === choisi; })[0] || liste[liste.length - 1];
+    var z = vider($("detail-mois"));
+    z.appendChild(el("p", { classe: "total-mois" }, [el("strong", { texte: "Total de " + nomMois(m.periode) + " : " + eur(m.total) }),
+      " · création " + eur(m.creation) + " · abonnements " + eur(m.abos) + " · ponctuels " + eur(m.ponct) + " · API Google " + eur(m.google)]));
+    if (!m.lignes.length) z.appendChild(el("p", { classe: "note", texte: "Aucune dépense enregistrée ce mois-là." }));
+    else z.appendChild(el("div", { classe: "tableau-defile" }, [miniTable(["Date", "Famille", "Libellé", "Fournisseur", "Montant"], m.lignes.map(function (l) {
+      return [l.date ? new Date(l.date + "T12:00:00Z").toLocaleDateString("fr-FR", { timeZone: "UTC" }) : "mois", l.famille, l.libelle, l.fournisseur || "", eur(l.eur)];
+    }), [4])]));
+    if (m.mistral) z.appendChild(el("p", { classe: "note", texte: "Mistral consommé ce mois-là : " + eur(m.mistral) + " (déjà payé par les recharges, donc non ajouté au total)." }));
+    var sansDate = etat.d.services.filter(function (s) { return s.actif && nombre(s.montant) > 0 && !s.debut; });
+    $("abos-resume").textContent = "Abonnements actifs : " + eur(c.infra) + " par mois en moyenne." +
+      (sansDate.length ? " Sans date de début (donc pas encore rangés par mois) : " + sansDate.map(function (s) { return s.libelle; }).join(", ") + "." : "");
+    c.projet = m.periode === c.periode ? m : coutProjet(c.periode);
+  }
+
+  // ---------------------------------------------------------------- 3. Frais ponctuels
+  function rendrePonctuels() {
+    var tbody = vider($("table-ponctuels").tBodies[0]);
+    var liste = (etat.d.journal || []).filter(function (j) { return j.type === "ponctuel"; });
+    if (!liste.length) tbody.appendChild(el("tr", null, [el("td", { colspan: "9", classe: "vide", texte: "Aucune dépense ponctuelle pour l’instant." })]));
+    liste.forEach(function (j) {
+      var tr = el("tr"), enE;
+      var maj = function () { j.montant_eur = Math.round(enEur(nombre(j.montant), j.devise) * 100) / 100; enE.textContent = eur(j.montant_eur); };
+      cellChamp(tr, j, "journal", "date", "date", { label: "Date" });
+      cellChamp(tr, j, "journal", "libelle", "text", { label: "Libellé", classe: "c-libelle" });
+      cellChamp(tr, j, "journal", "fournisseur", "text", { label: "Fournisseur" });
+      cellChamp(tr, j, "journal", "categorie", "select", { label: "Catégorie", choix: CATEGORIES_PONCT });
+      cellChamp(tr, j, "journal", "montant", "number", { label: "Montant", apres: maj });
+      cellChamp(tr, j, "journal", "devise", "select", { label: "Devise", choix: [["EUR", "€"], ["USD", "$"]], apres: maj });
+      enE = el("td", { classe: "num" }); tr.appendChild(enE);
+      cellChamp(tr, j, "journal", "note", "text", { label: "Note", classe: "c-note" });
+      boutonSuppr(tr, "journal", j, "journal");
+      maj();
+      tbody.appendChild(tr);
+    });
+  }
+  function aujourdhui() { return jourParis(new Date().toISOString()); }
+  function brancherPonctuels() {
+    $("p-date").value = aujourdhui();
+    var envoyer = function (corps) {
+      $("p-statut").textContent = "Enregistrement…";
+      return api("/journal", corps).then(function () {
+        $("p-statut").textContent = "Dépense enregistrée dans " + nomMois(corps.date.slice(0, 7)) + ".";
+        return charger(true);
+      }).catch(function (e) { $("p-statut").textContent = "Échec : " + e.message; });
+    };
+    $("form-ponctuel").addEventListener("submit", function (evt) {
+      evt.preventDefault();
+      envoyer({ type: "ponctuel", date: $("p-date").value, libelle: $("p-libelle").value.trim(), fournisseur: $("p-fournisseur").value.trim(),
+        categorie: $("p-categorie").value, montant: nombre($("p-montant").value), devise: $("p-devise").value }).then(function () {
+        $("p-libelle").value = ""; $("p-montant").value = "";
+      });
+    });
+    $("recharge-mistral").addEventListener("click", function () {
+      var m = etat.d ? nombre(etat.d.reglages.recharge_montant) || 10 : 10;
+      if (!confirm("Enregistrer une recharge Mistral de " + eur(m) + " aujourd’hui ?")) return;
+      envoyer({ type: "ponctuel", date: aujourdhui(), libelle: "Recharge crédits Mistral", fournisseur: "Mistral AI", categorie: "recharge_api", montant: m, devise: "EUR" });
+    });
+  }
+
   // ---------------------------------------------------------------- 1. Vue d'ensemble
   function kpi(titre, valeur, detail, classe, barre) {
     var k = el("div", { classe: "kpi" + (classe ? " kpi--" + classe : "") }, [
@@ -238,6 +388,10 @@
     var r = etat.d.reglages, simu = resultatSimu(c);
     var seuil = nombre(r.seuil_recharge), plafond = nombre(r.plafond_mensuel);
     var z = vider($("kpis"));
+    var pm = c.projet || coutProjet(c.periode);
+    z.appendChild(kpi("Ce que le projet me coûte en " + nomMois(c.periode).replace(/ \d{4}$/, ""), eur(pm.total),
+      "Création " + eur(pm.creation) + " · abonnements " + eur(pm.abos) + " · ponctuels " + eur(pm.ponct) + " · API Google " + eur(pm.google) +
+      ". Mistral consommé : " + eur(pm.mistral) + " (payé par les recharges).", "fort"));
     var pcPaye = c.frais.total ? Math.round(c.frais.paye / c.frais.total * 100) : 0;
     z.appendChild(kpi("Frais fixes de création", eur(c.frais.total),
       "Payé " + eur(c.frais.paye) + " · à prévoir " + eur(c.frais.prevoir), null,
@@ -281,6 +435,13 @@
       if (jours > 0) ajoute(jours <= 60 ? "attention" : "info", "Fin du budget gratuit Mistral le " + dateFin + " (dans " + jours + " jour" + (jours > 1 ? "s" : "") + ") : la recharge automatique est active. Poser un plafond mensuel strict dans la console Mistral et un budget d’alerte sur Google Cloud Billing.", { href: "https://admin.mistral.ai/organization/usage", texte: "Consommation Mistral" });
       else ajoute("info", "Budget gratuit Mistral terminé depuis le " + dateFin + " : les appels sont facturés sur les crédits.");
     }
+    var claude = etat.d.services.filter(function (x) { return x.cle === "claude"; })[0];
+    if (claude && claude.actif && (!nombre(claude.montant) || !claude.debut))
+      ajoute("info", "Abonnement Claude : indiquer son montant mensuel et sa date de début dans « Infrastructure et abonnements » pour qu’il soit compté chaque mois.", { href: "#services-titre", texte: "Compléter" });
+    var sansDate = etat.d.services.filter(function (x) { return x.actif && nombre(x.montant) > 0 && !x.debut && x.cle !== "claude"; });
+    var fraisSansDate = etat.d.frais.filter(function (f) { return f.statut === "paye" && !f.date; });
+    if (fraisSansDate.length) ajoute("info", "Frais de création payés sans date (donc absents du coût par mois) : " + fraisSansDate.map(function (f) { return f.libelle; }).join(", ") + ".", { href: "#frais", texte: "Indiquer la date" });
+    if (sansDate.length) ajoute("info", "Abonnements sans date de début, donc pas encore rangés par mois : " + sansDate.map(function (x) { return x.libelle; }).join(", ") + ".", { href: "#services-titre", texte: "Compléter" });
     var ge = null; try { ge = JSON.parse(r.google_etat || "null"); } catch (e) { ge = null; }
     ecartsGoogle(c).forEach(function (e) {
       ajoute("attention", "Écart sur " + e.projet + " au " + new Date(e.jour + "T12:00:00Z").toLocaleDateString("fr-FR") + " : le compteur de l’appli donne " + eur(e.compte) + ", la facture Google " + eur(e.facture) + ". Vérifier les prix Gemini dans les réglages.");
@@ -312,7 +473,7 @@
     var ul = vider($("alertes"));
     liste.forEach(function (a) {
       var li = el("li", { classe: "alerte alerte--" + a.niveau }, [el("span", { classe: "alerte__icone", texte: noms[a.niveau] }), el("span", { texte: a.texte + " " })]);
-      if (a.lien) li.lastChild.appendChild(el("a", { href: a.lien.href, target: "_blank", rel: "noopener noreferrer", texte: a.lien.texte }));
+      if (a.lien) li.lastChild.appendChild(a.lien.href.charAt(0) === "#" ? el("a", { href: a.lien.href, texte: a.lien.texte }) : el("a", { href: a.lien.href, target: "_blank", rel: "noopener noreferrer", texte: a.lien.texte }));
       ul.appendChild(li);
     });
   }
@@ -324,7 +485,7 @@
     minuteries[ligne.id] = setTimeout(function () {
       api("/" + table, ligne).then(function () {
         tr.classList.add("enregistre"); setTimeout(function () { tr.classList.remove("enregistre"); }, 900);
-        rendreCalculs();
+        if (etat.relireApres || table === "journal") { etat.relireApres = false; charger(true); } else rendreCalculs();
       }).catch(function (e) { erreur("Enregistrement impossible : " + e.message); });
     }, 500);
   }
@@ -398,6 +559,8 @@
       cellChamp(tr, s, "services", "devise", "select", { label: "Devise", choix: [["EUR", "€"], ["USD", "$"]], apres: maj });
       cellChamp(tr, s, "services", "periodicite", "select", { label: "Périodicité", choix: [["mois", "mois"], ["an", "an"]], apres: maj });
       mens = el("td", { classe: "num" }); tr.appendChild(mens);
+      cellChamp(tr, s, "services", "debut", "date", { label: "Depuis le : " + s.libelle, apres: function () { etat.relireApres = true; } });
+      cellChamp(tr, s, "services", "fin", "date", { label: "Jusqu’au : " + s.libelle, apres: function () { etat.relireApres = true; } });
       cellChamp(tr, s, "services", "note", "text", { label: "Note", classe: "c-note" });
       boutonSuppr(tr, "services", s, "services");
       maj();
@@ -459,11 +622,11 @@
     paires.forEach(function (p) { dl.appendChild(el("div", null, [el("dt", { texte: p[0] }), el("dd", { texte: p[1] })])); });
     return dl;
   }
-  function miniTable(entetes, lignes) {
+  function miniTable(entetes, lignes, numeriques) {
     var t = el("table", { classe: "mini-table" });
     t.appendChild(el("thead", null, [el("tr", null, entetes.map(function (h) { return el("th", { scope: "col", texte: h }); }))]));
     var tb = el("tbody");
-    lignes.forEach(function (l) { tb.appendChild(el("tr", null, l.map(function (v, i) { return el("td", { texte: v, classe: i && i < l.length - 1 ? "num" : (v === "pas encore de relevé" ? "vide" : "") }); }))); });
+    lignes.forEach(function (l) { tb.appendChild(el("tr", null, l.map(function (v, i) { return el("td", { texte: v, classe: (numeriques ? numeriques.indexOf(i) >= 0 : i && i < l.length - 1) ? "num" : (v === "pas encore de relevé" ? "vide" : "") }); }))); });
     t.appendChild(tb);
     return t;
   }
@@ -855,14 +1018,14 @@
   }
   function rendreCalculs() {
     var c = calculs();
-    totaux(c); rendreVue(c); rendreDetailApi(c); rendreSimu(); rendreGraphes(c);
+    totaux(c); rendreParMois(c); rendreVue(c); rendreDetailApi(c); rendreSimu(); rendreGraphes(c);
   }
   function rendreTout() {
-    rendreFrais(); rendreServices(); rendreReleves(); rendreReglages(); rendreCalculs();
+    rendreFrais(); rendrePonctuels(); rendreServices(); rendreReleves(); rendreReglages(); rendreCalculs();
   }
   function edition() {
     var a = document.activeElement;
-    return a && a.closest && a.closest(".table-edit, #form-releve, #form-reglages, .curseurs");
+    return a && a.closest && a.closest(".table-edit, #form-releve, #form-reglages, #form-ponctuel, .curseurs");
   }
   function charger(silencieux) {
     if (etat.chargement) return Promise.resolve();
@@ -877,6 +1040,7 @@
       // Pendant une saisie, on ne redessine pas les tableaux éditables (pour ne pas perdre le curseur).
       if (silencieux === true && edition()) { rendreReleves(); rendreCalculs(); }
       else rendreTout();
+      if (premier) figerMoisPasses();
       $("etat-actualise").textContent = "Données à jour à " + new Date().toLocaleTimeString("fr-FR", { timeZone: FUSEAU }) + " (actualisation automatique chaque minute).";
     }).catch(function (e) {
       erreur("Chargement impossible : " + e.message);
@@ -886,6 +1050,8 @@
 
   brancherFormulaires();
   brancherSimu();
+  brancherPonctuels();
+  $("choix-mois").addEventListener("change", function () { if (etat.d) rendreCalculs(); });
   rendreInventaire();
   charger();
   setInterval(function () { if (!document.hidden) charger(true); }, RAFRAICHISSEMENT);

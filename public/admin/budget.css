@@ -7,6 +7,8 @@
   --st-attention: #8f4300; --st-attention-bg: #fff4e8;
   --st-critique: #a31f34; --st-critique-bg: #fdf0f2;
   --st-info: #3e1f63; --st-info-bg: #f3ecfa;
+  /* Familles du coût par mois : palette catégorielle validée (daltonisme), ordre fixe. */
+  --f-creation: #257de0; --f-abos: #f47230; --f-ponct: #00b894; --f-google: #f2a600;
 }
 html[data-contrast="high"] .budget { --s-mistral: #000; --s-gemini: #00008b; --s-autre: #555; }
 
@@ -173,3 +175,20 @@ html[data-contrast="high"] .budget { --s-mistral: #000; --s-gemini: #00008b; --s
 .budget-nav a { display: inline-block; padding: 0.4rem 0.7rem; border-radius: 0.4rem; font-weight: 700; color: var(--c-primary); text-decoration: none; white-space: nowrap; }
 .budget-nav a:hover { background: #f3ecfa; }
 @media (max-width: 60rem) { .budget-nav ul { justify-content: flex-start; } }
+
+/* Coût du projet par mois */
+.kpi--fort { border-top: 6px solid var(--c-primary, #582f87); }
+.graphe--large { margin: 1rem 0; }
+#table-mois .mois-actuel th, #table-mois .mois-actuel td { background: var(--st-info-bg); }
+#table-mois .fort { font-weight: 800; }
+#table-mois .discret { color: var(--c-muted); }
+#table-mois tfoot td, #table-mois tfoot th { font-weight: 800; border-top: 2px solid var(--c-border); }
+.detail-mois { margin-top: 1rem; }
+.total-mois { margin: 0.5rem 0 0.75rem; }
+.form-ponctuel .boutons { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+/* Champs sans type, nombres et dates : même style que les champs texte du formulaire. */
+.budget .ne-form input:not([type]), .budget .ne-form input[type="number"], .budget .ne-form input[type="date"] {
+  display: block; width: 100%; min-height: 48px;
+  padding: .65rem .8rem; font: inherit; color: inherit;
+  background: var(--ne-bg); border: 2px solid var(--ne-border); border-radius: var(--ne-radius);
+}

@@ -32,8 +32,9 @@
     <a class="brand" href="/admin"><img src="/assets/logo/numeduc-logo-icone.svg" alt="" width="48" height="48"><span><span class="brand-name">Num<span class="brand-educ">Educ</span></span><span class="brand-sub">Espace administrateur</span></span><span class="visually-hidden"> – administration</span></a>
     <nav class="budget-nav" aria-label="Sections du tableau de bord"><ul>
       <li><a href="#vue">Vue d’ensemble</a></li>
-      <li><a href="#frais">Frais de création</a></li>
-      <li><a href="#mensuel">Coût mensuel</a></li>
+      <li><a href="#par-mois">Coût par mois</a></li>
+      <li><a href="#frais">Frais</a></li>
+      <li><a href="#mensuel">API et abonnements</a></li>
       <li><a href="#simulateur">Simulateur</a></li>
       <li><a href="#suivi">Suivi et relevés</a></li>
       <li><a href="#inventaire">Inventaire</a></li>
@@ -71,16 +72,68 @@
     <ul class="alertes" id="alertes"></ul>
   </section>
 
+  <!-- Coût du projet mois par mois -->
+  <section id="par-mois" class="budget-section" aria-labelledby="t-par-mois">
+    <h2 id="t-par-mois">Ce que le projet coûte, mois par mois</h2>
+    <p class="note">Argent réellement sorti chaque mois, rangé en quatre familles. Les abonnements s’ajoutent tout seuls chaque mois à partir de leur date de début. La consommation Mistral est payée d’avance par les recharges : elle est affichée pour information, sans être comptée deux fois.</p>
+    <figure class="panneau graphe graphe--large">
+      <figcaption><strong>Coût du projet par mois, 12 derniers mois (€)</strong></figcaption>
+      <div class="legende" id="leg-projet"></div>
+      <div class="graphe-zone" id="g-projet"></div>
+    </figure>
+    <div class="tableau-defile"><table class="table-simple" id="table-mois">
+      <thead><tr><th scope="col">Mois</th><th scope="col">Création</th><th scope="col">Abonnements</th><th scope="col">Ponctuels</th><th scope="col">API Google</th><th scope="col">Total du mois</th><th scope="col">Mistral consommé <span class="note">(info)</span></th></tr></thead>
+      <tbody></tbody>
+      <tfoot><tr><th scope="row">12 mois</th><td class="num" id="mois-t-creation"></td><td class="num" id="mois-t-abos"></td><td class="num" id="mois-t-ponct"></td><td class="num" id="mois-t-google"></td><td class="num" id="mois-t-total"></td><td class="num" id="mois-t-mistral"></td></tr></tfoot>
+    </table></div>
+    <div class="panneau detail-mois">
+      <div class="ligne-champs">
+        <div class="ne-form__field"><label for="choix-mois">Détail du mois</label><select id="choix-mois"></select></div>
+      </div>
+      <div id="detail-mois"></div>
+    </div>
+  </section>
+
   <!-- 2. Frais fixes de création -->
   <section id="frais" class="budget-section" aria-labelledby="t-frais">
-    <h2 id="t-frais">Frais fixes de création</h2>
-    <p class="note">Coûts ponctuels. Modifiez directement les cases : chaque changement est enregistré. Les montants en dollars sont convertis au taux des réglages.</p>
+    <h2 id="t-frais">Frais du projet</h2>
+    <h3>1. Frais fixes non récurrents (création)</h3>
+    <p class="note">Payés une seule fois pour monter le projet. La date de paiement range le frais dans son mois. Modifiez directement les cases : chaque changement est enregistré. Les montants en dollars sont convertis au taux des réglages.</p>
     <div class="tableau-defile"><table class="table-edit" id="table-frais">
       <thead><tr><th scope="col">Payé</th><th scope="col">Libellé</th><th scope="col">Fournisseur</th><th scope="col">Prix unitaire</th><th scope="col">Devise</th><th scope="col">Qté</th><th scope="col">Total (€)</th><th scope="col">Date</th><th scope="col">Note</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
       <tbody></tbody>
       <tfoot><tr><th scope="row" colspan="6">Total · payé · à prévoir</th><td colspan="4" id="frais-totaux"></td></tr></tfoot>
     </table></div>
-    <button type="button" class="btn btn--ghost" id="ajout-frais">+ Ajouter un frais</button>
+    <button type="button" class="btn btn--ghost" id="ajout-frais">+ Ajouter un frais de création</button>
+
+    <h3>2. Frais fixes récurrents (abonnements)</h3>
+    <p class="note">Abonnements, offres et renouvellements : ils se règlent dans la section <a href="#services-titre">Infrastructure et abonnements</a> plus bas. Indiquez la date de début de chacun : chaque échéance est alors enregistrée toute seule dans son mois, avec le montant du moment.</p>
+    <p class="note" id="abos-resume"></p>
+
+    <h3>3. Frais ponctuels (recharges, achats)</h3>
+    <p class="note">Dépenses d’un jour, comme une recharge de crédits Mistral ou un achat isolé.</p>
+    <form id="form-ponctuel" class="ne-form form-ponctuel">
+      <div class="ligne-champs">
+        <div class="ne-form__field"><label for="p-date">Date</label><input id="p-date" type="date" required></div>
+        <div class="ne-form__field"><label for="p-libelle">Libellé</label><input id="p-libelle" required maxlength="160" placeholder="ex. Recharge crédits Mistral"></div>
+        <div class="ne-form__field"><label for="p-fournisseur">Fournisseur</label><input id="p-fournisseur" maxlength="80" list="fournisseurs-connus"></div>
+      </div>
+      <div class="ligne-champs">
+        <div class="ne-form__field"><label for="p-categorie">Catégorie</label><select id="p-categorie"><option value="recharge_api">Recharge d’API</option><option value="achat">Achat</option><option value="service">Service</option><option value="autre">Autre</option></select></div>
+        <div class="ne-form__field"><label for="p-montant">Montant</label><input id="p-montant" type="number" step="0.01" min="0" inputmode="decimal" required></div>
+        <div class="ne-form__field"><label for="p-devise">Devise</label><select id="p-devise"><option value="EUR">€</option><option value="USD">$</option></select></div>
+      </div>
+      <div class="boutons">
+        <button type="submit" class="btn">Ajouter la dépense</button>
+        <button type="button" class="btn btn--ghost" id="recharge-mistral">Recharge Mistral d’aujourd’hui</button>
+      </div>
+      <p class="note" id="p-statut" role="status" aria-live="polite"></p>
+      <datalist id="fournisseurs-connus"><option value="Mistral AI"><option value="Google Cloud"><option value="Cloudflare"><option value="OVHcloud"><option value="Anthropic"><option value="GitHub"></datalist>
+    </form>
+    <div class="tableau-defile"><table class="table-edit" id="table-ponctuels">
+      <thead><tr><th scope="col">Date</th><th scope="col">Libellé</th><th scope="col">Fournisseur</th><th scope="col">Catégorie</th><th scope="col">Montant</th><th scope="col">Devise</th><th scope="col">En €</th><th scope="col">Note</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+      <tbody></tbody>
+    </table></div>
   </section>
 
   <!-- 3. Coût de fonctionnement par mois -->
@@ -98,12 +151,12 @@
       </div>
     </div>
 
-    <h3>Infrastructure et services</h3>
-    <p class="note">Coûts récurrents. Un coût annuel est lissé sur 12 mois. Décochez « Actif » pour un service arrêté.</p>
+    <h3 id="services-titre">Infrastructure et abonnements (frais fixes récurrents)</h3>
+    <p class="note">Un coût annuel est lissé sur 12 mois dans les projections. « Depuis le » enregistre chaque échéance dans son mois (le jour du mois, ou l’anniversaire pour un abonnement annuel) ; « Jusqu’au » arrête les échéances. Décochez « Actif » pour un service arrêté.</p>
     <div class="tableau-defile"><table class="table-edit" id="table-services">
-      <thead><tr><th scope="col">Actif</th><th scope="col">Service</th><th scope="col">Fournisseur</th><th scope="col">Offre</th><th scope="col">Montant</th><th scope="col">Devise</th><th scope="col">Par</th><th scope="col">Par mois (€)</th><th scope="col">Note</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+      <thead><tr><th scope="col">Actif</th><th scope="col">Service</th><th scope="col">Fournisseur</th><th scope="col">Offre</th><th scope="col">Montant</th><th scope="col">Devise</th><th scope="col">Par</th><th scope="col">Par mois (€)</th><th scope="col">Depuis le</th><th scope="col">Jusqu’au</th><th scope="col">Note</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
       <tbody></tbody>
-      <tfoot><tr><th scope="row" colspan="7">Infrastructure lissée par mois</th><td colspan="3" id="services-total"></td></tr></tfoot>
+      <tfoot><tr><th scope="row" colspan="7">Infrastructure et abonnements lissés par mois</th><td colspan="5" id="services-total"></td></tr></tfoot>
     </table></div>
     <button type="button" class="btn btn--ghost" id="ajout-service">+ Ajouter un service</button>
   </section>
