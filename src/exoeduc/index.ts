@@ -16,6 +16,7 @@
  */
 import { MistralError, postMistral } from "../scan-manuscrit/mistral/client";
 import { logInfo, logWarn } from "../scan-manuscrit/util/log";
+import { compterGeneration, compterMistral } from "../compteur-budget.js";
 import {
   ADAPTATIONS_PAR_DEFAUT,
   EN_COUPLES,
@@ -41,6 +42,9 @@ interface Env {
   /** "oui" sur la préversion : les messages d'erreur donnent le détail, pour les essais. */
   APERCU?: string;
   BIBLIO?: KVNamespace;
+  /** Tableau de bord Budget : base D1 de production et clé du compteur (src/compteur-budget.js). */
+  CONSO?: D1Database;
+  COMPTEUR_CLE?: string;
 }
 
 const MAX_BODY = 16 * 1024;
@@ -258,6 +262,7 @@ async function appelerMistral(messages: Message[], env: Env, modele = env.EXOEDU
     env.MISTRAL_API_KEY as string,
     { timeoutMs: TIMEOUT_MS },
   );
+  await compterMistral(env, modele, r);
   const contenu = (r as { choices?: { message?: { content?: unknown } }[] })?.choices?.[0]?.message?.content;
   if (typeof contenu !== "string" || !contenu.trim()) throw new MistralError("bad_response");
   return contenu;
@@ -398,6 +403,7 @@ export async function handleExoeduc(request: Request, env: Env, url: URL): Promi
       return erreur(502, "L'exercice produit était incomplet. Relancez la génération." + detail);
     }
     logInfo("exoeduc_ok", { type: d.type, matiere: d.matiere, nb: d.nbItems, signales: r.signales, retires: r.retires, ms: Date.now() - debut });
+    await compterGeneration(env);
     return json(200, { exercice: r.exercice });
   } catch (e) {
     const kind = e instanceof MistralError ? e.kind : "inconnu";
