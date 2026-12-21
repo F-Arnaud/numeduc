@@ -4,7 +4,7 @@
 name: Préversion ExoEduc (workers.dev)
 on:
   push:
-    branches: [claude/project-thread-ersip1, claude/project-thread-dssnx1, "preversion/**"]
+    branches: [claude/project-thread-ersip1, "preversion/**"]
 concurrency:
   group: preversion
   cancel-in-progress: true
