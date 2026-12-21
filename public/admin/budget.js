@@ -114,7 +114,7 @@
     var g = {}, p = {}, parProjet = {};
     liste.forEach(function (r) {
       var src = r.source === "mistral" || r.source === "gemini" ? r.source : "autre";
-      if (!r.projet) { if (src !== "mistral") g[src] = (g[src] || 0) + (r.cout_eur || 0); return; } // console Mistral = tout le compte, pas seulement NumEduc
+      if (!r.projet) { g[src] = (g[src] || 0) + (r.cout_eur || 0); return; } // console Mistral : le compte ne sert qu'à NumEduc (Arnaud, 21/12)
       var k = src + "|" + r.projet;
       parProjet[k] = Math.max(parProjet[k] || 0, r.cout_eur || 0);
     });
@@ -674,11 +674,11 @@
       });
     });
     var est = soldeEstime(c.credit);
-    zm.appendChild(chiffres([["Coût du mois", eur(c.api.mistral)], ["Requêtes NumEduc", nb(req)], ["Jetons entrée / sortie", nb(tin) + " / " + nb(tout)],
+    zm.appendChild(chiffres([["Coût du mois", eur(c.api.mistral)], ["Requêtes", nb(Math.max(req, reqGlobal))], ["Jetons entrée / sortie", nb(Math.max(tin, tinG)) + " / " + nb(Math.max(tout, toutG))],
       [est ? "Crédits du compte (estimation)" : "Crédits du compte", c.credit ? eur(est ? est.valeur : c.credit.credits_restants) : "–"]]));
     zm.appendChild(miniTable(["Clé / projet", "Coût", "Requêtes", "Relevé"], PROJETS_MISTRAL.concat(m.map(function (r) { return r.projet; })).filter(unique).map(function (p) {
       var r = m.filter(function (x) { return x.projet === p; }).sort(function (a, b) { return (b.cout_eur || 0) - (a.cout_eur || 0); })[0];
-      return [p || "Compte Mistral entier (info, non compté)", r ? eur(r.cout_eur) : "–", r ? nb(r.requetes) : "–", r ? dateHeure(r.ts) + (r.origine === "compteur" ? " (compteur)" : "") : "pas encore de relevé"];
+      return [p || "Total du compte (console Mistral)", r ? eur(r.cout_eur) : "–", r ? nb(r.requetes) : "–", r ? dateHeure(r.ts) + (r.origine === "compteur" ? " (compteur)" : "") : "pas encore de relevé"];
     })));
     var noms = Object.keys(modeles);
     if (noms.length) {
