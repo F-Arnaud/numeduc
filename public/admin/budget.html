@@ -21,7 +21,7 @@
 <link rel="stylesheet" href="/a11y.css">
 <link rel="stylesheet" href="/style.css">
 <link rel="stylesheet" href="/contact-form.css">
-<link rel="stylesheet" href="/admin/budget.css">
+<link rel="stylesheet" href="/admin-style.css">
 <script src="/a11y.js" defer></script>
 <script src="/admin/budget.js" defer></script>
 </head>
@@ -30,15 +30,6 @@
 <header class="site-header">
   <div class="container header-inner">
     <a class="brand" href="/admin"><img src="/assets/logo/numeduc-logo-icone.svg" alt="" width="48" height="48"><span><span class="brand-name">Num<span class="brand-educ">Educ</span></span><span class="brand-sub">Espace administrateur</span></span><span class="visually-hidden"> – administration</span></a>
-    <nav class="budget-nav" aria-label="Sections du tableau de bord"><ul>
-      <li><a href="#vue">Vue d’ensemble</a></li>
-      <li><a href="#par-mois">Coût par mois</a></li>
-      <li><a href="#frais">Frais</a></li>
-      <li><a href="#mensuel">API et abonnements</a></li>
-      <li><a href="#simulateur">Simulateur</a></li>
-      <li><a href="#suivi">Suivi et relevés</a></li>
-      <li><a href="#inventaire">Inventaire</a></li>
-    </ul></nav>
     <div class="a11y">
       <button type="button" class="a11y-toggle" aria-expanded="false" aria-controls="a11y-options"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg> Affichage</button>
       <div class="a11y-bar" id="a11y-options" role="group" aria-label="Options d’accessibilité">
@@ -61,19 +52,30 @@
     <p id="budget-erreur" class="budget-erreur" role="alert" hidden></p>
   </div>
 </section>
+<nav class="budget-onglets" aria-label="Rubriques du tableau de bord"><div class="container"><ul>
+      <li><a href="#vue" data-onglet="vue">Vue d’ensemble</a></li>
+      <li><a href="#par-mois" data-onglet="par-mois">Coût par mois</a></li>
+      <li><a href="#generations" data-onglet="generations">Générations</a></li>
+      <li><a href="#frais" data-onglet="frais">Frais et abonnements</a></li>
+      <li><a href="#api" data-onglet="api">API d’IA</a></li>
+      <li><a href="#simulateur" data-onglet="simulateur">Simulateur</a></li>
+      <li><a href="#reglages" data-onglet="reglages">Réglages et services</a></li>
+    </ul></div></nav>
 
 <div class="container budget-corps">
 
   <!-- 1. Vue d'ensemble -->
-  <section id="vue" class="budget-section" aria-labelledby="t-vue">
-    <h2 id="t-vue">Vue d’ensemble</h2>
-    <div class="kpis" id="kpis"></div>
-    <h3>Alertes budgétaires</h3>
+  <section id="vue" data-onglet="vue" class="budget-section" aria-labelledby="t-vue">
+    <h2 id="t-vue" class="visually-hidden">Vue d’ensemble</h2>
+    <div id="vue-principal"></div>
+    <div class="kpis kpis--4" id="kpis"></div>
+    <h3>À surveiller</h3>
     <ul class="alertes" id="alertes"></ul>
+    <details class="alertes-infos" id="alertes-infos-bloc" hidden><summary id="alertes-infos-titre">Informations</summary><ul class="alertes" id="alertes-infos"></ul></details>
   </section>
 
   <!-- Coût du projet mois par mois -->
-  <section id="par-mois" class="budget-section" aria-labelledby="t-par-mois">
+  <section id="par-mois" data-onglet="par-mois" class="budget-section" aria-labelledby="t-par-mois">
     <h2 id="t-par-mois">Ce que le projet coûte, mois par mois</h2>
     <p class="note">Argent réellement sorti chaque mois, rangé en quatre familles. Les abonnements s’ajoutent tout seuls chaque mois à partir de leur date de début. La consommation Mistral est payée d’avance par les recharges : elle est affichée pour information, sans être comptée deux fois.</p>
     <figure class="panneau graphe graphe--large">
@@ -82,7 +84,7 @@
       <div class="graphe-zone" id="g-projet"></div>
     </figure>
     <div class="tableau-defile"><table class="table-simple" id="table-mois">
-      <thead><tr><th scope="col">Mois</th><th scope="col">Création</th><th scope="col">Abonnements</th><th scope="col">Ponctuels</th><th scope="col">API Google</th><th scope="col">Total du mois</th><th scope="col">Mistral consommé <span class="note">(info)</span></th></tr></thead>
+      <thead><tr><th scope="col">Mois</th><th scope="col"><i class="pastille" style="background: var(--f-creation)"></i>Création</th><th scope="col"><i class="pastille" style="background: var(--f-abos)"></i>Abonnements</th><th scope="col"><i class="pastille" style="background: var(--f-ponct)"></i>Ponctuels</th><th scope="col"><i class="pastille" style="background: var(--f-google)"></i>API Google</th><th scope="col">Total du mois</th><th scope="col">Mistral consommé <span class="note">(info)</span></th></tr></thead>
       <tbody></tbody>
       <tfoot><tr><th scope="row">12 mois</th><td class="num" id="mois-t-creation"></td><td class="num" id="mois-t-abos"></td><td class="num" id="mois-t-ponct"></td><td class="num" id="mois-t-google"></td><td class="num" id="mois-t-total"></td><td class="num" id="mois-t-mistral"></td></tr></tfoot>
     </table></div>
@@ -94,10 +96,27 @@
     </div>
   </section>
 
+  <!-- Générations App / Web -->
+  <section id="generations" data-onglet="generations" class="budget-section" aria-labelledby="t-gen">
+    <h2 id="t-gen">Générations de documents et de pictos : appli et site web</h2>
+    <p class="note">Comptées automatiquement par chaque appli, sans aucune saisie : un document ou un exercice généré (ExoEduc, TextEduc ; lecture OCR exclue), un picto généré (PictoEduc). Chaque appli garde sa couleur ; en plein pour le site web, hachurée pour la version app (future appli Play Store). Scan Manuscrit n’est pas compté tant qu’il est gelé.</p>
+    <div class="kpis" id="gen-kpis"></div>
+    <figure class="panneau graphe graphe--large">
+      <figcaption><strong>Générations par jour, 30 derniers jours</strong> <span class="note">(plein : site web · hachuré : appli)</span></figcaption>
+      <div class="legende" id="leg-gen"></div>
+      <div class="graphe-zone" id="g-gen"></div>
+    </figure>
+    <div class="tableau-defile"><table class="table-simple" id="table-gen">
+      <thead><tr><th scope="col">Appli</th><th scope="col">Web aujourd’hui</th><th scope="col">App aujourd’hui</th><th scope="col">Web ce mois</th><th scope="col">App ce mois</th><th scope="col">Total ce mois</th><th scope="col">Total 30 jours</th></tr></thead>
+      <tbody></tbody>
+      <tfoot><tr><th scope="row">Total</th><td class="num" id="gen-t-wj"></td><td class="num" id="gen-t-aj"></td><td class="num" id="gen-t-wm"></td><td class="num" id="gen-t-am"></td><td class="num fort" id="gen-t-m"></td><td class="num" id="gen-t-30"></td></tr></tfoot>
+    </table></div>
+  </section>
+
   <!-- 2. Frais fixes de création -->
-  <section id="frais" class="budget-section" aria-labelledby="t-frais">
-    <h2 id="t-frais">Frais du projet</h2>
-    <h3>1. Frais fixes non récurrents (création)</h3>
+  <section id="frais" data-onglet="frais" class="budget-section" aria-labelledby="t-frais">
+    <h2 id="t-frais">Frais et abonnements</h2>
+    <h3 class="famille" style="--fam: var(--f-creation)">1. Frais fixes non récurrents (création)</h3>
     <p class="note">Payés une seule fois pour monter le projet. La date de paiement range le frais dans son mois. Modifiez directement les cases : chaque changement est enregistré. Les montants en dollars sont convertis au taux des réglages.</p>
     <div class="tableau-defile"><table class="table-edit" id="table-frais">
       <thead><tr><th scope="col">Payé</th><th scope="col">Libellé</th><th scope="col">Fournisseur</th><th scope="col">Prix unitaire</th><th scope="col">Devise</th><th scope="col">Qté</th><th scope="col">Total (€)</th><th scope="col">Date</th><th scope="col">Note</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
@@ -106,11 +125,17 @@
     </table></div>
     <button type="button" class="btn btn--ghost" id="ajout-frais">+ Ajouter un frais de création</button>
 
-    <h3>2. Frais fixes récurrents (abonnements)</h3>
-    <p class="note">Abonnements, offres et renouvellements : ils se règlent dans la section <a href="#services-titre">Infrastructure et abonnements</a> plus bas. Indiquez la date de début de chacun : chaque échéance est alors enregistrée toute seule dans son mois, avec le montant du moment.</p>
+    <h3 id="services-titre" class="famille" style="--fam: var(--f-abos)">2. Frais fixes récurrents (abonnements et services)</h3>
+    <p class="note">Un coût annuel est lissé sur 12 mois dans les projections. « Depuis le » enregistre chaque échéance dans son mois (le jour du mois, ou l’anniversaire pour un abonnement annuel) ; « Jusqu’au » arrête les échéances. Décochez « Actif » pour un service arrêté.</p>
+    <div class="tableau-defile"><table class="table-edit" id="table-services">
+      <thead><tr><th scope="col">Actif</th><th scope="col">Service</th><th scope="col">Fournisseur</th><th scope="col">Offre</th><th scope="col">Montant</th><th scope="col">Devise</th><th scope="col">Par</th><th scope="col">Par mois (€)</th><th scope="col">Depuis le</th><th scope="col">Jusqu’au</th><th scope="col">Note</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+      <tbody></tbody>
+      <tfoot><tr><th scope="row" colspan="7">Infrastructure et abonnements lissés par mois</th><td colspan="5" id="services-total"></td></tr></tfoot>
+    </table></div>
+    <button type="button" class="btn btn--ghost" id="ajout-service">+ Ajouter un service</button>
     <p class="note" id="abos-resume"></p>
 
-    <h3>3. Frais ponctuels (recharges, achats)</h3>
+    <h3 class="famille" style="--fam: var(--f-ponct)">3. Frais ponctuels (recharges, achats)</h3>
     <p class="note">Dépenses d’un jour, comme une recharge de crédits Mistral ou un achat isolé.</p>
     <form id="form-ponctuel" class="ne-form form-ponctuel">
       <div class="ligne-champs">
@@ -137,9 +162,8 @@
   </section>
 
   <!-- 3. Coût de fonctionnement par mois -->
-  <section id="mensuel" class="budget-section" aria-labelledby="t-mensuel">
-    <h2 id="t-mensuel">Coût de fonctionnement par mois</h2>
-    <h3>API d’IA payantes : mois en cours</h3>
+  <section id="mensuel" data-onglet="api" class="budget-section" aria-labelledby="t-mensuel">
+    <h2 id="t-mensuel">API d’IA : consommation du mois</h2>
     <div class="grille-2">
       <div class="panneau">
         <h4>API Mistral</h4>
@@ -151,18 +175,10 @@
       </div>
     </div>
 
-    <h3 id="services-titre">Infrastructure et abonnements (frais fixes récurrents)</h3>
-    <p class="note">Un coût annuel est lissé sur 12 mois dans les projections. « Depuis le » enregistre chaque échéance dans son mois (le jour du mois, ou l’anniversaire pour un abonnement annuel) ; « Jusqu’au » arrête les échéances. Décochez « Actif » pour un service arrêté.</p>
-    <div class="tableau-defile"><table class="table-edit" id="table-services">
-      <thead><tr><th scope="col">Actif</th><th scope="col">Service</th><th scope="col">Fournisseur</th><th scope="col">Offre</th><th scope="col">Montant</th><th scope="col">Devise</th><th scope="col">Par</th><th scope="col">Par mois (€)</th><th scope="col">Depuis le</th><th scope="col">Jusqu’au</th><th scope="col">Note</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
-      <tbody></tbody>
-      <tfoot><tr><th scope="row" colspan="7">Infrastructure et abonnements lissés par mois</th><td colspan="5" id="services-total"></td></tr></tfoot>
-    </table></div>
-    <button type="button" class="btn btn--ghost" id="ajout-service">+ Ajouter un service</button>
   </section>
 
   <!-- Simulateur -->
-  <section id="simulateur" class="budget-section" aria-labelledby="t-simu">
+  <section id="simulateur" data-onglet="simulateur" class="budget-section" aria-labelledby="t-simu">
     <h2 id="t-simu">Simulateur de scénarios</h2>
     <div class="scenarios" role="radiogroup" aria-label="Scénario">
       <label class="scenario"><input type="radio" name="scenario" value="lancement"><span><strong>Lancement</strong><br>Mistral 15 €, Gemini 6 €, offres gratuites, 2 applis à tester.</span></label>
@@ -194,8 +210,8 @@
   </section>
 
   <!-- 4. Suivi temps réel et historique -->
-  <section id="suivi" class="budget-section" aria-labelledby="t-suivi">
-    <h2 id="t-suivi">Suivi temps réel et historique</h2>
+  <section id="suivi" data-onglet="api" class="budget-section" aria-labelledby="t-suivi">
+    <h2 id="t-suivi">Historique et relevés</h2>
     <div class="grille-2">
       <figure class="panneau graphe">
         <figcaption><strong>Coût API du mois, cumulé jour par jour (€)</strong></figcaption>
@@ -244,8 +260,12 @@
     </table></div>
     <button type="button" class="btn btn--ghost btn--petit releves-plus" id="releves-plus" hidden></button>
 
-    <details class="panneau reglages">
-      <summary><strong>Réglages et alimentation automatique</strong></summary>
+  </section>
+
+  <!-- Réglages -->
+  <section id="reglages" data-onglet="reglages" class="budget-section" aria-labelledby="t-reg">
+    <h2 id="t-reg">Réglages et alimentation automatique</h2>
+    <div class="panneau reglages">
       <form id="form-reglages" class="ne-form">
         <div class="ligne-champs">
           <div class="ne-form__field"><label for="g-taux">1 $ = … €</label><input id="g-taux" type="number" step="0.001" min="0.3" max="3" inputmode="decimal"></div>
@@ -268,11 +288,11 @@
       <p>Une routine (tâche planifiée, GitHub Actions, script) envoie la consommation du mois au point d’entrée sécurisé ci-dessous, avec le jeton <code>METRICS_API_TOKEN</code> (secret Cloudflare du Worker). Chaque relevé donne le <strong>cumul du mois à date</strong> pour une source et un projet ; le plus récent fait foi.</p>
       <pre class="code"><code id="exemple-curl"></code></pre>
       <p class="note">Le format groupé ci-dessus (un relevé Mistral + le détail Gemini par projet) est accepté tel quel. Autre format possible, relevé par relevé : <code>source</code> (mistral, gemini, cloudflare, firebase, google_cloud, autre), <code>projet</code>, <code>cout_mois</code>, <code>devise</code> (EUR ou USD), <code>requetes</code>, <code>tokens_entree</code>, <code>tokens_sortie</code>, <code>credits_restants</code>, <code>en_attente</code>, <code>modeles</code> ({ "nom": { requetes, tokens_entree, tokens_sortie, cout } }), <code>periode</code> (AAAA-MM), <code>ts</code> (ISO 8601), <code>note</code>. Jusqu’à 100 relevés par envoi, dans <code>{"releves": [...]}</code>.</p>
-    </details>
+    </div>
   </section>
 
   <!-- 5. Inventaire -->
-  <section id="inventaire" class="budget-section" aria-labelledby="t-inv">
+  <section id="inventaire" data-onglet="reglages" class="budget-section" aria-labelledby="t-inv">
     <h2 id="t-inv">Inventaire des services NumEduc</h2>
     <p class="note">Chaque brique et tout ce dont elle dépend pour tourner.</p>
     <div class="inventaire" id="inventaire-liste"></div>

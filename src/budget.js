@@ -274,6 +274,15 @@ function depuisKit(k) {
   return { liste, rechargeAuto: m && typeof m.autoRechargeEnabled === "boolean" ? m.autoRechargeEnabled : null };
 }
 
+// Seul le projet NumEduc compte (demande d'Arnaud, 21/12/2026) : les autres projets du même compte
+// Google Cloud ou Mistral (vivideotheque, BabelMedia…) ne sont ni enregistrés ni affichés.
+const PROJETS_NUMEDUC = /numeduc|pictoeduc|exoeduc|texteduc|numadapt|scan[- ]?manuscrit|scanmanuscrit/i;
+export function estNumEduc(source, projet) {
+  if (source === "gemini" || source === "google_cloud" || source === "firebase") return PROJETS_NUMEDUC.test(projet || "");
+  if (source === "mistral") return !projet || PROJETS_NUMEDUC.test(projet);
+  return true;
+}
+
 async function enregistrerReleves(db, liste, origine) {
   const reglages = await lireReglages(db);
   const taux = nombre(reglages.taux_usd_eur) || 0.92;
@@ -281,14 +290,15 @@ async function enregistrerReleves(db, liste, origine) {
   for (let i = 0; i < liste.length; i++) {
     const r = lireReleve(liste[i] || {}, taux, origine);
     if (r.erreur) return { erreur: `relevé ${i + 1} : ${r.erreur}` };
-    propres.push(r);
+    if (estNumEduc(r.source, r.projet)) propres.push(r);
   }
+  if (!propres.length) return { enregistres: 0, ignores: liste.length };
   await db.batch(propres.map((r) => db.prepare(
     `INSERT INTO releves (ts, periode, source, projet, cout_mois, devise, cout_eur, requetes, tokens_entree, tokens_sortie,
       credits_restants, en_attente, modeles, origine, note) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`
   ).bind(r.ts, r.periode, r.source, r.projet, r.cout_mois, r.devise, r.cout_eur, r.requetes, r.tokens_entree,
     r.tokens_sortie, r.credits_restants, r.en_attente, r.modeles, r.origine, r.note)));
-  return { enregistres: propres.length };
+  return { enregistres: propres.length, ignores: liste.length - propres.length };
 }
 
 // ------------------------------------------------------------------ Facture Google (toutes les heures)

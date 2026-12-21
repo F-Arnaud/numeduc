@@ -6,7 +6,14 @@
   var API = "/api/admin/budget";
   var RAFRAICHISSEMENT = 60 * 1000; // relecture automatique toutes les minutes (onglet visible)
   var FUSEAU = "Europe/Paris";
-  var PROJETS_GEMINI = ["Projet Gemininumeduc-pictos", "pictoeduc-web", "pictoeduc-app", "Scan Manuscrit", "vivideotheque"];
+  var PROJETS_GEMINI = ["Projet Gemininumeduc-pictos", "pictoeduc-web", "pictoeduc-app", "Scan Manuscrit"];
+  // Seul NumEduc compte : les autres projets du même compte (vivideotheque, BabelMedia…) sont écartés.
+  var PROJETS_NUMEDUC = /numeduc|pictoeduc|exoeduc|texteduc|numadapt|scan[- ]?manuscrit|scanmanuscrit/i;
+  function estNumEduc(r) {
+    if (r.source === "gemini" || r.source === "google_cloud" || r.source === "firebase") return PROJETS_NUMEDUC.test(r.projet || "");
+    if (r.source === "mistral") return !r.projet || PROJETS_NUMEDUC.test(r.projet);
+    return true;
+  }
   var PROJETS_MISTRAL = ["exoeduc-web", "exoeduc-app", "numadapt-web", "numadapt-app", "scanmanuscrit-web", "scanmanuscrit-app"];
   var SOURCES = { mistral: "Mistral", gemini: "Gemini", cloudflare: "Cloudflare", firebase: "Firebase", google_cloud: "Google Cloud", autre: "Autre" };
   var COULEURS = { mistral: "var(--s-mistral)", gemini: "var(--s-gemini)", autre: "var(--s-autre)" };
@@ -16,6 +23,12 @@
     { cle: "abos", nom: "Abonnements", couleur: "var(--f-abos)" },
     { cle: "ponct", nom: "Ponctuels", couleur: "var(--f-ponct)" },
     { cle: "google", nom: "API Google", couleur: "var(--f-google)" }
+  ];
+  // Applis comptées (clé COMPTEUR_CLE des Workers → appli et version), couleurs de la charte NumEduc.
+  var APPLIS_GEN = [
+    { cle: "exoeduc", nom: "ExoEduc", couleur: "var(--a-exoeduc)", web: "exoeduc-web", app: "exoeduc-app" },
+    { cle: "texteduc", nom: "TextEduc", couleur: "var(--a-texteduc)", web: "numadapt-web", app: "numadapt-app" },
+    { cle: "pictoeduc", nom: "PictoEduc", couleur: "var(--a-pictoeduc)", web: "pictoeduc-web", app: "pictoeduc-app" }
   ];
   var CATEGORIES_PONCT = [["recharge_api", "Recharge d’API"], ["achat", "Achat"], ["service", "Service"], ["autre", "Autre"]];
 
@@ -101,7 +114,7 @@
     var g = {}, p = {}, parProjet = {};
     liste.forEach(function (r) {
       var src = r.source === "mistral" || r.source === "gemini" ? r.source : "autre";
-      if (!r.projet) { g[src] = (g[src] || 0) + (r.cout_eur || 0); return; }
+      if (!r.projet) { g[src] = (g[src] || 0) + (r.cout_eur || 0); return; } // console Mistral : le compte ne sert qu'à NumEduc (Arnaud, 21/12)
       var k = src + "|" + r.projet;
       parProjet[k] = Math.max(parProjet[k] || 0, r.cout_eur || 0);
     });
@@ -319,6 +332,64 @@
     c.projet = m.periode === c.periode ? m : coutProjet(c.periode);
   }
 
+  // ---------------------------------------------------------------- Générations App / Web
+  // Une génération = un document (appel Mistral réussi, lecture OCR exclue) ou un picto (image Gemini).
+  function estGeneration(l) { return !/ocr/i.test(l.modele || ""); }
+  function generationsParJour() {
+    var parJour = {};
+    (etat.d.conso || []).forEach(function (l) {
+      if (!estGeneration(l)) return;
+      var j = parJour[l.jour] = parJour[l.jour] || {};
+      // PictoEduc : un picto = une image générée ; ExoEduc et TextEduc : un document = un appel réussi.
+      j[l.projet] = (j[l.projet] || 0) + (l.source === "gemini" ? (l.unites || 0) : (l.requetes || 0));
+    });
+    return parJour;
+  }
+  function rendreGenerations(c) {
+    var parJour = generationsParJour(), auj = jourParis(etat.d.maintenant);
+    var series = [];
+    APPLIS_GEN.forEach(function (a) {
+      series.push({ cle: a.web, nom: a.nom + " web", couleur: a.couleur });
+      series.push({ cle: a.app, nom: a.nom + " app", couleur: a.couleur, motif: "hachure-" + a.cle });
+    });
+    // 30 derniers jours (heure de Paris).
+    var jours = [], base = new Date(auj + "T12:00:00Z");
+    for (var k = 29; k >= 0; k--) {
+      var d = new Date(base.getTime() - k * 86400000);
+      jours.push({ jour: d.toISOString().slice(0, 10), court: String(d.getUTCDate()), long: d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }) });
+    }
+    var groupes = jours;
+    legende("leg-gen", series);
+    var fmtN = function (v) { return v == null ? "–" : fmtNb.format(Math.round(v)); };
+    barres($("g-gen"), jours.map(function (j, n) {
+      return { etiquette: n % 5 === 0 || n === jours.length - 1 ? j.court : "", long: j.long, valeurs: parJour[j.jour] || {} };
+    }), series, "Générations par jour sur 30 jours, par appli : site web en plein, appli hachurée", { fmt: fmtN, fmtBulle: fmtN, masquerZero: true, entiers: true });
+    // Totaux.
+    var somme = function (filtre, cle) { var t = 0; Object.keys(parJour).forEach(function (j) { if (filtre(j)) t += parJour[j][cle] || 0; }); return t; };
+    var duMois = function (j) { return j.slice(0, 7) === c.periode; }, du30 = function (j) { return j >= groupes[0].jour; }, duJour = function (j) { return j === auj; };
+    var tot = { webMois: 0, appMois: 0, web30: 0, app30: 0 };
+    var tbody = vider($("table-gen").tBodies[0]);
+    APPLIS_GEN.forEach(function (a) {
+      var wm = somme(duMois, a.web), am = somme(duMois, a.app), w30 = somme(du30, a.web), a30 = somme(du30, a.app);
+      tot.webMois += wm; tot.appMois += am; tot.web30 += w30; tot.app30 += a30;
+      var pastille = el("i", { classe: "pastille" }); pastille.style.background = a.couleur;
+      tbody.appendChild(el("tr", null, [el("th", { scope: "row" }, [pastille, a.nom]),
+        el("td", { classe: "num", texte: fmtN(somme(duJour, a.web)) }), el("td", { classe: "num", texte: fmtN(somme(duJour, a.app)) }),
+        el("td", { classe: "num", texte: fmtN(wm) }), el("td", { classe: "num", texte: fmtN(am) }),
+        el("td", { classe: "num fort", texte: fmtN(wm + am) }), el("td", { classe: "num", texte: fmtN(w30 + a30) })]));
+    });
+    var tj = function (cle) { return APPLIS_GEN.reduce(function (t, a) { return t + somme(duJour, a[cle]); }, 0); };
+    $("gen-t-wj").textContent = fmtN(tj("web")); $("gen-t-aj").textContent = fmtN(tj("app"));
+    $("gen-t-wm").textContent = fmtN(tot.webMois); $("gen-t-am").textContent = fmtN(tot.appMois);
+    $("gen-t-m").textContent = fmtN(tot.webMois + tot.appMois); $("gen-t-30").textContent = fmtN(tot.web30 + tot.app30);
+    var z = vider($("gen-kpis")), mois = nomMois(c.periode).replace(/ \d{4}$/, "");
+    z.appendChild(kpi("Générations en " + mois, fmtN(tot.webMois + tot.appMois), "Web " + fmtN(tot.webMois) + " · app " + fmtN(tot.appMois) + ". Sur 30 jours : " + fmtN(tot.web30 + tot.app30) + "."));
+    z.appendChild(kpi("Site web (" + mois + ")", fmtN(tot.webMois), "ExoEduc, TextEduc et PictoEduc sur numeduc.fr."));
+    z.appendChild(kpi("Applis Play Store (" + mois + ")", fmtN(tot.appMois), "Versions app- (futures applis Android)."));
+    var dernier = (etat.d.conso || []).reduce(function (m, l) { return l.maj && l.maj > m ? l.maj : m; }, "");
+    z.appendChild(kpi("Dernière génération comptée", dernier ? dateHeure(dernier) : "–", dernier ? "Mis à jour à chaque actualisation de la page." : "Aucune génération comptée pour l’instant."));
+  }
+
   // ---------------------------------------------------------------- 3. Frais ponctuels
   function rendrePonctuels() {
     var tbody = vider($("table-ponctuels").tBodies[0]);
@@ -387,33 +458,39 @@
   function rendreVue(c) {
     var r = etat.d.reglages, simu = resultatSimu(c);
     var seuil = nombre(r.seuil_recharge), plafond = nombre(r.plafond_mensuel);
+    // Chiffre principal : ce que le projet coûte ce mois-ci, par famille.
+    var pm = c.projet || coutProjet(c.periode), tot = pm.total || 1;
+    var parts = FAMILLES.map(function (f) { return { nom: f.nom, valeur: pm[f.cle], couleur: f.couleur, pc: Math.round(pm[f.cle] / tot * 1000) / 10 }; });
+    var hero = vider($("vue-principal"));
+    var barre = el("div", { classe: "hero-barre", role: "img", "aria-label": parts.map(function (x) { return x.nom + " " + eur(x.valeur); }).join(", ") });
+    parts.forEach(function (x) { if (!x.valeur) return; var sp = el("span"); sp.style.width = x.pc + "%"; sp.style.background = x.couleur; barre.appendChild(sp); });
+    var leg = el("ul", { classe: "hero-legende" });
+    parts.forEach(function (x) { var i = el("i"); i.style.background = x.couleur; leg.appendChild(el("li", null, [i, el("span", { texte: x.nom }), el("strong", { texte: eur(x.valeur) })])); });
+    hero.appendChild(el("div", { classe: "hero-cout" }, [
+      el("div", { classe: "hero-cout__tete" }, [
+        el("p", { classe: "hero-cout__titre", texte: "Ce que le projet me coûte en " + nomMois(c.periode) }),
+        el("p", { classe: "hero-cout__valeur", texte: eur(pm.total) }),
+        el("p", { classe: "hero-cout__detail", texte: "Mistral consommé ce mois-ci : " + eur(pm.mistral) + ", déjà payé par les recharges. Dernier relevé : " + dateHeure(c.dernierTs) + "." })
+      ]),
+      el("div", { classe: "hero-cout__repartition" }, [barre, leg])
+    ]));
+    // Quatre chiffres secondaires.
     var z = vider($("kpis"));
-    var pm = c.projet || coutProjet(c.periode);
-    z.appendChild(kpi("Ce que le projet me coûte en " + nomMois(c.periode).replace(/ \d{4}$/, ""), eur(pm.total),
-      "Création " + eur(pm.creation) + " · abonnements " + eur(pm.abos) + " · ponctuels " + eur(pm.ponct) + " · API Google " + eur(pm.google) +
-      ". Mistral consommé : " + eur(pm.mistral) + " (payé par les recharges).", "fort"));
+    var cr = c.credit, est = soldeEstime(cr), solde = cr ? (est ? est.valeur : cr.credits_restants) : null;
+    z.appendChild(kpi("Crédits Mistral" + (est ? " (estimés)" : ""), cr ? eur(solde) : "–",
+      cr ? (est ? "Relevé " + eur(cr.credits_restants) + " − " + eur(est.depense) + " consommés" + (est.recharges ? " + " + est.recharges + " recharge(s)" : "") + ". " : "") +
+        (r.recharge_auto === "non" ? "Recharge auto désactivée." : "Recharge auto de " + eur(nombre(r.recharge_montant) || 10) + " sous " + eur(seuil) + ".")
+         : "Aucun solde relevé.",
+      cr && solde < seuil ? "critique" : cr && solde < seuil * 2 ? "attention" : null));
+    z.appendChild(kpi("Fonctionnement du mois", eur(c.coutMois),
+      "API Mistral " + eur(c.api.mistral) + " · Gemini " + eur(c.api.gemini) + " · infra lissée " + eur(c.infra + c.api.autre) + (plafond ? ". Plafond " + eur(plafond) : "") + ".",
+      plafond && c.coutMois > plafond ? "critique" : null));
+    z.appendChild(kpi("Projection", eur(c.projMois) + " / mois",
+      "Au rythme actuel : " + eur(c.projAn) + " / an. Scénario " + NOMS_SCENARIOS[etat.simu.nom] + " : " + eur(simu.mensuel) + " / mois.",
+      plafond && c.projMois > plafond ? "attention" : null));
     var pcPaye = c.frais.total ? Math.round(c.frais.paye / c.frais.total * 100) : 0;
-    z.appendChild(kpi("Frais fixes de création", eur(c.frais.total),
-      "Payé " + eur(c.frais.paye) + " · à prévoir " + eur(c.frais.prevoir), null,
-      { label: pcPaye + " % payé", parts: [{ pc: pcPaye, couleur: "var(--st-ok)" }, { pc: 100 - pcPaye, couleur: "var(--st-attention)" }] }));
-    var tot = c.coutMois || 1, pc = function (v) { return Math.round(v / tot * 1000) / 10; };
-    z.appendChild(kpi("Coût réel de " + nomMois(c.periode), eur(c.coutMois),
-      "Mistral " + eur(c.api.mistral) + " · Gemini " + eur(c.api.gemini) + (c.api.autre ? " · autres " + eur(c.api.autre) : "") +
-      " · infrastructure lissée " + eur(c.infra) + ". Dernier relevé : " + dateHeure(c.dernierTs),
-      plafond && c.coutMois > plafond ? "critique" : null,
-      { label: "Répartition : Mistral " + pc(c.api.mistral) + " %, Gemini " + pc(c.api.gemini) + " %, infrastructure " + pc(c.infra + c.api.autre) + " %",
-        parts: [{ nom: "Mistral", pc: pc(c.api.mistral), couleur: COULEURS.mistral }, { nom: "Gemini", pc: pc(c.api.gemini), couleur: COULEURS.gemini }, { nom: "Infra", pc: pc(c.infra + c.api.autre), couleur: COULEURS.autre }] }));
-    var cr = c.credit, est = soldeEstime(cr);
-    z.appendChild(kpi(est ? "Crédits Mistral (estimation)" : "Crédits Mistral restants", cr ? eur(est ? est.valeur : cr.credits_restants) : "–",
-      (est ? "Dernier solde saisi " + eur(cr.credits_restants) + ", moins " + eur(est.depense) + " comptés depuis par les applis" + (est.recharges ? ", plus " + est.recharges + " recharge" + (est.recharges > 1 ? "s" : "") + " automatique" + (est.recharges > 1 ? "s" : "") : "") + ". " : "") +
-      (cr ? (cr.en_attente ? "Dont " + eur(cr.en_attente) + " d’usage en attente. " : "") +
-           (r.recharge_auto === "non" ? "Recharge automatique désactivée. " : "Recharge auto : +" + eur(nombre(r.recharge_montant) || 10) + " sous " + eur(seuil) + ". ") + "Relevé du " + dateHeure(cr.ts)
-         : "Aucun solde relevé pour l’instant (seuil de recharge : " + eur(seuil) + ")."),
-      cr && (est ? est.valeur : cr.credits_restants) < seuil ? "critique" : cr && (est ? est.valeur : cr.credits_restants) < seuil * 2 ? "attention" : null));
-    z.appendChild(kpi("Projection (tendance réelle)", eur(c.projMois) + " / mois",
-      eur(c.projAn) + " / an, au rythme du mois en cours.", plafond && c.projMois > plafond ? "attention" : null));
-    z.appendChild(kpi("Projection scénario " + NOMS_SCENARIOS[etat.simu.nom], eur(simu.mensuel) + " / mois",
-      eur(simu.annuel) + " / an récurrent · Année 1 hors déjà payé : " + eur(simu.annee1)));
+    z.appendChild(kpi("Frais de création", eur(c.frais.total), "Payé " + eur(c.frais.paye) + " · à prévoir " + eur(c.frais.prevoir) + ".", null,
+      { label: pcPaye + " % payé", parts: [{ pc: pcPaye, couleur: "var(--f-creation)" }, { pc: 100 - pcPaye, couleur: "var(--c-border)" }] }));
     rendreAlertes(c);
   }
 
@@ -470,12 +547,15 @@
     var ordre = { critique: 0, attention: 1, info: 2, ok: 3 };
     var noms = { critique: "Urgent", attention: "Attention", info: "Info", ok: "OK" };
     liste.sort(function (a, b) { return ordre[a.niveau] - ordre[b.niveau]; });
-    var ul = vider($("alertes"));
+    var ul = vider($("alertes")), ulInfo = vider($("alertes-infos")), nInfo = 0, nFort = 0;
     liste.forEach(function (a) {
       var li = el("li", { classe: "alerte alerte--" + a.niveau }, [el("span", { classe: "alerte__icone", texte: noms[a.niveau] }), el("span", { texte: a.texte + " " })]);
       if (a.lien) li.lastChild.appendChild(a.lien.href.charAt(0) === "#" ? el("a", { href: a.lien.href, texte: a.lien.texte }) : el("a", { href: a.lien.href, target: "_blank", rel: "noopener noreferrer", texte: a.lien.texte }));
-      ul.appendChild(li);
+      if (a.niveau === "info" || a.niveau === "ok") { ulInfo.appendChild(li); nInfo++; } else { ul.appendChild(li); nFort++; }
     });
+    if (!nFort) ul.appendChild(el("li", { classe: "alerte alerte--ok" }, [el("span", { classe: "alerte__icone", texte: "OK" }), el("span", { texte: "Rien d’urgent : budget sous contrôle." })]));
+    $("alertes-infos-bloc").hidden = !nInfo;
+    $("alertes-infos-titre").textContent = nInfo + " information" + (nInfo > 1 ? "s" : "") + " à lire";
   }
 
   // ---------------------------------------------------------------- 2 et 3. Tableaux éditables
@@ -595,10 +675,10 @@
     });
     var est = soldeEstime(c.credit);
     zm.appendChild(chiffres([["Coût du mois", eur(c.api.mistral)], ["Requêtes", nb(Math.max(req, reqGlobal))], ["Jetons entrée / sortie", nb(Math.max(tin, tinG)) + " / " + nb(Math.max(tout, toutG))],
-      [est ? "Crédits (estimation)" : "Crédits restants", c.credit ? eur(est ? est.valeur : c.credit.credits_restants) : "–"]]));
+      [est ? "Crédits du compte (estimation)" : "Crédits du compte", c.credit ? eur(est ? est.valeur : c.credit.credits_restants) : "–"]]));
     zm.appendChild(miniTable(["Clé / projet", "Coût", "Requêtes", "Relevé"], PROJETS_MISTRAL.concat(m.map(function (r) { return r.projet; })).filter(unique).map(function (p) {
       var r = m.filter(function (x) { return x.projet === p; }).sort(function (a, b) { return (b.cout_eur || 0) - (a.cout_eur || 0); })[0];
-      return [p || "(global, console)", r ? eur(r.cout_eur) : "–", r ? nb(r.requetes) : "–", r ? dateHeure(r.ts) + (r.origine === "compteur" ? " (compteur)" : "") : "pas encore de relevé"];
+      return [p || "Total du compte (console Mistral)", r ? eur(r.cout_eur) : "–", r ? nb(r.requetes) : "–", r ? dateHeure(r.ts) + (r.origine === "compteur" ? " (compteur)" : "") : "pas encore de relevé"];
     })));
     var noms = Object.keys(modeles);
     if (noms.length) {
@@ -725,9 +805,16 @@
     var p = Math.pow(10, Math.floor(Math.log10(v))), n = v / p;
     return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p;
   }
-  function legende(id, series) {
+  function legende(id, series, traits) {
     var z = vider($(id));
-    series.forEach(function (s) { var i = el("i"); i.style.background = s.couleur; z.appendChild(el("span", null, [i, s.nom])); });
+    series.forEach(function (s) {
+      var i = el("i");
+      i.style.background = s.motif ? "repeating-linear-gradient(45deg, " + s.couleur + " 0 2.5px, #fff 2.5px 4.5px)" :
+        s.pointille ? "repeating-linear-gradient(90deg, " + s.couleur + " 0 5px, transparent 5px 8px)" : s.couleur;
+      if (s.pointille || traits) { i.className = "trait"; }
+      if (s.motif) i.style.outline = "1px solid " + s.couleur;
+      z.appendChild(el("span", null, [i, s.nom]));
+    });
   }
   function cadre(zone, max, W, H, m, fmt) {
     var s = svg("svg", { viewBox: "0 0 " + W + " " + H, role: "img" });
@@ -746,12 +833,13 @@
   // Courbes : series = [{ nom, couleur, points: [valeur ou null par x] }], etiquettesX
   function courbes(zone, etiquettesX, series, opts) {
     opts = opts || {};
+    var fv = opts.fmt || eur;
     var W = 560, H = 240, m = { l: 56, r: 16, t: 14, b: 28 };
     var max = 0;
     series.forEach(function (s) { s.points.forEach(function (v) { if (v != null && v > max) max = v; }); });
     if (opts.seuil != null && opts.seuil > max) max = opts.seuil;
-    max = echelleMax(max * 1.08);
-    var c = cadre(zone, max, W, H, m, fmtAxe), n = etiquettesX.length;
+    max = opts.entiers ? Math.max(4, echelleMax(max * 1.08 / 4) * 4) : echelleMax(max * 1.08);
+    var c = cadre(zone, max, W, H, m, opts.fmt || fmtAxe), n = etiquettesX.length;
     var x = function (i) { return m.l + (W - m.l - m.r) * (n <= 1 ? 0.5 : i / (n - 1)); };
     var y = function (v) { return m.t + (H - m.t - m.b) * (1 - v / max); };
     var pas = Math.max(1, Math.ceil(n / 8));
@@ -767,10 +855,10 @@
     series.forEach(function (s) {
       var d = "", dernier = null;
       s.points.forEach(function (v, i) { if (v == null) return; d += (d ? "L" : "M") + x(i).toFixed(1) + " " + y(v).toFixed(1); dernier = i; vide = false; });
-      if (d) c.s.appendChild(svg("path", { "class": "ligne", d: d, stroke: s.couleur }));
+      if (d) { var ch = svg("path", { "class": "ligne", d: d, stroke: s.couleur }); if (s.pointille) ch.setAttribute("stroke-dasharray", "6 4"); c.s.appendChild(ch); }
       if (dernier !== null) {
         c.s.appendChild(svg("circle", { cx: x(dernier), cy: y(s.points[dernier]), r: 4, fill: s.couleur, stroke: "#fff", "stroke-width": 2 }));
-        if (series.length <= 4) { var e = svg("text", { "class": "etiquette", x: Math.min(x(dernier) + 6, W - 40), y: y(s.points[dernier]) - 8 }); e.textContent = eur(s.points[dernier]); c.s.appendChild(e); }
+        if (series.length <= 4) { var e = svg("text", { "class": "etiquette", x: Math.min(x(dernier) + 6, W - 40), y: y(s.points[dernier]) - 8 }); e.textContent = fv(s.points[dernier]); c.s.appendChild(e); }
       }
     });
     c.s.setAttribute("aria-label", opts.label || "Graphique");
@@ -782,19 +870,32 @@
       var r = c.s.getBoundingClientRect(), px = (evt.clientX - r.left) / r.width * W;
       var i = Math.max(0, Math.min(n - 1, Math.round((px - m.l) / (W - m.l - m.r) * (n - 1))));
       curseur.setAttribute("x1", x(i)); curseur.setAttribute("x2", x(i)); curseur.setAttribute("visibility", "visible");
-      montrerBulle(evt, [etiquettesX[i].long].concat(series.map(function (s) { return s.nom + " : " + eur(s.points[i]); })));
+      montrerBulle(evt, [etiquettesX[i].long].concat(series.map(function (s) { return s.nom + " : " + fv(s.points[i]); })));
     });
     zoneHover.addEventListener("pointerleave", function () { curseur.setAttribute("visibility", "hidden"); cacherBulle(); });
     c.s.appendChild(zoneHover);
   }
 
   // Barres empilées : groupes = [{ etiquette, long, valeurs: { cle: v } }]
-  function barres(zone, groupes, series, label) {
+  // Hachures (version app) : rayures à 45° de la couleur de l'appli sur fond clair.
+  function motifs(s, series) {
+    var defs = null;
+    series.forEach(function (se) {
+      if (!se.motif) return;
+      defs = defs || s.insertBefore(svg("defs"), s.firstChild);
+      var p = svg("pattern", { id: se.motif, patternUnits: "userSpaceOnUse", width: 6, height: 6, patternTransform: "rotate(45)" });
+      p.appendChild(svg("rect", { width: 6, height: 6, fill: "#fff" }));
+      p.appendChild(svg("rect", { width: 3.5, height: 6, fill: se.couleur }));
+      defs.appendChild(p);
+    });
+  }
+  function barres(zone, groupes, series, label, opts) {
     var W = 560, H = 240, m = { l: 56, r: 10, t: 14, b: 28 };
     var max = 0;
     groupes.forEach(function (g) { var t = 0; series.forEach(function (s) { t += g.valeurs[s.cle] || 0; }); g.total = t; if (t > max) max = t; });
-    max = echelleMax(max * 1.08);
-    var c = cadre(zone, max, W, H, m, fmtAxe);
+    max = opts && opts.entiers ? echelleMax(max * 1.08 / 4) * 4 : echelleMax(max * 1.08); // entiers : graduations rondes
+    var c = cadre(zone, max, W, H, m, opts && opts.fmt || fmtAxe);
+    motifs(c.s, series);
     var larg = (W - m.l - m.r) / groupes.length, bw = Math.max(6, Math.min(28, larg * 0.6));
     var hPlot = H - m.t - m.b;
     groupes.forEach(function (g, i) {
@@ -803,11 +904,12 @@
       series.forEach(function (s) {
         var v = g.valeurs[s.cle] || 0; if (!v) return;
         var h = Math.max(1, v / max * hPlot);
-        c.s.appendChild(svg("rect", { x: cx - bw / 2, y: base - h, width: bw, height: Math.max(0, h - 2), rx: 2, fill: s.couleur }));
+        c.s.appendChild(svg("rect", { x: cx - bw / 2, y: base - h, width: bw, height: Math.max(0, h - 2), rx: 2, fill: s.motif ? "url(#" + s.motif + ")" : s.couleur }));
         base -= h;
       });
       var cible = svg("rect", { x: cx - larg / 2, y: m.t, width: larg, height: hPlot, fill: "transparent" });
-      cible.addEventListener("pointermove", function (evt) { montrerBulle(evt, [g.long].concat(series.map(function (s) { return s.nom + " : " + eur(g.valeurs[s.cle] || 0); }), ["Total : " + eur(g.total)])); });
+      var f = opts && opts.fmtBulle || eur;
+      cible.addEventListener("pointermove", function (evt) { montrerBulle(evt, [g.long].concat(series.filter(function (s) { return !opts || !opts.masquerZero || g.valeurs[s.cle]; }).map(function (s) { return s.nom + " : " + f(g.valeurs[s.cle] || 0); }), ["Total : " + f(g.total)])); });
       cible.addEventListener("pointerleave", cacherBulle);
       c.s.appendChild(cible);
     });
@@ -989,8 +1091,6 @@
     { nom: "Futures applis Android (ExoEduc, PictoEduc, TextEduc)", couleur: "#d96a00", adresse: "Versions app-*.numeduc.fr emballées pour le Play Store (TWA)", lignes: [
       ["Serveur", "Les Workers app-* ci-dessus, clés IA séparées du web"],
       ["Diffusion", "Google Play Console (compte Safe.dev) ; un pack Testers Community (14 €) par appli", true]] },
-    { nom: "Autres projets Google Cloud", couleur: "#6b5e80", adresse: "Facturation Google Cloud du même compte", lignes: [
-      ["API payantes", "Projet vivideotheque (Gemini) : compté dans la facture Google Cloud", true]] },
     { nom: "Services transverses", couleur: "#3e1f63", adresse: "Pour toutes les briques", lignes: [
       ["Compte Cloudflare", "Offre gratuite (Workers Free) ; Workers Paid possible à 5 $/mois"],
       ["GitHub", "6 dépôts F-Arnaud, GitHub Actions"],
@@ -1018,7 +1118,7 @@
   }
   function rendreCalculs() {
     var c = calculs();
-    totaux(c); rendreParMois(c); rendreVue(c); rendreDetailApi(c); rendreSimu(); rendreGraphes(c);
+    totaux(c); rendreParMois(c); rendreVue(c); rendreGenerations(c); rendreDetailApi(c); rendreSimu(); rendreGraphes(c);
   }
   function rendreTout() {
     rendreFrais(); rendrePonctuels(); rendreServices(); rendreReleves(); rendreReglages(); rendreCalculs();
@@ -1032,7 +1132,7 @@
     etat.chargement = true;
     return api("/donnees").then(function (d) {
       var premier = !etat.d;
-      d.relevesBruts = d.releves;
+      d.relevesBruts = d.releves.filter(estNumEduc);
       etat.d = d;
       d.releves = d.relevesBruts.concat(relevesCompteur(d)).sort(function (a, b) { return a.ts < b.ts ? 1 : a.ts > b.ts ? -1 : 0; });
       if (premier) lireSimu();
@@ -1047,6 +1147,30 @@
       $("etat-actualise").textContent = "Hors ligne.";
     }).then(function () { etat.chargement = false; });
   }
+
+  // ---------------------------------------------------------------- Onglets (une rubrique à la fois)
+  function ongletDe(hash) {
+    var id = (hash || "").replace(/^#/, "");
+    if (!id) return "vue";
+    if (document.querySelector('.budget-onglets a[data-onglet="' + id + '"]')) return id;
+    var cible = document.getElementById(id), sec = cible && cible.closest("[data-onglet]");
+    return sec ? sec.getAttribute("data-onglet") : "vue";
+  }
+  function afficherOnglet(defiler) {
+    var nom = ongletDe(location.hash);
+    document.querySelectorAll(".budget-corps > [data-onglet]").forEach(function (sec) { sec.hidden = sec.getAttribute("data-onglet") !== nom; });
+    document.querySelectorAll(".budget-onglets a").forEach(function (a) {
+      if (a.getAttribute("data-onglet") === nom) {
+        a.setAttribute("aria-current", "page");
+        var ul = a.closest("ul"); if (ul) ul.scrollLeft = Math.max(0, a.offsetLeft - 16);
+      } else a.removeAttribute("aria-current");
+    });
+    var id = location.hash.replace(/^#/, ""), cible = id && document.getElementById(id);
+    if (defiler && cible && !cible.matches("[data-onglet]")) cible.scrollIntoView({ block: "start" });
+    else if (defiler) { var o = document.querySelector(".budget-onglets"); if (o && o.getBoundingClientRect().top < 0) o.scrollIntoView({ block: "start" }); }
+  }
+  window.addEventListener("hashchange", function () { afficherOnglet(true); });
+  afficherOnglet(false);
 
   brancherFormulaires();
   brancherSimu();
