@@ -121,7 +121,7 @@ const SERVICES_DEPART = [
   ["Routage email contact@numeduc.fr", "Email", "Cloudflare", "Email Routing", 0, "EUR", "mois", 1, "email", "Gratuit (Email Routing + Email Sending)."],
   ["Boîte mail dédiée (option)", "Email", "À choisir", "Mail pro", 6, "EUR", "mois", 0, "mail_pro", "≈ 6 €/mois, facultatif."],
   ["Boîte mail Zimbra Starter", "Email", "OVHcloud", "Zimbra Starter", 4.32, "EUR", "an", 1, "zimbra", "3,60 € HT (4,32 € TTC) par an, 1re année offerte avec le domaine : première échéance le 07/12/2027.", "2027-12-07"],
-  ["Abonnement Claude", "Outils", "Anthropic", "À préciser", 0, "EUR", "mois", 1, "claude", "Montant et date de début à compléter avec la facture."],
+  ["Abonnement Claude", "Outils", "Anthropic", "Claude Pro", 18, "EUR", "mois", 1, "claude", "Claude Pro, 18 € TTC par mois, prélevé le 7 (facture du 7 déc. 2026).", "2026-12-07"],
 ];
 
 const REGLAGES_DEPART = {
