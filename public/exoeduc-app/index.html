@@ -6,15 +6,7 @@
     <meta name="description" content="Créer des exercices adaptés aux élèves DYS, du CP à la Terminale." />
     <meta name="theme-color" content="#582f87" />
     <title>ExoEduc – exercices adaptés DYS</title>
-    <script>
-      try {
-        var taille = localStorage.getItem('exoeduc-texte');
-        if (taille === '-1' || taille === '1' || taille === '2' || taille === '3')
-          document.documentElement.setAttribute('data-text-size', taille);
-        if (localStorage.getItem('exoeduc-contraste') === 'high')
-          document.documentElement.setAttribute('data-contrast', 'high');
-      } catch (e) {}
-    </script>
+    <script src="/exoeduc-app/antiflash.js"></script>
     <script type="module" crossorigin src="/exoeduc-app/assets/index-DvkzqSjb.js"></script>
     <link rel="stylesheet" crossorigin href="/exoeduc-app/assets/index-AJMaGXhJ.css">
   </head>
