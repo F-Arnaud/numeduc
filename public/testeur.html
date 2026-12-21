@@ -20,16 +20,7 @@
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/assets/favicon.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-<script>
-(function (r) {
-  try {
-    var s = parseInt(localStorage.getItem("numeduc-text-size"), 10);
-    if (s >= -1 && s <= 3 && s !== 0) { r.setAttribute("data-text-size", String(s)); }
-    if (localStorage.getItem("numeduc-contrast") === "high") { r.setAttribute("data-contrast", "high"); }
-  } catch (e) { /* stockage indisponible */ }
-  r.classList.add("js");
-})(document.documentElement);
-</script>
+<script src="/antiflash.js"></script>
 <link rel="stylesheet" href="/a11y.css">
 <link rel="stylesheet" href="/style.css">
 <link rel="stylesheet" href="/contact-form.css">

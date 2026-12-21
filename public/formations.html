@@ -20,16 +20,7 @@
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/assets/favicon.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-<script>
-(function (r) {
-  try {
-    var s = parseInt(localStorage.getItem("numeduc-text-size"), 10);
-    if (s >= -1 && s <= 3 && s !== 0) { r.setAttribute("data-text-size", String(s)); }
-    if (localStorage.getItem("numeduc-contrast") === "high") { r.setAttribute("data-contrast", "high"); }
-  } catch (e) { /* stockage indisponible */ }
-  r.classList.add("js");
-})(document.documentElement);
-</script>
+<script src="/antiflash.js"></script>
 <link rel="stylesheet" href="/a11y.css">
 <link rel="stylesheet" href="/style.css">
 <script src="/a11y.js" defer></script>
@@ -42,7 +33,7 @@
 <header class="site-header">
   <div class="container header-inner">
     <a class="brand" href="/"><img src="/assets/logo/numeduc-logo-icone.svg" alt="" width="48" height="48"><span><span class="brand-name">Num<span class="brand-educ">Educ</span></span><span class="brand-sub">Éducateur &amp; formateur numérique</span></span><span class="visually-hidden"> – accueil</span></a>
-    <nav class="main-nav" aria-label="Navigation principale"><ul><li><a href="/">Accueil</a></li><li><a href="/formations" aria-current="page">Formation</a></li><li><a href="/references">Références</a></li><li><a href="/projet">À propos</a></li><li><a href="/contact">Contact</a></li></ul></nav>
+    <nav class="main-nav" aria-label="Navigation principale"><ul><li><a href="/">Accueil</a></li><li><a href="/formations">Formation</a></li><li><a href="/references">Références</a></li><li><a href="/projet">À propos</a></li><li><a href="/contact">Contact</a></li></ul></nav>
     <div class="a11y">
       <button type="button" class="a11y-toggle" aria-expanded="false" aria-controls="a11y-options"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg> Affichage</button>
       <div class="a11y-bar" id="a11y-options" role="group" aria-label="Options d’accessibilité">
@@ -54,7 +45,7 @@
       </div>
     </div>
   </div>
-  <nav class="app-nav" aria-label="Applications"><div class="container"><ul><li><a href="/creation-applications">Applications</a></li><li><a href="https://exoeduc.numeduc.fr" class="app-link app-exo"><span class="app-pre">Exo</span><span class="app-educ">Educ</span></a></li><li><a href="https://texteduc.numeduc.fr" class="app-link app-texte"><span class="app-pre">Text</span><span class="app-educ">Educ</span></a></li><li><a href="https://pictoeduc.numeduc.fr" class="app-link app-picto"><span class="app-pre">Picto</span><span class="app-educ">Educ</span></a></li><li><a href="/scan-manuscrit-app" class="app-link app-scan"><span class="app-pre">Scan</span> <span class="app-educ">Manuscrit</span></a></li></ul></div></nav>
+  <nav class="app-nav" aria-label="Applications"><div class="container"><ul><li><a href="/creation-applications">Applications</a></li><li><a href="https://pictoeduc.numeduc.fr" class="app-link app-picto"><span class="app-pre">Picto</span><span class="app-educ">Educ</span></a></li><li><a href="https://texteduc.numeduc.fr" class="app-link app-texte"><span class="app-pre">Text</span><span class="app-educ">Educ</span></a></li><li><a href="/scan-manuscrit-app" class="app-link app-scan"><span class="app-pre">Scan</span> <span class="app-educ">Manuscrit</span></a></li><li><a href="https://exoeduc.numeduc.fr" class="app-link app-exo"><span class="app-pre">Exo</span><span class="app-educ">Educ</span></a></li></ul></div></nav>
 </header>
 <main id="contenu" tabindex="-1">
 <section class="page-hero g-hero">
@@ -94,22 +85,22 @@
       <p>Temps d’échanges sur les pratiques, retours d’expérience sur les matériels pédagogiques adaptés (MPA) en classe.</p>
     </div>
     <ol class="g-timeline f-jours">
-      <li><h3><span class="app-nom app-exo"><span class="app-pre">Exo</span><span class="app-educ">Educ</span></span></h3>
+      <li><h3>TextEduc</h3>
         <ul class="f-list">
-          <li>Créer un exercice adapté : type, niveau, coups de pouce, corrigé, pages A4 vérifiées avant l’impression, export PDF ou Word.</li>
-          <li>Relire ensemble une fiche produite pendant l’atelier, et ajuster ce qui aide vraiment l’élève.</li>
-        </ul></li>
-      <li><h3><span class="app-nom app-texte"><span class="app-pre">Text</span><span class="app-educ">Educ</span></span></h3>
-        <ul class="f-list">
-          <li>Adapter un cours ou une leçon : texte à trous, boîte à mots, questions, grammaire, police et couleurs, puis vérifier les pages A4 avant d’imprimer.</li>
+          <li>Adapter un cours ou une leçon : texte à trous, boîte à mots, QCM, police et couleurs.</li>
           <li>Chacun travaille un document de son quotidien, pour repartir avec une fiche déjà utilisable.</li>
         </ul></li>
-      <li><h3><span class="app-nom app-picto"><span class="app-pre">Picto</span><span class="app-educ">Educ</span></span></h3>
+      <li><h3>ExoEduc</h3>
         <ul class="f-list">
-          <li>Rédiger une consigne en pictogrammes, choisir le style et la taille d’impression, puis réunir les pictos sur une planche A4.</li>
+          <li>Créer un exercice adapté : type, niveau, coups de pouce, corrigé, export A4 ou Word.</li>
+          <li>Relire ensemble une fiche produite pendant l’atelier, et ajuster ce qui aide vraiment l’élève.</li>
+        </ul></li>
+      <li><h3>PictoEduc</h3>
+        <ul class="f-list">
+          <li>Rédiger une consigne en pictogrammes, choisir le style et la taille d’impression.</li>
           <li>Préparer une consigne utile pour la classe, le groupe ou la maison.</li>
         </ul></li>
-      <li><h3><span class="app-nom app-scan"><span class="app-pre">Scan</span> <span class="app-educ">Manuscrit</span></span></h3>
+      <li><h3>Scan Manuscrit</h3>
         <ul class="f-list">
           <li>Photographier une page écrite à la main, relire le texte obtenu, corriger et partager.</li>
           <li>Relier l’outil au travail de l’élève et au suivi, sans perdre le temps de la relecture.</li>
@@ -122,17 +113,14 @@
 <section class="section" aria-labelledby="echanges-titre">
   <div class="container">
     <div class="section-head">
-      <p class="eyebrow">Au programme aussi</p>
-      <h2 id="echanges-titre">Repérer les besoins, adapter, travailler ensemble</h2>
-      <p>En plus de la prise en main des applications, les deux jours abordent aussi :</p>
+      <p class="eyebrow">Échanger</p>
+      <h2 id="echanges-titre">Partager ses pratiques et choisir les adaptations</h2>
+      <p>Chacun apporte des situations de classe, de suivi ou de maison, pour comparer ce qui aide vraiment l’élève.</p>
     </div>
-    <ul class="g-fonct f-pourqui f-programme">
+    <ul class="g-fonct f-pourqui">
       <li><h3>Partager ses pratiques</h3><p>Chacun apporte des situations de classe, de suivi ou de maison. On compare les façons de préparer un support, de donner une consigne et d’accompagner l’élève.</p></li>
-      <li><h3>Repérer les besoins</h3><p>Lire un PAP, un PPRE ou un PPS et le traduire en adaptations concrètes : police, aération, consignes, longueur. On choisit ce qui est utile, sans multiplier les aménagements.</p></li>
-      <li><h3>Les bons réflexes DYS</h3><p>Des gestes d’adaptation valables même sans application : une consigne par phrase, des couleurs, des syllabes, des pictogrammes.</p></li>
-      <li><h3>Travailler à plusieurs</h3><p>Partager les supports adaptés entre enseignant, AESH et parents, pour que l’élève retrouve les mêmes repères en classe et à la maison.</p></li>
-      <li><h3>Sécurité et RGPD</h3><p>Ce que l’on peut mettre, ou non, sur un document d’élève : nom, informations de santé, photos, partage en ligne.</p></li>
-      <li><h3>Atelier final : vos propres supports</h3><p><strong>Apportez vos cours, leçons et exercices.</strong> On les adapte ensemble : chacun repart avec une séquence adaptée, prête à l’emploi.</p></li>
+      <li><h3>Choisir l’adaptation</h3><p>Troubles DYS, PAP, PPRE, PPS : on voit comment choisir une adaptation utile, sans multiplier les aménagements inutiles.</p></li>
+      <li><h3>Travailler ses propres supports</h3><p><strong>Apportez vos cours, leçons et exercices.</strong> On les adapte ensemble, pour repartir avec des documents prêts à l’emploi.</p></li>
     </ul>
   </div>
 </section>

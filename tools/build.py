@@ -46,17 +46,6 @@ APP_NAV = [
     (EXOEDUC_URL_PUBLIC, '<span class="app-pre">Exo</span><span class="app-educ">Educ</span>', "app-link app-exo", "ExoEduc"),
 ]
 
-ANTIFLASH = """<script>
-(function (r) {
-  try {
-    var s = parseInt(localStorage.getItem("numeduc-text-size"), 10);
-    if (s >= -1 && s <= 3 && s !== 0) { r.setAttribute("data-text-size", String(s)); }
-    if (localStorage.getItem("numeduc-contrast") === "high") { r.setAttribute("data-contrast", "high"); }
-  } catch (e) { /* stockage indisponible */ }
-  r.classList.add("js");
-})(document.documentElement);
-</script>"""
-
 ORG_ID = BASE + "/#numeduc"
 AREA = [
     {"@type": "City", "name": "Verdun", "containedInPlace": {"@type": "AdministrativeArea", "name": "Meuse"}},
@@ -140,7 +129,7 @@ def page(path, filename, title, description, body, active=None, extra_head="", e
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/assets/favicon.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
-{ANTIFLASH}
+<script src="/antiflash.js"></script>
 <link rel="stylesheet" href="/a11y.css">
 <link rel="stylesheet" href="/style.css">
 {extra_head}<script src="/a11y.js" defer></script>
@@ -988,27 +977,12 @@ PAGE_5 = r"""<section class="page-hero">
   </form>
 </div>
 
-<script>
-(function () {
-  var params = new URLSearchParams(window.location.search);
-  var themes = params.getAll("theme");
-  var box = document.getElementById("message");
-  if (themes.length && box && !box.value) {
-    box.value = "Formation à la carte. Sujets souhaités :\n- " + themes.join("\n- ") + "\n\nNombre de participants : \nLieu de l’intervention : \n";
-  }
-  if (themes.length && window.history && window.history.replaceState) {
-    params.delete("theme");
-    var q = params.toString();
-    window.history.replaceState(null, "", window.location.pathname + (q ? "?" + q : "") + window.location.hash);
-  }
-})();
-</script>
     </div>
   </div>
 </section>"""
 
 page('/contact', 'contact.html', 'Contact – NumEduc', 'Contactez NumEduc, projet numérique participatif à Verdun (Meuse) : formation en groupe, application ou site sur mesure.',
-     PAGE_5, active='Contact', extra_head='<link rel="stylesheet" href="/contact-form.css">\n', extra_scripts='<script src="/contact-form.js" defer></script>\n', ld_html='<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "ContactPage", "@id": "https://numeduc.fr/contact#page", "url": "https://numeduc.fr/contact", "name": "Contact – NumEduc", "about": {"@id": "https://numeduc.fr/#numeduc"}}, {"@type": "ProfessionalService", "@id": "https://numeduc.fr/#numeduc", "name": "NumEduc", "url": "https://numeduc.fr/", "logo": "https://numeduc.fr/assets/logo/numeduc-logo-google-720.png", "image": "https://numeduc.fr/assets/og-image.png", "description": "Projet numérique participatif à Verdun (Meuse) : formations au numérique pour élèves (dont troubles DYS), enseignants, parents, seniors et EHPAD, sécurité numérique, intelligence artificielle, et création de sites et d’applications.", "slogan": "Un petit clic. Un grand pas vers l’autonomie.", "taxID": "25869745821458", "address": {"@type": "PostalAddress", "addressLocality": "Verdun", "addressRegion": "Grand Est", "addressCountry": "FR"}, "areaServed": [{"@type": "City", "name": "Verdun", "containedInPlace": {"@type": "AdministrativeArea", "name": "Meuse"}}, {"@type": "AdministrativeArea", "name": "Meuse"}, {"@type": "AdministrativeArea", "name": "Grand Est"}], "knowsAbout": ["Inclusion numérique", "Troubles DYS", "Plan d’accompagnement personnalisé (PAP)", "Ordinateur en classe", "Sécurité numérique", "Intelligence artificielle", "Création d’applications"], "contactPoint": {"@type": "ContactPoint", "contactType": "customer service", "url": "https://numeduc.fr/contact", "availableLanguage": "fr"}}, {"@type": "BreadcrumbList", "@id": "https://numeduc.fr/contact#fil", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://numeduc.fr/"}, {"@type": "ListItem", "position": 2, "name": "Contact", "item": "https://numeduc.fr/contact"}]}]}</script>')
+     PAGE_5, active='Contact', extra_head='<link rel="stylesheet" href="/contact-form.css">\n', extra_scripts='<script src="/contact-form.js" defer></script>\n<script src="/contact-theme.js" defer></script>\n', ld_html='<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "ContactPage", "@id": "https://numeduc.fr/contact#page", "url": "https://numeduc.fr/contact", "name": "Contact – NumEduc", "about": {"@id": "https://numeduc.fr/#numeduc"}}, {"@type": "ProfessionalService", "@id": "https://numeduc.fr/#numeduc", "name": "NumEduc", "url": "https://numeduc.fr/", "logo": "https://numeduc.fr/assets/logo/numeduc-logo-google-720.png", "image": "https://numeduc.fr/assets/og-image.png", "description": "Projet numérique participatif à Verdun (Meuse) : formations au numérique pour élèves (dont troubles DYS), enseignants, parents, seniors et EHPAD, sécurité numérique, intelligence artificielle, et création de sites et d’applications.", "slogan": "Un petit clic. Un grand pas vers l’autonomie.", "taxID": "25869745821458", "address": {"@type": "PostalAddress", "addressLocality": "Verdun", "addressRegion": "Grand Est", "addressCountry": "FR"}, "areaServed": [{"@type": "City", "name": "Verdun", "containedInPlace": {"@type": "AdministrativeArea", "name": "Meuse"}}, {"@type": "AdministrativeArea", "name": "Meuse"}, {"@type": "AdministrativeArea", "name": "Grand Est"}], "knowsAbout": ["Inclusion numérique", "Troubles DYS", "Plan d’accompagnement personnalisé (PAP)", "Ordinateur en classe", "Sécurité numérique", "Intelligence artificielle", "Création d’applications"], "contactPoint": {"@type": "ContactPoint", "contactType": "customer service", "url": "https://numeduc.fr/contact", "availableLanguage": "fr"}}, {"@type": "BreadcrumbList", "@id": "https://numeduc.fr/contact#fil", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://numeduc.fr/"}, {"@type": "ListItem", "position": 2, "name": "Contact", "item": "https://numeduc.fr/contact"}]}]}</script>')
 
 PAGE_6 = r"""<section class="page-hero"><div class="container narrow"><p class="eyebrow">Informations légales</p><h1>Mentions légales</h1></div></section>
 <section class="section legal section--flush"><div class="container narrow">
