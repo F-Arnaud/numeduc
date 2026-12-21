@@ -326,14 +326,15 @@
   }
 
   // ---------------------------------------------------------------- Générations App / Web
-  // Une génération = un appel réussi à Mistral ou à Gemini compté par l'appli (lecture OCR exclue).
+  // Une génération = un document (appel Mistral réussi, lecture OCR exclue) ou un picto (image Gemini).
   function estGeneration(l) { return !/ocr/i.test(l.modele || ""); }
   function generationsParJour() {
     var parJour = {};
     (etat.d.conso || []).forEach(function (l) {
       if (!estGeneration(l)) return;
       var j = parJour[l.jour] = parJour[l.jour] || {};
-      j[l.projet] = (j[l.projet] || 0) + (l.requetes || 0);
+      // PictoEduc : un picto = une image générée ; ExoEduc et TextEduc : un document = un appel réussi.
+      j[l.projet] = (j[l.projet] || 0) + (l.source === "gemini" ? (l.unites || 0) : (l.requetes || 0));
     });
     return parJour;
   }
