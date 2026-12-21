@@ -253,12 +253,18 @@ async function listeTesteurs(kv) {
   return fiches.sort((a, b) => String(b.inscrit).localeCompare(String(a.inscrit)));
 }
 
+// Préversion (test.numeduc.fr) : session admin limitée à son adresse, pour ne pas écraser
+// celle de numeduc.fr (même nom de cookie, signé avec une autre clé).
+function cookieLocal(env, cookie) {
+  return env.APERCU === "oui" ? cookie.replace("Domain=numeduc.fr; ", "") : cookie;
+}
+
 async function admin(request, env, url) {
   if (!memeOrigine(request)) return json({ erreur: "origine" }, 403);
   const action = url.pathname.slice("/api/testeur/admin".length);
   if (action === "/deconnexion" && request.method === "POST") {
     const res = json({ ok: true });
-    res.headers.append("Set-Cookie", effacerCookieAdmin());
+    res.headers.append("Set-Cookie", cookieLocal(env, effacerCookieAdmin()));
     return res;
   }
   // Code tapé (connexion) ou session déjà ouverte (cookie numeduc_admin, valable aussi dans les applis).
@@ -276,7 +282,7 @@ async function admin(request, env, url) {
   if (!parCode && !(await adminConnecte(request, env.TESTEURS))) return json({ erreur: "code" }, 401);
   if (action === "" && request.method === "GET") {
     const res = json({ acces: await modeAcces(env.TESTEURS), testeurs: await listeTesteurs(env.TESTEURS) });
-    if (parCode) res.headers.append("Set-Cookie", await fabriquerCookieAdmin(env.TESTEURS));
+    if (parCode) res.headers.append("Set-Cookie", cookieLocal(env, await fabriquerCookieAdmin(env.TESTEURS)));
     return res;
   }
   if (request.method !== "POST") return json({ erreur: "methode" }, 405);

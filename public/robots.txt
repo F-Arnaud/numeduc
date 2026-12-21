@@ -18,5 +18,6 @@ User-agent: DuckDuckBot
 User-agent: Qwantbot
 Allow: /
 Disallow: /api/
+Disallow: /admin
 
 Sitemap: https://numeduc.fr/sitemap.xml

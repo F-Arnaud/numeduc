@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Budget &amp; suivi temps réel (administration) – NumEduc</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#582f87">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<script>
+(function (r) {
+  try {
+    var s = parseInt(localStorage.getItem("numeduc-text-size"), 10);
+    if (s >= -1 && s <= 3 && s !== 0) { r.setAttribute("data-text-size", String(s)); }
+    if (localStorage.getItem("numeduc-contrast") === "high") { r.setAttribute("data-contrast", "high"); }
+  } catch (e) { /* stockage indisponible */ }
+  r.classList.add("js");
+})(document.documentElement);
+</script>
+<link rel="stylesheet" href="/a11y.css">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/contact-form.css">
+<link rel="stylesheet" href="/admin/budget.css">
+<script src="/a11y.js" defer></script>
+<script src="/admin/budget.js" defer></script>
+</head>
+<body class="warm budget">
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/admin"><img src="/assets/logo/numeduc-logo-icone.svg" alt="" width="48" height="48"><span><span class="brand-name">Num<span class="brand-educ">Educ</span></span><span class="brand-sub">Espace administrateur</span></span><span class="visually-hidden"> – administration</span></a>
+    <nav class="budget-nav" aria-label="Sections du tableau de bord"><ul>
+      <li><a href="#vue">Vue d’ensemble</a></li>
+      <li><a href="#par-mois">Coût par mois</a></li>
+      <li><a href="#frais">Frais</a></li>
+      <li><a href="#mensuel">API et abonnements</a></li>
+      <li><a href="#simulateur">Simulateur</a></li>
+      <li><a href="#suivi">Suivi et relevés</a></li>
+      <li><a href="#inventaire">Inventaire</a></li>
+    </ul></nav>
+    <div class="a11y">
+      <button type="button" class="a11y-toggle" aria-expanded="false" aria-controls="a11y-options"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg> Affichage</button>
+      <div class="a11y-bar" id="a11y-options" role="group" aria-label="Options d’accessibilité">
+        <button type="button" data-a11y="smaller">A−<span class="visually-hidden"> : réduire le texte</span></button>
+        <button type="button" data-a11y="larger">A+<span class="visually-hidden"> : agrandir le texte</span></button>
+        <button type="button" data-a11y="contrast" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg> Contraste</button>
+        <button type="button" data-a11y="reset">Réinitialiser</button>
+        <span class="visually-hidden" role="status" aria-live="polite" data-a11y-status></span>
+      </div>
+    </div>
+  </div>
+</header>
+<main id="contenu" tabindex="-1">
+<section class="page-hero budget-hero">
+  <div class="container">
+    <nav class="admin-onglets" aria-label="Espace administrateur"><a href="/admin">Testeurs et accès</a><a href="/admin/budget" aria-current="page">Budget &amp; suivi</a></nav>
+    <p class="eyebrow">Administration · privé</p>
+    <h1>Budget &amp; suivi temps réel</h1>
+    <p class="budget-etat"><span id="etat-actualise" role="status" aria-live="polite">Chargement…</span> <button type="button" class="btn btn--ghost btn--petit" id="btn-actualiser">Actualiser</button></p>
+    <p id="budget-erreur" class="budget-erreur" role="alert" hidden></p>
+  </div>
+</section>
+
+<div class="container budget-corps">
+
+  <!-- 1. Vue d'ensemble -->
+  <section id="vue" class="budget-section" aria-labelledby="t-vue">
+    <h2 id="t-vue">Vue d’ensemble</h2>
+    <div class="kpis" id="kpis"></div>
+    <h3>Alertes budgétaires</h3>
+    <ul class="alertes" id="alertes"></ul>
+  </section>
+
+  <!-- Coût du projet mois par mois -->
+  <section id="par-mois" class="budget-section" aria-labelledby="t-par-mois">
+    <h2 id="t-par-mois">Ce que le projet coûte, mois par mois</h2>
+    <p class="note">Argent réellement sorti chaque mois, rangé en quatre familles. Les abonnements s’ajoutent tout seuls chaque mois à partir de leur date de début. La consommation Mistral est payée d’avance par les recharges : elle est affichée pour information, sans être comptée deux fois.</p>
+    <figure class="panneau graphe graphe--large">
+      <figcaption><strong>Coût du projet par mois, 12 derniers mois (€)</strong></figcaption>
+      <div class="legende" id="leg-projet"></div>
+      <div class="graphe-zone" id="g-projet"></div>
+    </figure>
+    <div class="tableau-defile"><table class="table-simple" id="table-mois">
+      <thead><tr><th scope="col">Mois</th><th scope="col">Création</th><th scope="col">Abonnements</th><th scope="col">Ponctuels</th><th scope="col">API Google</th><th scope="col">Total du mois</th><th scope="col">Mistral consommé <span class="note">(info)</span></th></tr></thead>
+      <tbody></tbody>
+      <tfoot><tr><th scope="row">12 mois</th><td class="num" id="mois-t-creation"></td><td class="num" id="mois-t-abos"></td><td class="num" id="mois-t-ponct"></td><td class="num" id="mois-t-google"></td><td class="num" id="mois-t-total"></td><td class="num" id="mois-t-mistral"></td></tr></tfoot>
+    </table></div>
+    <div class="panneau detail-mois">
+      <div class="ligne-champs">
+        <div class="ne-form__field"><label for="choix-mois">Détail du mois</label><select id="choix-mois"></select></div>
+      </div>
+      <div id="detail-mois"></div>
+    </div>
+  </section>
+
+  <!-- 2. Frais fixes de création -->
+  <section id="frais" class="budget-section" aria-labelledby="t-frais">
+    <h2 id="t-frais">Frais du projet</h2>
+    <h3>1. Frais fixes non récurrents (création)</h3>
+    <p class="note">Payés une seule fois pour monter le projet. La date de paiement range le frais dans son mois. Modifiez directement les cases : chaque changement est enregistré. Les montants en dollars sont convertis au taux des réglages.</p>
+    <div class="tableau-defile"><table class="table-edit" id="table-frais">
+      <thead><tr><th scope="col">Payé</th><th scope="col">Libellé</th><th scope="col">Fournisseur</th><th scope="col">Prix unitaire</th><th scope="col">Devise</th><th scope="col">Qté</th><th scope="col">Total (€)</th><th scope="col">Date</th><th scope="col">Note</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+      <tbody></tbody>
+      <tfoot><tr><th scope="row" colspan="6">Total · payé · à prévoir</th><td colspan="4" id="frais-totaux"></td></tr></tfoot>
+    </table></div>
+    <button type="button" class="btn btn--ghost" id="ajout-frais">+ Ajouter un frais de création</button>
+
+    <h3>2. Frais fixes récurrents (abonnements)</h3>
+    <p class="note">Abonnements, offres et renouvellements : ils se règlent dans la section <a href="#services-titre">Infrastructure et abonnements</a> plus bas. Indiquez la date de début de chacun : chaque échéance est alors enregistrée toute seule dans son mois, avec le montant du moment.</p>
+    <p class="note" id="abos-resume"></p>
+
+    <h3>3. Frais ponctuels (recharges, achats)</h3>
+    <p class="note">Dépenses d’un jour, comme une recharge de crédits Mistral ou un achat isolé.</p>
+    <form id="form-ponctuel" class="ne-form form-ponctuel">
+      <div class="ligne-champs">
+        <div class="ne-form__field"><label for="p-date">Date</label><input id="p-date" type="date" required></div>
+        <div class="ne-form__field"><label for="p-libelle">Libellé</label><input id="p-libelle" required maxlength="160" placeholder="ex. Recharge crédits Mistral"></div>
+        <div class="ne-form__field"><label for="p-fournisseur">Fournisseur</label><input id="p-fournisseur" maxlength="80" list="fournisseurs-connus"></div>
+      </div>
+      <div class="ligne-champs">
+        <div class="ne-form__field"><label for="p-categorie">Catégorie</label><select id="p-categorie"><option value="recharge_api">Recharge d’API</option><option value="achat">Achat</option><option value="service">Service</option><option value="autre">Autre</option></select></div>
+        <div class="ne-form__field"><label for="p-montant">Montant</label><input id="p-montant" type="number" step="0.01" min="0" inputmode="decimal" required></div>
+        <div class="ne-form__field"><label for="p-devise">Devise</label><select id="p-devise"><option value="EUR">€</option><option value="USD">$</option></select></div>
+      </div>
+      <div class="boutons">
+        <button type="submit" class="btn">Ajouter la dépense</button>
+        <button type="button" class="btn btn--ghost" id="recharge-mistral">Recharge Mistral d’aujourd’hui</button>
+      </div>
+      <p class="note" id="p-statut" role="status" aria-live="polite"></p>
+      <datalist id="fournisseurs-connus"><option value="Mistral AI"><option value="Google Cloud"><option value="Cloudflare"><option value="OVHcloud"><option value="Anthropic"><option value="GitHub"></datalist>
+    </form>
+    <div class="tableau-defile"><table class="table-edit" id="table-ponctuels">
+      <thead><tr><th scope="col">Date</th><th scope="col">Libellé</th><th scope="col">Fournisseur</th><th scope="col">Catégorie</th><th scope="col">Montant</th><th scope="col">Devise</th><th scope="col">En €</th><th scope="col">Note</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+  </section>
+
+  <!-- 3. Coût de fonctionnement par mois -->
+  <section id="mensuel" class="budget-section" aria-labelledby="t-mensuel">
+    <h2 id="t-mensuel">Coût de fonctionnement par mois</h2>
+    <h3>API d’IA payantes : mois en cours</h3>
+    <div class="grille-2">
+      <div class="panneau">
+        <h4>API Mistral</h4>
+        <div id="detail-mistral"></div>
+      </div>
+      <div class="panneau">
+        <h4>API Gemini (Google Cloud Billing)</h4>
+        <div id="detail-gemini"></div>
+      </div>
+    </div>
+
+    <h3 id="services-titre">Infrastructure et abonnements (frais fixes récurrents)</h3>
+    <p class="note">Un coût annuel est lissé sur 12 mois dans les projections. « Depuis le » enregistre chaque échéance dans son mois (le jour du mois, ou l’anniversaire pour un abonnement annuel) ; « Jusqu’au » arrête les échéances. Décochez « Actif » pour un service arrêté.</p>
+    <div class="tableau-defile"><table class="table-edit" id="table-services">
+      <thead><tr><th scope="col">Actif</th><th scope="col">Service</th><th scope="col">Fournisseur</th><th scope="col">Offre</th><th scope="col">Montant</th><th scope="col">Devise</th><th scope="col">Par</th><th scope="col">Par mois (€)</th><th scope="col">Depuis le</th><th scope="col">Jusqu’au</th><th scope="col">Note</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+      <tbody></tbody>
+      <tfoot><tr><th scope="row" colspan="7">Infrastructure et abonnements lissés par mois</th><td colspan="5" id="services-total"></td></tr></tfoot>
+    </table></div>
+    <button type="button" class="btn btn--ghost" id="ajout-service">+ Ajouter un service</button>
+  </section>
+
+  <!-- Simulateur -->
+  <section id="simulateur" class="budget-section" aria-labelledby="t-simu">
+    <h2 id="t-simu">Simulateur de scénarios</h2>
+    <div class="scenarios" role="radiogroup" aria-label="Scénario">
+      <label class="scenario"><input type="radio" name="scenario" value="lancement"><span><strong>Lancement</strong><br>Mistral 15 €, Gemini 6 €, offres gratuites, 2 applis à tester.</span></label>
+      <label class="scenario"><input type="radio" name="scenario" value="production"><span><strong>Production</strong><br>Mistral 35 €, Gemini 15 €, Workers Paid, 3 applis.</span></label>
+      <label class="scenario"><input type="radio" name="scenario" value="croissance"><span><strong>Croissance</strong><br>Mistral 90 €, Gemini 45 €, Workers Paid + GitHub Pro, 4 applis.</span></label>
+    </div>
+    <div class="grille-2">
+      <div class="panneau curseurs">
+        <div class="curseur"><label for="s-mistral">API Mistral par mois <output id="o-mistral"></output></label><input type="range" id="s-mistral" min="0" max="200" step="1"></div>
+        <div class="curseur"><label for="s-gemini">API Gemini par mois <output id="o-gemini"></output></label><input type="range" id="s-gemini" min="0" max="100" step="1"></div>
+        <div class="curseur"><label for="s-firebase">Firebase Blaze par mois <output id="o-firebase"></output></label><input type="range" id="s-firebase" min="0" max="50" step="1"></div>
+        <div class="curseur"><label for="s-applis">Applis Android à tester <output id="o-applis"></output></label><input type="range" id="s-applis" min="0" max="8" step="1"></div>
+        <div class="ne-form__field"><label for="s-pack">Pack de tests Testers Community</label><select id="s-pack"><option value="14">Starter : 14 € TTC (12 testeurs, 14 jours)</option><option value="pro">Pro : 25 $ (25 testeurs)</option><option value="0">Échange communautaire : 0 €</option></select></div>
+        <fieldset class="options-simu"><legend>Options payantes</legend>
+          <label class="case"><input type="checkbox" id="s-cf"> Cloudflare Workers Paid (5 $/mois)</label>
+          <label class="case"><input type="checkbox" id="s-gh"> GitHub Pro (4 $/mois)</label>
+          <label class="case"><input type="checkbox" id="s-mail"> Boîte mail dédiée (≈ 6 €/mois)</label>
+        </fieldset>
+        <p class="note" id="s-aide"></p>
+      </div>
+      <div class="panneau resultats-simu" aria-live="polite">
+        <div class="resultat"><span>Mensuel récurrent</span><strong id="r-mensuel">–</strong></div>
+        <div class="resultat"><span>Annuel récurrent</span><strong id="r-annuel">–</strong></div>
+        <div class="resultat"><span>Ponctuel à prévoir (tests)</span><strong id="r-ponctuel">–</strong></div>
+        <div class="resultat resultat--fort"><span>Année 1 (hors déjà payé)</span><strong id="r-annee1">–</strong></div>
+        <ul class="decomposition" id="r-detail"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Suivi temps réel et historique -->
+  <section id="suivi" class="budget-section" aria-labelledby="t-suivi">
+    <h2 id="t-suivi">Suivi temps réel et historique</h2>
+    <div class="grille-2">
+      <figure class="panneau graphe">
+        <figcaption><strong>Coût API du mois, cumulé jour par jour (€)</strong></figcaption>
+        <div class="legende" id="leg-mois"></div>
+        <div class="graphe-zone" id="g-mois"></div>
+      </figure>
+      <figure class="panneau graphe">
+        <figcaption><strong>Coût API par mois, 12 derniers mois (€)</strong></figcaption>
+        <div class="legende" id="leg-annee"></div>
+        <div class="graphe-zone" id="g-annee"></div>
+      </figure>
+      <figure class="panneau graphe">
+        <figcaption><strong>Crédits Mistral restants (€)</strong></figcaption>
+        <div class="graphe-zone" id="g-credits"></div>
+      </figure>
+      <div class="panneau">
+        <h3 class="h-panneau">Saisir un relevé à la main</h3>
+        <form id="form-releve" class="ne-form form-releve">
+          <div class="ligne-champs">
+            <div class="ne-form__field"><label for="r-source">Source</label><select id="r-source" name="source"><option value="mistral">Mistral</option><option value="gemini">Gemini</option><option value="cloudflare">Cloudflare</option><option value="firebase">Firebase</option><option value="google_cloud">Google Cloud</option><option value="autre">Autre</option></select></div>
+            <div class="ne-form__field"><label for="r-projet">Projet / clé</label><input id="r-projet" name="projet" list="projets-connus" placeholder="ex. pictoeduc-web"></div>
+          </div>
+          <div class="ligne-champs">
+            <div class="ne-form__field"><label for="r-cout">Coût cumulé du mois</label><input id="r-cout" name="cout_mois" type="number" step="0.01" min="0" inputmode="decimal"></div>
+            <div class="ne-form__field"><label for="r-devise">Devise</label><select id="r-devise" name="devise"><option>EUR</option><option>USD</option></select></div>
+            <div class="ne-form__field"><label for="r-requetes">Requêtes du mois</label><input id="r-requetes" name="requetes" type="number" min="0" step="1"></div>
+          </div>
+          <div class="ligne-champs">
+            <div class="ne-form__field"><label for="r-tin">Jetons en entrée</label><input id="r-tin" name="tokens_entree" type="number" min="0" step="1"></div>
+            <div class="ne-form__field"><label for="r-tout">Jetons en sortie</label><input id="r-tout" name="tokens_sortie" type="number" min="0" step="1"></div>
+            <div class="ne-form__field"><label for="r-credits">Crédits restants</label><input id="r-credits" name="credits_restants" type="number" step="0.01" inputmode="decimal"></div>
+            <div class="ne-form__field"><label for="r-attente">Dont en attente</label><input id="r-attente" name="en_attente" type="number" step="0.01" min="0" inputmode="decimal"></div>
+          </div>
+          <div class="ne-form__field"><label for="r-note">Note</label><input id="r-note" name="note" maxlength="300"></div>
+          <button type="submit" class="btn">Enregistrer le relevé</button>
+          <p class="note" id="r-statut" role="status" aria-live="polite"></p>
+          <datalist id="projets-connus"></datalist>
+        </form>
+      </div>
+    </div>
+
+    <h3>Derniers relevés</h3>
+    <div class="tableau-defile"><table class="table-simple" id="table-releves">
+      <thead><tr><th scope="col">Date (heure de Paris)</th><th scope="col">Source</th><th scope="col">Projet</th><th scope="col">Coût du mois (€)</th><th scope="col">Requêtes</th><th scope="col">Jetons entrée / sortie</th><th scope="col">Crédits (€)</th><th scope="col">Origine</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+    <button type="button" class="btn btn--ghost btn--petit releves-plus" id="releves-plus" hidden></button>
+
+    <details class="panneau reglages">
+      <summary><strong>Réglages et alimentation automatique</strong></summary>
+      <form id="form-reglages" class="ne-form">
+        <div class="ligne-champs">
+          <div class="ne-form__field"><label for="g-taux">1 $ = … €</label><input id="g-taux" type="number" step="0.001" min="0.3" max="3" inputmode="decimal"></div>
+          <div class="ne-form__field"><label for="g-seuil">Seuil de recharge Mistral (€)</label><input id="g-seuil" type="number" step="1" min="0"></div>
+          <div class="ne-form__field"><label for="g-plafond">Plafond de dépenses mensuel (€)</label><input id="g-plafond" type="number" step="1" min="0"></div>
+          <div class="ne-form__field"><label for="g-fin">Fin du budget gratuit Mistral</label><input id="g-fin" type="date"></div>
+        </div>
+        <div class="ne-form__field"><label for="g-prix">Prix utilisés par le compteur des applis (une ligne par modèle : mistral ou gemini | modèle | $ par million de jetons en entrée | en sortie | $ pour 1 000 pages d’OCR ou 1 000 images ; « * » = autres modèles)</label><textarea id="g-prix" rows="6"></textarea></div>
+        <p class="note">Prix publics à vérifier sur les pages de tarifs de Mistral et de Google. Les coûts comptés sont recalculés aussitôt avec ces prix.</p>
+        <div class="ne-form__field"><label for="g-modeles">Alertes de dépréciation de modèles (une par ligne : modèle | AAAA-MM-JJ | remarque)</label><textarea id="g-modeles" rows="4"></textarea></div>
+        <button type="submit" class="btn">Enregistrer les réglages</button>
+        <p class="note" id="g-statut" role="status" aria-live="polite"></p>
+      </form>
+      <h4>Facture Google Cloud (automatique, toutes les heures)</h4>
+      <p id="google-etat" class="note" role="status" aria-live="polite"></p>
+      <button type="button" class="btn btn--ghost btn--petit" id="btn-google">Relever la facture Google maintenant</button>
+      <h4>Compteur des applis (en direct)</h4>
+      <p class="note">ExoEduc et TextEduc comptent eux-mêmes chaque appel à Mistral (jetons, pages d’OCR), PictoEduc chaque appel à Gemini (jetons, images) : le coût apparaît à chaque actualisation de la page, clé par clé. Scan Manuscrit n’est pas compté tant qu’il est gelé. Seul le solde de crédits se saisit à la main, une fois par recharge ; entre deux saisies, le tableau l’estime. Quand un relevé global de la console Mistral existe aussi, le plus élevé des deux fait foi.</p>
+      <h4>Pousser des relevés automatiquement</h4>
+      <p>Une routine (tâche planifiée, GitHub Actions, script) envoie la consommation du mois au point d’entrée sécurisé ci-dessous, avec le jeton <code>METRICS_API_TOKEN</code> (secret Cloudflare du Worker). Chaque relevé donne le <strong>cumul du mois à date</strong> pour une source et un projet ; le plus récent fait foi.</p>
+      <pre class="code"><code id="exemple-curl"></code></pre>
+      <p class="note">Le format groupé ci-dessus (un relevé Mistral + le détail Gemini par projet) est accepté tel quel. Autre format possible, relevé par relevé : <code>source</code> (mistral, gemini, cloudflare, firebase, google_cloud, autre), <code>projet</code>, <code>cout_mois</code>, <code>devise</code> (EUR ou USD), <code>requetes</code>, <code>tokens_entree</code>, <code>tokens_sortie</code>, <code>credits_restants</code>, <code>en_attente</code>, <code>modeles</code> ({ "nom": { requetes, tokens_entree, tokens_sortie, cout } }), <code>periode</code> (AAAA-MM), <code>ts</code> (ISO 8601), <code>note</code>. Jusqu’à 100 relevés par envoi, dans <code>{"releves": [...]}</code>.</p>
+    </details>
+  </section>
+
+  <!-- 5. Inventaire -->
+  <section id="inventaire" class="budget-section" aria-labelledby="t-inv">
+    <h2 id="t-inv">Inventaire des services NumEduc</h2>
+    <p class="note">Chaque brique et tout ce dont elle dépend pour tourner.</p>
+    <div class="inventaire" id="inventaire-liste"></div>
+  </section>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <p>Espace privé NumEduc, non référencé.</p>
+    <nav aria-label="Administration"><ul><li><a href="/admin">Administration</a></li></ul></nav>
+  </div>
+</footer>
+<div class="infobulle" id="infobulle" role="tooltip" hidden></div>
+</body>
+</html>

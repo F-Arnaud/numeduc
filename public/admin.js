@@ -50,10 +50,13 @@
   function charger() {
     return api("").then(function (j) {
       code = ""; $("code-admin").value = "";
-      message(""); $("admin-connexion").hidden = true; $("admin-contenu").hidden = false;
+      // Arrivé ici depuis une page privée (ex. /admin/budget) sans session : on y retourne.
+      var suite = new URLSearchParams(location.search).get("suite") || "";
+      if (/^\/admin\/[a-z0-9/-]+$/.test(suite)) { location.replace(suite); return; }
+      message(""); $("admin-connexion").hidden = true; $("admin-contenu").hidden = false; $("admin-onglets").hidden = false;
       donnees = j.testeurs; etatAcces(j.acces); afficher();
     }).catch(function (e) {
-      if (e.statut === 401) { var tape = !!code; code = ""; $("admin-connexion").hidden = false; $("admin-contenu").hidden = true; message(tape ? "Code administrateur incorrect." : ""); }
+      if (e.statut === 401) { var tape = !!code; code = ""; $("admin-connexion").hidden = false; $("admin-contenu").hidden = true; $("admin-onglets").hidden = true; message(tape ? "Code administrateur incorrect." : ""); }
       else if (e.statut === 429) { code = ""; $("admin-connexion").hidden = false; $("admin-contenu").hidden = true; message("Trop d’essais : réessayez dans 15 minutes."); }
       else message("Erreur : " + e.message);
     });
