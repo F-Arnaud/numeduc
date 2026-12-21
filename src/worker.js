@@ -8,7 +8,7 @@ export { RelaisPhoto } from "./scan-manuscrit/relais.ts";
 import { handleExoeduc } from "./exoeduc/index.ts";
 import { handleTesteur } from "./testeurs.js";
 import { handleBibliothequeExo } from "./exoeduc/bibliotheque.ts";
-import { handleBudget } from "./budget.js";
+import { handleBudget, synchroniserGoogle } from "./budget.js";
 import { adminConnecte } from "./acces-testeurs.js";
 
 // En-têtes de sécurité (identiques à public/_headers) : comme le Worker passe en premier
@@ -75,6 +75,11 @@ for (const [chemins, cible] of [
 ]) for (const c of chemins) NOUVELLES_ADRESSES[c] = cible;
 
 export default {
+  // Toutes les heures : lecture de la facture Google Cloud pour le tableau de bord Budget
+  // (seulement si le secret GCP_BILLING_SA_JSON est posé sur ce Worker).
+  async scheduled(controller, env, ctx) {
+    if (env.BUDGET && env.GCP_BILLING_SA_JSON) ctx.waitUntil(synchroniserGoogle(env));
+  },
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const { pathname } = url;

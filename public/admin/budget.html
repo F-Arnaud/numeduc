@@ -200,10 +200,17 @@
           <div class="ne-form__field"><label for="g-plafond">Plafond de dépenses mensuel (€)</label><input id="g-plafond" type="number" step="1" min="0"></div>
           <div class="ne-form__field"><label for="g-fin">Fin du budget gratuit Mistral</label><input id="g-fin" type="date"></div>
         </div>
+        <div class="ne-form__field"><label for="g-prix">Prix utilisés par le compteur des applis (une ligne par modèle : mistral ou gemini | modèle | $ par million de jetons en entrée | en sortie | $ pour 1 000 pages d’OCR ou 1 000 images ; « * » = autres modèles)</label><textarea id="g-prix" rows="6"></textarea></div>
+        <p class="note">Prix publics à vérifier sur les pages de tarifs de Mistral et de Google. Les coûts comptés sont recalculés aussitôt avec ces prix.</p>
         <div class="ne-form__field"><label for="g-modeles">Alertes de dépréciation de modèles (une par ligne : modèle | AAAA-MM-JJ | remarque)</label><textarea id="g-modeles" rows="4"></textarea></div>
         <button type="submit" class="btn">Enregistrer les réglages</button>
         <p class="note" id="g-statut" role="status" aria-live="polite"></p>
       </form>
+      <h4>Facture Google Cloud (automatique, toutes les heures)</h4>
+      <p id="google-etat" class="note" role="status" aria-live="polite"></p>
+      <button type="button" class="btn btn--ghost btn--petit" id="btn-google">Relever la facture Google maintenant</button>
+      <h4>Compteur des applis (en direct)</h4>
+      <p class="note">ExoEduc et TextEduc comptent eux-mêmes chaque appel à Mistral (jetons, pages d’OCR), PictoEduc chaque appel à Gemini (jetons, images) : le coût apparaît à chaque actualisation de la page, clé par clé. Scan Manuscrit n’est pas compté tant qu’il est gelé. Seul le solde de crédits se saisit à la main, une fois par recharge ; entre deux saisies, le tableau l’estime. Quand un relevé global de la console Mistral existe aussi, le plus élevé des deux fait foi.</p>
       <h4>Pousser des relevés automatiquement</h4>
       <p>Une routine (tâche planifiée, GitHub Actions, script) envoie la consommation du mois au point d’entrée sécurisé ci-dessous, avec le jeton <code>METRICS_API_TOKEN</code> (secret Cloudflare du Worker). Chaque relevé donne le <strong>cumul du mois à date</strong> pour une source et un projet ; le plus récent fait foi.</p>
       <pre class="code"><code id="exemple-curl"></code></pre>

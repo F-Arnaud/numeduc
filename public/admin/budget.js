@@ -6,7 +6,7 @@
   var API = "/api/admin/budget";
   var RAFRAICHISSEMENT = 60 * 1000; // relecture automatique toutes les minutes (onglet visible)
   var FUSEAU = "Europe/Paris";
-  var PROJETS_GEMINI = ["Projet Gemininumeduc-pictos", "pictoeduc-app", "pictoeduc-web", "Scan Manuscrit", "vivideotheque"];
+  var PROJETS_GEMINI = ["Projet Gemininumeduc-pictos", "pictoeduc-web", "pictoeduc-app", "Scan Manuscrit", "vivideotheque"];
   var PROJETS_MISTRAL = ["exoeduc-web", "exoeduc-app", "numadapt-web", "numadapt-app", "scanmanuscrit-web", "scanmanuscrit-app"];
   var SOURCES = { mistral: "Mistral", gemini: "Gemini", cloudflare: "Cloudflare", firebase: "Firebase", google_cloud: "Google Cloud", autre: "Autre" };
   var COULEURS = { mistral: "var(--s-mistral)", gemini: "var(--s-gemini)", autre: "var(--s-autre)" };
@@ -81,16 +81,100 @@
     etat.d.releves.forEach(function (r) { // triés du plus récent au plus ancien
       if (r.periode !== periode || r.cout_eur === null) return;
       if (jusqua && r.ts > jusqua) return;
-      var k = r.source + "|" + r.projet;
+      var k = r.source + "|" + r.projet + "|" + (r.origine === "compteur" ? "c" : "r");
       if (!vus[k]) { vus[k] = true; out.push(r); }
     });
     return out;
   }
+  // Somme par source. Un relevé global (sans projet, ex. la console Mistral) et des relevés par clé
+  // (compteur des applis) se recouvrent : pour une même source, le plus élevé des deux fait foi.
   function sommeParSource(liste) {
+    // Par projet, le compteur des applis et la facture (ou un relevé) se recouvrent aussi : le plus élevé.
+    var g = {}, p = {}, parProjet = {};
+    liste.forEach(function (r) {
+      var src = r.source === "mistral" || r.source === "gemini" ? r.source : "autre";
+      if (!r.projet) { g[src] = (g[src] || 0) + (r.cout_eur || 0); return; }
+      var k = src + "|" + r.projet;
+      parProjet[k] = Math.max(parProjet[k] || 0, r.cout_eur || 0);
+    });
+    Object.keys(parProjet).forEach(function (k) { var src = k.split("|")[0]; p[src] = (p[src] || 0) + parProjet[k]; });
     var s = { mistral: 0, gemini: 0, autre: 0 };
-    liste.forEach(function (r) { s[r.source === "mistral" || r.source === "gemini" ? r.source : "autre"] += r.cout_eur || 0; });
+    Object.keys(s).forEach(function (k) { s[k] = k === "autre" ? (g[k] || 0) + (p[k] || 0) : Math.max(g[k] || 0, p[k] || 0); });
     return s;
   }
+
+  // ---------------------------------------------------------------- Compteur des applis -> relevés
+  function lirePrix(cle) { try { return JSON.parse(etat.d.reglages[cle] || "{}"); } catch (e) { return {}; } }
+  function prixMistral() { return { mistral: lirePrix("prix_mistral"), gemini: lirePrix("prix_gemini") }; }
+  function coutConso(l, tous) {
+    var prix = tous[l.source] || {};
+    var p = prix[l.modele] || prix["*"] || {};
+    var usd = (l.tokens_entree / 1e6) * (p.entree || 0) + (l.tokens_sortie / 1e6) * (p.sortie || 0) + (l.unites / 1000) * (p.pages || 0);
+    return usd * taux();
+  }
+  // Transforme les lignes du compteur (une par jour, clé et modèle) en relevés cumulés du mois, un par jour.
+  function relevesCompteur(d) {
+    var prix = prixMistral(), parCle = {};
+    (d.conso || []).forEach(function (l) {
+      var k = l.jour.slice(0, 7) + "|" + l.source + "|" + l.projet;
+      (parCle[k] = parCle[k] || []).push(l);
+    });
+    var out = [], aujourdhui = jourParis(d.maintenant);
+    Object.keys(parCle).forEach(function (k) {
+      var lignes = parCle[k].sort(function (a, b) { return a.jour < b.jour ? -1 : 1; });
+      var cumul = { cout: 0, requetes: 0, te: 0, ts: 0, modeles: {} }, jours = {};
+      lignes.forEach(function (l) {
+        var c = coutConso(l, prix);
+        cumul.cout += c; cumul.requetes += l.requetes; cumul.te += l.tokens_entree; cumul.ts += l.tokens_sortie;
+        var m = cumul.modeles[l.modele] || (cumul.modeles[l.modele] = { requetes: 0, cout_eur: 0 });
+        m.requetes += l.requetes; m.cout_eur += c;
+        jours[l.jour] = { cout: cumul.cout, requetes: cumul.requetes, te: cumul.te, ts: cumul.ts, modeles: JSON.parse(JSON.stringify(cumul.modeles)), maj: l.maj };
+      });
+      Object.keys(jours).forEach(function (j) {
+        var v = jours[j], kk = k.split("|");
+        out.push({ id: null, ts: j === aujourdhui && v.maj ? v.maj : j + "T21:59:00Z", periode: kk[0], source: kk[1], projet: kk[2],
+          cout_eur: Math.round(v.cout * 10000) / 10000, requetes: v.requetes, tokens_entree: v.te, tokens_sortie: v.ts,
+          credits_restants: null, modeles: v.modeles, origine: "compteur" });
+      });
+    });
+    return out;
+  }
+  // Solde Mistral estimé : dernier solde saisi, moins les dépenses comptées par les applis depuis,
+  // plus la recharge automatique (+ montant réglé) chaque fois que le solde passe sous le seuil.
+  function soldeEstime(cr) {
+    if (!cr) return null;
+    var r = etat.d.reglages, prix = prixMistral(), depuis = jourParis(cr.ts), parJour = {};
+    (etat.d.conso || []).forEach(function (l) { if (l.source === "mistral" && l.jour > depuis) parJour[l.jour] = (parJour[l.jour] || 0) + coutConso(l, prix); });
+    var jours = Object.keys(parJour).sort();
+    if (!jours.length) return null;
+    var seuil = nombre(r.seuil_recharge), montant = nombre(r.recharge_montant) || 10, auto = r.recharge_auto !== "non";
+    var solde = cr.credits_restants, dep = 0, recharges = 0;
+    jours.forEach(function (j) {
+      solde -= parJour[j]; dep += parJour[j];
+      while (auto && montant > 0 && solde < seuil && recharges < 50) { solde += montant; recharges++; }
+    });
+    return { valeur: solde, depense: dep, recharges: recharges };
+  }
+
+  // Écart entre le compteur des applis et la facture Google (même projet, même mois). Comparé seulement
+  // quand le compteur couvre le mois depuis le 1er, au jour précédant la lecture de la facture (retard de Google).
+  function ecartsGoogle(c) {
+    var out = [], factures = {};
+    etat.d.releves.forEach(function (r) {
+      if (r.origine === "facturation" && r.periode === c.periode && r.source === "gemini" && !factures[r.projet]) factures[r.projet] = r;
+    });
+    Object.keys(factures).forEach(function (projet) {
+      var f = factures[projet], lignes = (etat.d.conso || []).filter(function (l) { return l.source === "gemini" && l.projet === projet && l.jour.slice(0, 7) === c.periode; });
+      if (!lignes.length || lignes.reduce(function (m, l) { return l.jour < m ? l.jour : m; }, "9") > c.periode + "-01") return;
+      var veille = new Date(new Date(jourParis(f.ts) + "T12:00:00Z").getTime() - 86400000).toISOString().slice(0, 10);
+      var prix = prixMistral(), compte = 0;
+      lignes.forEach(function (l) { if (l.jour <= veille) compte += coutConso(l, prix); });
+      var ecart = Math.abs(compte - f.cout_eur);
+      if (ecart > 0.1 && ecart > 0.15 * Math.max(compte, f.cout_eur)) out.push({ projet: projet, compte: compte, facture: f.cout_eur, jour: veille });
+    });
+    return out;
+  }
+
   function dernierCredit() {
     for (var i = 0; i < etat.d.releves.length; i++) {
       var r = etat.d.releves[i];
@@ -165,12 +249,13 @@
       plafond && c.coutMois > plafond ? "critique" : null,
       { label: "Répartition : Mistral " + pc(c.api.mistral) + " %, Gemini " + pc(c.api.gemini) + " %, infrastructure " + pc(c.infra + c.api.autre) + " %",
         parts: [{ nom: "Mistral", pc: pc(c.api.mistral), couleur: COULEURS.mistral }, { nom: "Gemini", pc: pc(c.api.gemini), couleur: COULEURS.gemini }, { nom: "Infra", pc: pc(c.infra + c.api.autre), couleur: COULEURS.autre }] }));
-    var cr = c.credit;
-    z.appendChild(kpi("Crédits Mistral restants", cr ? eur(cr.credits_restants) : "–",
-      cr ? (cr.en_attente ? "Dont " + eur(cr.en_attente) + " d’usage en attente. " : "") +
+    var cr = c.credit, est = soldeEstime(cr);
+    z.appendChild(kpi(est ? "Crédits Mistral (estimation)" : "Crédits Mistral restants", cr ? eur(est ? est.valeur : cr.credits_restants) : "–",
+      (est ? "Dernier solde saisi " + eur(cr.credits_restants) + ", moins " + eur(est.depense) + " comptés depuis par les applis" + (est.recharges ? ", plus " + est.recharges + " recharge" + (est.recharges > 1 ? "s" : "") + " automatique" + (est.recharges > 1 ? "s" : "") : "") + ". " : "") +
+      (cr ? (cr.en_attente ? "Dont " + eur(cr.en_attente) + " d’usage en attente. " : "") +
            (r.recharge_auto === "non" ? "Recharge automatique désactivée. " : "Recharge auto : +" + eur(nombre(r.recharge_montant) || 10) + " sous " + eur(seuil) + ". ") + "Relevé du " + dateHeure(cr.ts)
-         : "Aucun solde relevé pour l’instant (seuil de recharge : " + eur(seuil) + ").",
-      cr && cr.credits_restants < seuil ? "critique" : cr && cr.credits_restants < seuil * 2 ? "attention" : null));
+         : "Aucun solde relevé pour l’instant (seuil de recharge : " + eur(seuil) + ")."),
+      cr && (est ? est.valeur : cr.credits_restants) < seuil ? "critique" : cr && (est ? est.valeur : cr.credits_restants) < seuil * 2 ? "attention" : null));
     z.appendChild(kpi("Projection (tendance réelle)", eur(c.projMois) + " / mois",
       eur(c.projAn) + " / an, au rythme du mois en cours.", plafond && c.projMois > plafond ? "attention" : null));
     z.appendChild(kpi("Projection scénario " + NOMS_SCENARIOS[etat.simu.nom], eur(simu.mensuel) + " / mois",
@@ -183,8 +268,9 @@
     var seuil = nombre(r.seuil_recharge), plafond = nombre(r.plafond_mensuel);
     var auj = new Date(etat.d.maintenant);
     function ajoute(niveau, texte, lien) { liste.push({ niveau: niveau, texte: texte, lien: lien }); }
-    if (c.credit && c.credit.credits_restants < seuil) ajoute("critique", "Crédits Mistral à " + eur(c.credit.credits_restants) + ", sous le seuil de " + eur(seuil) + " : vérifier que la recharge automatique a bien eu lieu.", { href: "https://admin.mistral.ai/organization/usage", texte: "Consommation Mistral" });
-    else if (c.credit && c.credit.credits_restants < seuil * 2) ajoute("attention", "Crédits Mistral à " + eur(c.credit.credits_restants) + " : proches du seuil de recharge automatique (" + eur(seuil) + ").");
+    var solde = c.credit ? (soldeEstime(c.credit) || { valeur: c.credit.credits_restants }).valeur : null;
+    if (c.credit && solde < seuil) ajoute("critique", "Crédits Mistral à " + eur(solde) + ", sous le seuil de " + eur(seuil) + " : vérifier que la recharge automatique a bien eu lieu.", { href: "https://admin.mistral.ai/organization/usage", texte: "Consommation Mistral" });
+    else if (c.credit && solde < seuil * 2) ajoute("attention", "Crédits Mistral à " + eur(solde) + " : proches du seuil de recharge automatique (" + eur(seuil) + ").");
     if (plafond && c.coutMois > plafond) ajoute("critique", "Plafond mensuel dépassé : " + eur(c.coutMois) + " pour un plafond de " + eur(plafond) + ".");
     else if (plafond && c.projMois > plafond) ajoute("attention", "Au rythme actuel, le mois finirait à " + eur(c.projMois) + ", au-dessus du plafond de " + eur(plafond) + ".");
     else if (plafond && c.coutMois > plafond * 0.8) ajoute("attention", "80 % du plafond mensuel atteint (" + eur(c.coutMois) + " sur " + eur(plafond) + ").");
@@ -195,6 +281,12 @@
       if (jours > 0) ajoute(jours <= 60 ? "attention" : "info", "Fin du budget gratuit Mistral le " + dateFin + " (dans " + jours + " jour" + (jours > 1 ? "s" : "") + ") : la recharge automatique est active. Poser un plafond mensuel strict dans la console Mistral et un budget d’alerte sur Google Cloud Billing.", { href: "https://admin.mistral.ai/organization/usage", texte: "Consommation Mistral" });
       else ajoute("info", "Budget gratuit Mistral terminé depuis le " + dateFin + " : les appels sont facturés sur les crédits.");
     }
+    var ge = null; try { ge = JSON.parse(r.google_etat || "null"); } catch (e) { ge = null; }
+    ecartsGoogle(c).forEach(function (e) {
+      ajoute("attention", "Écart sur " + e.projet + " au " + new Date(e.jour + "T12:00:00Z").toLocaleDateString("fr-FR") + " : le compteur de l’appli donne " + eur(e.compte) + ", la facture Google " + eur(e.facture) + ". Vérifier les prix Gemini dans les réglages.");
+    });
+    if (!ge) ajoute("info", "Lecture automatique de la facture Google pas encore branchée (clé de lecture à poser : voir Réglages).");
+    else if (!ge.ok) ajoute("attention", "Lecture de la facture Google en échec (" + dateHeure(ge.ts) + ") : " + ge.erreur);
     if (!c.dernierTs) ajoute("attention", "Aucun relevé de consommation enregistré : saisissez-en un ou branchez la routine automatique (section Suivi).");
     else {
       var heures = Math.round((auj - new Date(c.dernierTs)) / 3600000);
@@ -203,7 +295,7 @@
     var modeles = [];
     try { modeles = JSON.parse(r.alertes_modeles || "[]"); } catch (e) { modeles = []; }
     modeles.forEach(function (m) {
-      var niveau = "info", txt = "Modèle " + m.modele;
+      var niveau = "info", txt = m.date ? "Modèle " + m.modele : m.modele;
       if (m.date) {
         var j = Math.ceil((new Date(m.date + "T00:00:00Z") - auj) / 86400000);
         txt += j >= 0 ? " : retrait prévu le " + new Date(m.date + "T12:00:00Z").toLocaleDateString("fr-FR") + " (dans " + j + " j)" : " : retiré depuis le " + new Date(m.date + "T12:00:00Z").toLocaleDateString("fr-FR");
@@ -327,7 +419,10 @@
     var m = c.derniers.filter(function (r) { return r.source === "mistral"; });
     var zm = vider($("detail-mistral"));
     var req = 0, tin = 0, tout = 0, modeles = {};
+    var reqGlobal = 0, tinG = 0, toutG = 0;
     m.forEach(function (r) {
+      if (!r.projet) { reqGlobal += r.requetes || 0; tinG += r.tokens_entree || 0; toutG += r.tokens_sortie || 0; return; }
+      if (r.origine !== "compteur") return;
       req += r.requetes || 0; tin += r.tokens_entree || 0; tout += r.tokens_sortie || 0;
       if (r.modeles) Object.keys(r.modeles).forEach(function (k) {
         var x = modeles[k] || (modeles[k] = { requetes: 0, cout: null });
@@ -335,10 +430,12 @@
         if (r.modeles[k].cout_eur != null) x.cout = (x.cout || 0) + r.modeles[k].cout_eur;
       });
     });
-    zm.appendChild(chiffres([["Coût du mois", eur(c.api.mistral)], ["Requêtes", nb(req)], ["Jetons entrée / sortie", nb(tin) + " / " + nb(tout)], ["Crédits restants", c.credit ? eur(c.credit.credits_restants) : "–"]]));
+    var est = soldeEstime(c.credit);
+    zm.appendChild(chiffres([["Coût du mois", eur(c.api.mistral)], ["Requêtes", nb(Math.max(req, reqGlobal))], ["Jetons entrée / sortie", nb(Math.max(tin, tinG)) + " / " + nb(Math.max(tout, toutG))],
+      [est ? "Crédits (estimation)" : "Crédits restants", c.credit ? eur(est ? est.valeur : c.credit.credits_restants) : "–"]]));
     zm.appendChild(miniTable(["Clé / projet", "Coût", "Requêtes", "Relevé"], PROJETS_MISTRAL.concat(m.map(function (r) { return r.projet; })).filter(unique).map(function (p) {
-      var r = m.filter(function (x) { return x.projet === p; })[0];
-      return [p || "(global)", r ? eur(r.cout_eur) : "–", r ? nb(r.requetes) : "–", r ? dateHeure(r.ts) : "pas encore de relevé"];
+      var r = m.filter(function (x) { return x.projet === p; }).sort(function (a, b) { return (b.cout_eur || 0) - (a.cout_eur || 0); })[0];
+      return [p || "(global, console)", r ? eur(r.cout_eur) : "–", r ? nb(r.requetes) : "–", r ? dateHeure(r.ts) + (r.origine === "compteur" ? " (compteur)" : "") : "pas encore de relevé"];
     })));
     var noms = Object.keys(modeles);
     if (noms.length) {
@@ -348,11 +445,12 @@
     // Gemini
     var g = c.derniers.filter(function (r) { return r.source === "gemini"; });
     var zg = vider($("detail-gemini"));
-    var reqG = g.reduce(function (s, r) { return s + (r.requetes || 0); }, 0);
-    zg.appendChild(chiffres([["Coût du mois", eur(c.api.gemini)], ["Requêtes", nb(reqG)], ["Projets relevés", g.length + " / " + PROJETS_GEMINI.length]]));
+    var reqG = g.reduce(function (s, r) { return s + (r.origine === "compteur" ? r.requetes || 0 : 0); }, 0);
+    var projG = g.map(function (r) { return r.projet; }).filter(unique).length;
+    zg.appendChild(chiffres([["Coût du mois", eur(c.api.gemini)], ["Requêtes comptées", nb(reqG)], ["Projets suivis", String(projG)]]));
     zg.appendChild(miniTable(["Projet Google Cloud", "Coût", "Requêtes", "Relevé"], PROJETS_GEMINI.concat(g.map(function (r) { return r.projet; })).filter(unique).map(function (p) {
-      var r = g.filter(function (x) { return x.projet === p; })[0];
-      return [p || "(global)", r ? eur(r.cout_eur) : "–", r ? nb(r.requetes) : "–", r ? dateHeure(r.ts) : "pas encore de relevé"];
+      var r = g.filter(function (x) { return x.projet === p; }).sort(function (a, b) { return (b.cout_eur || 0) - (a.cout_eur || 0); })[0];
+      return [p || "(global)", r ? eur(r.cout_eur) : "–", r ? nb(r.requetes) : "–", r ? dateHeure(r.ts) + (r.origine === "compteur" ? " (compteur)" : r.origine === "facturation" ? " (facture)" : "") : "pas encore de relevé"];
     })));
   }
   function unique(v, i, t) { return t.indexOf(v) === i; }
@@ -566,8 +664,9 @@
       if (j > auj) { series.forEach(function (s) { pts[s.cle].push(null); }); continue; }
       // Fin de journée à Paris ≈ 23:59 UTC+1 ; les relevés sont comparés en heure de Paris.
       var liste = etat.d.releves.filter(function (r) { return r.periode === c.periode && jourParis(r.ts) <= jour; });
-      var vus = {}, somme = { mistral: 0, gemini: 0, autre: 0 }, existe = false;
-      liste.forEach(function (r) { if (r.cout_eur == null) return; var k = r.source + "|" + r.projet; if (vus[k]) return; vus[k] = 1; existe = true; somme[r.source === "mistral" || r.source === "gemini" ? r.source : "autre"] += r.cout_eur; });
+      var vus = {}, derniers = [];
+      liste.forEach(function (r) { if (r.cout_eur == null) return; var k = r.source + "|" + r.projet + "|" + (r.origine === "compteur" ? "c" : "r"); if (vus[k]) return; vus[k] = 1; derniers.push(r); });
+      var existe = derniers.length > 0, somme = sommeParSource(derniers);
       series.forEach(function (s) { pts[s.cle].push(existe ? Math.round(somme[s.cle] * 100) / 100 : null); });
     }
     legende("leg-mois", series);
@@ -590,7 +689,7 @@
   // ---------------------------------------------------------------- Relevés
   function rendreReleves() {
     var tbody = vider($("table-releves").tBodies[0]);
-    var liste = etat.d.releves.slice(0, etat.tousReleves ? 500 : 20);
+    var liste = etat.d.relevesBruts.slice(0, etat.tousReleves ? 500 : 20);
     if (!liste.length) { tbody.appendChild(el("tr", null, [el("td", { colspan: "9", classe: "vide", texte: "Aucun relevé pour l’instant." })])); }
     liste.forEach(function (r) {
       var tr = el("tr", null, [
@@ -598,7 +697,7 @@
         el("td", { classe: "num", texte: r.cout_eur == null ? "–" : eur(r.cout_eur) + (r.devise === "USD" ? " (" + r.cout_mois + " $)" : "") }),
         el("td", { classe: "num", texte: nb(r.requetes) }), el("td", { classe: "num", texte: nb(r.tokens_entree) + " / " + nb(r.tokens_sortie) }),
         el("td", { classe: "num", texte: r.credits_restants == null ? "–" : eur(r.credits_restants) }),
-        el("td", { texte: r.origine === "api" ? "Automatique" : "Manuel" })
+        el("td", { texte: { api: "Automatique", facturation: "Facture Google", manuel: "Manuel" }[r.origine] || r.origine })
       ]);
       var b = el("button", { type: "button", classe: "btn-suppr", texte: "Supprimer", "aria-label": "Supprimer le relevé du " + dateHeure(r.ts) });
       b.addEventListener("click", function () {
@@ -609,8 +708,8 @@
       tbody.appendChild(tr);
     });
     var plus = $("releves-plus");
-    plus.hidden = etat.d.releves.length <= 20;
-    plus.textContent = etat.tousReleves ? "Afficher seulement les 20 derniers" : "Afficher tous les relevés (" + etat.d.releves.length + ")";
+    plus.hidden = etat.d.relevesBruts.length <= 20;
+    plus.textContent = etat.tousReleves ? "Afficher seulement les 20 derniers" : "Afficher tous les relevés (" + etat.d.relevesBruts.length + ")";
     var dl = vider($("projets-connus"));
     PROJETS_MISTRAL.concat(PROJETS_GEMINI).concat(etat.d.releves.map(function (r) { return r.projet; })).filter(Boolean).filter(unique)
       .forEach(function (p) { dl.appendChild(el("option", { value: p })); });
@@ -636,13 +735,24 @@
         return { modele: p[0] || "", date: p[1] || "", note: p.slice(2).join(" | ") };
       }).filter(function (m) { return m.modele; });
       $("g-statut").textContent = "Enregistrement…";
-      api("/reglages", { taux_usd_eur: $("g-taux").value, seuil_recharge: $("g-seuil").value, plafond_mensuel: $("g-plafond").value, fin_gratuit_mistral: $("g-fin").value, alertes_modeles: modeles })
+      var prix = { mistral: {}, gemini: {} };
+      $("g-prix").value.split("\n").forEach(function (l) {
+        var p = l.split("|").map(function (x) { return x.trim(); });
+        if (!p[1] || !prix[p[0]]) return;
+        var v = function (x) { return x === "" || x == null ? undefined : nombre(x); };
+        prix[p[0]][p[1]] = { entree: v(p[2]), sortie: v(p[3]), pages: v(p[4]) };
+      });
+      api("/reglages", { prix_mistral: prix.mistral, prix_gemini: prix.gemini, taux_usd_eur: $("g-taux").value, seuil_recharge: $("g-seuil").value, plafond_mensuel: $("g-plafond").value, fin_gratuit_mistral: $("g-fin").value, alertes_modeles: modeles })
         .then(function (j) { etat.d.reglages = j.reglages; $("g-statut").textContent = "Réglages enregistrés."; rendreTout(); })
         .catch(function (err) { $("g-statut").textContent = "Refusé : " + err.message; });
     });
     $("ajout-frais").addEventListener("click", function () { ajouter("frais", "frais", { libelle: "Nouveau frais", fournisseur: "", montant: 0, devise: "EUR", quantite: 1, statut: "a_prevoir", note: "", ordre: etat.d.frais.length }); });
     $("ajout-service").addEventListener("click", function () { ajouter("services", "services", { libelle: "Nouveau service", fournisseur: "", offre: "", montant: 0, devise: "EUR", periodicite: "mois", actif: 1, note: "", ordre: etat.d.services.length }); });
     $("btn-actualiser").addEventListener("click", charger);
+    $("btn-google").addEventListener("click", function () {
+      $("google-etat").textContent = "Lecture de la facture Google…";
+      api("/google", {}).then(charger).catch(function (e) { $("google-etat").textContent = "Échec : " + e.message; });
+    });
     $("releves-plus").addEventListener("click", function () { etat.tousReleves = !etat.tousReleves; rendreReleves(); });
   }
 
@@ -650,6 +760,17 @@
     var r = etat.d.reglages;
     var champs = { "g-taux": r.taux_usd_eur, "g-seuil": r.seuil_recharge, "g-plafond": r.plafond_mensuel, "g-fin": r.fin_gratuit_mistral };
     Object.keys(champs).forEach(function (id) { if (document.activeElement !== $(id)) $(id).value = champs[id] || ""; });
+    if (document.activeElement !== $("g-prix")) {
+      var tous = prixMistral(), lignes = [];
+      ["mistral", "gemini"].forEach(function (src) {
+        Object.keys(tous[src]).forEach(function (m) { var p = tous[src][m]; lignes.push([src, m, p.entree == null ? "" : p.entree, p.sortie == null ? "" : p.sortie, p.pages == null ? "" : p.pages].join(" | ")); });
+      });
+      $("g-prix").value = lignes.join("\n");
+    }
+    var ge = null; try { ge = JSON.parse(r.google_etat || "null"); } catch (e) { ge = null; }
+    $("google-etat").textContent = !ge ? "Pas encore branchée : posez le secret GCP_BILLING_SA_JSON sur le Worker (voir la procédure)."
+      : ge.ok ? "Dernière lecture le " + dateHeure(ge.ts) + " : " + ge.lignes + " ligne(s), " + ge.nouveaux + " nouveau(x) relevé(s)."
+      : "Échec le " + dateHeure(ge.ts) + " : " + ge.erreur;
     if (document.activeElement !== $("g-modeles")) {
       var m = []; try { m = JSON.parse(r.alertes_modeles || "[]"); } catch (e) { m = []; }
       $("g-modeles").value = m.map(function (a) { return [a.modele, a.date, a.note].join(" | "); }).join("\n");
@@ -748,7 +869,9 @@
     etat.chargement = true;
     return api("/donnees").then(function (d) {
       var premier = !etat.d;
+      d.relevesBruts = d.releves;
       etat.d = d;
+      d.releves = d.relevesBruts.concat(relevesCompteur(d)).sort(function (a, b) { return a.ts < b.ts ? 1 : a.ts > b.ts ? -1 : 0; });
       if (premier) lireSimu();
       erreur("");
       // Pendant une saisie, on ne redessine pas les tableaux éditables (pour ne pas perdre le curseur).

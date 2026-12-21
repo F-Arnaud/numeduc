@@ -56,6 +56,8 @@
     { "name": "EMAIL" }
   ],
   "observability": { "enabled": true },
+  // Tableau de bord Budget : lecture de la facture Google Cloud toutes les heures (src/facturation-google.js).
+  "triggers": { "crons": ["17 * * * *"] },
   // Préversion de test (ExoEduc) : Worker séparé « numeduc-preview » sur test.numeduc.fr et workers.dev, jamais sur numeduc.fr.
   // Publiée par .github/workflows/preversion.yml (npx wrangler deploy --env preview).
   "env": {
@@ -82,7 +84,8 @@
       "d1_databases": [
         { "binding": "BUDGET", "database_name": "numeduc-preview-budget", "database_id": "1e45f8cd-1d43-4fe7-8f43-465e2c1c5854" }
       ],
-      "durable_objects": { "bindings": [{ "name": "RELAIS_PHOTO", "class_name": "RelaisPhoto" }] }
+      "durable_objects": { "bindings": [{ "name": "RELAIS_PHOTO", "class_name": "RelaisPhoto" }] },
+      "triggers": { "crons": ["47 * * * *"] }
     }
   }
 }

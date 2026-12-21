@@ -16,6 +16,7 @@
 //   reglages  taux USD→EUR, seuil de recharge Mistral, plafond mensuel, scénario, alertes de modèles
 
 import { adminConnecte } from "./acces-testeurs.js";
+import { releverFacturationGoogle } from "./facturation-google.js";
 
 const PREFIXE = "/api/admin/budget";
 
@@ -77,6 +78,13 @@ const SCHEMA = [
     en_attente REAL, modeles TEXT, origine TEXT NOT NULL DEFAULT 'api', note TEXT)`,
   `CREATE INDEX IF NOT EXISTS releves_periode ON releves (periode, source, projet, ts)`,
   `CREATE TABLE IF NOT EXISTS reglages (cle TEXT PRIMARY KEY, valeur TEXT NOT NULL)`,
+  // Compteur tenu par les applis elles-mêmes (ExoEduc, TextEduc… : voir compteur-budget.js dans leurs dépôts) :
+  // une ligne par jour (heure de Paris), source, clé d'API et modèle. Le coût est calculé à l'affichage
+  // avec les prix des réglages (prix_mistral), modifiables dans le tableau de bord.
+  `CREATE TABLE IF NOT EXISTS conso (
+    jour TEXT NOT NULL, source TEXT NOT NULL, projet TEXT NOT NULL, modele TEXT NOT NULL,
+    requetes INTEGER NOT NULL DEFAULT 0, tokens_entree INTEGER NOT NULL DEFAULT 0, tokens_sortie INTEGER NOT NULL DEFAULT 0,
+    unites INTEGER NOT NULL DEFAULT 0, maj TEXT, PRIMARY KEY (jour, source, projet, modele))`,
 ];
 
 // Données de départ (relevées par Arnaud au 21/12/2026), modifiables ensuite dans le tableau.
@@ -110,6 +118,23 @@ const REGLAGES_DEPART = {
   plafond_mensuel: "30",
   fin_gratuit_mistral: "2027-01-01",
   scenario: "lancement",
+  // Prix Mistral en $ par million de jetons (entrée / sortie) et par 1 000 pages pour l'OCR.
+  // Prix publics à vérifier sur mistral.ai/pricing ; modifiables dans les réglages du tableau de bord.
+  prix_mistral: JSON.stringify({
+    "mistral-medium-latest": { entree: 0.4, sortie: 2 },
+    "mistral-large-latest": { entree: 0.5, sortie: 1.5 },
+    "mistral-small-latest": { entree: 0.15, sortie: 0.6 },
+    "mistral-ocr-latest": { pages: 1 },
+    "mistral-ocr-4-1": { pages: 1 },
+    "*": { entree: 0.5, sortie: 1.5 },
+  }),
+  // Prix Gemini en $ (mêmes champs) ; « pages » = $ pour 1 000 images générées. À vérifier sur ai.google.dev/pricing.
+  prix_gemini: JSON.stringify({
+    "gemini-3.5-flash-lite": { entree: 0.1, sortie: 0.4 },
+    "gemini-nano-banana-2.1": { entree: 0.3, sortie: 0, pages: 39 },
+    "gemini-nano-banana-3": { entree: 0.3, sortie: 0, pages: 39 },
+    "*": { entree: 0.3, sortie: 2.5 },
+  }),
   alertes_modeles: JSON.stringify([
     { modele: "gemini-2.5-flash-image", date: "2027-03-15", note: "Coupé le 15 mars 2027 (0,039 $/image) : passer sur gemini-3.1-flash-lite-image (0,0336 $/image, −14 %)." },
     { modele: "Conseil Mistral", date: "", note: "Utiliser mistral-small-latest (0,15 $ / 0,60 $ par million de jetons) pour les tâches simples, garder medium/large pour les tâches complexes." },
@@ -236,21 +261,52 @@ async function enregistrerReleves(db, liste, origine) {
   return { enregistres: propres.length };
 }
 
+// ------------------------------------------------------------------ Facture Google (toutes les heures)
+
+// N'enregistre un relevé que si le montant a changé depuis le dernier relevé du même projet.
+export async function synchroniserGoogle(env) {
+  const db = env.BUDGET;
+  if (!db) return { erreur: "base_absente" };
+  await preparer(db);
+  let etat;
+  try {
+    const liste = await releverFacturationGoogle(env);
+    const nouveaux = [];
+    for (const r of liste) {
+      const dernier = await db.prepare(
+        "SELECT cout_mois FROM releves WHERE source = ? AND projet = ? AND periode = ? AND origine = 'facturation' ORDER BY ts DESC LIMIT 1"
+      ).bind(r.source, r.projet, r.periode).first();
+      if (!dernier || Math.abs((dernier.cout_mois || 0) - r.cout_mois) >= 0.005) nouveaux.push(r);
+    }
+    if (nouveaux.length) {
+      const res = await enregistrerReleves(db, nouveaux, "facturation");
+      if (res.erreur) throw new Error(res.erreur);
+    }
+    etat = { ok: true, ts: new Date().toISOString(), lignes: liste.length, nouveaux: nouveaux.length };
+  } catch (e) {
+    etat = { ok: false, ts: new Date().toISOString(), erreur: String(e && e.message || e).slice(0, 300) };
+  }
+  await db.prepare("INSERT OR REPLACE INTO reglages (cle, valeur) VALUES ('google_etat', ?)").bind(JSON.stringify(etat)).run();
+  return etat;
+}
+
 // ------------------------------------------------------------------ Lecture de tout le tableau
 
 async function donnees(db) {
   const debut = new Date(Date.now() - 400 * 86400 * 1000).toISOString();
-  const [frais, services, releves, reglages] = await Promise.all([
+  const [frais, services, releves, reglages, conso] = await Promise.all([
     db.prepare("SELECT * FROM frais ORDER BY ordre, libelle").all(),
     db.prepare("SELECT * FROM services ORDER BY ordre, libelle").all(),
     db.prepare("SELECT * FROM releves WHERE ts >= ? ORDER BY ts DESC LIMIT 5000").bind(debut).all(),
     lireReglages(db),
+    db.prepare("SELECT * FROM conso WHERE jour >= ? ORDER BY jour").bind(debut.slice(0, 10)).all(),
   ]);
   return {
     maintenant: new Date().toISOString(),
     frais: frais.results,
     services: services.results,
     releves: releves.results.map((r) => ({ ...r, modeles: r.modeles ? JSON.parse(r.modeles) : null })),
+    conso: conso.results,
     reglages,
   };
 }
@@ -276,6 +332,16 @@ const REGLAGES_MODIFIABLES = {
   fin_gratuit_mistral: (v) => (/^\d{4}-\d{2}-\d{2}$/.test(v || "") ? v : null),
   scenario: (v) => (typeof v === "string" && v.length < 4000 ? v : null),
   recharge_auto: (v) => (v === "oui" || v === "non" ? v : null),
+  prix_gemini: (v) => REGLAGES_MODIFIABLES.prix_mistral(v),
+  prix_mistral: (v) => {
+    if (!v || typeof v !== "object" || Array.isArray(v)) return null;
+    const propre = {};
+    for (const [m, p] of Object.entries(v).slice(0, 40)) {
+      if (!p || typeof p !== "object") continue;
+      propre[texte(m, 80)] = { entree: nombre(p.entree) ?? undefined, sortie: nombre(p.sortie) ?? undefined, pages: nombre(p.pages) ?? undefined };
+    }
+    return JSON.stringify(propre);
+  },
   recharge_montant: (v) => { const n = nombre(v); return n !== null && n >= 0 ? String(n) : null; },
   alertes_modeles: (v) => {
     if (!Array.isArray(v)) return null;
@@ -361,6 +427,9 @@ export async function handleBudget(request, env, url) {
   if (action === "/services/supprimer") {
     await db.prepare("DELETE FROM services WHERE id = ?").bind(String(corps.id || "")).run();
     return json({ ok: true });
+  }
+  if (action === "/google") {
+    return json(await synchroniserGoogle(env));
   }
   if (action === "/releves") {
     const r = await enregistrerReleves(db, [corps], "manuel");
