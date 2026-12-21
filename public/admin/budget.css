@@ -152,3 +152,24 @@ html[data-contrast="high"] .budget { --s-mistral: #000; --s-gemini: #00008b; --s
 .budget-nav ul { flex-wrap: nowrap; overflow-x: auto; justify-content: flex-start; padding-bottom: 0.25rem; }
 .budget-nav li { flex: none; }
 .releves-plus { margin-top: 0.5rem; }
+
+/* Onglets de l'espace admin (Testeurs / Budget) */
+.admin-onglets { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0 0 1.25rem; }
+.admin-onglets a { padding: 0.45rem 1rem; border-radius: 99px; border: 2px solid var(--c-primary); color: var(--c-primary); font-weight: 800; text-decoration: none; background: var(--c-surface); }
+.admin-onglets a:hover { background: #f3ecfa; }
+.admin-onglets a[aria-current="page"] { background: var(--c-primary); color: #fff; }
+.options-simu { border: 1px solid var(--c-border); border-radius: var(--radius-sm); padding: 0.5rem 0.9rem; margin: 0.5rem 0; }
+.options-simu legend { font-weight: 800; padding: 0 0.3rem; }
+.legende--kpi { font-size: 0.8rem; color: var(--c-muted); margin: 0; }
+.legende--kpi i { width: 0.7rem; height: 0.7rem; }
+.budget .budget-nav { flex: 1 1 100%; }
+.admin-onglets a[aria-current="page"], .admin-onglets a[aria-current="page"]:hover { color: #fff !important; background: var(--c-primary); }
+.budget .site-header .header-inner { flex-wrap: wrap !important; }
+.budget .site-header .budget-nav { flex: 1 1 100% !important; order: 3; margin-left: 0 !important; }
+.budget .site-header .header-inner { display: flex !important; }
+.budget .site-header .header-inner > .a11y { margin-left: auto; }
+.budget-nav ul { list-style: none; display: flex; gap: 0.25rem; margin: 0; padding: 0; justify-content: center; }
+.budget-nav li { margin: 0; }
+.budget-nav a { display: inline-block; padding: 0.4rem 0.7rem; border-radius: 0.4rem; font-weight: 700; color: var(--c-primary); text-decoration: none; white-space: nowrap; }
+.budget-nav a:hover { background: #f3ecfa; }
+@media (max-width: 60rem) { .budget-nav ul { justify-content: flex-start; } }

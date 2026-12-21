@@ -45,7 +45,7 @@
     { "binding": "TESTEURS", "id": "1b8451fe84aa426fb4adcbb7166d0b4b" }
   ],
   // Tableau de bord Budget (numeduc.fr/admin/budget, privé) : base D1 « numeduc-budget », créée le 21/12/2026.
-  // Secret BUDGET_TOKEN (jeton Bearer de la routine qui pousse les relevés) : dans Cloudflare, pas ici.
+  // Secret METRICS_API_TOKEN (jeton Bearer de la routine qui pousse les relevés) : dans Cloudflare, pas ici.
   "d1_databases": [
     { "binding": "BUDGET", "database_name": "numeduc-budget", "database_id": "7ecf097b-4993-4474-bc35-08afdbcdd959" }
   ],

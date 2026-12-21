@@ -30,14 +30,13 @@
 <header class="site-header">
   <div class="container header-inner">
     <a class="brand" href="/admin"><img src="/assets/logo/numeduc-logo-icone.svg" alt="" width="48" height="48"><span><span class="brand-name">Num<span class="brand-educ">Educ</span></span><span class="brand-sub">Espace administrateur</span></span><span class="visually-hidden"> – administration</span></a>
-    <nav class="main-nav budget-nav" aria-label="Sections du tableau de bord"><ul>
+    <nav class="budget-nav" aria-label="Sections du tableau de bord"><ul>
       <li><a href="#vue">Vue d’ensemble</a></li>
       <li><a href="#frais">Frais de création</a></li>
       <li><a href="#mensuel">Coût mensuel</a></li>
       <li><a href="#simulateur">Simulateur</a></li>
       <li><a href="#suivi">Suivi et relevés</a></li>
       <li><a href="#inventaire">Inventaire</a></li>
-      <li><a href="/admin">Testeurs</a></li>
     </ul></nav>
     <div class="a11y">
       <button type="button" class="a11y-toggle" aria-expanded="false" aria-controls="a11y-options"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg> Affichage</button>
@@ -54,6 +53,7 @@
 <main id="contenu" tabindex="-1">
 <section class="page-hero budget-hero">
   <div class="container">
+    <nav class="admin-onglets" aria-label="Espace administrateur"><a href="/admin">Testeurs et accès</a><a href="/admin/budget" aria-current="page">Budget &amp; suivi</a></nav>
     <p class="eyebrow">Administration · privé</p>
     <h1>Budget &amp; suivi temps réel</h1>
     <p class="budget-etat"><span id="etat-actualise" role="status" aria-live="polite">Chargement…</span> <button type="button" class="btn btn--ghost btn--petit" id="btn-actualiser">Actualiser</button></p>
@@ -112,27 +112,29 @@
   <section id="simulateur" class="budget-section" aria-labelledby="t-simu">
     <h2 id="t-simu">Simulateur de scénarios</h2>
     <div class="scenarios" role="radiogroup" aria-label="Scénario">
-      <label class="scenario"><input type="radio" name="scenario" value="lancement"><span><strong>Lancement</strong><br>Peu d’utilisateurs, offres gratuites.</span></label>
-      <label class="scenario"><input type="radio" name="scenario" value="production"><span><strong>Production</strong><br>Usage régulier, Workers Paid.</span></label>
-      <label class="scenario"><input type="radio" name="scenario" value="croissance"><span><strong>Croissance</strong><br>Forte demande, Play Store.</span></label>
+      <label class="scenario"><input type="radio" name="scenario" value="lancement"><span><strong>Lancement</strong><br>Mistral 15 €, Gemini 6 €, offres gratuites, 2 applis à tester.</span></label>
+      <label class="scenario"><input type="radio" name="scenario" value="production"><span><strong>Production</strong><br>Mistral 35 €, Gemini 15 €, Workers Paid, 3 applis.</span></label>
+      <label class="scenario"><input type="radio" name="scenario" value="croissance"><span><strong>Croissance</strong><br>Mistral 90 €, Gemini 45 €, Workers Paid + GitHub Pro, 4 applis.</span></label>
     </div>
     <div class="grille-2">
       <div class="panneau curseurs">
-        <div class="curseur"><label for="s-generations">Générations Mistral par mois <output id="o-generations"></output></label><input type="range" id="s-generations" min="0" max="50000" step="100"></div>
-        <div class="curseur"><label for="s-images">Images et textes Gemini par mois <output id="o-images"></output></label><input type="range" id="s-images" min="0" max="10000" step="50"></div>
-        <div class="curseur"><label for="s-applis">Applis Android à tester (14 € chacune) <output id="o-applis"></output></label><input type="range" id="s-applis" min="0" max="10" step="1"></div>
-        <div class="ligne-champs">
-          <div class="ne-form__field"><label for="s-cout-gen">Coût d’une génération Mistral (€)</label><input type="number" id="s-cout-gen" min="0" step="0.001" inputmode="decimal"></div>
-          <div class="ne-form__field"><label for="s-cout-img">Coût d’un appel Gemini (€)</label><input type="number" id="s-cout-img" min="0" step="0.001" inputmode="decimal"></div>
-          <div class="ne-form__field"><label for="s-firebase">Firebase Blaze par mois (€)</label><input type="number" id="s-firebase" min="0" step="0.5" inputmode="decimal"></div>
-        </div>
-        <label class="case"><input type="checkbox" id="s-workers"> Cloudflare Workers Paid (5 $/mois)</label>
+        <div class="curseur"><label for="s-mistral">API Mistral par mois <output id="o-mistral"></output></label><input type="range" id="s-mistral" min="0" max="200" step="1"></div>
+        <div class="curseur"><label for="s-gemini">API Gemini par mois <output id="o-gemini"></output></label><input type="range" id="s-gemini" min="0" max="100" step="1"></div>
+        <div class="curseur"><label for="s-firebase">Firebase Blaze par mois <output id="o-firebase"></output></label><input type="range" id="s-firebase" min="0" max="50" step="1"></div>
+        <div class="curseur"><label for="s-applis">Applis Android à tester <output id="o-applis"></output></label><input type="range" id="s-applis" min="0" max="8" step="1"></div>
+        <div class="ne-form__field"><label for="s-pack">Pack de tests Testers Community</label><select id="s-pack"><option value="14">Starter : 14 € TTC (12 testeurs, 14 jours)</option><option value="pro">Pro : 25 $ (25 testeurs)</option><option value="0">Échange communautaire : 0 €</option></select></div>
+        <fieldset class="options-simu"><legend>Options payantes</legend>
+          <label class="case"><input type="checkbox" id="s-cf"> Cloudflare Workers Paid (5 $/mois)</label>
+          <label class="case"><input type="checkbox" id="s-gh"> GitHub Pro (4 $/mois)</label>
+          <label class="case"><input type="checkbox" id="s-mail"> Boîte mail dédiée (≈ 6 €/mois)</label>
+        </fieldset>
         <p class="note" id="s-aide"></p>
       </div>
       <div class="panneau resultats-simu" aria-live="polite">
-        <div class="resultat"><span>Par mois</span><strong id="r-mensuel">–</strong></div>
-        <div class="resultat"><span>Par an</span><strong id="r-annuel">–</strong></div>
-        <div class="resultat resultat--fort"><span>Année 1 (création + 12 mois)</span><strong id="r-annee1">–</strong></div>
+        <div class="resultat"><span>Mensuel récurrent</span><strong id="r-mensuel">–</strong></div>
+        <div class="resultat"><span>Annuel récurrent</span><strong id="r-annuel">–</strong></div>
+        <div class="resultat"><span>Ponctuel à prévoir (tests)</span><strong id="r-ponctuel">–</strong></div>
+        <div class="resultat resultat--fort"><span>Année 1 (hors déjà payé)</span><strong id="r-annee1">–</strong></div>
         <ul class="decomposition" id="r-detail"></ul>
       </div>
     </div>
@@ -172,6 +174,7 @@
             <div class="ne-form__field"><label for="r-tin">Jetons en entrée</label><input id="r-tin" name="tokens_entree" type="number" min="0" step="1"></div>
             <div class="ne-form__field"><label for="r-tout">Jetons en sortie</label><input id="r-tout" name="tokens_sortie" type="number" min="0" step="1"></div>
             <div class="ne-form__field"><label for="r-credits">Crédits restants</label><input id="r-credits" name="credits_restants" type="number" step="0.01" inputmode="decimal"></div>
+            <div class="ne-form__field"><label for="r-attente">Dont en attente</label><input id="r-attente" name="en_attente" type="number" step="0.01" min="0" inputmode="decimal"></div>
           </div>
           <div class="ne-form__field"><label for="r-note">Note</label><input id="r-note" name="note" maxlength="300"></div>
           <button type="submit" class="btn">Enregistrer le relevé</button>
@@ -202,9 +205,9 @@
         <p class="note" id="g-statut" role="status" aria-live="polite"></p>
       </form>
       <h4>Pousser des relevés automatiquement</h4>
-      <p>Une routine (tâche planifiée, GitHub Actions, script) envoie la consommation du mois au point d’entrée sécurisé ci-dessous, avec le jeton <code>BUDGET_TOKEN</code> (secret Cloudflare du Worker). Chaque relevé donne le <strong>cumul du mois à date</strong> pour une source et un projet ; le plus récent fait foi.</p>
+      <p>Une routine (tâche planifiée, GitHub Actions, script) envoie la consommation du mois au point d’entrée sécurisé ci-dessous, avec le jeton <code>METRICS_API_TOKEN</code> (secret Cloudflare du Worker). Chaque relevé donne le <strong>cumul du mois à date</strong> pour une source et un projet ; le plus récent fait foi.</p>
       <pre class="code"><code id="exemple-curl"></code></pre>
-      <p class="note">Champs acceptés : <code>source</code> (mistral, gemini, cloudflare, firebase, google_cloud, autre), <code>projet</code>, <code>cout_mois</code>, <code>devise</code> (EUR ou USD), <code>requetes</code>, <code>tokens_entree</code>, <code>tokens_sortie</code>, <code>credits_restants</code>, <code>modeles</code> ({ "nom": { requetes, tokens_entree, tokens_sortie, cout } }), <code>periode</code> (AAAA-MM), <code>ts</code> (ISO 8601), <code>note</code>. Jusqu’à 100 relevés par envoi, dans <code>{"releves": [...]}</code>.</p>
+      <p class="note">Le format groupé ci-dessus (un relevé Mistral + le détail Gemini par projet) est accepté tel quel. Autre format possible, relevé par relevé : <code>source</code> (mistral, gemini, cloudflare, firebase, google_cloud, autre), <code>projet</code>, <code>cout_mois</code>, <code>devise</code> (EUR ou USD), <code>requetes</code>, <code>tokens_entree</code>, <code>tokens_sortie</code>, <code>credits_restants</code>, <code>en_attente</code>, <code>modeles</code> ({ "nom": { requetes, tokens_entree, tokens_sortie, cout } }), <code>periode</code> (AAAA-MM), <code>ts</code> (ISO 8601), <code>note</code>. Jusqu’à 100 relevés par envoi, dans <code>{"releves": [...]}</code>.</p>
     </details>
   </section>
 

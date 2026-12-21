@@ -5,7 +5,8 @@
 //     administrateur (cookie numeduc_admin posé par numeduc.fr/admin, voir acces-testeurs.js) ;
 //   - l'interface lit et écrit par /api/admin/budget/… avec cette même session ;
 //   - une routine automatique pousse ses relevés par POST /api/admin/budget/metrics avec
-//     « Authorization: Bearer <BUDGET_TOKEN> » (secret Cloudflare du Worker, jamais dans le dépôt).
+//     « Authorization: Bearer <METRICS_API_TOKEN> » (secret Cloudflare du Worker, jamais dans le dépôt ;
+//     BUDGET_TOKEN accepté aussi). Formats acceptés : relevé simple, { releves: [...] } ou format « kit ».
 //
 // Stockage : base Cloudflare D1 liée sous le nom BUDGET (« numeduc-budget » ; préversion :
 // « numeduc-preview-budget »). Les tables sont créées au premier appel et pré-remplies une seule fois.
@@ -68,44 +69,50 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS services (
     id TEXT PRIMARY KEY, libelle TEXT NOT NULL, categorie TEXT, fournisseur TEXT, offre TEXT,
     montant REAL NOT NULL DEFAULT 0, devise TEXT NOT NULL DEFAULT 'EUR', periodicite TEXT NOT NULL DEFAULT 'mois',
-    actif INTEGER NOT NULL DEFAULT 1, note TEXT, ordre INTEGER NOT NULL DEFAULT 0, maj TEXT)`,
+    actif INTEGER NOT NULL DEFAULT 1, note TEXT, ordre INTEGER NOT NULL DEFAULT 0, maj TEXT, cle TEXT)`,
   `CREATE TABLE IF NOT EXISTS releves (
     id INTEGER PRIMARY KEY AUTOINCREMENT, ts TEXT NOT NULL, periode TEXT NOT NULL, source TEXT NOT NULL,
     projet TEXT NOT NULL DEFAULT '', cout_mois REAL, devise TEXT NOT NULL DEFAULT 'EUR', cout_eur REAL,
     requetes INTEGER, tokens_entree INTEGER, tokens_sortie INTEGER, credits_restants REAL,
-    modeles TEXT, origine TEXT NOT NULL DEFAULT 'api', note TEXT)`,
+    en_attente REAL, modeles TEXT, origine TEXT NOT NULL DEFAULT 'api', note TEXT)`,
   `CREATE INDEX IF NOT EXISTS releves_periode ON releves (periode, source, projet, ts)`,
   `CREATE TABLE IF NOT EXISTS reglages (cle TEXT PRIMARY KEY, valeur TEXT NOT NULL)`,
 ];
 
-// Montants de départ : prix publics relevés en décembre 2026, à corriger dans le tableau si besoin.
+// Données de départ (relevées par Arnaud au 21/12/2026), modifiables ensuite dans le tableau.
+// Les références de factures et de comptes restent hors du dépôt (public) : à saisir dans les notes.
 const FRAIS_DEPART = [
-  ["Nom de domaine numeduc.fr (achat, 1re année)", "Domaine", "OVHcloud", 5.99, "EUR", 1, "paye", "Prix public OVHcloud 1re année (TTC) : à corriger avec la facture."],
-  ["Compte développeur Google Play Console", "Play Store", "Google", 25, "USD", 1, "paye", "Paiement unique, compte Safe.dev."],
-  ["Pack de tests fermés : Scan Manuscrit", "Play Store", "Testers Community", 14, "EUR", 1, "a_prevoir", "14 € TTC par application Android."],
-  ["Pack de tests fermés : ExoEduc", "Play Store", "Testers Community", 14, "EUR", 1, "a_prevoir", "14 € TTC par application Android."],
-  ["Pack de tests fermés : PictoEduc", "Play Store", "Testers Community", 14, "EUR", 1, "a_prevoir", "14 € TTC par application Android."],
-  ["Pack de tests fermés : TextEduc", "Play Store", "Testers Community", 14, "EUR", 1, "a_prevoir", "14 € TTC par application Android."],
+  ["Achat du nom de domaine numeduc.fr", "Domaine", "OVHcloud", 18.70, "EUR", 1, "paye", "Facture OVHcloud."],
+  ["Compte développeur Google Play Console", "Play Store", "Google", 23.50, "EUR", 1, "paye", "25 $ US, paiement unique à vie (oct. 2026), compte Safe.dev."],
+  ["Testers Community : 2 packs Starter", "Play Store", "Testers Community", 14, "EUR", 2, "paye", "2 × 14 € TTC (factures du 30 oct. et du 9 déc. 2026)."],
+  ["Testers Community : TextEduc (Android)", "Play Store", "Testers Community", 14, "EUR", 1, "a_prevoir", "Pack Starter (12 testeurs, 14 jours). Pro : 25 $ ≈ 23 € ; échange communautaire : 0 €."],
+  ["Testers Community : PictoEduc (Android)", "Play Store", "Testers Community", 14, "EUR", 1, "a_prevoir", "Pack Starter (12 testeurs, 14 jours)."],
+  ["Testers Community : ExoEduc (Android)", "Play Store", "Testers Community", 14, "EUR", 1, "a_prevoir", "Pack Starter (12 testeurs, 14 jours)."],
 ];
 
+// cle : repère utilisé par le simulateur (les options payantes y sont activées ou non).
 const SERVICES_DEPART = [
-  ["Cloudflare Workers (site + 8 Workers des applis)", "Hébergement", "Cloudflare", "Free", 0, "USD", "mois", "Offre Workers Paid : 5 $/mois (plus de temps de calcul et de requêtes)."],
-  ["Cloudflare KV, D1, Durable Objects", "Données", "Cloudflare", "Free", 0, "USD", "mois", "Inclus dans l'offre gratuite tant que les quotas ne sont pas dépassés."],
-  ["Cloudflare DNS et routage email (contact@numeduc.fr)", "Email", "Cloudflare", "Gratuit", 0, "EUR", "mois", "Email Routing et Email Sending."],
-  ["Firebase (Scan Manuscrit Android)", "Android", "Google Firebase", "Blaze (pay-as-you-go)", 0, "EUR", "mois", "Blaze garde le quota gratuit de Spark ; payé seulement au-delà."],
-  ["Google Cloud (Cloud Run, Secret Manager, Artifact Registry)", "Android", "Google Cloud", "Paiement à l'usage", 0, "EUR", "mois", "Fonction transcribeNote (europe-west1)."],
-  ["Renouvellement du domaine numeduc.fr", "Domaine", "OVHcloud", "Annuel", 9.35, "EUR", "an", "Prix public OVHcloud du renouvellement (TTC), lissé par mois."],
-  ["GitHub (dépôts et publication automatique)", "Code", "GitHub", "Free", 0, "USD", "mois", "Actions gratuites dans la limite du plan."],
+  ["Cloudflare (10 Workers, 6 KV, D1, DNS)", "Hébergement", "Cloudflare", "Free", 0, "USD", "mois", 1, "cloudflare", "Gratuit tant que < 1 000 écritures KV/jour et < 10 ms de CPU par requête."],
+  ["Cloudflare Workers Paid", "Hébergement", "Cloudflare", "Workers Paid", 5, "USD", "mois", 0, "cloudflare_paid", "5 $/mois pour tout le compte (≈ 4,60 €). À activer si les quotas gratuits ne suffisent plus."],
+  ["Firebase / Google Cloud (Scan Manuscrit Android)", "Android", "Google Cloud", "Blaze (pay-as-you-go)", 0, "EUR", "mois", 1, "firebase", "Quotas gratuits mensuels (2 M d'appels de fonctions) ; payé seulement au-delà. Montant réel : relevés Google Cloud Billing."],
+  ["Renouvellement du domaine numeduc.fr", "Domaine", "OVHcloud", "Annuel", 9.35, "EUR", "an", 1, "domaine", "9,35 € TTC par an, lissé à 0,78 € par mois."],
+  ["GitHub", "Code", "GitHub", "Free", 0, "USD", "mois", 1, "github", "Free suffit (dépôts + GitHub Actions)."],
+  ["GitHub Pro (option)", "Code", "GitHub", "Pro", 4, "USD", "mois", 0, "github_pro", "4 $/mois (≈ 3,70 €), facultatif."],
+  ["Routage email contact@numeduc.fr", "Email", "Cloudflare", "Email Routing", 0, "EUR", "mois", 1, "email", "Gratuit (Email Routing + Email Sending)."],
+  ["Boîte mail dédiée (option)", "Email", "À choisir", "Mail pro", 6, "EUR", "mois", 0, "mail_pro", "≈ 6 €/mois, facultatif."],
 ];
 
 const REGLAGES_DEPART = {
-  taux_usd_eur: "0.86",
+  taux_usd_eur: "0.92",
   seuil_recharge: "10",
+  recharge_montant: "10",
+  recharge_auto: "oui",
   plafond_mensuel: "30",
   fin_gratuit_mistral: "2027-01-01",
   scenario: "lancement",
   alertes_modeles: JSON.stringify([
-    { modele: "Mistral et Gemini", date: "", note: "Vérifier chaque mois les pages de dépréciation des modèles utilisés (mistral-medium-latest, mistral-large-latest, mistral-small-latest, mistral-ocr, gemini-3.5-flash-lite, gemini-nano-banana)." },
+    { modele: "gemini-2.5-flash-image", date: "2027-03-15", note: "Coupé le 15 mars 2027 (0,039 $/image) : passer sur gemini-3.1-flash-lite-image (0,0336 $/image, −14 %)." },
+    { modele: "Conseil Mistral", date: "", note: "Utiliser mistral-small-latest (0,15 $ / 0,60 $ par million de jetons) pour les tâches simples, garder medium/large pour les tâches complexes." },
   ]),
 };
 
@@ -122,8 +129,8 @@ async function preparer(db) {
       "INSERT INTO frais (id, libelle, categorie, fournisseur, montant, devise, quantite, statut, note, ordre, maj) VALUES (?,?,?,?,?,?,?,?,?,?,?)"
     ).bind(idNouveau(), f[0], f[1], f[2], f[3], f[4], f[5], f[6], f[7], i, maintenant)));
     SERVICES_DEPART.forEach((s, i) => req.push(db.prepare(
-      "INSERT INTO services (id, libelle, categorie, fournisseur, offre, montant, devise, periodicite, note, ordre, maj) VALUES (?,?,?,?,?,?,?,?,?,?,?)"
-    ).bind(idNouveau(), s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7], i, maintenant)));
+      "INSERT INTO services (id, libelle, categorie, fournisseur, offre, montant, devise, periodicite, actif, cle, note, ordre, maj) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)"
+    ).bind(idNouveau(), s[0], s[1], s[2], s[3], s[4], s[5], s[6], s[7], s[8], s[9], i, maintenant)));
     for (const [cle, valeur] of Object.entries(REGLAGES_DEPART)) {
       req.push(db.prepare("INSERT OR IGNORE INTO reglages (cle, valeur) VALUES (?, ?)").bind(cle, valeur));
     }
@@ -156,6 +163,7 @@ function lireReleve(brut, taux, origine) {
   const devise = texte(brut.devise, 3).toUpperCase() === "USD" ? "USD" : "EUR";
   const cout = nombre(brut.cout_mois);
   const credits = nombre(brut.credits_restants);
+  const attente = nombre(brut.en_attente);
   if (cout === null && credits === null && entier(brut.requetes) === null) {
     return { erreur: "au moins cout_mois, credits_restants ou requetes" };
   }
@@ -178,13 +186,42 @@ function lireReleve(brut, taux, origine) {
     ts: ts.toISOString(), periode, source, projet: texte(brut.projet, 80),
     cout_mois: cout, devise, cout_eur: conv(cout),
     requetes: entier(brut.requetes), tokens_entree: entier(brut.tokens_entree), tokens_sortie: entier(brut.tokens_sortie),
-    credits_restants: conv(credits), modeles, origine, note: texte(brut.note, 300),
+    credits_restants: conv(credits), en_attente: conv(attente), modeles, origine, note: texte(brut.note, 300),
   };
+}
+
+// Format « kit » (un relevé groupé) : { recordedAt, period, mistral: { monthSpendEur, requests,
+// creditsRemainingEur, pendingUsageEur, autoRechargeEnabled, models }, gemini: { monthSpendEur,
+// projects: [{ name, spendEur, requests }] }, notes } -> liste de relevés (un par source / projet).
+function depuisKit(k) {
+  const ts = k.recordedAt, periode = k.period, note = texte(k.notes, 300);
+  const liste = [];
+  const m = k.mistral;
+  if (m && typeof m === "object") {
+    let modeles;
+    if (m.models && typeof m.models === "object") {
+      modeles = {};
+      for (const [nom, v] of Object.entries(m.models)) {
+        modeles[nom] = typeof v === "number" ? { requetes: v } : { requetes: v && v.requests, cout: v && v.spendEur, tokens_entree: v && v.inputTokens, tokens_sortie: v && v.outputTokens };
+      }
+    }
+    liste.push({ source: "mistral", projet: texte(m.project, 80), ts, periode, cout_mois: m.monthSpendEur, requetes: m.requests,
+      tokens_entree: m.inputTokens, tokens_sortie: m.outputTokens, credits_restants: m.creditsRemainingEur, en_attente: m.pendingUsageEur, modeles, note });
+  }
+  const g = k.gemini;
+  if (g && typeof g === "object") {
+    if (Array.isArray(g.projects) && g.projects.length) {
+      for (const p of g.projects.slice(0, 50)) liste.push({ source: "gemini", projet: texte(p && p.name, 80), ts, periode, cout_mois: p && p.spendEur, requetes: p && p.requests, note });
+    } else if (g.monthSpendEur != null) {
+      liste.push({ source: "gemini", projet: "", ts, periode, cout_mois: g.monthSpendEur, requetes: g.requests, note });
+    }
+  }
+  return { liste, rechargeAuto: m && typeof m.autoRechargeEnabled === "boolean" ? m.autoRechargeEnabled : null };
 }
 
 async function enregistrerReleves(db, liste, origine) {
   const reglages = await lireReglages(db);
-  const taux = nombre(reglages.taux_usd_eur) || 0.86;
+  const taux = nombre(reglages.taux_usd_eur) || 0.92;
   const propres = [];
   for (let i = 0; i < liste.length; i++) {
     const r = lireReleve(liste[i] || {}, taux, origine);
@@ -193,9 +230,9 @@ async function enregistrerReleves(db, liste, origine) {
   }
   await db.batch(propres.map((r) => db.prepare(
     `INSERT INTO releves (ts, periode, source, projet, cout_mois, devise, cout_eur, requetes, tokens_entree, tokens_sortie,
-      credits_restants, modeles, origine, note) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`
+      credits_restants, en_attente, modeles, origine, note) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`
   ).bind(r.ts, r.periode, r.source, r.projet, r.cout_mois, r.devise, r.cout_eur, r.requetes, r.tokens_entree,
-    r.tokens_sortie, r.credits_restants, r.modeles, r.origine, r.note)));
+    r.tokens_sortie, r.credits_restants, r.en_attente, r.modeles, r.origine, r.note)));
   return { enregistres: propres.length };
 }
 
@@ -230,7 +267,7 @@ const CHAMPS_SERVICES = {
   libelle: (v) => texte(v, 160), categorie: (v) => texte(v, 60), fournisseur: (v) => texte(v, 80), offre: (v) => texte(v, 80),
   montant: (v) => nombre(v) ?? 0, devise: (v) => (texte(v, 3).toUpperCase() === "USD" ? "USD" : "EUR"),
   periodicite: (v) => (v === "an" ? "an" : "mois"), actif: (v) => (v === false || v === 0 || v === "0" ? 0 : 1),
-  note: (v) => texte(v, 400), ordre: (v) => entier(v) ?? 0,
+  note: (v) => texte(v, 400), ordre: (v) => entier(v) ?? 0, cle: (v) => texte(v, 40),
 };
 const REGLAGES_MODIFIABLES = {
   taux_usd_eur: (v) => { const n = nombre(v); return n && n > 0.3 && n < 3 ? String(n) : null; },
@@ -238,6 +275,8 @@ const REGLAGES_MODIFIABLES = {
   plafond_mensuel: (v) => { const n = nombre(v); return n !== null && n >= 0 ? String(n) : null; },
   fin_gratuit_mistral: (v) => (/^\d{4}-\d{2}-\d{2}$/.test(v || "") ? v : null),
   scenario: (v) => (typeof v === "string" && v.length < 4000 ? v : null),
+  recharge_auto: (v) => (v === "oui" || v === "non" ? v : null),
+  recharge_montant: (v) => { const n = nombre(v); return n !== null && n >= 0 ? String(n) : null; },
   alertes_modeles: (v) => {
     if (!Array.isArray(v)) return null;
     return JSON.stringify(v.slice(0, 30).map((a) => ({
@@ -279,15 +318,21 @@ export async function handleBudget(request, env, url) {
     if (request.method !== "POST") return json({ erreur: "methode" }, 405);
     const auth = request.headers.get("Authorization") || "";
     const jeton = auth.startsWith("Bearer ") ? auth.slice(7).trim() : "";
-    if (!env.BUDGET_TOKEN || env.BUDGET_TOKEN.length < 24 || !egal(env.BUDGET_TOKEN, jeton)) {
+    const attendu = env.METRICS_API_TOKEN || env.BUDGET_TOKEN || "";
+    if (attendu.length < 24 || !egal(attendu, jeton)) {
       return json({ erreur: "jeton" }, 401);
     }
     let corps;
     try { corps = await request.json(); } catch { return json({ erreur: "json" }, 400); }
-    const liste = Array.isArray(corps) ? corps : Array.isArray(corps.releves) ? corps.releves : [corps];
+    let liste, rechargeAuto = null;
+    if (corps && !Array.isArray(corps) && (corps.mistral || corps.gemini)) ({ liste, rechargeAuto } = depuisKit(corps));
+    else liste = Array.isArray(corps) ? corps : Array.isArray(corps.releves) ? corps.releves : [corps];
     if (!liste.length || liste.length > 100) return json({ erreur: "entre 1 et 100 relevés" }, 400);
     await preparer(db);
     const r = await enregistrerReleves(db, liste, "api");
+    if (!r.erreur && rechargeAuto !== null) {
+      await db.prepare("INSERT OR REPLACE INTO reglages (cle, valeur) VALUES ('recharge_auto', ?)").bind(rechargeAuto ? "oui" : "non").run();
+    }
     return json(r, r.erreur ? 400 : 201);
   }
 
@@ -296,12 +341,12 @@ export async function handleBudget(request, env, url) {
   if (!(await adminConnecte(request, env.TESTEURS))) return json({ erreur: "connexion" }, 401);
   await preparer(db);
 
-  if (action === "/donnees" && request.method === "GET") return json(await donnees(db));
+  if ((action === "/donnees" || action === "/state") && request.method === "GET") return json(await donnees(db));
   if (request.method !== "POST") return json({ erreur: "methode" }, 405);
   let corps;
   try { corps = await request.json(); } catch { return json({ erreur: "json" }, 400); }
 
-  if (action === "/frais") {
+  if (action === "/frais" || action === "/fixed-costs") {
     const r = await enregistrerLigne(db, "frais", CHAMPS_FRAIS, corps);
     return json(r, r.statut || 200);
   }

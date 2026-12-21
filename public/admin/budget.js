@@ -6,22 +6,21 @@
   var API = "/api/admin/budget";
   var RAFRAICHISSEMENT = 60 * 1000; // relecture automatique toutes les minutes (onglet visible)
   var FUSEAU = "Europe/Paris";
-  var PROJETS_GEMINI = ["Gemininumeduc-pictos", "pictoeduc-app", "pictoeduc-web", "Scan Manuscrit", "vivideotheque"];
+  var PROJETS_GEMINI = ["Projet Gemininumeduc-pictos", "pictoeduc-app", "pictoeduc-web", "Scan Manuscrit", "vivideotheque"];
   var PROJETS_MISTRAL = ["exoeduc-web", "exoeduc-app", "numadapt-web", "numadapt-app", "scanmanuscrit-web", "scanmanuscrit-app"];
   var SOURCES = { mistral: "Mistral", gemini: "Gemini", cloudflare: "Cloudflare", firebase: "Firebase", google_cloud: "Google Cloud", autre: "Autre" };
   var COULEURS = { mistral: "var(--s-mistral)", gemini: "var(--s-gemini)", autre: "var(--s-autre)" };
-  var PRIX_PACK_TEST = 14;
-  var WORKERS_PAID_USD = 5;
 
-  // Scénarios du simulateur (volumes mensuels). Coûts unitaires : repris des relevés réels quand il y en a.
+  // Scénarios du simulateur (montants mensuels en €, calibrés avec Arnaud le 21/12/2026).
   var SCENARIOS = {
-    lancement: { generations: 300, images: 50, applis: 1, workers: false, firebase: 0 },
-    production: { generations: 3000, images: 500, applis: 4, workers: true, firebase: 1 },
-    croissance: { generations: 20000, images: 3000, applis: 5, workers: true, firebase: 5 }
+    lancement: { mistral: 15, gemini: 6, firebase: 1, cf: false, gh: false, mail: false, applis: 2 },
+    production: { mistral: 35, gemini: 15, firebase: 5, cf: true, gh: false, mail: false, applis: 3 },
+    croissance: { mistral: 90, gemini: 45, firebase: 20, cf: true, gh: true, mail: false, applis: 4 }
   };
   var NOMS_SCENARIOS = { lancement: "Lancement", production: "Production", croissance: "Croissance" };
-  var COUT_GEN_DEFAUT = 0.01;  // € par génération Mistral (rédaction medium + relecture large), estimation
-  var COUT_IMG_DEFAUT = 0.035; // € par appel Gemini image, estimation
+  var PACK_PRO_USD = 25;
+  // Lignes du tableau des services que le simulateur remplace par ses propres réglages.
+  var CLES_SIMU = { cloudflare_paid: "cf", github_pro: "gh", mail_pro: "mail", firebase: "firebase" };
 
   var etat = { d: null, simu: null, chargement: false };
   var $ = function (id) { return document.getElementById(id); };
@@ -70,7 +69,7 @@
   function erreur(t) { var e = $("budget-erreur"); e.textContent = t || ""; e.hidden = !t; }
 
   // ---------------------------------------------------------------- Calculs
-  function taux() { return nombre(etat.d.reglages.taux_usd_eur) || 0.86; }
+  function taux() { return nombre(etat.d.reglages.taux_usd_eur) || 0.92; }
   function enEur(montant, devise) { return devise === "USD" ? montant * taux() : montant; }
   function totalFrais(f) { return enEur(nombre(f.montant), f.devise) * (f.quantite == null ? 1 : f.quantite); }
   function mensuelService(s) { return s.actif ? enEur(nombre(s.montant), s.devise) / (s.periodicite === "an" ? 12 : 1) : 0; }
@@ -122,11 +121,12 @@
       .filter(function (x) { return x.type === "hour"; })[0].value;
     var ecoule = Math.max(1, (jourParisNum - 1) + heure / 24);
     var apiProjete = apiTotal / ecoule * joursMois;
+    var projSource = { mistral: api.mistral / ecoule * joursMois, gemini: api.gemini / ecoule * joursMois };
     var dernierTs = d.releves.length ? d.releves[0].ts : null;
     return {
       periode: periode, frais: frais, infra: infra, api: api, apiTotal: apiTotal, derniers: derniers,
       coutMois: apiTotal + infra, projMois: apiProjete + infra, projAn: (apiProjete + infra) * 12,
-      joursMois: joursMois, credit: dernierCredit(), dernierTs: dernierTs
+      joursMois: joursMois, credit: dernierCredit(), dernierTs: dernierTs, projSource: projSource
     };
   }
 
@@ -140,6 +140,11 @@
       var b = el("div", { classe: "kpi__barre", role: "img", "aria-label": barre.label });
       barre.parts.forEach(function (pt) { var s = el("span"); s.style.width = pt.pc + "%"; s.style.background = pt.couleur; b.appendChild(s); });
       k.appendChild(b);
+      if (barre.parts.some(function (pt) { return pt.nom; })) {
+        var lg = el("div", { classe: "legende legende--kpi" });
+        barre.parts.forEach(function (pt) { var i = el("i"); i.style.background = pt.couleur; lg.appendChild(el("span", null, [i, pt.nom + " " + pt.pc + " %"])); });
+        k.appendChild(lg);
+      }
     }
     if (detail) k.appendChild(el("p", { classe: "kpi__detail", texte: detail }));
     return k;
@@ -153,19 +158,23 @@
     z.appendChild(kpi("Frais fixes de création", eur(c.frais.total),
       "Payé " + eur(c.frais.paye) + " · à prévoir " + eur(c.frais.prevoir), null,
       { label: pcPaye + " % payé", parts: [{ pc: pcPaye, couleur: "var(--st-ok)" }, { pc: 100 - pcPaye, couleur: "var(--st-attention)" }] }));
+    var tot = c.coutMois || 1, pc = function (v) { return Math.round(v / tot * 1000) / 10; };
     z.appendChild(kpi("Coût réel de " + nomMois(c.periode), eur(c.coutMois),
       "Mistral " + eur(c.api.mistral) + " · Gemini " + eur(c.api.gemini) + (c.api.autre ? " · autres " + eur(c.api.autre) : "") +
-      " · infra lissée " + eur(c.infra) + ". Dernier relevé : " + dateHeure(c.dernierTs),
-      plafond && c.coutMois > plafond ? "critique" : null));
+      " · infrastructure lissée " + eur(c.infra) + ". Dernier relevé : " + dateHeure(c.dernierTs),
+      plafond && c.coutMois > plafond ? "critique" : null,
+      { label: "Répartition : Mistral " + pc(c.api.mistral) + " %, Gemini " + pc(c.api.gemini) + " %, infrastructure " + pc(c.infra + c.api.autre) + " %",
+        parts: [{ nom: "Mistral", pc: pc(c.api.mistral), couleur: COULEURS.mistral }, { nom: "Gemini", pc: pc(c.api.gemini), couleur: COULEURS.gemini }, { nom: "Infra", pc: pc(c.infra + c.api.autre), couleur: COULEURS.autre }] }));
     var cr = c.credit;
     z.appendChild(kpi("Crédits Mistral restants", cr ? eur(cr.credits_restants) : "–",
-      cr ? (cr.credits_restants < seuil ? "Sous le seuil de " + eur(seuil) + " : recharge à faire. " : "Recharge automatique sous " + eur(seuil) + ". ") + "Relevé du " + dateHeure(cr.ts)
+      cr ? (cr.en_attente ? "Dont " + eur(cr.en_attente) + " d’usage en attente. " : "") +
+           (r.recharge_auto === "non" ? "Recharge automatique désactivée. " : "Recharge auto : +" + eur(nombre(r.recharge_montant) || 10) + " sous " + eur(seuil) + ". ") + "Relevé du " + dateHeure(cr.ts)
          : "Aucun solde relevé pour l’instant (seuil de recharge : " + eur(seuil) + ").",
-      cr && cr.credits_restants < seuil ? "critique" : null));
+      cr && cr.credits_restants < seuil ? "critique" : cr && cr.credits_restants < seuil * 2 ? "attention" : null));
     z.appendChild(kpi("Projection (tendance réelle)", eur(c.projMois) + " / mois",
       eur(c.projAn) + " / an, au rythme du mois en cours.", plafond && c.projMois > plafond ? "attention" : null));
     z.appendChild(kpi("Projection scénario " + NOMS_SCENARIOS[etat.simu.nom], eur(simu.mensuel) + " / mois",
-      eur(simu.annuel) + " / an · Année 1 : " + eur(simu.annee1)));
+      eur(simu.annuel) + " / an récurrent · Année 1 hors déjà payé : " + eur(simu.annee1)));
     rendreAlertes(c);
   }
 
@@ -174,7 +183,8 @@
     var seuil = nombre(r.seuil_recharge), plafond = nombre(r.plafond_mensuel);
     var auj = new Date(etat.d.maintenant);
     function ajoute(niveau, texte, lien) { liste.push({ niveau: niveau, texte: texte, lien: lien }); }
-    if (c.credit && c.credit.credits_restants < seuil) ajoute("critique", "Crédits Mistral à " + eur(c.credit.credits_restants) + ", sous le seuil de " + eur(seuil) + " : vérifier que la recharge automatique a bien eu lieu.", { href: "https://console.mistral.ai/billing", texte: "Facturation Mistral" });
+    if (c.credit && c.credit.credits_restants < seuil) ajoute("critique", "Crédits Mistral à " + eur(c.credit.credits_restants) + ", sous le seuil de " + eur(seuil) + " : vérifier que la recharge automatique a bien eu lieu.", { href: "https://admin.mistral.ai/organization/usage", texte: "Consommation Mistral" });
+    else if (c.credit && c.credit.credits_restants < seuil * 2) ajoute("attention", "Crédits Mistral à " + eur(c.credit.credits_restants) + " : proches du seuil de recharge automatique (" + eur(seuil) + ").");
     if (plafond && c.coutMois > plafond) ajoute("critique", "Plafond mensuel dépassé : " + eur(c.coutMois) + " pour un plafond de " + eur(plafond) + ".");
     else if (plafond && c.projMois > plafond) ajoute("attention", "Au rythme actuel, le mois finirait à " + eur(c.projMois) + ", au-dessus du plafond de " + eur(plafond) + ".");
     else if (plafond && c.coutMois > plafond * 0.8) ajoute("attention", "80 % du plafond mensuel atteint (" + eur(c.coutMois) + " sur " + eur(plafond) + ").");
@@ -182,7 +192,7 @@
       var fin = new Date(r.fin_gratuit_mistral + "T00:00:00+01:00");
       var jours = Math.ceil((fin - auj) / 86400000);
       var dateFin = fin.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric", timeZone: FUSEAU });
-      if (jours > 0) ajoute(jours <= 60 ? "attention" : "info", "Fin du budget gratuit Mistral le " + dateFin + " (dans " + jours + " jour" + (jours > 1 ? "s" : "") + ") : ensuite, chaque appel est facturé sur les crédits.");
+      if (jours > 0) ajoute(jours <= 60 ? "attention" : "info", "Fin du budget gratuit Mistral le " + dateFin + " (dans " + jours + " jour" + (jours > 1 ? "s" : "") + ") : la recharge automatique est active. Poser un plafond mensuel strict dans la console Mistral et un budget d’alerte sur Google Cloud Billing.", { href: "https://admin.mistral.ai/organization/usage", texte: "Consommation Mistral" });
       else ajoute("info", "Budget gratuit Mistral terminé depuis le " + dateFin + " : les appels sont facturés sur les crédits.");
     }
     if (!c.dernierTs) ajoute("attention", "Aucun relevé de consommation enregistré : saisissez-en un ou branchez la routine automatique (section Suivi).");
@@ -320,8 +330,9 @@
     m.forEach(function (r) {
       req += r.requetes || 0; tin += r.tokens_entree || 0; tout += r.tokens_sortie || 0;
       if (r.modeles) Object.keys(r.modeles).forEach(function (k) {
-        var x = modeles[k] || (modeles[k] = { requetes: 0, cout: 0 });
-        x.requetes += r.modeles[k].requetes || 0; x.cout += r.modeles[k].cout_eur || 0;
+        var x = modeles[k] || (modeles[k] = { requetes: 0, cout: null });
+        x.requetes += r.modeles[k].requetes || 0;
+        if (r.modeles[k].cout_eur != null) x.cout = (x.cout || 0) + r.modeles[k].cout_eur;
       });
     });
     zm.appendChild(chiffres([["Coût du mois", eur(c.api.mistral)], ["Requêtes", nb(req)], ["Jetons entrée / sortie", nb(tin) + " / " + nb(tout)], ["Crédits restants", c.credit ? eur(c.credit.credits_restants) : "–"]]));
@@ -360,59 +371,48 @@
   }
 
   // ---------------------------------------------------------------- Simulateur
-  function coutsUnitairesReels(c) {
-    var m = c.derniers.filter(function (r) { return r.source === "mistral" && r.requetes; });
-    var g = c.derniers.filter(function (r) { return r.source === "gemini" && r.requetes; });
-    var f = function (l) { var req = 0, cout = 0; l.forEach(function (r) { req += r.requetes; cout += r.cout_eur || 0; }); return req >= 20 && cout > 0 ? cout / req : null; };
-    return { gen: f(m), img: f(g) };
+  function serviceParCle(cle) { return etat.d.services.filter(function (x) { return x.cle === cle; })[0]; }
+  function prixService(cle, defautEur) {
+    var sv = serviceParCle(cle);
+    return sv ? enEur(nombre(sv.montant), sv.devise) / (sv.periodicite === "an" ? 12 : 1) : defautEur;
   }
   function lireSimu() {
     var s = null;
     try { s = JSON.parse(etat.d.reglages.scenario); } catch (e) { s = null; }
     if (!s || typeof s !== "object") s = { nom: etat.d.reglages.scenario in SCENARIOS ? etat.d.reglages.scenario : "lancement" };
-    var base = SCENARIOS[s.nom] || SCENARIOS.lancement;
-    var reels = coutsUnitairesReels(calculs());
-    etat.simu = {
-      nom: s.nom in SCENARIOS ? s.nom : "lancement",
-      generations: s.generations != null ? s.generations : base.generations,
-      images: s.images != null ? s.images : base.images,
-      applis: s.applis != null ? s.applis : base.applis,
-      workers: s.workers != null ? !!s.workers : base.workers,
-      firebase: s.firebase != null ? s.firebase : base.firebase,
-      coutGen: s.coutGen != null ? s.coutGen : Math.round((reels.gen || COUT_GEN_DEFAUT) * 10000) / 10000,
-      coutImg: s.coutImg != null ? s.coutImg : Math.round((reels.img || COUT_IMG_DEFAUT) * 10000) / 10000
-    };
+    var nom = s.nom in SCENARIOS ? s.nom : "lancement", base = SCENARIOS[nom];
+    etat.simu = { nom: nom, pack: s.pack != null ? String(s.pack) : "14" };
+    ["mistral", "gemini", "firebase", "applis"].forEach(function (k) { etat.simu[k] = typeof s[k] === "number" ? s[k] : base[k]; });
+    ["cf", "gh", "mail"].forEach(function (k) { etat.simu[k] = typeof s[k] === "boolean" ? s[k] : base[k]; });
   }
+  function prixPack() { var p = etat.simu.pack; return p === "pro" ? Math.round(PACK_PRO_USD * taux()) : nombre(p); }
   function resultatSimu(c) {
     var s = etat.simu;
-    // Infra du tableau, hors lignes « Cloudflare Workers » et « Firebase », remplacées par les réglages du scénario.
-    var infraAutre = 0;
-    etat.d.services.forEach(function (x) { if (!/^cloudflare workers|^firebase/i.test(x.libelle)) infraAutre += mensuelService(x); });
-    var workers = s.workers ? WORKERS_PAID_USD * taux() : 0;
-    var mistral = s.generations * s.coutGen, gemini = s.images * s.coutImg;
-    var mensuel = mistral + gemini + workers + s.firebase + infraAutre;
-    var packs = s.applis * PRIX_PACK_TEST;
+    // Services du tableau toujours actifs (domaine lissé…), hors lignes pilotées par le simulateur.
+    var socle = 0;
+    etat.d.services.forEach(function (x) { if (!(x.cle in CLES_SIMU)) socle += mensuelService(x); });
+    var cf = s.cf ? prixService("cloudflare_paid", 5 * taux()) : 0;
+    var gh = s.gh ? prixService("github_pro", 4 * taux()) : 0;
+    var mail = s.mail ? prixService("mail_pro", 6) : 0;
+    var mensuel = s.mistral + s.gemini + s.firebase + cf + gh + mail + socle;
+    var ponctuel = s.applis * prixPack();
     return {
-      mensuel: mensuel, annuel: mensuel * 12, annee1: c.frais.horsPacks + packs + mensuel * 12,
-      detail: [["API Mistral", mistral], ["API Gemini", gemini], ["Cloudflare Workers", workers], ["Firebase", s.firebase], ["Autres services (domaine lissé…)", infraAutre],
-        ["Frais de création hors tests (une fois)", c.frais.horsPacks], ["Packs de tests Play Store (" + s.applis + " × 14 €)", packs]]
+      mensuel: mensuel, annuel: mensuel * 12, ponctuel: ponctuel, annee1: mensuel * 12 + ponctuel,
+      detail: [["API Mistral", s.mistral], ["API Gemini", s.gemini], ["Firebase Blaze", s.firebase], ["Cloudflare Workers Paid", cf], ["GitHub Pro", gh], ["Boîte mail dédiée", mail],
+        ["Services fixes du tableau (domaine lissé…)", socle], ["Tests Play Store (" + s.applis + " × " + eur(prixPack()) + ")", ponctuel], ["Pour mémoire : frais de création déjà payés", c.frais.paye]]
     };
   }
   function rendreSimu() {
     var s = etat.simu, c = calculs(), r = resultatSimu(c);
     document.querySelectorAll("input[name=scenario]").forEach(function (i) { i.checked = i.value === s.nom; });
-    $("s-generations").value = s.generations; $("o-generations").textContent = nb(s.generations);
-    $("s-images").value = s.images; $("o-images").textContent = nb(s.images);
-    $("s-applis").value = s.applis; $("o-applis").textContent = s.applis;
-    if (document.activeElement !== $("s-cout-gen")) $("s-cout-gen").value = s.coutGen;
-    if (document.activeElement !== $("s-cout-img")) $("s-cout-img").value = s.coutImg;
-    if (document.activeElement !== $("s-firebase")) $("s-firebase").value = s.firebase;
-    $("s-workers").checked = s.workers;
-    var reels = coutsUnitairesReels(c);
-    $("s-aide").textContent = (reels.gen ? "Coût réel observé ce mois : " + eur(reels.gen) + " par requête Mistral. " : "Coût Mistral par génération : estimation (pas assez de relevés ce mois). ") +
-      (reels.img ? "Gemini : " + eur(reels.img) + " par requête. " : "") + "Les cases Workers et Firebase remplacent ces lignes du tableau des services.";
+    [["mistral", true], ["gemini", true], ["firebase", true], ["applis", false]].forEach(function (p) {
+      $("s-" + p[0]).value = s[p[0]]; $("o-" + p[0]).textContent = p[1] ? fmtEur0.format(s[p[0]]) : s[p[0]];
+    });
+    $("s-pack").value = s.pack; $("s-cf").checked = s.cf; $("s-gh").checked = s.gh; $("s-mail").checked = s.mail;
+    $("s-aide").textContent = "Au rythme réel du mois en cours : Mistral " + eur(c.projSource.mistral) + " et Gemini " + eur(c.projSource.gemini) + " sur le mois entier.";
     $("r-mensuel").textContent = eur(r.mensuel);
     $("r-annuel").textContent = eur(r.annuel);
+    $("r-ponctuel").textContent = eur(r.ponctuel);
     $("r-annee1").textContent = eur(r.annee1);
     var ul = vider($("r-detail"));
     r.detail.forEach(function (d) { ul.appendChild(el("li", null, [el("span", { texte: d[0] }), el("span", { classe: "num", texte: eur(d[1]) })])); });
@@ -429,17 +429,18 @@
   function brancherSimu() {
     document.querySelectorAll("input[name=scenario]").forEach(function (i) {
       i.addEventListener("change", function () {
-        var b = SCENARIOS[i.value];
-        majSimu({ nom: i.value, generations: b.generations, images: b.images, applis: b.applis, workers: b.workers, firebase: b.firebase });
+        var b = SCENARIOS[i.value], o = { nom: i.value };
+        Object.keys(b).forEach(function (k) { o[k] = b[k]; });
+        majSimu(o);
       });
     });
-    [["s-generations", "generations"], ["s-images", "images"], ["s-applis", "applis"]].forEach(function (p) {
-      $(p[0]).addEventListener("input", function () { var o = {}; o[p[1]] = +$(p[0]).value; majSimu(o); });
+    ["mistral", "gemini", "firebase", "applis"].forEach(function (k) {
+      $("s-" + k).addEventListener("input", function () { var o = {}; o[k] = +$("s-" + k).value; majSimu(o); });
     });
-    [["s-cout-gen", "coutGen"], ["s-cout-img", "coutImg"], ["s-firebase", "firebase"]].forEach(function (p) {
-      $(p[0]).addEventListener("input", function () { var o = {}; o[p[1]] = nombre($(p[0]).value); majSimu(o); });
+    ["cf", "gh", "mail"].forEach(function (k) {
+      $("s-" + k).addEventListener("change", function () { var o = {}; o[k] = $("s-" + k).checked; majSimu(o); });
     });
-    $("s-workers").addEventListener("change", function () { majSimu({ workers: $("s-workers").checked }); });
+    $("s-pack").addEventListener("change", function () { majSimu({ pack: $("s-pack").value }); });
   }
 
   // ---------------------------------------------------------------- Graphiques (SVG, sans bibliothèque)
@@ -620,11 +621,11 @@
       e.preventDefault();
       var f = e.target, corps = {};
       ["source", "projet", "devise", "note"].forEach(function (k) { corps[k] = f.elements[k].value; });
-      ["cout_mois", "requetes", "tokens_entree", "tokens_sortie", "credits_restants"].forEach(function (k) { if (f.elements[k].value !== "") corps[k] = nombre(f.elements[k].value); });
+      ["cout_mois", "requetes", "tokens_entree", "tokens_sortie", "credits_restants", "en_attente"].forEach(function (k) { if (f.elements[k].value !== "") corps[k] = nombre(f.elements[k].value); });
       $("r-statut").textContent = "Enregistrement…";
       api("/releves", corps).then(function () {
         $("r-statut").textContent = "Relevé enregistré.";
-        ["cout_mois", "requetes", "tokens_entree", "tokens_sortie", "credits_restants", "note"].forEach(function (k) { f.elements[k].value = ""; });
+        ["cout_mois", "requetes", "tokens_entree", "tokens_sortie", "credits_restants", "en_attente", "note"].forEach(function (k) { f.elements[k].value = ""; });
         return charger();
       }).catch(function (err) { $("r-statut").textContent = "Refusé : " + err.message; });
     });
@@ -655,20 +656,20 @@
     }
     $("exemple-curl").textContent =
       "curl -X POST " + location.origin + API + "/metrics \\\n" +
-      "  -H \"Authorization: Bearer $BUDGET_TOKEN\" \\\n" +
+      "  -H \"Authorization: Bearer $METRICS_API_TOKEN\" \\\n" +
       "  -H \"Content-Type: application/json\" \\\n" +
-      "  -d '{\"releves\": [\n" +
-      "    {\"source\": \"mistral\", \"projet\": \"exoeduc-web\", \"cout_mois\": 1.84, \"requetes\": 212,\n" +
-      "     \"tokens_entree\": 410000, \"tokens_sortie\": 180000, \"credits_restants\": 23.5,\n" +
-      "     \"modeles\": {\"mistral-medium-latest\": {\"requetes\": 180, \"cout\": 1.2}}},\n" +
-      "    {\"source\": \"gemini\", \"projet\": \"pictoeduc-web\", \"cout_mois\": 0.92, \"devise\": \"USD\", \"requetes\": 25}\n" +
-      "  ]}'";
+      "  -d '" + JSON.stringify({
+        recordedAt: "2026-12-21T09:00:00+01:00", period: "2026-12",
+        mistral: { monthSpendEur: 13.5, requests: 2030, creditsRemainingEur: 19.96, pendingUsageEur: 6, autoRechargeEnabled: true },
+        gemini: { monthSpendEur: 3.98, projects: [{ name: "Projet Gemininumeduc-pictos", spendEur: 3.91 }, { name: "pictoeduc-app", spendEur: 0.04 }] },
+        notes: "Relevé automatique quotidien"
+      }, null, 2) + "'";
   }
 
   // ---------------------------------------------------------------- 5. Inventaire
   var INVENTAIRE = [
     { nom: "Site numeduc.fr", couleur: "#582f87", adresse: "numeduc.fr (www redirigé) · préversion test.numeduc.fr", lignes: [
-      ["Hébergement", "Cloudflare Worker « numeduc » (fichiers statiques + API) ; préversion « numeduc-preview »"],
+      ["Hébergement", "Cloudflare Worker « numeduc » (fichiers statiques + API) ; préversion « numeduc-preview » (10 Workers NumEduc et 6 espaces KV sur le compte)"],
       ["Données", "KV numeduc-biblio, numeduc-testeurs ; D1 numeduc-budget ; Durable Object RelaisPhoto"],
       ["Email", "Cloudflare Email Sending (contact@numeduc.fr), formulaire Contact et inscription testeurs"],
       ["Domaine / DNS", "numeduc.fr acheté chez OVHcloud, DNS chez Cloudflare"],
@@ -683,7 +684,7 @@
     { nom: "PictoEduc (web + version app)", couleur: "#b0175b", adresse: "pictoeduc.numeduc.fr · app-pictoeduc.numeduc.fr", lignes: [
       ["Hébergement", "Cloudflare Workers « pictoeduc » et « pictoeduc-app »"],
       ["Données", "KV pictoeduc-biblio, numeduc-testeurs"],
-      ["API payantes", "Gemini (texte gemini-3.5-flash-lite, images gemini-nano-banana) : projets Google pictoeduc-web, pictoeduc-app, Gemininumeduc-pictos, facturation Google Cloud liée", true],
+      ["API payantes", "Gemini (texte et images) : projets Google « Projet Gemininumeduc-pictos », pictoeduc-web, pictoeduc-app, sur le compte de facturation Google Cloud", true],
       ["Code", "GitHub F-Arnaud/numeduc-pictos ; publication auto du web"]] },
     { nom: "TextEduc (web + version app)", couleur: "#0e6e64", adresse: "texteduc.numeduc.fr · app-texteduc.numeduc.fr (anciennes adresses numadapt redirigées)", lignes: [
       ["Hébergement", "Cloudflare Workers « texteduc » et « texteduc-app » ; relais « numadapt », « numadapt-app »"],
@@ -696,10 +697,10 @@
       ["API payantes", "Mistral : clé scanmanuscrit-web", true],
       ["Code", "GitHub F-Arnaud/numeduc"]] },
     { nom: "Scan Manuscrit Android", couleur: "#4338ca", adresse: "Google Play (test fermé), compte développeur Safe.dev", lignes: [
-      ["Serveur", "Firebase projet scan-manuscrit (offre Blaze) ; fonction transcribeNote, Cloud Run europe-west1"],
+      ["Serveur", "Firebase projet scan-manuscrit (offre Blaze) ; fonction transcribeNote, Cloud Run europe-west1. 4 projets Firebase au total (scanbulle-htr-safedev repassé en Spark)"],
       ["Secrets", "Google Secret Manager MISTRAL_API_KEY (clé scanmanuscrit-app)"],
       ["API payantes", "Mistral (clé scanmanuscrit-app) ; projet Google « Scan Manuscrit » (Gemini)", true],
-      ["Diffusion", "Google Play Console (25 $ une fois) ; pack de tests fermés Testers Community (14 €)", true],
+      ["Diffusion", "Google Play Console, compte Safe.dev (25 $ une fois) ; tests fermés Testers Community (14 € par appli)", true],
       ["Code", "GitHub F-Arnaud/scan-manuscrit"]] },
     { nom: "Futures applis Android (ExoEduc, PictoEduc, TextEduc)", couleur: "#d96a00", adresse: "Versions app-*.numeduc.fr emballées pour le Play Store (TWA)", lignes: [
       ["Serveur", "Les Workers app-* ci-dessus, clés IA séparées du web"],
