@@ -7,12 +7,15 @@
 //   - une routine automatique pousse ses relevés par POST /api/admin/budget/metrics avec
 //     « Authorization: Bearer <METRICS_API_TOKEN> » (secret Cloudflare du Worker, jamais dans le dépôt ;
 //     BUDGET_TOKEN accepté aussi). Formats acceptés : relevé simple, { releves: [...] } ou format « kit ».
+//   - les générations (App Android / WebApp) arrivent par POST /api/admin/budget/events/generation
+//     avec le même jeton, ou sont comptées ici même après un appel réussi de ce Worker.
 //
 // Stockage : base Cloudflare D1 liée sous le nom BUDGET (« numeduc-budget » ; préversion :
 // « numeduc-preview-budget »). Les tables sont créées au premier appel et pré-remplies une seule fois.
 //   frais     coûts ponctuels de création (Payé / À prévoir)
 //   services  coûts récurrents d'infrastructure (mensuels ou annuels, lissés par mois)
 //   releves   relevés horodatés de consommation des API (Mistral, Gemini…), cumul du mois à date
+//   generations  générations comptées par jour, application et plateforme (app / webapp)
 //   reglages  taux USD→EUR, seuil de recharge Mistral, plafond mensuel, scénario, alertes de modèles
 
 import { adminConnecte } from "./acces-testeurs.js";
@@ -96,6 +99,11 @@ const SCHEMA = [
     jour TEXT NOT NULL, source TEXT NOT NULL, projet TEXT NOT NULL, modele TEXT NOT NULL,
     requetes INTEGER NOT NULL DEFAULT 0, tokens_entree INTEGER NOT NULL DEFAULT 0, tokens_sortie INTEGER NOT NULL DEFAULT 0,
     unites INTEGER NOT NULL DEFAULT 0, maj TEXT, PRIMARY KEY (jour, source, projet, modele))`,
+  // Générations comptées automatiquement (une ligne par jour, application et plateforme).
+  `CREATE TABLE IF NOT EXISTS generations (
+    jour TEXT NOT NULL, app TEXT NOT NULL, plateforme TEXT NOT NULL,
+    nombre INTEGER NOT NULL DEFAULT 0, maj TEXT,
+    PRIMARY KEY (jour, app, plateforme))`,
 ];
 
 // Données de départ (relevées par Arnaud au 21/12/2026), modifiables ensuite dans le tableau.
@@ -291,6 +299,126 @@ async function enregistrerReleves(db, liste, origine) {
   return { enregistres: propres.length };
 }
 
+// ------------------------------------------------------------------ Générations App / WebApp
+
+const APPLIS_GENERATION = new Set(["exoeduc", "texteduc", "pictoeduc", "scan-manuscrit"]);
+const ALIAS_APP = {
+  exoeduc: "exoeduc", "exoeduc-web": "exoeduc", "exoeduc-app": "exoeduc",
+  texteduc: "texteduc", "texteduc-web": "texteduc", "texteduc-app": "texteduc",
+  numadapt: "texteduc", "numadapt-web": "texteduc", "numadapt-app": "texteduc",
+  pictoeduc: "pictoeduc", "pictoeduc-web": "pictoeduc", "pictoeduc-app": "pictoeduc",
+  "scan-manuscrit": "scan-manuscrit", scanmanuscrit: "scan-manuscrit",
+  "scanmanuscrit-web": "scan-manuscrit", "scanmanuscrit-app": "scan-manuscrit",
+  "scan-manuscrit-web": "scan-manuscrit", "scan-manuscrit-app": "scan-manuscrit",
+};
+
+function jourParisDe(date = new Date()) {
+  return new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
+}
+
+export function normaliserApp(v) {
+  const brut = texte(v, 80).toLowerCase().replace(/[_\s]+/g, "-");
+  return ALIAS_APP[brut] || (APPLIS_GENERATION.has(brut) ? brut : "");
+}
+
+export function normaliserPlateforme(v, appBrut) {
+  const p = texte(v, 20).toLowerCase();
+  if (p === "app" || p === "android" || p === "mobile") return "app";
+  if (p === "webapp" || p === "web" || p === "site") return "webapp";
+  const a = texte(appBrut, 80).toLowerCase();
+  if (/-app$/.test(a)) return "app";
+  if (/-web$/.test(a)) return "webapp";
+  return "";
+}
+
+export function plateformeDepuisRequete(request) {
+  const src = `${request.headers.get("Origin") || ""} ${request.headers.get("Referer") || ""}`;
+  if (/https?:\/\/app-(exoeduc|pictoeduc|texteduc|numadapt)\.numeduc\.fr/i.test(src)) return "app";
+  const ua = request.headers.get("User-Agent") || "";
+  if (/Android/i.test(ua) && /; wv\)/i.test(ua)) return "app";
+  return "webapp";
+}
+
+function lireEvenementGeneration(brut) {
+  const appBrut = brut && (brut.app || brut.projet || brut.application);
+  const app = normaliserApp(appBrut);
+  if (!app) return { erreur: "app (exoeduc, texteduc, pictoeduc ou scan-manuscrit)" };
+  const plateforme = normaliserPlateforme(brut.platform || brut.plateforme, appBrut);
+  if (!plateforme) return { erreur: "platform (app ou webapp)" };
+  const n = entier(brut.count ?? brut.nombre ?? brut.n);
+  const count = n === null ? 1 : n;
+  if (count < 1 || count > 1000) return { erreur: "count (1 à 1000)" };
+  let ts = brut.ts ? new Date(brut.ts) : new Date();
+  if (Number.isNaN(ts.getTime())) return { erreur: "ts (date ISO 8601)" };
+  if (ts.getTime() > Date.now() + 5 * 60 * 1000) ts = new Date();
+  return { app, plateforme, count, jour: jourParisDe(ts), ts: ts.toISOString() };
+}
+
+async function enregistrerGenerations(db, liste) {
+  const propres = [];
+  for (let i = 0; i < liste.length; i++) {
+    const e = lireEvenementGeneration(liste[i] || {});
+    if (e.erreur) return { erreur: `événement ${i + 1} : ${e.erreur}` };
+    propres.push(e);
+  }
+  const maintenant = new Date().toISOString();
+  await db.batch(propres.map((e) => db.prepare(
+    `INSERT INTO generations (jour, app, plateforme, nombre, maj) VALUES (?,?,?,?,?)
+     ON CONFLICT(jour, app, plateforme) DO UPDATE SET nombre = nombre + excluded.nombre, maj = excluded.maj`
+  ).bind(e.jour, e.app, e.plateforme, e.count, maintenant)));
+  await db.prepare("INSERT OR REPLACE INTO reglages (cle, valeur) VALUES ('generations_sync', ?)").bind(maintenant).run();
+  return { enregistres: propres.length, total: propres.reduce((s, e) => s + e.count, 0) };
+}
+
+// Comptage interne après une génération réussie de ce Worker (ExoEduc, Scan, PictoEduc).
+export async function compterGeneration(env, { app, plateforme, count = 1 } = {}) {
+  if (!env || !env.BUDGET) return;
+  try {
+    await preparer(env.BUDGET);
+    await enregistrerGenerations(env.BUDGET, [{ app, platform: plateforme, count }]);
+  } catch {
+    /* le compteur ne doit jamais faire échouer une génération */
+  }
+}
+
+function listeEvenementsGeneration(corps) {
+  if (Array.isArray(corps)) return corps;
+  if (corps && Array.isArray(corps.evenements)) return corps.evenements;
+  if (corps && Array.isArray(corps.generations)) return corps.generations;
+  if (corps && Array.isArray(corps.events)) return corps.events;
+  return corps ? [corps] : [];
+}
+
+function jetonBearer(request, env) {
+  const auth = request.headers.get("Authorization") || "";
+  const jeton = auth.startsWith("Bearer ") ? auth.slice(7).trim() : "";
+  const attendu = env.METRICS_API_TOKEN || env.BUDGET_TOKEN || "";
+  return attendu.length >= 24 && egal(attendu, jeton);
+}
+
+function corsGeneration(request) {
+  const origin = request.headers.get("Origin");
+  const headers = {
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Authorization, Content-Type",
+    "Access-Control-Max-Age": "86400",
+  };
+  if (origin) headers["Access-Control-Allow-Origin"] = origin;
+  return headers;
+}
+
+function jsonAvecCors(request, data, status = 200) {
+  return new Response(JSON.stringify(data), {
+    status,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store",
+      "X-Robots-Tag": "noindex, nofollow",
+      ...corsGeneration(request),
+    },
+  });
+}
+
 // ------------------------------------------------------------------ Facture Google (toutes les heures)
 
 // N'enregistre un relevé que si le montant a changé depuis le dernier relevé du même projet.
@@ -361,13 +489,14 @@ async function donnees(db) {
   const debut = new Date(Date.now() - 400 * 86400 * 1000).toISOString();
   const tauxActuel = nombre((await lireReglages(db)).taux_usd_eur) || 0.92;
   await genererEcheances(db, tauxActuel);
-  const [frais, services, releves, reglages, conso, journal] = await Promise.all([
+  const [frais, services, releves, reglages, conso, journal, generations] = await Promise.all([
     db.prepare("SELECT * FROM frais ORDER BY ordre, libelle").all(),
     db.prepare("SELECT * FROM services ORDER BY ordre, libelle").all(),
     db.prepare("SELECT * FROM releves WHERE ts >= ? ORDER BY ts DESC LIMIT 5000").bind(debut).all(),
     lireReglages(db),
     db.prepare("SELECT * FROM conso WHERE jour >= ? ORDER BY jour").bind(debut.slice(0, 10)).all(),
     db.prepare("SELECT * FROM journal ORDER BY mois DESC, date DESC").all(),
+    db.prepare("SELECT * FROM generations WHERE jour >= ? ORDER BY jour").bind(debut.slice(0, 10)).all().catch(() => ({ results: [] })),
   ]);
   return {
     maintenant: new Date().toISOString(),
@@ -376,6 +505,8 @@ async function donnees(db) {
     releves: releves.results.map((r) => ({ ...r, modeles: r.modeles ? JSON.parse(r.modeles) : null })),
     conso: conso.results,
     journal: journal.results,
+    generations: generations.results,
+    generations_sync: reglages.generations_sync || null,
     reglages,
   };
 }
@@ -457,27 +588,45 @@ export async function handleBudget(request, env, url) {
   const action = url.pathname.slice(PREFIXE.length) || "/";
   const db = env.BUDGET;
 
-  // Routine automatique : seul point d'entrée sans session, protégé par le jeton Bearer.
-  if (action === "/metrics") {
-    if (request.method !== "POST") return json({ erreur: "methode" }, 405);
-    const auth = request.headers.get("Authorization") || "";
-    const jeton = auth.startsWith("Bearer ") ? auth.slice(7).trim() : "";
-    const attendu = env.METRICS_API_TOKEN || env.BUDGET_TOKEN || "";
-    if (attendu.length < 24 || !egal(attendu, jeton)) {
-      return json({ erreur: "jeton" }, 401);
-    }
+  // Routine automatique : points d'entrée sans session, protégés par le jeton Bearer.
+  if (action === "/metrics" || action === "/events/generation") {
+    if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsGeneration(request) });
+    if (request.method !== "POST") return jsonAvecCors(request, { erreur: "methode" }, 405);
+    if (!jetonBearer(request, env)) return jsonAvecCors(request, { erreur: "jeton" }, 401);
     let corps;
-    try { corps = await request.json(); } catch { return json({ erreur: "json" }, 400); }
+    try { corps = await request.json(); } catch { return jsonAvecCors(request, { erreur: "json" }, 400); }
+    await preparer(db);
+
+    if (action === "/events/generation") {
+      const liste = listeEvenementsGeneration(corps);
+      if (!liste.length || liste.length > 100) return jsonAvecCors(request, { erreur: "entre 1 et 100 événements" }, 400);
+      const r = await enregistrerGenerations(db, liste);
+      return jsonAvecCors(request, r, r.erreur ? 400 : 201);
+    }
+
+    let generations = [];
+    if (corps && !Array.isArray(corps) && (corps.generations || corps.evenements || corps.events)) {
+      generations = listeEvenementsGeneration(corps);
+    } else if (corps && !Array.isArray(corps) && (corps.platform || corps.plateforme) && (corps.app || corps.projet)) {
+      generations = [corps];
+    }
+    if (generations.length) {
+      if (generations.length > 100) return jsonAvecCors(request, { erreur: "entre 1 et 100 événements" }, 400);
+      const g = await enregistrerGenerations(db, generations);
+      if (g.erreur) return jsonAvecCors(request, g, 400);
+      const seulementGenerations = !corps.mistral && !corps.gemini && !corps.releves && !corps.source;
+      if (seulementGenerations) return jsonAvecCors(request, g, 201);
+    }
+
     let liste, rechargeAuto = null;
     if (corps && !Array.isArray(corps) && (corps.mistral || corps.gemini)) ({ liste, rechargeAuto } = depuisKit(corps));
     else liste = Array.isArray(corps) ? corps : Array.isArray(corps.releves) ? corps.releves : [corps];
-    if (!liste.length || liste.length > 100) return json({ erreur: "entre 1 et 100 relevés" }, 400);
-    await preparer(db);
+    if (!liste.length || liste.length > 100) return jsonAvecCors(request, { erreur: "entre 1 et 100 relevés" }, 400);
     const r = await enregistrerReleves(db, liste, "api");
     if (!r.erreur && rechargeAuto !== null) {
       await db.prepare("INSERT OR REPLACE INTO reglages (cle, valeur) VALUES ('recharge_auto', ?)").bind(rechargeAuto ? "oui" : "non").run();
     }
-    return json(r, r.erreur ? 400 : 201);
+    return jsonAvecCors(request, r, r.erreur ? 400 : 201);
   }
 
   // Tout le reste : session administrateur de numeduc.fr/admin.

@@ -8,7 +8,7 @@ export { RelaisPhoto } from "./scan-manuscrit/relais.ts";
 import { handleExoeduc } from "./exoeduc/index.ts";
 import { handleTesteur } from "./testeurs.js";
 import { handleBibliothequeExo } from "./exoeduc/bibliotheque.ts";
-import { handleBudget, synchroniserGoogle } from "./budget.js";
+import { handleBudget, synchroniserGoogle, compterGeneration, plateformeDepuisRequete } from "./budget.js";
 import { adminConnecte } from "./acces-testeurs.js";
 
 // En-têtes de sécurité (identiques à public/_headers) : comme le Worker passe en premier
@@ -135,13 +135,17 @@ export default {
       return handleRelais(request, env, url);
     }
     if (pathname === "/api/scan") {
-      return handleScan(request, env, url);
+      const res = await handleScan(request, env, url);
+      if (res.ok) ctx.waitUntil(compterGeneration(env, { app: "scan-manuscrit", plateforme: plateformeDepuisRequete(request) }));
+      return res;
     }
     if (pathname.startsWith("/api/exoeduc/bibliotheque/")) {
       return handleBibliothequeExo(request, env, url);
     }
     if (pathname === "/api/exoeduc") {
-      return handleExoeduc(request, env, url);
+      const res = await handleExoeduc(request, env, url);
+      if (res.ok) ctx.waitUntil(compterGeneration(env, { app: "exoeduc", plateforme: plateformeDepuisRequete(request) }));
+      return res;
     }
     if (pathname === "/api/testeur" || pathname.startsWith("/api/testeur/")) {
       return handleTesteur(request, env, url);
@@ -150,7 +154,9 @@ export default {
       return handleContact(request, env);
     }
     if (pathname.startsWith("/api/gemini/")) {
-      return handleGemini(request, env, url, ctx);
+      const res = await handleGemini(request, env, url, ctx);
+      if (res.ok) ctx.waitUntil(compterGeneration(env, { app: "pictoeduc", plateforme: plateformeDepuisRequete(request) }));
+      return res;
     }
     if (pathname.startsWith("/api/bibliotheque/")) {
       return handleBibliotheque(request, env, url);

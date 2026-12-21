@@ -32,6 +32,7 @@
     <a class="brand" href="/admin"><img src="/assets/logo/numeduc-logo-icone.svg" alt="" width="48" height="48"><span><span class="brand-name">Num<span class="brand-educ">Educ</span></span><span class="brand-sub">Espace administrateur</span></span><span class="visually-hidden"> – administration</span></a>
     <nav class="budget-nav" aria-label="Sections du tableau de bord"><ul>
       <li><a href="#vue">Vue d’ensemble</a></li>
+      <li><a href="#generations">Générations</a></li>
       <li><a href="#par-mois">Coût par mois</a></li>
       <li><a href="#frais">Frais</a></li>
       <li><a href="#mensuel">API et abonnements</a></li>
@@ -70,6 +71,31 @@
     <div class="kpis" id="kpis"></div>
     <h3>Alertes budgétaires</h3>
     <ul class="alertes" id="alertes"></ul>
+  </section>
+
+  <!-- Générations App Android / WebApp, alimentées automatiquement -->
+  <section id="generations" class="budget-section" aria-labelledby="t-generations">
+    <h2 id="t-generations">Générations par App et par WebApp</h2>
+    <p class="note">Nombre de générations du mois en cours, compté tout seul par les Workers, les applis Android et la routine de surveillance. Aucune saisie : le graphique se met à jour à chaque actualisation automatique de la page.</p>
+    <p class="note" id="generations-sync" role="status" aria-live="polite">En attente de la première synchronisation automatique.</p>
+    <div class="kpis" id="kpis-generations"></div>
+    <div class="grille-2">
+      <figure class="panneau graphe">
+        <figcaption><strong>App (Android) et WebApp, jour par jour</strong></figcaption>
+        <div class="legende" id="leg-gen-jour"></div>
+        <div class="graphe-zone" id="g-gen-jour"></div>
+      </figure>
+      <figure class="panneau graphe">
+        <figcaption><strong>Détail par application NumEduc</strong></figcaption>
+        <div class="legende" id="leg-gen-appli"></div>
+        <div class="graphe-zone" id="g-gen-appli"></div>
+      </figure>
+    </div>
+    <div class="tableau-defile"><table class="table-simple" id="table-generations">
+      <thead><tr><th scope="col">Application</th><th scope="col">Plateforme</th><th scope="col">Générations du mois</th></tr></thead>
+      <tbody></tbody>
+      <tfoot><tr><th scope="row" colspan="2">Total global</th><td class="num" id="gen-total"></td></tr></tfoot>
+    </table></div>
   </section>
 
   <!-- Coût du projet mois par mois -->
@@ -211,35 +237,11 @@
         <figcaption><strong>Crédits Mistral restants (€)</strong></figcaption>
         <div class="graphe-zone" id="g-credits"></div>
       </figure>
-      <div class="panneau">
-        <h3 class="h-panneau">Saisir un relevé à la main</h3>
-        <form id="form-releve" class="ne-form form-releve">
-          <div class="ligne-champs">
-            <div class="ne-form__field"><label for="r-source">Source</label><select id="r-source" name="source"><option value="mistral">Mistral</option><option value="gemini">Gemini</option><option value="cloudflare">Cloudflare</option><option value="firebase">Firebase</option><option value="google_cloud">Google Cloud</option><option value="autre">Autre</option></select></div>
-            <div class="ne-form__field"><label for="r-projet">Projet / clé</label><input id="r-projet" name="projet" list="projets-connus" placeholder="ex. pictoeduc-web"></div>
-          </div>
-          <div class="ligne-champs">
-            <div class="ne-form__field"><label for="r-cout">Coût cumulé du mois</label><input id="r-cout" name="cout_mois" type="number" step="0.01" min="0" inputmode="decimal"></div>
-            <div class="ne-form__field"><label for="r-devise">Devise</label><select id="r-devise" name="devise"><option>EUR</option><option>USD</option></select></div>
-            <div class="ne-form__field"><label for="r-requetes">Requêtes du mois</label><input id="r-requetes" name="requetes" type="number" min="0" step="1"></div>
-          </div>
-          <div class="ligne-champs">
-            <div class="ne-form__field"><label for="r-tin">Jetons en entrée</label><input id="r-tin" name="tokens_entree" type="number" min="0" step="1"></div>
-            <div class="ne-form__field"><label for="r-tout">Jetons en sortie</label><input id="r-tout" name="tokens_sortie" type="number" min="0" step="1"></div>
-            <div class="ne-form__field"><label for="r-credits">Crédits restants</label><input id="r-credits" name="credits_restants" type="number" step="0.01" inputmode="decimal"></div>
-            <div class="ne-form__field"><label for="r-attente">Dont en attente</label><input id="r-attente" name="en_attente" type="number" step="0.01" min="0" inputmode="decimal"></div>
-          </div>
-          <div class="ne-form__field"><label for="r-note">Note</label><input id="r-note" name="note" maxlength="300"></div>
-          <button type="submit" class="btn">Enregistrer le relevé</button>
-          <p class="note" id="r-statut" role="status" aria-live="polite"></p>
-          <datalist id="projets-connus"></datalist>
-        </form>
-      </div>
     </div>
 
     <h3>Derniers relevés</h3>
     <div class="tableau-defile"><table class="table-simple" id="table-releves">
-      <thead><tr><th scope="col">Date (heure de Paris)</th><th scope="col">Source</th><th scope="col">Projet</th><th scope="col">Coût du mois (€)</th><th scope="col">Requêtes</th><th scope="col">Jetons entrée / sortie</th><th scope="col">Crédits (€)</th><th scope="col">Origine</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+      <thead><tr><th scope="col">Date (heure de Paris)</th><th scope="col">Source</th><th scope="col">Projet</th><th scope="col">Coût du mois (€)</th><th scope="col">Requêtes</th><th scope="col">Jetons entrée / sortie</th><th scope="col">Crédits (€)</th><th scope="col">Origine</th></tr></thead>
       <tbody></tbody>
     </table></div>
     <button type="button" class="btn btn--ghost btn--petit releves-plus" id="releves-plus" hidden></button>
@@ -263,11 +265,15 @@
       <p id="google-etat" class="note" role="status" aria-live="polite"></p>
       <button type="button" class="btn btn--ghost btn--petit" id="btn-google">Relever la facture Google maintenant</button>
       <h4>Compteur des applis (en direct)</h4>
-      <p class="note">ExoEduc et TextEduc comptent eux-mêmes chaque appel à Mistral (jetons, pages d’OCR), PictoEduc chaque appel à Gemini (jetons, images) : le coût apparaît à chaque actualisation de la page, clé par clé. Scan Manuscrit n’est pas compté tant qu’il est gelé. Seul le solde de crédits se saisit à la main, une fois par recharge ; entre deux saisies, le tableau l’estime. Quand un relevé global de la console Mistral existe aussi, le plus élevé des deux fait foi.</p>
+      <p class="note">ExoEduc et TextEduc comptent eux-mêmes chaque appel à Mistral (jetons, pages d’OCR), PictoEduc chaque appel à Gemini (jetons, images) : le coût apparaît à chaque actualisation de la page, clé par clé. Scan Manuscrit n’est pas compté tant qu’il est gelé. Le solde de crédits arrive par la routine automatique ; entre deux relevés, le tableau l’estime. Quand un relevé global de la console Mistral existe aussi, le plus élevé des deux fait foi.</p>
       <h4>Pousser des relevés automatiquement</h4>
       <p>Une routine (tâche planifiée, GitHub Actions, script) envoie la consommation du mois au point d’entrée sécurisé ci-dessous, avec le jeton <code>METRICS_API_TOKEN</code> (secret Cloudflare du Worker). Chaque relevé donne le <strong>cumul du mois à date</strong> pour une source et un projet ; le plus récent fait foi.</p>
       <pre class="code"><code id="exemple-curl"></code></pre>
       <p class="note">Le format groupé ci-dessus (un relevé Mistral + le détail Gemini par projet) est accepté tel quel. Autre format possible, relevé par relevé : <code>source</code> (mistral, gemini, cloudflare, firebase, google_cloud, autre), <code>projet</code>, <code>cout_mois</code>, <code>devise</code> (EUR ou USD), <code>requetes</code>, <code>tokens_entree</code>, <code>tokens_sortie</code>, <code>credits_restants</code>, <code>en_attente</code>, <code>modeles</code> ({ "nom": { requetes, tokens_entree, tokens_sortie, cout } }), <code>periode</code> (AAAA-MM), <code>ts</code> (ISO 8601), <code>note</code>. Jusqu’à 100 relevés par envoi, dans <code>{"releves": [...]}</code>.</p>
+      <h4>Pousser des générations automatiquement</h4>
+      <p>Les Workers, les applis Android et la routine de surveillance enregistrent chaque génération au point d’entrée <code>POST /api/admin/budget/events/generation</code>, avec le même jeton Bearer. Ce Worker compte aussi tout seul les générations réussies d’ExoEduc, PictoEduc et Scan Manuscrit qui passent par ses API.</p>
+      <pre class="code"><code id="exemple-generation"></code></pre>
+      <p class="note">Corps attendu : <code>app</code> (exoeduc, texteduc, pictoeduc, scan-manuscrit, ou une clé du type exoeduc-web), <code>platform</code> (<code>app</code> ou <code>webapp</code>), <code>count</code> (1 par défaut). Jusqu’à 100 événements par envoi, dans <code>{"evenements": [...]}</code>. Le même format est accepté sur <code>/metrics</code> dans <code>{"generations": [...]}</code>.</p>
     </details>
   </section>
 

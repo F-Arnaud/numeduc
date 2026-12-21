@@ -9,8 +9,9 @@
   --st-info: #3e1f63; --st-info-bg: #f3ecfa;
   /* Familles du coût par mois : palette catégorielle validée (daltonisme), ordre fixe. */
   --f-creation: #257de0; --f-abos: #f47230; --f-ponct: #00b894; --f-google: #f2a600;
+  --g-app: #d96a00; --g-webapp: #582f87;
 }
-html[data-contrast="high"] .budget { --s-mistral: #000; --s-gemini: #00008b; --s-autre: #555; }
+html[data-contrast="high"] .budget { --s-mistral: #000; --s-gemini: #00008b; --s-autre: #555; --g-app: #000; --g-webapp: #00008b; }
 
 .budget-nav a { font-size: 0.92rem; }
 .budget-hero h1 { margin-bottom: 0.5rem; }
@@ -186,6 +187,9 @@ html[data-contrast="high"] .budget { --s-mistral: #000; --s-gemini: #00008b; --s
 .detail-mois { margin-top: 1rem; }
 .total-mois { margin: 0.5rem 0 0.75rem; }
 .form-ponctuel .boutons { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+#generations .kpis { margin: 1rem 0; }
+#generations .graphe { margin: 0; }
+#table-generations tfoot th, #table-generations tfoot td { font-weight: 800; }
 /* Champs sans type, nombres et dates : même style que les champs texte du formulaire. */
 .budget .ne-form input:not([type]), .budget .ne-form input[type="number"], .budget .ne-form input[type="date"] {
   display: block; width: 100%; min-height: 48px;
