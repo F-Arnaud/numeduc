@@ -196,3 +196,61 @@ html[data-contrast="high"] .budget { --s-mistral: #000; --s-gemini: #00008b; --s
 }
 .pastille { display: inline-block; width: 0.8rem; height: 0.8rem; border-radius: 3px; margin-right: 0.45rem; vertical-align: -0.05rem; }
 #table-gen .fort { font-weight: 800; }
+
+/* ===================================================== Refonte : onglets, chiffre clé, lisibilité */
+.budget .site-header { position: static; }
+.budget-hero.page-hero { padding-block: 1.5rem 1.25rem; }
+.budget-hero .admin-onglets { margin-bottom: 0.75rem; }
+.budget-hero .eyebrow { margin-bottom: 0.25rem; }
+.budget-hero h1 { font-size: clamp(1.7rem, 3vw, 2.3rem); }
+/* Barre d'onglets collante sous l'en-tête */
+.budget-onglets { position: sticky; top: 0; z-index: 20; background: var(--c-surface); border-bottom: 1px solid var(--c-border); box-shadow: 0 2px 8px rgb(40 20 70 / 6%); }
+.budget-onglets ul { list-style: none; display: flex; gap: 0.25rem; margin: 0; padding: 0.5rem 0; overflow-x: auto; scrollbar-width: thin; }
+.budget-onglets li { flex: none; margin: 0; }
+.budget-onglets a { display: inline-block; padding: 0.5rem 0.95rem; border-radius: 99px; font-weight: 800; font-size: 0.95rem; color: var(--c-primary); text-decoration: none; white-space: nowrap; border: 2px solid transparent; }
+.budget-onglets a:hover { background: var(--st-info-bg); }
+.budget-onglets a:focus-visible { outline: 3px solid var(--c-accent, #d96a00); outline-offset: 2px; }
+.budget-onglets a[aria-current="page"] { background: var(--c-primary); color: #fff; }
+.budget-corps { padding-block: 1.25rem 4rem; }
+.budget-section { border-bottom: 0; padding-block: 1rem 1.5rem; }
+.budget-section[hidden] { display: none; }
+.budget-section h2 { color: var(--c-primary); font-size: clamp(1.4rem, 2.4vw, 1.8rem); margin-bottom: 0.4rem; }
+.budget-section h3 { color: var(--c-text); font-size: 1.15rem; }
+.budget-section > .note { max-width: 70ch; }
+
+/* Chiffre principal de la vue d'ensemble */
+.hero-cout { display: grid; gap: 1.25rem 2rem; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); align-items: center;
+  background: var(--c-surface); border: 1px solid var(--c-border); border-top: 6px solid var(--c-primary); border-radius: var(--radius);
+  padding: 1.25rem 1.5rem; box-shadow: var(--shadow); margin-bottom: 1rem; }
+.hero-cout__titre { margin: 0; font-weight: 800; color: var(--c-muted); }
+.hero-cout__valeur { margin: 0.1rem 0; font-size: clamp(2.4rem, 5vw, 3.4rem); font-weight: 900; line-height: 1; color: var(--c-primary); font-variant-numeric: tabular-nums; }
+.hero-cout__detail { margin: 0.4rem 0 0; font-size: 0.9rem; color: var(--c-muted); }
+.hero-barre { display: flex; gap: 2px; height: 1rem; border-radius: 99px; overflow: hidden; background: var(--c-surface-2, #eee); }
+.hero-barre span { display: block; height: 100%; }
+.hero-legende { list-style: none; padding: 0; margin: 0.75rem 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.35rem 1.25rem; }
+.hero-legende li { display: flex; align-items: center; gap: 0.5rem; font-size: 0.95rem; }
+.hero-legende i { width: 0.85rem; height: 0.85rem; border-radius: 3px; flex: none; }
+.hero-legende strong { margin-left: auto; font-variant-numeric: tabular-nums; }
+.kpis--4 { grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); }
+.kpi__valeur { font-size: 1.6rem; }
+.alertes-infos { margin-top: 0.75rem; }
+.alertes-infos summary { cursor: pointer; font-weight: 800; color: var(--st-info); padding: 0.4rem 0; }
+.alertes-infos .alertes { margin-top: 0.4rem; }
+.alerte { font-weight: 600; font-size: 0.95rem; }
+
+/* Légende : trait (courbes) */
+.legende i.trait { height: 0.25rem; width: 1.4rem; border-radius: 0; }
+
+/* Tableaux plus aérés et lisibles */
+.table-simple th, .table-simple td { padding-block: 0.55rem; }
+.table-simple tbody tr:nth-child(even) { background: rgb(88 47 135 / 3%); }
+.table-simple tfoot th, .table-simple tfoot td { font-weight: 800; border-top: 2px solid var(--c-border); }
+.panneau.reglages { margin-top: 0; }
+
+@media (max-width: 48rem) {
+  .hero-cout { grid-template-columns: 1fr; padding: 1rem; }
+  .hero-legende { grid-template-columns: 1fr; }
+  .budget-onglets a { padding: 0.45rem 0.75rem; font-size: 0.9rem; }
+}
+.budget-section h3.famille { display: flex; align-items: center; gap: 0.6rem; }
+.budget-section h3.famille::before { content: ""; width: 0.35rem; align-self: stretch; min-height: 1.3em; border-radius: 99px; background: var(--fam); }

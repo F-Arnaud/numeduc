@@ -345,15 +345,19 @@
       series.push({ cle: a.web, nom: a.nom + " web", couleur: a.couleur });
       series.push({ cle: a.app, nom: a.nom + " app", couleur: a.couleur, motif: "hachure-" + a.cle });
     });
+    series.forEach(function (se) { if (se.motif) { se.pointille = true; delete se.motif; } });
     // 30 derniers jours (heure de Paris).
-    var groupes = [], base = new Date(auj + "T12:00:00Z");
+    var jours = [], base = new Date(auj + "T12:00:00Z");
     for (var k = 29; k >= 0; k--) {
-      var d = new Date(base.getTime() - k * 86400000), jour = d.toISOString().slice(0, 10);
-      groupes.push({ etiquette: k % 5 === 0 || k === 29 ? String(d.getUTCDate()) : "", long: d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }), valeurs: parJour[jour] || {}, jour: jour });
+      var d = new Date(base.getTime() - k * 86400000);
+      jours.push({ jour: d.toISOString().slice(0, 10), court: String(d.getUTCDate()), long: d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }) });
     }
-    legende("leg-gen", series);
-    var fmtN = function (v) { return fmtNb.format(Math.round(v)); };
-    barres($("g-gen"), groupes, series, "Générations par jour sur 30 jours, par appli et par version (web ou app)", { fmt: fmtN, fmtBulle: fmtN, masquerZero: true, entiers: true });
+    var groupes = jours;
+    legende("leg-gen", series, true);
+    var fmtN = function (v) { return v == null ? "–" : fmtNb.format(Math.round(v)); };
+    courbes($("g-gen"), jours, series.map(function (se) {
+      return { nom: se.nom, couleur: se.couleur, pointille: se.pointille, points: jours.map(function (j) { return (parJour[j.jour] || {})[se.cle] || 0; }) };
+    }), { fmt: fmtN, entiers: true, label: "Générations par jour sur 30 jours, par appli, site web (trait plein) et appli (pointillés)" });
     // Totaux.
     var somme = function (filtre, cle) { var t = 0; Object.keys(parJour).forEach(function (j) { if (filtre(j)) t += parJour[j][cle] || 0; }); return t; };
     var duMois = function (j) { return j.slice(0, 7) === c.periode; }, du30 = function (j) { return j >= groupes[0].jour; }, duJour = function (j) { return j === auj; };
@@ -368,6 +372,10 @@
         el("td", { classe: "num", texte: fmtN(wm) }), el("td", { classe: "num", texte: fmtN(am) }),
         el("td", { classe: "num fort", texte: fmtN(wm + am) }), el("td", { classe: "num", texte: fmtN(w30 + a30) })]));
     });
+    var tj = function (cle) { return APPLIS_GEN.reduce(function (t, a) { return t + somme(duJour, a[cle]); }, 0); };
+    $("gen-t-wj").textContent = fmtN(tj("web")); $("gen-t-aj").textContent = fmtN(tj("app"));
+    $("gen-t-wm").textContent = fmtN(tot.webMois); $("gen-t-am").textContent = fmtN(tot.appMois);
+    $("gen-t-m").textContent = fmtN(tot.webMois + tot.appMois); $("gen-t-30").textContent = fmtN(tot.web30 + tot.app30);
     var z = vider($("gen-kpis")), mois = nomMois(c.periode).replace(/ \d{4}$/, "");
     z.appendChild(kpi("Générations en " + mois, fmtN(tot.webMois + tot.appMois), "Web " + fmtN(tot.webMois) + " · app " + fmtN(tot.appMois) + ". Sur 30 jours : " + fmtN(tot.web30 + tot.app30) + "."));
     z.appendChild(kpi("Site web (" + mois + ")", fmtN(tot.webMois), "ExoEduc, TextEduc et PictoEduc sur numeduc.fr."));
@@ -444,33 +452,39 @@
   function rendreVue(c) {
     var r = etat.d.reglages, simu = resultatSimu(c);
     var seuil = nombre(r.seuil_recharge), plafond = nombre(r.plafond_mensuel);
+    // Chiffre principal : ce que le projet coûte ce mois-ci, par famille.
+    var pm = c.projet || coutProjet(c.periode), tot = pm.total || 1;
+    var parts = FAMILLES.map(function (f) { return { nom: f.nom, valeur: pm[f.cle], couleur: f.couleur, pc: Math.round(pm[f.cle] / tot * 1000) / 10 }; });
+    var hero = vider($("vue-principal"));
+    var barre = el("div", { classe: "hero-barre", role: "img", "aria-label": parts.map(function (x) { return x.nom + " " + eur(x.valeur); }).join(", ") });
+    parts.forEach(function (x) { if (!x.valeur) return; var sp = el("span"); sp.style.width = x.pc + "%"; sp.style.background = x.couleur; barre.appendChild(sp); });
+    var leg = el("ul", { classe: "hero-legende" });
+    parts.forEach(function (x) { var i = el("i"); i.style.background = x.couleur; leg.appendChild(el("li", null, [i, el("span", { texte: x.nom }), el("strong", { texte: eur(x.valeur) })])); });
+    hero.appendChild(el("div", { classe: "hero-cout" }, [
+      el("div", { classe: "hero-cout__tete" }, [
+        el("p", { classe: "hero-cout__titre", texte: "Ce que le projet me coûte en " + nomMois(c.periode) }),
+        el("p", { classe: "hero-cout__valeur", texte: eur(pm.total) }),
+        el("p", { classe: "hero-cout__detail", texte: "Mistral consommé ce mois-ci : " + eur(pm.mistral) + ", déjà payé par les recharges. Dernier relevé : " + dateHeure(c.dernierTs) + "." })
+      ]),
+      el("div", { classe: "hero-cout__repartition" }, [barre, leg])
+    ]));
+    // Quatre chiffres secondaires.
     var z = vider($("kpis"));
-    var pm = c.projet || coutProjet(c.periode);
-    z.appendChild(kpi("Ce que le projet me coûte en " + nomMois(c.periode).replace(/ \d{4}$/, ""), eur(pm.total),
-      "Création " + eur(pm.creation) + " · abonnements " + eur(pm.abos) + " · ponctuels " + eur(pm.ponct) + " · API Google " + eur(pm.google) +
-      ". Mistral consommé : " + eur(pm.mistral) + " (payé par les recharges).", "fort"));
+    var cr = c.credit, est = soldeEstime(cr), solde = cr ? (est ? est.valeur : cr.credits_restants) : null;
+    z.appendChild(kpi("Crédits Mistral" + (est ? " (estimés)" : ""), cr ? eur(solde) : "–",
+      cr ? (est ? "Relevé " + eur(cr.credits_restants) + " − " + eur(est.depense) + " consommés" + (est.recharges ? " + " + est.recharges + " recharge(s)" : "") + ". " : "") +
+        (r.recharge_auto === "non" ? "Recharge auto désactivée." : "Recharge auto de " + eur(nombre(r.recharge_montant) || 10) + " sous " + eur(seuil) + ".")
+         : "Aucun solde relevé.",
+      cr && solde < seuil ? "critique" : cr && solde < seuil * 2 ? "attention" : null));
+    z.appendChild(kpi("Fonctionnement du mois", eur(c.coutMois),
+      "API Mistral " + eur(c.api.mistral) + " · Gemini " + eur(c.api.gemini) + " · infra lissée " + eur(c.infra + c.api.autre) + (plafond ? ". Plafond " + eur(plafond) : "") + ".",
+      plafond && c.coutMois > plafond ? "critique" : null));
+    z.appendChild(kpi("Projection", eur(c.projMois) + " / mois",
+      "Au rythme actuel : " + eur(c.projAn) + " / an. Scénario " + NOMS_SCENARIOS[etat.simu.nom] + " : " + eur(simu.mensuel) + " / mois.",
+      plafond && c.projMois > plafond ? "attention" : null));
     var pcPaye = c.frais.total ? Math.round(c.frais.paye / c.frais.total * 100) : 0;
-    z.appendChild(kpi("Frais fixes de création", eur(c.frais.total),
-      "Payé " + eur(c.frais.paye) + " · à prévoir " + eur(c.frais.prevoir), null,
-      { label: pcPaye + " % payé", parts: [{ pc: pcPaye, couleur: "var(--st-ok)" }, { pc: 100 - pcPaye, couleur: "var(--st-attention)" }] }));
-    var tot = c.coutMois || 1, pc = function (v) { return Math.round(v / tot * 1000) / 10; };
-    z.appendChild(kpi("Coût réel de " + nomMois(c.periode), eur(c.coutMois),
-      "Mistral " + eur(c.api.mistral) + " · Gemini " + eur(c.api.gemini) + (c.api.autre ? " · autres " + eur(c.api.autre) : "") +
-      " · infrastructure lissée " + eur(c.infra) + ". Dernier relevé : " + dateHeure(c.dernierTs),
-      plafond && c.coutMois > plafond ? "critique" : null,
-      { label: "Répartition : Mistral " + pc(c.api.mistral) + " %, Gemini " + pc(c.api.gemini) + " %, infrastructure " + pc(c.infra + c.api.autre) + " %",
-        parts: [{ nom: "Mistral", pc: pc(c.api.mistral), couleur: COULEURS.mistral }, { nom: "Gemini", pc: pc(c.api.gemini), couleur: COULEURS.gemini }, { nom: "Infra", pc: pc(c.infra + c.api.autre), couleur: COULEURS.autre }] }));
-    var cr = c.credit, est = soldeEstime(cr);
-    z.appendChild(kpi(est ? "Crédits Mistral (estimation)" : "Crédits Mistral restants", cr ? eur(est ? est.valeur : cr.credits_restants) : "–",
-      (est ? "Dernier solde saisi " + eur(cr.credits_restants) + ", moins " + eur(est.depense) + " comptés depuis par les applis" + (est.recharges ? ", plus " + est.recharges + " recharge" + (est.recharges > 1 ? "s" : "") + " automatique" + (est.recharges > 1 ? "s" : "") : "") + ". " : "") +
-      (cr ? (cr.en_attente ? "Dont " + eur(cr.en_attente) + " d’usage en attente. " : "") +
-           (r.recharge_auto === "non" ? "Recharge automatique désactivée. " : "Recharge auto : +" + eur(nombre(r.recharge_montant) || 10) + " sous " + eur(seuil) + ". ") + "Relevé du " + dateHeure(cr.ts)
-         : "Aucun solde relevé pour l’instant (seuil de recharge : " + eur(seuil) + ")."),
-      cr && (est ? est.valeur : cr.credits_restants) < seuil ? "critique" : cr && (est ? est.valeur : cr.credits_restants) < seuil * 2 ? "attention" : null));
-    z.appendChild(kpi("Projection (tendance réelle)", eur(c.projMois) + " / mois",
-      eur(c.projAn) + " / an, au rythme du mois en cours.", plafond && c.projMois > plafond ? "attention" : null));
-    z.appendChild(kpi("Projection scénario " + NOMS_SCENARIOS[etat.simu.nom], eur(simu.mensuel) + " / mois",
-      eur(simu.annuel) + " / an récurrent · Année 1 hors déjà payé : " + eur(simu.annee1)));
+    z.appendChild(kpi("Frais de création", eur(c.frais.total), "Payé " + eur(c.frais.paye) + " · à prévoir " + eur(c.frais.prevoir) + ".", null,
+      { label: pcPaye + " % payé", parts: [{ pc: pcPaye, couleur: "var(--f-creation)" }, { pc: 100 - pcPaye, couleur: "var(--c-border)" }] }));
     rendreAlertes(c);
   }
 
@@ -527,12 +541,15 @@
     var ordre = { critique: 0, attention: 1, info: 2, ok: 3 };
     var noms = { critique: "Urgent", attention: "Attention", info: "Info", ok: "OK" };
     liste.sort(function (a, b) { return ordre[a.niveau] - ordre[b.niveau]; });
-    var ul = vider($("alertes"));
+    var ul = vider($("alertes")), ulInfo = vider($("alertes-infos")), nInfo = 0, nFort = 0;
     liste.forEach(function (a) {
       var li = el("li", { classe: "alerte alerte--" + a.niveau }, [el("span", { classe: "alerte__icone", texte: noms[a.niveau] }), el("span", { texte: a.texte + " " })]);
       if (a.lien) li.lastChild.appendChild(a.lien.href.charAt(0) === "#" ? el("a", { href: a.lien.href, texte: a.lien.texte }) : el("a", { href: a.lien.href, target: "_blank", rel: "noopener noreferrer", texte: a.lien.texte }));
-      ul.appendChild(li);
+      if (a.niveau === "info" || a.niveau === "ok") { ulInfo.appendChild(li); nInfo++; } else { ul.appendChild(li); nFort++; }
     });
+    if (!nFort) ul.appendChild(el("li", { classe: "alerte alerte--ok" }, [el("span", { classe: "alerte__icone", texte: "OK" }), el("span", { texte: "Rien d’urgent : budget sous contrôle." })]));
+    $("alertes-infos-bloc").hidden = !nInfo;
+    $("alertes-infos-titre").textContent = nInfo + " information" + (nInfo > 1 ? "s" : "") + " à lire";
   }
 
   // ---------------------------------------------------------------- 2 et 3. Tableaux éditables
@@ -782,11 +799,13 @@
     var p = Math.pow(10, Math.floor(Math.log10(v))), n = v / p;
     return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * p;
   }
-  function legende(id, series) {
+  function legende(id, series, traits) {
     var z = vider($(id));
     series.forEach(function (s) {
       var i = el("i");
-      i.style.background = s.motif ? "repeating-linear-gradient(45deg, " + s.couleur + " 0 2.5px, #fff 2.5px 4.5px)" : s.couleur;
+      i.style.background = s.motif ? "repeating-linear-gradient(45deg, " + s.couleur + " 0 2.5px, #fff 2.5px 4.5px)" :
+        s.pointille ? "repeating-linear-gradient(90deg, " + s.couleur + " 0 5px, transparent 5px 8px)" : s.couleur;
+      if (s.pointille || traits) { i.className = "trait"; }
       if (s.motif) i.style.outline = "1px solid " + s.couleur;
       z.appendChild(el("span", null, [i, s.nom]));
     });
@@ -808,12 +827,13 @@
   // Courbes : series = [{ nom, couleur, points: [valeur ou null par x] }], etiquettesX
   function courbes(zone, etiquettesX, series, opts) {
     opts = opts || {};
+    var fv = opts.fmt || eur;
     var W = 560, H = 240, m = { l: 56, r: 16, t: 14, b: 28 };
     var max = 0;
     series.forEach(function (s) { s.points.forEach(function (v) { if (v != null && v > max) max = v; }); });
     if (opts.seuil != null && opts.seuil > max) max = opts.seuil;
-    max = echelleMax(max * 1.08);
-    var c = cadre(zone, max, W, H, m, fmtAxe), n = etiquettesX.length;
+    max = opts.entiers ? Math.max(4, echelleMax(max * 1.08 / 4) * 4) : echelleMax(max * 1.08);
+    var c = cadre(zone, max, W, H, m, opts.fmt || fmtAxe), n = etiquettesX.length;
     var x = function (i) { return m.l + (W - m.l - m.r) * (n <= 1 ? 0.5 : i / (n - 1)); };
     var y = function (v) { return m.t + (H - m.t - m.b) * (1 - v / max); };
     var pas = Math.max(1, Math.ceil(n / 8));
@@ -829,10 +849,10 @@
     series.forEach(function (s) {
       var d = "", dernier = null;
       s.points.forEach(function (v, i) { if (v == null) return; d += (d ? "L" : "M") + x(i).toFixed(1) + " " + y(v).toFixed(1); dernier = i; vide = false; });
-      if (d) c.s.appendChild(svg("path", { "class": "ligne", d: d, stroke: s.couleur }));
+      if (d) { var ch = svg("path", { "class": "ligne", d: d, stroke: s.couleur }); if (s.pointille) ch.setAttribute("stroke-dasharray", "6 4"); c.s.appendChild(ch); }
       if (dernier !== null) {
         c.s.appendChild(svg("circle", { cx: x(dernier), cy: y(s.points[dernier]), r: 4, fill: s.couleur, stroke: "#fff", "stroke-width": 2 }));
-        if (series.length <= 4) { var e = svg("text", { "class": "etiquette", x: Math.min(x(dernier) + 6, W - 40), y: y(s.points[dernier]) - 8 }); e.textContent = eur(s.points[dernier]); c.s.appendChild(e); }
+        if (series.length <= 4) { var e = svg("text", { "class": "etiquette", x: Math.min(x(dernier) + 6, W - 40), y: y(s.points[dernier]) - 8 }); e.textContent = fv(s.points[dernier]); c.s.appendChild(e); }
       }
     });
     c.s.setAttribute("aria-label", opts.label || "Graphique");
@@ -844,7 +864,7 @@
       var r = c.s.getBoundingClientRect(), px = (evt.clientX - r.left) / r.width * W;
       var i = Math.max(0, Math.min(n - 1, Math.round((px - m.l) / (W - m.l - m.r) * (n - 1))));
       curseur.setAttribute("x1", x(i)); curseur.setAttribute("x2", x(i)); curseur.setAttribute("visibility", "visible");
-      montrerBulle(evt, [etiquettesX[i].long].concat(series.map(function (s) { return s.nom + " : " + eur(s.points[i]); })));
+      montrerBulle(evt, [etiquettesX[i].long].concat(series.map(function (s) { return s.nom + " : " + fv(s.points[i]); })));
     });
     zoneHover.addEventListener("pointerleave", function () { curseur.setAttribute("visibility", "hidden"); cacherBulle(); });
     c.s.appendChild(zoneHover);
@@ -1123,6 +1143,30 @@
       $("etat-actualise").textContent = "Hors ligne.";
     }).then(function () { etat.chargement = false; });
   }
+
+  // ---------------------------------------------------------------- Onglets (une rubrique à la fois)
+  function ongletDe(hash) {
+    var id = (hash || "").replace(/^#/, "");
+    if (!id) return "vue";
+    if (document.querySelector('.budget-onglets a[data-onglet="' + id + '"]')) return id;
+    var cible = document.getElementById(id), sec = cible && cible.closest("[data-onglet]");
+    return sec ? sec.getAttribute("data-onglet") : "vue";
+  }
+  function afficherOnglet(defiler) {
+    var nom = ongletDe(location.hash);
+    document.querySelectorAll(".budget-corps > [data-onglet]").forEach(function (sec) { sec.hidden = sec.getAttribute("data-onglet") !== nom; });
+    document.querySelectorAll(".budget-onglets a").forEach(function (a) {
+      if (a.getAttribute("data-onglet") === nom) {
+        a.setAttribute("aria-current", "page");
+        var ul = a.closest("ul"); if (ul) ul.scrollLeft = Math.max(0, a.offsetLeft - 16);
+      } else a.removeAttribute("aria-current");
+    });
+    var id = location.hash.replace(/^#/, ""), cible = id && document.getElementById(id);
+    if (defiler && cible && !cible.matches("[data-onglet]")) cible.scrollIntoView({ block: "start" });
+    else if (defiler) { var o = document.querySelector(".budget-onglets"); if (o && o.getBoundingClientRect().top < 0) o.scrollIntoView({ block: "start" }); }
+  }
+  window.addEventListener("hashchange", function () { afficherOnglet(true); });
+  afficherOnglet(false);
 
   brancherFormulaires();
   brancherSimu();
