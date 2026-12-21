@@ -345,7 +345,6 @@
       series.push({ cle: a.web, nom: a.nom + " web", couleur: a.couleur });
       series.push({ cle: a.app, nom: a.nom + " app", couleur: a.couleur, motif: "hachure-" + a.cle });
     });
-    series.forEach(function (se) { if (se.motif) { se.pointille = true; delete se.motif; } });
     // 30 derniers jours (heure de Paris).
     var jours = [], base = new Date(auj + "T12:00:00Z");
     for (var k = 29; k >= 0; k--) {
@@ -353,11 +352,11 @@
       jours.push({ jour: d.toISOString().slice(0, 10), court: String(d.getUTCDate()), long: d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }) });
     }
     var groupes = jours;
-    legende("leg-gen", series, true);
+    legende("leg-gen", series);
     var fmtN = function (v) { return v == null ? "–" : fmtNb.format(Math.round(v)); };
-    courbes($("g-gen"), jours, series.map(function (se) {
-      return { nom: se.nom, couleur: se.couleur, pointille: se.pointille, points: jours.map(function (j) { return (parJour[j.jour] || {})[se.cle] || 0; }) };
-    }), { fmt: fmtN, entiers: true, label: "Générations par jour sur 30 jours, par appli, site web (trait plein) et appli (pointillés)" });
+    barres($("g-gen"), jours.map(function (j, n) {
+      return { etiquette: n % 5 === 0 || n === jours.length - 1 ? j.court : "", long: j.long, valeurs: parJour[j.jour] || {} };
+    }), series, "Générations par jour sur 30 jours, par appli : site web en plein, appli hachurée", { fmt: fmtN, fmtBulle: fmtN, masquerZero: true, entiers: true });
     // Totaux.
     var somme = function (filtre, cle) { var t = 0; Object.keys(parJour).forEach(function (j) { if (filtre(j)) t += parJour[j][cle] || 0; }); return t; };
     var duMois = function (j) { return j.slice(0, 7) === c.periode; }, du30 = function (j) { return j >= groupes[0].jour; }, duJour = function (j) { return j === auj; };

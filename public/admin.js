@@ -22,16 +22,51 @@
   }
   function cellule(tr, texte, classe) { var td = document.createElement("td"); td.textContent = texte; if (classe) td.className = classe; tr.appendChild(td); return td; }
 
+  var acces = "";
+  function carte(titre, valeur, detail, classe) {
+    var k = document.createElement("div"); k.className = "kpi" + (classe ? " kpi--" + classe : "");
+    var t = document.createElement("p"); t.className = "kpi__titre"; t.textContent = titre;
+    var v = document.createElement("span"); v.className = "kpi__valeur"; v.textContent = valeur;
+    var d = document.createElement("p"); d.className = "kpi__detail"; d.textContent = detail;
+    k.appendChild(t); k.appendChild(v); k.appendChild(d); return k;
+  }
+  function resume() {
+    var z = $("admin-kpis"); z.textContent = "";
+    var conf = donnees.filter(function (f) { return f.statut === "confirme"; }).length;
+    var apf = donnees.filter(function (f) { return f.profil === "apf"; }).length;
+    var semaine = donnees.filter(function (f) { return f.inscrit && Date.now() - new Date(f.inscrit).getTime() < 7 * 86400000; }).length;
+    z.appendChild(carte("Testeurs inscrits", String(donnees.length), "Éducation nationale " + (donnees.length - apf) + " · APF " + apf + "."));
+    z.appendChild(carte("Adresses confirmées", String(conf), (donnees.length - conf) + " en attente de confirmation.", donnees.length - conf ? "attention" : null));
+    z.appendChild(carte("Nouveaux cette semaine", String(semaine), "Inscriptions des 7 derniers jours."));
+    z.appendChild(carte("Accès aux applis", acces === "testeurs" ? "Testeurs" : "Tous", acces === "testeurs" ? "Réservé aux testeurs confirmés." : "Ouvert à tout le monde.", acces === "testeurs" ? "fort" : null));
+  }
+  function filtres() {
+    var q = ($("admin-recherche").value || "").trim().toLowerCase(), p = $("admin-filtre-profil").value, st = $("admin-filtre-statut").value;
+    return donnees.filter(function (f) {
+      if (p && (p === "apf") !== (f.profil === "apf")) return false;
+      if (st && f.statut !== st) return false;
+      if (!q) return true;
+      return [f.nom, f.prenom, f.email, details(f)].join(" ").toLowerCase().indexOf(q) >= 0;
+    });
+  }
   function afficher() {
     var tbody = $("admin-liste");
     tbody.textContent = "";
-    $("admin-compte").textContent = "(" + donnees.length + ", dont " + donnees.filter(function (f) { return f.statut === "confirme"; }).length + " confirmés)";
-    donnees.forEach(function (f) {
+    var liste = filtres();
+    $("admin-compte").textContent = "(" + (liste.length === donnees.length ? donnees.length : liste.length + " sur " + donnees.length) + ")";
+    resume();
+    if (!liste.length) {
+      var tr0 = document.createElement("tr"), td0 = cellule(tr0, donnees.length ? "Aucun testeur ne correspond à la recherche." : "Aucun testeur inscrit pour l’instant.", "vide");
+      td0.colSpan = 8; tbody.appendChild(tr0);
+    }
+    liste.forEach(function (f) {
       var tr = document.createElement("tr");
       cellule(tr, fmtDate(f.inscrit));
-      cellule(tr, f.profil === "apf" ? "APF" : "Éduc. nat.");
-      cellule(tr, f.nom); cellule(tr, f.prenom); cellule(tr, f.email); cellule(tr, details(f));
-      cellule(tr, f.statut === "confirme" ? "Confirmé" : "En attente", "admin-statut--" + f.statut);
+      var tdp = cellule(tr, ""), bp = document.createElement("span");
+      bp.className = "badge badge--" + (f.profil === "apf" ? "apf" : "educnat"); bp.textContent = f.profil === "apf" ? "APF" : "Éduc. nat."; tdp.appendChild(bp);
+      cellule(tr, f.nom, "gauche"); cellule(tr, f.prenom, "gauche"); cellule(tr, f.email, "gauche"); cellule(tr, details(f), "gauche");
+      var tds = cellule(tr, ""), bs = document.createElement("span");
+      bs.className = "badge badge--" + f.statut; bs.textContent = f.statut === "confirme" ? "Confirmé" : "En attente"; tds.appendChild(bs);
       var td = cellule(tr, "");
       var b = document.createElement("button"); b.type = "button"; b.className = "admin-suppr"; b.textContent = "Supprimer";
       b.setAttribute("aria-label", "Supprimer " + f.prenom + " " + f.nom);
@@ -44,6 +79,7 @@
     });
   }
   function etatAcces(v) {
+    acces = v;
     document.querySelectorAll("input[name=acces]").forEach(function (i) { i.checked = i.value === v; });
     $("admin-acces-etat").textContent = v === "testeurs" ? "Actuellement : accès réservé aux testeurs." : "Actuellement : accès à tous.";
   }
@@ -55,8 +91,10 @@
       if (/^\/admin\/[a-z0-9/-]+$/.test(suite)) { location.replace(suite); return; }
       message(""); $("admin-connexion").hidden = true; $("admin-contenu").hidden = false; $("admin-onglets").hidden = false;
       donnees = j.testeurs; etatAcces(j.acces); afficher();
+      $("admin-etat-ligne").hidden = false;
+      $("admin-etat").textContent = "Données à jour à " + new Date().toLocaleTimeString("fr-FR", { timeZone: "Europe/Paris" }) + ".";
     }).catch(function (e) {
-      if (e.statut === 401) { var tape = !!code; code = ""; $("admin-connexion").hidden = false; $("admin-contenu").hidden = true; $("admin-onglets").hidden = true; message(tape ? "Code administrateur incorrect." : ""); }
+      if (e.statut === 401) { var tape = !!code; code = ""; $("admin-etat-ligne").hidden = true; $("admin-connexion").hidden = false; $("admin-contenu").hidden = true; $("admin-onglets").hidden = true; message(tape ? "Code administrateur incorrect." : ""); }
       else if (e.statut === 429) { code = ""; $("admin-connexion").hidden = false; $("admin-contenu").hidden = true; message("Trop d’essais : réessayez dans 15 minutes."); }
       else message("Erreur : " + e.message);
     });
@@ -68,11 +106,12 @@
     i.addEventListener("change", function () {
       $("admin-acces-etat").textContent = "Enregistrement…";
       api("/acces", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ acces: i.value }) })
-        .then(function (j) { etatAcces(j.acces); $("admin-acces-etat").textContent += " (enregistré, effectif en une minute environ)"; })
+        .then(function (j) { etatAcces(j.acces); resume(); $("admin-acces-etat").textContent += " (enregistré, effectif en une minute environ)"; })
         .catch(function (e) { message("Changement impossible : " + e.message); charger(); });
     });
   });
   $("admin-actualiser").addEventListener("click", charger);
+  ["admin-recherche", "admin-filtre-profil", "admin-filtre-statut"].forEach(function (id) { $(id).addEventListener("input", afficher); $(id).addEventListener("change", afficher); });
   $("admin-export").addEventListener("click", function () {
     var cols = ["inscrit", "confirme", "statut", "profil", "nom", "prenom", "email", "fonction", "matieres", "classes", "departement", "structure", "ville", "metier"];
     var esc = function (v) { v = Array.isArray(v) ? v.join(", ") : (v == null ? "" : String(v)); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
@@ -83,7 +122,7 @@
   });
   $("admin-deconnexion").addEventListener("click", function () {
     fetch("/api/testeur/admin/deconnexion", { method: "POST", credentials: "same-origin" }).then(function () {
-      $("admin-contenu").hidden = true; $("admin-connexion").hidden = false; message("");
+      $("admin-contenu").hidden = true; $("admin-connexion").hidden = false; $("admin-onglets").hidden = true; $("admin-etat-ligne").hidden = true; message("");
     });
   });
   charger(); // session déjà ouverte ? (cookie)

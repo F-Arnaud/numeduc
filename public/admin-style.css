@@ -1,4 +1,4 @@
-/* Tableau de bord Budget (espace admin privé). Reprend les variables et composants de style.css. */
+/* Style commun de l'espace admin (pages /admin et /admin/budget). Hors de /admin/ pour être chargé avant la connexion. */
 .budget {
   --s-mistral: #d96a00;   /* orange NumEduc : Mistral */
   --s-gemini: #1b4f9c;    /* bleu ExoEduc : Gemini */
@@ -55,12 +55,12 @@ html[data-contrast="high"] .budget { --s-mistral: #000; --s-gemini: #00008b; --s
 .tableau-defile th, .tableau-defile td { border-bottom: 1px solid var(--c-border); padding: 0.4rem 0.5rem; text-align: left; vertical-align: middle; }
 .tableau-defile thead th { background: var(--c-surface-2); font-size: 0.85rem; white-space: nowrap; }
 .tableau-defile tfoot th, .tableau-defile tfoot td { font-weight: 800; background: var(--c-surface-2); }
-.num { text-align: right !important; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .table-edit input, .table-edit select { font: inherit; font-size: 0.92rem; padding: 0.3rem 0.4rem; border: 1px solid var(--c-border); border-radius: 0.35rem; background: #fff; color: var(--c-text); width: 100%; min-width: 4.5rem; }
 .table-edit input[type="checkbox"] { width: 22px; height: 22px; min-width: 0; accent-color: var(--c-primary); }
 .table-edit .c-libelle { min-width: 15rem; }
 .table-edit .c-note { min-width: 12rem; }
-.table-edit input[type="number"] { min-width: 5.5rem; text-align: right; }
+.table-edit input[type="number"] { min-width: 5.5rem; }
 .table-edit tr.est-paye td { background: #f4faf6; }
 .table-edit tr.enregistre td { transition: background 0.6s; background: #edf7f0; }
 .btn-suppr { background: none; border: 1px solid var(--c-border); border-radius: 0.35rem; color: var(--st-critique); font: inherit; font-size: 0.85rem; padding: 0.3rem 0.5rem; cursor: pointer; }
@@ -254,3 +254,33 @@ html[data-contrast="high"] .budget { --s-mistral: #000; --s-gemini: #00008b; --s
 }
 .budget-section h3.famille { display: flex; align-items: center; gap: 0.6rem; }
 .budget-section h3.famille::before { content: ""; width: 0.35rem; align-self: stretch; min-height: 1.3em; border-radius: 99px; background: var(--fam); }
+
+/* Tableaux centrés : en-têtes et valeurs au centre, première colonne (libellé) à gauche */
+.budget table { margin-inline: auto; }
+.budget table th, .budget table td, .budget table td.num { text-align: center; vertical-align: middle; }
+.budget table th[scope="row"], .budget table td.gauche, .budget .mini-table td:first-child, .budget .mini-table th:first-child { text-align: left; }
+.budget .table-edit input:not([type="checkbox"]), .budget .table-edit select { text-align: center; }
+.budget .table-edit .c-libelle, .budget .table-edit .c-note { text-align: left; }
+
+/* Espace admin : page Testeurs et accès (même style que Budget) */
+.admin-connexion { max-width: 30rem; margin: 1rem auto 0; padding: 1.5rem; }
+.admin-connexion h2 { margin-top: 0; color: var(--c-primary); }
+.admin-page .admin-interrupteur { max-width: none; }
+.admin-page .admin-choix { border-radius: var(--radius); }
+.admin-outils { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: flex-end; margin: 0.5rem 0 1rem; }
+.admin-outils .ne-form__field { flex: 1 1 12rem; margin: 0; }
+.admin-outils .ne-form__field:first-child { flex: 2 1 16rem; }
+.admin-outils label { font-weight: 700; display: block; margin-bottom: 0.2rem; }
+.admin-outils input, .admin-outils select { font: inherit; width: 100%; padding: 0.5rem 0.65rem; border: 2px solid var(--c-border); border-radius: var(--radius-sm); background: #fff; min-height: 2.75rem; }
+.h-compte { font-size: 1rem; color: var(--c-muted); font-weight: 700; }
+.badge { display: inline-block; padding: 0.1rem 0.6rem; border-radius: 99px; font-size: 0.82rem; font-weight: 800; white-space: nowrap; }
+.badge--confirme { background: var(--st-ok-bg); color: var(--st-ok); }
+.badge--en_attente { background: var(--st-attention-bg); color: var(--st-attention); }
+.badge--educnat { background: var(--st-info-bg); color: var(--st-info); }
+.badge--apf { background: #fdeef4; color: #8a1248; }
+.admin-page .admin-session { max-width: none; margin: 0; }
+.admin-page .admin-suppr { font-size: 0.85rem; }
+.admin-connexion .ne-form__field input { display: block; width: 100%; font: inherit; padding: .65rem .8rem; border: 2px solid var(--c-border); border-radius: var(--radius-sm); background: #fff; min-height: 48px; }
+.admin-connexion { background: var(--c-surface); border: 1px solid var(--c-border); border-top: 6px solid var(--c-primary); border-radius: var(--radius); box-shadow: var(--shadow); }
+.budget-etat[hidden], .admin-page [hidden] { display: none !important; }
+.budget table thead th:first-child, .budget table tfoot th:first-child { text-align: left; }

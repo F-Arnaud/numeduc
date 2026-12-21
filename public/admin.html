@@ -3,20 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Testeurs (administration) – NumEduc</title>
-<meta name="robots" content="noindex, nofollow">
-<meta name="description" content="Devenez testeur des applications NumEduc : enseignants et AESH de l’Éducation nationale, professionnels d’APF France handicap.">
+<title>Testeurs et accès (administration) – NumEduc</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="theme-color" content="#582f87">
-<meta property="og:type" content="website">
-<meta property="og:locale" content="fr_FR">
-<meta property="og:site_name" content="NumEduc">
-<meta property="og:title" content="Devenir testeur – NumEduc">
-<meta property="og:description" content="Devenez testeur des applications NumEduc : enseignants et AESH de l’Éducation nationale, professionnels d’APF France handicap.">
-<meta property="og:url" content="https://numeduc.fr/testeur">
-<meta property="og:image" content="https://numeduc.fr/assets/og-image.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/assets/favicon.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
@@ -34,17 +23,15 @@
 <link rel="stylesheet" href="/style.css">
 <link rel="stylesheet" href="/contact-form.css">
 <script src="/a11y.js" defer></script>
-<script src="/anim.js" defer></script>
-<script src="/nav.js" defer></script>
 <link rel="stylesheet" href="/testeur.css">
+<link rel="stylesheet" href="/admin-style.css">
 <script src="/admin.js" defer></script>
 </head>
-<body class="warm">
+<body class="warm budget admin-page">
 <a class="skip-link" href="#contenu">Aller au contenu</a>
 <header class="site-header">
   <div class="container header-inner">
-    <a class="brand" href="/"><img src="/assets/logo/numeduc-logo-icone.svg" alt="" width="48" height="48"><span><span class="brand-name">Num<span class="brand-educ">Educ</span></span><span class="brand-sub">Éducateur &amp; formateur numérique</span></span><span class="visually-hidden"> – accueil</span></a>
-    <nav class="main-nav" aria-label="Navigation principale"><ul><li><a href="/">Accueil</a></li><li><a href="/formations">Formation</a></li><li><a href="/references">Références</a></li><li><a href="/projet">À propos</a></li><li><a href="/contact">Contact</a></li></ul></nav>
+    <a class="brand" href="/admin"><img src="/assets/logo/numeduc-logo-icone.svg" alt="" width="48" height="48"><span><span class="brand-name">Num<span class="brand-educ">Educ</span></span><span class="brand-sub">Espace administrateur</span></span><span class="visually-hidden"> – administration</span></a>
     <div class="a11y">
       <button type="button" class="a11y-toggle" aria-expanded="false" aria-controls="a11y-options"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg> Affichage</button>
       <div class="a11y-bar" id="a11y-options" role="group" aria-label="Options d’accessibilité">
@@ -56,55 +43,70 @@
       </div>
     </div>
   </div>
-  <nav class="app-nav" aria-label="Applications"><div class="container"><ul><li><a href="/creation-applications">Applications</a></li><li><a href="https://exoeduc.numeduc.fr" class="app-link app-exo"><span class="app-pre">Exo</span><span class="app-educ">Educ</span></a></li><li><a href="https://texteduc.numeduc.fr" class="app-link app-texte"><span class="app-pre">Text</span><span class="app-educ">Educ</span></a></li><li><a href="https://pictoeduc.numeduc.fr" class="app-link app-picto"><span class="app-pre">Picto</span><span class="app-educ">Educ</span></a></li><li><a href="/scan-manuscrit-app" class="app-link app-scan"><span class="app-pre">Scan</span> <span class="app-educ">Manuscrit</span></a></li></ul></div></nav>
 </header>
 <main id="contenu" tabindex="-1">
-<section class="page-hero">
+<section class="page-hero budget-hero">
   <div class="container">
     <nav class="admin-onglets" id="admin-onglets" aria-label="Espace administrateur" hidden><a href="/admin" aria-current="page">Testeurs et accès</a><a href="/admin/budget">Budget &amp; suivi</a></nav>
-    <p class="eyebrow">Administration</p>
+    <p class="eyebrow">Administration · privé</p>
     <h1>Testeurs et accès aux applications</h1>
+    <p class="budget-etat" id="admin-etat-ligne" hidden><span id="admin-etat" role="status" aria-live="polite"></span> <button type="button" class="btn btn--ghost btn--petit" id="admin-actualiser">Actualiser</button></p>
   </div>
 </section>
-<section class="section section--flush">
-  <div class="container ne-form admin-testeurs">
-    <form id="admin-connexion" class="testeur-deja__form">
-      <div class="ne-form__field"><label for="code-admin">Code administrateur</label><input type="password" id="code-admin" autocomplete="current-password" required></div>
-      <button type="submit" class="btn">Ouvrir</button>
-    </form>
-    <p id="admin-message" class="ne-form__error" role="alert" hidden></p>
 
-    <div id="admin-contenu" hidden>
-      <div class="admin-session">
-        <p><strong>Vous êtes connecté en administrateur</strong> sur cet appareil pour 90 jours. Les boutons « Supprimer » apparaissent aussi directement dans les bibliothèques de <a href="https://pictoeduc.numeduc.fr">PictoEduc</a> et d’<a href="https://exoeduc.numeduc.fr">ExoEduc</a>, sans code à retaper.</p>
-        <button type="button" class="btn btn--ghost" id="admin-deconnexion">Se déconnecter</button>
-      </div>
-      <h2>Accès aux applications</h2>
-      <p>TextEduc, PictoEduc et ExoEduc sur le site (les versions Play Store et Scan Manuscrit ne sont pas concernées).</p>
+<div class="container budget-corps">
+  <form id="admin-connexion" class="ne-form admin-connexion panneau">
+    <h2>Connexion</h2>
+    <p class="note">Tapez votre code administrateur : la session reste ouverte 90 jours sur cet appareil.</p>
+    <div class="ne-form__field"><label for="code-admin">Code administrateur</label><input type="password" id="code-admin" autocomplete="current-password" required></div>
+    <button type="submit" class="btn">Ouvrir l’espace admin</button>
+  </form>
+  <p id="admin-message" class="budget-erreur" role="alert" hidden></p>
+
+  <div id="admin-contenu" hidden>
+    <section class="budget-section" aria-labelledby="t-resume">
+      <h2 id="t-resume" class="visually-hidden">En bref</h2>
+      <div class="kpis kpis--4" id="admin-kpis"></div>
+    </section>
+
+    <section class="budget-section" aria-labelledby="t-acces">
+      <h2 id="t-acces">Accès aux applications</h2>
+      <p class="note">ExoEduc, TextEduc et PictoEduc sur le site. Les versions Play Store et Scan Manuscrit ne sont pas concernées.</p>
       <div class="admin-interrupteur" role="radiogroup" aria-label="Accès aux applications">
         <label class="admin-choix"><input type="radio" name="acces" value="tous"><span><strong>Accès à tous</strong><br>Tout le monde peut utiliser les applications.</span></label>
         <label class="admin-choix"><input type="radio" name="acces" value="testeurs"><span><strong>Accès réservé aux testeurs</strong><br>Seuls les testeurs qui ont confirmé leur adresse entrent ; les autres sont envoyés vers l’inscription.</span></label>
       </div>
       <p id="admin-acces-etat" class="note" role="status" aria-live="polite"></p>
+    </section>
 
-      <h2>Testeurs inscrits <span id="admin-compte"></span></h2>
-      <div class="btn-row"><button type="button" class="btn btn--ghost" id="admin-export">Télécharger le tableau (CSV, Excel)</button><button type="button" class="btn btn--ghost" id="admin-actualiser">Actualiser</button></div>
-      <div class="admin-tableau"><table>
+    <section class="budget-section" aria-labelledby="t-liste">
+      <h2 id="t-liste">Testeurs inscrits <span id="admin-compte" class="h-compte"></span></h2>
+      <div class="admin-outils">
+        <div class="ne-form__field"><label for="admin-recherche">Rechercher</label><input id="admin-recherche" type="search" placeholder="Nom, adresse, ville…" autocomplete="off"></div>
+        <div class="ne-form__field"><label for="admin-filtre-profil">Profil</label><select id="admin-filtre-profil"><option value="">Tous</option><option value="educnat">Éducation nationale</option><option value="apf">APF France handicap</option></select></div>
+        <div class="ne-form__field"><label for="admin-filtre-statut">Statut</label><select id="admin-filtre-statut"><option value="">Tous</option><option value="confirme">Confirmés</option><option value="en_attente">En attente</option></select></div>
+        <button type="button" class="btn btn--ghost" id="admin-export">Télécharger (CSV, Excel)</button>
+      </div>
+      <div class="tableau-defile"><table class="table-simple admin-table">
         <thead><tr><th scope="col">Inscrit le</th><th scope="col">Profil</th><th scope="col">Nom</th><th scope="col">Prénom</th><th scope="col">Adresse</th><th scope="col">Détails</th><th scope="col">Statut</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
         <tbody id="admin-liste"></tbody>
       </table></div>
-    </div>
+    </section>
+
+    <section class="budget-section" aria-labelledby="t-session">
+      <h2 id="t-session" class="visually-hidden">Session</h2>
+      <div class="admin-session">
+        <p><strong>Connecté en administrateur</strong> sur cet appareil pour 90 jours. Les boutons « Supprimer » apparaissent aussi directement dans les bibliothèques de <a href="https://pictoeduc.numeduc.fr">PictoEduc</a> et d’<a href="https://exoeduc.numeduc.fr">ExoEduc</a>, sans code à retaper.</p>
+        <button type="button" class="btn btn--ghost" id="admin-deconnexion">Se déconnecter</button>
+      </div>
+    </section>
   </div>
-</section>
+</div>
 </main>
 <footer class="site-footer">
   <div class="container footer-inner">
-    <p>© 2026 NumEduc. Tous droits réservés.</p>
-    <nav aria-label="Informations légales"><ul>
-      <li><a href="/mentions-legales">Mentions légales</a></li>
-      <li><a href="/confidentialite">Confidentialité</a></li>
-      <li><a href="/contact">Contact</a></li>
-    </ul></nav>
+    <p>Espace privé NumEduc, non référencé.</p>
+    <nav aria-label="Administration"><ul><li><a href="/admin/budget">Budget &amp; suivi</a></li></ul></nav>
   </div>
 </footer>
 </body>
