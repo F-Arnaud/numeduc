@@ -6,7 +6,14 @@
   var API = "/api/admin/budget";
   var RAFRAICHISSEMENT = 60 * 1000; // relecture automatique toutes les minutes (onglet visible)
   var FUSEAU = "Europe/Paris";
-  var PROJETS_GEMINI = ["Projet Gemininumeduc-pictos", "pictoeduc-web", "pictoeduc-app", "Scan Manuscrit", "vivideotheque"];
+  var PROJETS_GEMINI = ["Projet Gemininumeduc-pictos", "pictoeduc-web", "pictoeduc-app", "Scan Manuscrit"];
+  // Seul NumEduc compte : les autres projets du même compte (vivideotheque, BabelMedia…) sont écartés.
+  var PROJETS_NUMEDUC = /numeduc|pictoeduc|exoeduc|texteduc|numadapt|scan[- ]?manuscrit|scanmanuscrit/i;
+  function estNumEduc(r) {
+    if (r.source === "gemini" || r.source === "google_cloud" || r.source === "firebase") return PROJETS_NUMEDUC.test(r.projet || "");
+    if (r.source === "mistral") return !r.projet || PROJETS_NUMEDUC.test(r.projet);
+    return true;
+  }
   var PROJETS_MISTRAL = ["exoeduc-web", "exoeduc-app", "numadapt-web", "numadapt-app", "scanmanuscrit-web", "scanmanuscrit-app"];
   var SOURCES = { mistral: "Mistral", gemini: "Gemini", cloudflare: "Cloudflare", firebase: "Firebase", google_cloud: "Google Cloud", autre: "Autre" };
   var COULEURS = { mistral: "var(--s-mistral)", gemini: "var(--s-gemini)", autre: "var(--s-autre)" };
@@ -107,7 +114,7 @@
     var g = {}, p = {}, parProjet = {};
     liste.forEach(function (r) {
       var src = r.source === "mistral" || r.source === "gemini" ? r.source : "autre";
-      if (!r.projet) { g[src] = (g[src] || 0) + (r.cout_eur || 0); return; }
+      if (!r.projet) { if (src !== "mistral") g[src] = (g[src] || 0) + (r.cout_eur || 0); return; } // console Mistral = tout le compte, pas seulement NumEduc
       var k = src + "|" + r.projet;
       parProjet[k] = Math.max(parProjet[k] || 0, r.cout_eur || 0);
     });
@@ -667,11 +674,11 @@
       });
     });
     var est = soldeEstime(c.credit);
-    zm.appendChild(chiffres([["Coût du mois", eur(c.api.mistral)], ["Requêtes", nb(Math.max(req, reqGlobal))], ["Jetons entrée / sortie", nb(Math.max(tin, tinG)) + " / " + nb(Math.max(tout, toutG))],
-      [est ? "Crédits (estimation)" : "Crédits restants", c.credit ? eur(est ? est.valeur : c.credit.credits_restants) : "–"]]));
+    zm.appendChild(chiffres([["Coût du mois", eur(c.api.mistral)], ["Requêtes NumEduc", nb(req)], ["Jetons entrée / sortie", nb(tin) + " / " + nb(tout)],
+      [est ? "Crédits du compte (estimation)" : "Crédits du compte", c.credit ? eur(est ? est.valeur : c.credit.credits_restants) : "–"]]));
     zm.appendChild(miniTable(["Clé / projet", "Coût", "Requêtes", "Relevé"], PROJETS_MISTRAL.concat(m.map(function (r) { return r.projet; })).filter(unique).map(function (p) {
       var r = m.filter(function (x) { return x.projet === p; }).sort(function (a, b) { return (b.cout_eur || 0) - (a.cout_eur || 0); })[0];
-      return [p || "(global, console)", r ? eur(r.cout_eur) : "–", r ? nb(r.requetes) : "–", r ? dateHeure(r.ts) + (r.origine === "compteur" ? " (compteur)" : "") : "pas encore de relevé"];
+      return [p || "Compte Mistral entier (info, non compté)", r ? eur(r.cout_eur) : "–", r ? nb(r.requetes) : "–", r ? dateHeure(r.ts) + (r.origine === "compteur" ? " (compteur)" : "") : "pas encore de relevé"];
     })));
     var noms = Object.keys(modeles);
     if (noms.length) {
@@ -1084,8 +1091,6 @@
     { nom: "Futures applis Android (ExoEduc, PictoEduc, TextEduc)", couleur: "#d96a00", adresse: "Versions app-*.numeduc.fr emballées pour le Play Store (TWA)", lignes: [
       ["Serveur", "Les Workers app-* ci-dessus, clés IA séparées du web"],
       ["Diffusion", "Google Play Console (compte Safe.dev) ; un pack Testers Community (14 €) par appli", true]] },
-    { nom: "Autres projets Google Cloud", couleur: "#6b5e80", adresse: "Facturation Google Cloud du même compte", lignes: [
-      ["API payantes", "Projet vivideotheque (Gemini) : compté dans la facture Google Cloud", true]] },
     { nom: "Services transverses", couleur: "#3e1f63", adresse: "Pour toutes les briques", lignes: [
       ["Compte Cloudflare", "Offre gratuite (Workers Free) ; Workers Paid possible à 5 $/mois"],
       ["GitHub", "6 dépôts F-Arnaud, GitHub Actions"],
@@ -1127,7 +1132,7 @@
     etat.chargement = true;
     return api("/donnees").then(function (d) {
       var premier = !etat.d;
-      d.relevesBruts = d.releves;
+      d.relevesBruts = d.releves.filter(estNumEduc);
       etat.d = d;
       d.releves = d.relevesBruts.concat(relevesCompteur(d)).sort(function (a, b) { return a.ts < b.ts ? 1 : a.ts > b.ts ? -1 : 0; });
       if (premier) lireSimu();
