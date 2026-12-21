@@ -102,7 +102,7 @@ const SCHEMA = [
 // Les références de factures et de comptes restent hors du dépôt (public) : à saisir dans les notes.
 const FRAIS_DEPART = [
   ["Achat du nom de domaine numeduc.fr (3 ans)", "Domaine", "OVHcloud", 18.70, "EUR", 1, "paye", "Facture OVHcloud du 7 déc. 2026 : .fr enregistré jusqu'au 07/12/2029, zone DNS et boîte Zimbra Starter offertes la 1re année.", "2026-12-07"],
-  ["Compte développeur Google Play Console", "Play Store", "Google", 23.50, "EUR", 1, "paye", "25 $ US, paiement unique à vie (oct. 2026), compte Safe.dev. Jour de paiement à indiquer.", null],
+  ["Compte développeur Google Play Console", "Play Store", "Google", 23.50, "EUR", 1, "paye", "25 $ US, paiement unique à vie, compte Safe.dev. Payé en octobre 2026 (jour exact non connu, rangé au 1er).", "2026-10-01"],
   ["Testers Community : pack Starter n° 1", "Play Store", "Testers Community", 14, "EUR", 1, "paye", "14 € TTC (facture du 30 oct. 2026).", "2026-10-30"],
   ["Testers Community : pack Starter n° 2", "Play Store", "Testers Community", 14, "EUR", 1, "paye", "14 € TTC (facture du 9 déc. 2026).", "2026-12-09"],
   ["Testers Community : TextEduc (Android)", "Play Store", "Testers Community", 14, "EUR", 1, "a_prevoir", "Pack Starter (12 testeurs, 14 jours). Pro : 25 $ ≈ 23 € ; échange communautaire : 0 €.", null],
