@@ -25,6 +25,8 @@
   },
   "vars": {
     "CONTACT_FROM": "contact@numeduc.fr",
+    // Clé du compteur des générations ExoEduc servies ici (tableau de bord Budget).
+    "COMPTEUR_CLE": "exoeduc-web",
     // Scan Manuscrit : pages lues par jour et par connexion ; indices lexicaux ("oui" demande l'offre Workers payante).
     "SCAN_PAR_JOUR": "30",
     "SCAN_LEXIQUE": "non",
@@ -47,7 +49,9 @@
   // Tableau de bord Budget (numeduc.fr/admin/budget, privé) : base D1 « numeduc-budget », créée le 21/12/2026.
   // Secret METRICS_API_TOKEN (jeton Bearer de la routine qui pousse les relevés) : dans Cloudflare, pas ici.
   "d1_databases": [
-    { "binding": "BUDGET", "database_name": "numeduc-budget", "database_id": "7ecf097b-4993-4474-bc35-08afdbcdd959" }
+    { "binding": "BUDGET", "database_name": "numeduc-budget", "database_id": "7ecf097b-4993-4474-bc35-08afdbcdd959" },
+    // Compteur des générations ExoEduc (src/compteur-budget.js) : toujours la base de production.
+    { "binding": "CONSO", "database_name": "numeduc-budget", "database_id": "7ecf097b-4993-4474-bc35-08afdbcdd959" }
   ],
   // Scan Manuscrit : relais de la photo prise au téléphone vers l'ordinateur (src/scan-manuscrit/relais.ts).
   "durable_objects": { "bindings": [{ "name": "RELAIS_PHOTO", "class_name": "RelaisPhoto" }] },
@@ -74,7 +78,8 @@
         "EXOEDUC_MODELE": "mistral-medium-latest",
         "EXOEDUC_RELECTEUR": "mistral-large-latest",
         "APERCU": "oui",
-        "REDIRECTION_APPS": "oui" // essai de la bascule sur test.numeduc.fr seulement
+        "REDIRECTION_APPS": "oui", // essai de la bascule sur test.numeduc.fr seulement
+        "COMPTEUR_CLE": "exoeduc-web"
       },
       "kv_namespaces": [
         { "binding": "BIBLIO" },
@@ -82,7 +87,9 @@
         { "binding": "TESTEURS", "id": "d3c5aaa10fef4c5da33b0b1a6502e08b" }
       ],
       "d1_databases": [
-        { "binding": "BUDGET", "database_name": "numeduc-preview-budget", "database_id": "1e45f8cd-1d43-4fe7-8f43-465e2c1c5854" }
+        { "binding": "BUDGET", "database_name": "numeduc-preview-budget", "database_id": "1e45f8cd-1d43-4fe7-8f43-465e2c1c5854" },
+        // Les générations du site de test sont réelles et payées : comptées dans la base de production.
+        { "binding": "CONSO", "database_name": "numeduc-budget", "database_id": "7ecf097b-4993-4474-bc35-08afdbcdd959" }
       ],
       "durable_objects": { "bindings": [{ "name": "RELAIS_PHOTO", "class_name": "RelaisPhoto" }] },
       "triggers": { "crons": ["47 * * * *"] }
