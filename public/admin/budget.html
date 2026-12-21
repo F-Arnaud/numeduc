@@ -33,6 +33,7 @@
     <nav class="budget-nav" aria-label="Sections du tableau de bord"><ul>
       <li><a href="#vue">Vue d’ensemble</a></li>
       <li><a href="#par-mois">Coût par mois</a></li>
+      <li><a href="#generations">Générations</a></li>
       <li><a href="#frais">Frais</a></li>
       <li><a href="#mensuel">API et abonnements</a></li>
       <li><a href="#simulateur">Simulateur</a></li>
@@ -92,6 +93,22 @@
       </div>
       <div id="detail-mois"></div>
     </div>
+  </section>
+
+  <!-- Générations App / Web -->
+  <section id="generations" class="budget-section" aria-labelledby="t-gen">
+    <h2 id="t-gen">Générations : appli Android et site web</h2>
+    <p class="note">Comptées automatiquement par chaque appli à chaque génération réussie (appel à Mistral ou à Gemini, hors lecture OCR). Version web = couleur pleine ; version app (future appli Play Store) = même couleur hachurée. Scan Manuscrit n’est pas compté tant qu’il est gelé.</p>
+    <div class="kpis" id="gen-kpis"></div>
+    <figure class="panneau graphe graphe--large">
+      <figcaption><strong>Générations par jour, 30 derniers jours</strong></figcaption>
+      <div class="legende" id="leg-gen"></div>
+      <div class="graphe-zone" id="g-gen"></div>
+    </figure>
+    <div class="tableau-defile"><table class="table-simple" id="table-gen">
+      <thead><tr><th scope="col">Appli</th><th scope="col">Web aujourd’hui</th><th scope="col">App aujourd’hui</th><th scope="col">Web ce mois</th><th scope="col">App ce mois</th><th scope="col">Total ce mois</th><th scope="col">Total 30 jours</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
   </section>
 
   <!-- 2. Frais fixes de création -->

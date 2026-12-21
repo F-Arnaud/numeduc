@@ -17,6 +17,12 @@
     { cle: "ponct", nom: "Ponctuels", couleur: "var(--f-ponct)" },
     { cle: "google", nom: "API Google", couleur: "var(--f-google)" }
   ];
+  // Applis comptées (clé COMPTEUR_CLE des Workers → appli et version), couleurs de la charte NumEduc.
+  var APPLIS_GEN = [
+    { cle: "exoeduc", nom: "ExoEduc", couleur: "var(--a-exoeduc)", web: "exoeduc-web", app: "exoeduc-app" },
+    { cle: "texteduc", nom: "TextEduc", couleur: "var(--a-texteduc)", web: "numadapt-web", app: "numadapt-app" },
+    { cle: "pictoeduc", nom: "PictoEduc", couleur: "var(--a-pictoeduc)", web: "pictoeduc-web", app: "pictoeduc-app" }
+  ];
   var CATEGORIES_PONCT = [["recharge_api", "Recharge d’API"], ["achat", "Achat"], ["service", "Service"], ["autre", "Autre"]];
 
   // Scénarios du simulateur (montants mensuels en €, calibrés avec Arnaud le 21/12/2026).
@@ -317,6 +323,56 @@
     $("abos-resume").textContent = "Abonnements actifs : " + eur(c.infra) + " par mois en moyenne." +
       (sansDate.length ? " Sans date de début (donc pas encore rangés par mois) : " + sansDate.map(function (s) { return s.libelle; }).join(", ") + "." : "");
     c.projet = m.periode === c.periode ? m : coutProjet(c.periode);
+  }
+
+  // ---------------------------------------------------------------- Générations App / Web
+  // Une génération = un appel réussi à Mistral ou à Gemini compté par l'appli (lecture OCR exclue).
+  function estGeneration(l) { return !/ocr/i.test(l.modele || ""); }
+  function generationsParJour() {
+    var parJour = {};
+    (etat.d.conso || []).forEach(function (l) {
+      if (!estGeneration(l)) return;
+      var j = parJour[l.jour] = parJour[l.jour] || {};
+      j[l.projet] = (j[l.projet] || 0) + (l.requetes || 0);
+    });
+    return parJour;
+  }
+  function rendreGenerations(c) {
+    var parJour = generationsParJour(), auj = jourParis(etat.d.maintenant);
+    var series = [];
+    APPLIS_GEN.forEach(function (a) {
+      series.push({ cle: a.web, nom: a.nom + " web", couleur: a.couleur });
+      series.push({ cle: a.app, nom: a.nom + " app", couleur: a.couleur, motif: "hachure-" + a.cle });
+    });
+    // 30 derniers jours (heure de Paris).
+    var groupes = [], base = new Date(auj + "T12:00:00Z");
+    for (var k = 29; k >= 0; k--) {
+      var d = new Date(base.getTime() - k * 86400000), jour = d.toISOString().slice(0, 10);
+      groupes.push({ etiquette: k % 5 === 0 || k === 29 ? String(d.getUTCDate()) : "", long: d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }), valeurs: parJour[jour] || {}, jour: jour });
+    }
+    legende("leg-gen", series);
+    var fmtN = function (v) { return fmtNb.format(Math.round(v)); };
+    barres($("g-gen"), groupes, series, "Générations par jour sur 30 jours, par appli et par version (web ou app)", { fmt: fmtN, fmtBulle: fmtN, masquerZero: true, entiers: true });
+    // Totaux.
+    var somme = function (filtre, cle) { var t = 0; Object.keys(parJour).forEach(function (j) { if (filtre(j)) t += parJour[j][cle] || 0; }); return t; };
+    var duMois = function (j) { return j.slice(0, 7) === c.periode; }, du30 = function (j) { return j >= groupes[0].jour; }, duJour = function (j) { return j === auj; };
+    var tot = { webMois: 0, appMois: 0, web30: 0, app30: 0 };
+    var tbody = vider($("table-gen").tBodies[0]);
+    APPLIS_GEN.forEach(function (a) {
+      var wm = somme(duMois, a.web), am = somme(duMois, a.app), w30 = somme(du30, a.web), a30 = somme(du30, a.app);
+      tot.webMois += wm; tot.appMois += am; tot.web30 += w30; tot.app30 += a30;
+      var pastille = el("i", { classe: "pastille" }); pastille.style.background = a.couleur;
+      tbody.appendChild(el("tr", null, [el("th", { scope: "row" }, [pastille, a.nom]),
+        el("td", { classe: "num", texte: fmtN(somme(duJour, a.web)) }), el("td", { classe: "num", texte: fmtN(somme(duJour, a.app)) }),
+        el("td", { classe: "num", texte: fmtN(wm) }), el("td", { classe: "num", texte: fmtN(am) }),
+        el("td", { classe: "num fort", texte: fmtN(wm + am) }), el("td", { classe: "num", texte: fmtN(w30 + a30) })]));
+    });
+    var z = vider($("gen-kpis")), mois = nomMois(c.periode).replace(/ \d{4}$/, "");
+    z.appendChild(kpi("Générations en " + mois, fmtN(tot.webMois + tot.appMois), "Web " + fmtN(tot.webMois) + " · app " + fmtN(tot.appMois) + ". Sur 30 jours : " + fmtN(tot.web30 + tot.app30) + "."));
+    z.appendChild(kpi("Site web (" + mois + ")", fmtN(tot.webMois), "ExoEduc, TextEduc et PictoEduc sur numeduc.fr."));
+    z.appendChild(kpi("Applis Play Store (" + mois + ")", fmtN(tot.appMois), "Versions app- (futures applis Android)."));
+    var dernier = (etat.d.conso || []).reduce(function (m, l) { return l.maj && l.maj > m ? l.maj : m; }, "");
+    z.appendChild(kpi("Dernière génération comptée", dernier ? dateHeure(dernier) : "–", dernier ? "Mis à jour à chaque actualisation de la page." : "Aucune génération comptée pour l’instant."));
   }
 
   // ---------------------------------------------------------------- 3. Frais ponctuels
@@ -727,7 +783,12 @@
   }
   function legende(id, series) {
     var z = vider($(id));
-    series.forEach(function (s) { var i = el("i"); i.style.background = s.couleur; z.appendChild(el("span", null, [i, s.nom])); });
+    series.forEach(function (s) {
+      var i = el("i");
+      i.style.background = s.motif ? "repeating-linear-gradient(45deg, " + s.couleur + " 0 2.5px, #fff 2.5px 4.5px)" : s.couleur;
+      if (s.motif) i.style.outline = "1px solid " + s.couleur;
+      z.appendChild(el("span", null, [i, s.nom]));
+    });
   }
   function cadre(zone, max, W, H, m, fmt) {
     var s = svg("svg", { viewBox: "0 0 " + W + " " + H, role: "img" });
@@ -789,12 +850,25 @@
   }
 
   // Barres empilées : groupes = [{ etiquette, long, valeurs: { cle: v } }]
-  function barres(zone, groupes, series, label) {
+  // Hachures (version app) : rayures à 45° de la couleur de l'appli sur fond clair.
+  function motifs(s, series) {
+    var defs = null;
+    series.forEach(function (se) {
+      if (!se.motif) return;
+      defs = defs || s.insertBefore(svg("defs"), s.firstChild);
+      var p = svg("pattern", { id: se.motif, patternUnits: "userSpaceOnUse", width: 6, height: 6, patternTransform: "rotate(45)" });
+      p.appendChild(svg("rect", { width: 6, height: 6, fill: "#fff" }));
+      p.appendChild(svg("rect", { width: 3.5, height: 6, fill: se.couleur }));
+      defs.appendChild(p);
+    });
+  }
+  function barres(zone, groupes, series, label, opts) {
     var W = 560, H = 240, m = { l: 56, r: 10, t: 14, b: 28 };
     var max = 0;
     groupes.forEach(function (g) { var t = 0; series.forEach(function (s) { t += g.valeurs[s.cle] || 0; }); g.total = t; if (t > max) max = t; });
-    max = echelleMax(max * 1.08);
-    var c = cadre(zone, max, W, H, m, fmtAxe);
+    max = opts && opts.entiers ? echelleMax(max * 1.08 / 4) * 4 : echelleMax(max * 1.08); // entiers : graduations rondes
+    var c = cadre(zone, max, W, H, m, opts && opts.fmt || fmtAxe);
+    motifs(c.s, series);
     var larg = (W - m.l - m.r) / groupes.length, bw = Math.max(6, Math.min(28, larg * 0.6));
     var hPlot = H - m.t - m.b;
     groupes.forEach(function (g, i) {
@@ -803,11 +877,12 @@
       series.forEach(function (s) {
         var v = g.valeurs[s.cle] || 0; if (!v) return;
         var h = Math.max(1, v / max * hPlot);
-        c.s.appendChild(svg("rect", { x: cx - bw / 2, y: base - h, width: bw, height: Math.max(0, h - 2), rx: 2, fill: s.couleur }));
+        c.s.appendChild(svg("rect", { x: cx - bw / 2, y: base - h, width: bw, height: Math.max(0, h - 2), rx: 2, fill: s.motif ? "url(#" + s.motif + ")" : s.couleur }));
         base -= h;
       });
       var cible = svg("rect", { x: cx - larg / 2, y: m.t, width: larg, height: hPlot, fill: "transparent" });
-      cible.addEventListener("pointermove", function (evt) { montrerBulle(evt, [g.long].concat(series.map(function (s) { return s.nom + " : " + eur(g.valeurs[s.cle] || 0); }), ["Total : " + eur(g.total)])); });
+      var f = opts && opts.fmtBulle || eur;
+      cible.addEventListener("pointermove", function (evt) { montrerBulle(evt, [g.long].concat(series.filter(function (s) { return !opts || !opts.masquerZero || g.valeurs[s.cle]; }).map(function (s) { return s.nom + " : " + f(g.valeurs[s.cle] || 0); }), ["Total : " + f(g.total)])); });
       cible.addEventListener("pointerleave", cacherBulle);
       c.s.appendChild(cible);
     });
@@ -1018,7 +1093,7 @@
   }
   function rendreCalculs() {
     var c = calculs();
-    totaux(c); rendreParMois(c); rendreVue(c); rendreDetailApi(c); rendreSimu(); rendreGraphes(c);
+    totaux(c); rendreParMois(c); rendreVue(c); rendreGenerations(c); rendreDetailApi(c); rendreSimu(); rendreGraphes(c);
   }
   function rendreTout() {
     rendreFrais(); rendrePonctuels(); rendreServices(); rendreReleves(); rendreReglages(); rendreCalculs();
