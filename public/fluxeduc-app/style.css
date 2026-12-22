@@ -1,15 +1,18 @@
-/* Charte NumEduc (comme TextEduc et ExoEduc), couleur propre à FluxEduc : indigo.
-   (TextEduc : sarcelle #0e6e64 · ExoEduc : bleu #1b4f9c · PictoEduc : framboise #b0175b · Scan : bordeaux #5a0a2c)
+/* Charte NumEduc (comme TextEduc et ExoEduc), couleur propre à FluxEduc : brun chocolat #7a4a1e.
+   (TextEduc : sarcelle #0e6e64 · ExoEduc : bleu #1b4f9c · PictoEduc : framboise #b0175b · Scan Manuscrit : indigo #4338ca)
    La fiche elle-même (iframe) garde son propre rendu, repris d'ExoEduc. */
+
+/* Police du site, servie par numeduc.fr (en local : police du système) */
+@font-face { font-family: 'Nunito'; font-style: normal; font-weight: 200 1000; font-display: swap; src: url('/assets/fonts/nunito-latin-wght-normal.woff2') format('woff2'); }
 
 :root {
   --c-bg: #fbf6ef;
   --c-surface: #fffdf9;
   --c-text: #1f1d3a;
   --c-muted: #55536e;
-  --c-primary: #4338ca;
-  --c-primary-dark: #312e81;
-  --c-lavande: #eef0fd;
+  --c-primary: #7a4a1e;
+  --c-primary-dark: #56310f;
+  --c-lavande: #f7ecdf;
   --c-border: #eadfce;
   --c-field: #8a7360;
   --c-orange: #d96a00;
@@ -25,6 +28,11 @@
 * { box-sizing: border-box; }
 body { margin: 0; line-height: 1.5; }
 [hidden] { display: none !important; }
+
+/* Nom de l'application dans un texte : même police et mêmes couleurs que sur numeduc.fr */
+.app-nom { font-family: 'Nunito', system-ui, sans-serif; font-weight: 900; white-space: nowrap; letter-spacing: -.01em; }
+.app-nom .app-pre { color: var(--c-primary); }
+.app-nom .app-educ { color: var(--c-orange); }
 
 .page { max-width: 90rem; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; }
 .grand-titre { font-size: clamp(1.5rem, 2.5vw, 2rem); margin: .2em 0 .2em; color: var(--c-primary-dark); }
@@ -124,11 +132,11 @@ details.panneau summary small { font-weight: 400; font-size: .8rem; color: var(-
 /* ---------- Deux étapes, comme TextEduc et ExoEduc ---------- */
 .etapes { list-style: none; display: flex; flex-wrap: wrap; gap: .4rem 1.6rem; margin: 0 0 1.2rem; padding: 0; font-weight: 700; color: var(--c-muted); }
 .etapes li { display: flex; align-items: center; gap: .5em; }
-.etapes li .num { background: #c9c7dc; }
+.etapes li .num { background: #d9cbbb; }
 .etapes li[aria-current] { color: var(--c-primary-dark); }
 .etapes li[aria-current] .num { background: var(--c-primary); }
 .etapes li.fait .num { background: #1e7d32; }
-.etapes li + li::before { content: '›'; color: #b5b2c9; margin-right: 1.1rem; font-size: 1.3em; }
+.etapes li + li::before { content: '›'; color: #c4b29d; margin-right: 1.1rem; font-size: 1.3em; }
 
 .etape-creer { max-width: 46rem; margin: 0 auto; display: flex; flex-direction: column; gap: 1rem; }
 .etape-creer .intro { margin-bottom: .3rem; }
@@ -139,15 +147,15 @@ details.panneau summary small { font-weight: 400; font-size: .8rem; color: var(-
 /* Chargement */
 .attente-fiche { max-width: 40rem; margin: 2rem auto; }
 .attente-fiche h2 { margin: 0 0 1rem; }
-.barre-progression { height: .9rem; border-radius: 999px; background: var(--c-lavande); overflow: hidden; border: 1px solid #d8dbf5; }
+.barre-progression { height: .9rem; border-radius: 999px; background: var(--c-lavande); overflow: hidden; border: 1px solid #e8d3bb; }
 .barre-progression span { display: block; height: 100%; width: 0; border-radius: 999px; transition: width .3s linear;
-  background: repeating-linear-gradient(45deg, var(--c-primary) 0 12px, #5b52e0 12px 24px); background-size: 34px 100%; animation: bandes 1s linear infinite; }
+  background: repeating-linear-gradient(45deg, var(--c-primary) 0 12px, #99652f 12px 24px); background-size: 34px 100%; animation: bandes 1s linear infinite; }
 @keyframes bandes { to { background-position: 34px 0; } }
 @media (prefers-reduced-motion: reduce) { .barre-progression span, .rond { animation: none; } }
 .attente-ligne { display: flex; align-items: center; gap: .6rem; margin: .8rem 0 .4rem; }
 .attente-ligne #attente-pourcent { margin-left: auto; font-weight: 800; color: var(--c-primary); font-variant-numeric: tabular-nums; }
 .attente-etapes { list-style: none; padding: 0; margin: .4rem 0 .8rem; display: grid; gap: .25rem; font-size: .92rem; color: var(--c-muted); }
-.attente-etapes li::before { content: '○'; display: inline-block; width: 1.4em; color: #b5b2c9; }
+.attente-etapes li::before { content: '○'; display: inline-block; width: 1.4em; color: #c4b29d; }
 .attente-etapes li.en-cours { color: var(--c-primary-dark); font-weight: 700; }
 .attente-etapes li.en-cours::before { content: '●'; color: var(--c-primary); }
 .attente-etapes li.fait { color: #1e7d32; }
@@ -159,7 +167,7 @@ details.panneau summary small { font-weight: 400; font-size: .8rem; color: var(-
 .outils .titre-fiche, .outils label input#titre { font-size: 1.15rem; font-weight: 800; }
 .apercu-fiche { position: sticky; top: 1rem; display: flex; flex-direction: column; gap: .4rem; min-width: 0; }
 .apercu-fiche .pages { margin: 0; font-weight: 800; color: var(--c-primary-dark); }
-#apercu { width: 100%; height: calc(100dvh - 4.5rem); border: 1px solid var(--c-border); border-radius: var(--radius-sm); background: #d9dbe8; }
+#apercu { width: 100%; height: calc(100dvh - 4.5rem); border: 1px solid var(--c-border); border-radius: var(--radius-sm); background: #e6dccf; }
 @media (max-width: 1000px) {
   .atelier { grid-template-columns: 1fr; }
   .apercu-fiche { position: static; }
@@ -210,26 +218,26 @@ button.danger-plein:hover:not(:disabled) { background: #7f1727; }
 /* Notions choisies (3 au plus) */
 .notions-choisies { list-style: none; margin: .5rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
 .notions-choisies:empty { display: none; }
-.notions-choisies li { display: inline-flex; align-items: center; gap: .35rem; background: #eef0fd; color: #312e81; border: 1px solid #c7cbf5; border-radius: 999px; padding: .2rem .3rem .2rem .7rem; font-size: .92rem; }
-.notions-choisies button { border: 0; background: transparent; color: #4338ca; cursor: pointer; font-size: .9rem; padding: .1rem .35rem; border-radius: 999px; }
-.notions-choisies button:hover { background: #dfe2fb; }
+.notions-choisies li { display: inline-flex; align-items: center; gap: .35rem; background: #f7ecdf; color: #56310f; border: 1px solid #dfc3a3; border-radius: 999px; padding: .2rem .3rem .2rem .7rem; font-size: .92rem; }
+.notions-choisies button { border: 0; background: transparent; color: #7a4a1e; cursor: pointer; font-size: .9rem; padding: .1rem .35rem; border-radius: 999px; }
+.notions-choisies button:hover { background: #efdcc5; }
 .liste-fichiers .attention { color: #a0341b; font-weight: 600; }
 
 /* Choix explicites en cartes : d'où vient le contenu, et ce qu'il y a sur la fiche */
 .choix-cartes { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; margin: .3rem 0 .8rem; }
-.choix-carte { display: flex; gap: .5rem; align-items: flex-start; border: 2px solid #d9dcf3; border-radius: 12px; padding: .7rem .75rem; cursor: pointer; background: #fff; font-weight: normal; }
-.choix-carte:hover { border-color: #a5a1e8; }
-.choix-carte.actif { border-color: #4338ca; background: #eef0fd; }
-.choix-carte input { margin-top: .2rem; accent-color: #4338ca; }
-.choix-carte b { display: block; color: #1e1b4b; }
+.choix-carte { display: flex; gap: .5rem; align-items: flex-start; border: 2px solid #e8d8c5; border-radius: 12px; padding: .7rem .75rem; cursor: pointer; background: #fff; font-weight: normal; }
+.choix-carte:hover { border-color: #bd9468; }
+.choix-carte.actif { border-color: #7a4a1e; background: #f7ecdf; }
+.choix-carte input { margin-top: .2rem; accent-color: #7a4a1e; }
+.choix-carte b { display: block; color: #3f230a; }
 .choix-carte small { display: block; margin-top: .25rem; color: #4a5563; font-size: .85rem; line-height: 1.35; }
 .choix-cartes.trois .choix-carte { align-items: center; }
-.resume-contenu { margin: 0 0 .8rem; padding: .5rem .7rem; border-left: 3px solid #4338ca; background: #f6f7fe; color: #312e81; font-size: .92rem; }
-.astuce { margin: 0 0 .6rem; padding: .45rem .6rem; background: #eef0fd; border-radius: 8px; font-size: .88rem; color: #312e81; }
+.resume-contenu { margin: 0 0 .8rem; padding: .5rem .7rem; border-left: 3px solid #7a4a1e; background: #fcf6ee; color: #56310f; font-size: .92rem; }
+.astuce { margin: 0 0 .6rem; padding: .45rem .6rem; background: #f7ecdf; border-radius: 8px; font-size: .88rem; color: #56310f; }
 @media (max-width: 700px) { .choix-cartes { grid-template-columns: 1fr; } }
 .info-programme { margin: 0 0 .8rem; font-size: .85rem; }
-.info-programme a { color: #4338ca; }
-.sources-app h3 { margin: 0 0 .4rem; font-size: 1rem; color: #312e81; }
+.info-programme a { color: #7a4a1e; }
+.sources-app h3 { margin: 0 0 .4rem; font-size: 1rem; color: #56310f; }
 .sources-app h3 small { font-weight: normal; color: #4a5563; font-size: .8rem; }
 .sources-app ul { list-style: none; margin: 0; padding: 0; font-size: .88rem; color: #374151; }
 .sources-app li { margin: .25rem 0; }

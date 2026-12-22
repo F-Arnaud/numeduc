@@ -13,7 +13,7 @@
 
   const style = fond => `
 @media screen {
-  html { background: #d9dbe8 !important; zoom: var(--ex-zoom, 1); }
+  html { background: #e6dccf !important; zoom: var(--ex-zoom, 1); }
   body { background: transparent !important; position: relative; width: 210mm; margin: 0 auto !important; padding: ${ECART}px 0 !important; }
   main { max-width: none !important; width: 210mm; margin: 0 !important; padding: 14mm 15mm !important; position: relative; z-index: 1;
     min-height: var(--ex-hauteur, auto); box-sizing: border-box; }

@@ -425,13 +425,13 @@ var require_rendu = __commonJS({
     .mot[data-mot] { cursor: pointer; border-radius: 3px; }
     .mot[data-mot]:hover { background: #e0e7ff; box-shadow: 0 0 0 2px #e0e7ff; }
     .trou[data-mot] { cursor: pointer; }
-    .trou[data-mot]:hover { outline: 2px solid #4338ca; outline-offset: 1px; }
+    .trou[data-mot]:hover { outline: 2px solid #7a4a1e; outline-offset: 1px; }
   }
   .trou.indice { height: auto; min-height: 1em; vertical-align: baseline; line-height: 1.1; padding-left: .15em; font-weight: bold; }
   @media screen {
     [data-edit] { cursor: pointer; border-radius: 4px; }
-    [data-edit]:hover:not(:has([data-edit]:hover)) { outline: 2px dashed #a5a1e8; outline-offset: 3px; }
-    [data-edit].en-edition { outline: 3px solid #4338ca; outline-offset: 3px; background: rgba(67, 56, 202, .06); }
+    [data-edit]:hover:not(:has([data-edit]:hover)) { outline: 2px dashed #bd9468; outline-offset: 3px; }
+    [data-edit].en-edition { outline: 3px solid #7a4a1e; outline-offset: 3px; background: rgba(122, 74, 30, .06); }
   }
   .lecon { margin-bottom: 1.5em; }
   ol { margin: 0; padding-left: 2em; }
