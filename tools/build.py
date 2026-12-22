@@ -284,7 +284,6 @@ PAGE_0 = r"""<section class="hero h-hero">
     <div class="section-head">
       <p class="eyebrow">Les outils en vidéo</p>
       <h2 id="apps-titre">Quatre outils pour préparer vos supports adaptés</h2>
-      <p>De votre document à la fiche adaptée, prête à imprimer : regardez chaque outil en action.</p>
     </div>
     <div class="grid grid--2 h-apps">
       <article class="card h-demo couleur-appli app-texte">
@@ -340,7 +339,6 @@ PAGE_0 = r"""<section class="hero h-hero">
   <div class="actions"><a class="btn" href="/scan-manuscrit-app">Essayer Scan Manuscrit</a></div>
 </article>
     </div>
-    <div class="btn-row"><a class="btn btn--ghost" href="/creation-applications">Tous les outils</a></div>
     <div class="testeur-boutons" role="group" aria-label="Devenir testeur des applications">
       <a class="testeur-bouton testeur-bouton--educnat" href="/testeur#educ-nat"><span class="testeur-bouton__titre">Devenir testeur Éducation nationale</span><span class="testeur-bouton__sous">Enseignants et AESH</span></a>
       <a class="testeur-bouton testeur-bouton--apf" href="/testeur#apf"><span class="testeur-bouton__titre">Devenir testeur APF France handicap</span><span class="testeur-bouton__sous">Éducateurs et professionnels</span></a>
@@ -439,7 +437,7 @@ PAGE_1 = r"""<section class="page-hero g-hero">
     <div>
       <p class="eyebrow">Formation</p>
       <h1>Une formation pour tous, pour adapter vos supports</h1>
-      <p class="lead">Deux jours : prise en main des outils NumEduc, des temps d’échange, et vos propres cours, leçons et exercices adaptés ensemble. À Verdun, en Meuse et dans le Grand Est.</p>
+      <p class="lead">Deux jours : prise en main des outils NumEduc, des temps d’échange, et vos propres cours, leçons et exercices adaptés ensemble.</p>
       <div class="btn-row"><a class="btn" href="/contact?sujet=formation">Demander la formation</a></div>
     </div>
     <ul class="g-facts" aria-label="La formation en bref">
@@ -703,7 +701,6 @@ PAGE_2 = r"""<section class="pro-hero pro-hero--compact">
       <p><strong>Accès aux applications :</strong> pour demander l’accès à l’une de ces applications, contactez-moi. Je vous explique comment l’utiliser et je vous accompagne.</p>
       <a class="btn" href="/contact?sujet=application">Demander un accès</a>
     </div>
-    <p class="note">Les visuels sont des illustrations, et non des captures des applications.</p>
   </div>
 </section>
 
@@ -787,7 +784,7 @@ PAGE_3 = r"""<section class="page-hero g-hero">
     <div class="section-head">
       <p class="eyebrow">02 · La réponse</p>
       <h2 id="apps-titre">Des outils simples, nés de ce constat</h2>
-      <p>De ce constat sont nées les premières applications : des outils simples, que j’ai construits et testés moi-même, puis partagés avec des enseignants, des parents et des éducateurs, pour leur faire gagner du temps sur l’adaptation des supports.</p>
+      <p>De ce constat sont nées les premières applications : des outils simples, que j’ai construits et testés moi-même, puis partagés avec des enseignants, des parents et des éducateurs, pour leur faire gagner du temps sur l’adaptation et la personnalisation des supports.</p>
     </div>
     <ol class="g-timeline">
       <li><span class="g-date">Septembre 2026</span><h3>Les premiers outils</h3><p>Construits et testés sur le terrain.</p></li>
