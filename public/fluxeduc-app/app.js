@@ -423,7 +423,7 @@ function afficherApercu() {
 }
 // ---------- À vérifier : doutes de la relecture, dans l'app seulement, jamais sur la fiche ----------
 
-/** Tous les doutes de la fiche, avec l'endroit à montrer. vu : déjà vérifié par l'enseignant. */
+/** Tous les doutes de la fiche, avec l'endroit à montrer. vu : conservé ou remplacé par l'enseignant. */
 function pointsAVerifier() {
   const points = [];
   const plusieurs = Rendu.exercicesDe(fiche).length > 1;
@@ -470,7 +470,7 @@ function afficherRelecture() {
   $('a-verifier-titre').textContent = points.length ? `À vérifier (${points.length})` : 'À vérifier';
   $('a-verifier-note').textContent = points.length
     ? 'Clique sur un point pour le voir sur la fiche. La relecture est faite par une IA : relis aussi le reste.'
-    : tous.length ? 'Tu as tout vérifié. La relecture est faite par une IA : relis quand même la fiche avant de la donner.'
+    : tous.length ? 'Tu as traité tous les points. La relecture est faite par une IA : relis quand même la fiche avant de la donner.'
       : 'Aucun doute signalé. Cela ne garantit pas que tout est juste : relis la fiche avant de la donner.';
   $('a-verifier-tout').hidden = tous.length === points.length;
   const liste = $('a-verifier-liste');
@@ -487,7 +487,7 @@ function afficherRelecture() {
       p.source.vu = true;
       sauverFiche(); afficherEditeur(); afficherApercu();
     }));
-    actions.append(bouton('Modifier', '', () => modifierPoint(p)), bouton('✓ Vérifié', '', () => {
+    actions.append(bouton('Modifier', '', () => modifierPoint(p)), bouton('Conserver', '', () => {
       p.source[p.champ] = true;
       sauverFiche(); afficherRelecture(); surlignerPoints();
     }));
