@@ -325,6 +325,8 @@ $('creer').addEventListener('click', async () => {
     fiche.creeLe = new Date().toISOString();
     $('titre').value = fiche.titre;
     $('trous-etat').textContent = '';
+    // Leçon corrigée par la relecture : le bilan est ouvert, l'enseignant peut rétablir ses phrases
+    $('relecture-app').open = fiche.blocs.some(b => b.type === 'lecon' && b.relecture && (b.relecture.corriges || []).length);
     await finirProgression(true);
     enregistrerEtAfficher(true);
   } catch (e) {
@@ -496,14 +498,38 @@ function afficherRelecture() {
   });
   // Bilan : ce qui a été relu et corrigé sans attendre l'enseignant
   $('relecture-liste').innerHTML = fiche.blocs.flatMap(b => [
-    ...(b.relecture && b.relecture.complete !== false ? [bilanLecon(b.relecture)] : []),
+    ...(b.relecture && b.relecture.complete !== false ? [bilanLecon(b)] : []),
     ...(b.resultats || []).filter(r => r.exercise && r.relecture).map(bilanExercice),
   ]).join('');
   $('relecture-app').hidden = !$('relecture-liste').innerHTML;
+  document.querySelectorAll('#relecture-liste [data-correction]').forEach(btn => btn.addEventListener('click', () => basculerCorrection(Number(btn.dataset.correction))));
 }
-function bilanLecon({ corriges = [], doutes = [] }) {
+/** Remplace la n-ième fois (à partir de 0) où un passage apparaît ; null s'il n'y est plus. */
+function remplacerFois(texte, avant, apres, n) {
+  let i = texte.indexOf(avant);
+  while (i >= 0 && n-- > 0) i = texte.indexOf(avant, i + avant.length);
+  return i < 0 ? null : texte.slice(0, i) + apres + texte.slice(i + avant.length);
+}
+/** Leçon avec la correction k rétablie (phrase d'origine) ou remise ; null si le passage a été modifié depuis. */
+function leconBasculee(b, k) {
+  const { corriges } = b.relecture;
+  const c = corriges[k];
+  // La même correction peut servir à deux endroits : on vise le bon
+  const rang = corriges.slice(0, k).filter(x => x.passage === c.passage && x.avant === c.avant && !x.retabli === !c.retabli).length;
+  return c.retabli ? remplacerFois(b.contenu, c.avant, c.passage, rang) : remplacerFois(b.contenu, c.passage, c.avant, rang);
+}
+function basculerCorrection(k) {
+  const b = fiche.blocs.find(x => x.type === 'lecon' && x.relecture);
+  const contenu = leconBasculee(b, k);
+  if (contenu === null) return;
+  b.contenu = contenu;
+  b.relecture.corriges[k].retabli = !b.relecture.corriges[k].retabli;
+  sauverFiche(); afficherEditeur(); afficherApercu();
+}
+function bilanLecon(b) {
+  const { corriges = [], doutes = [] } = b.relecture;
   if (!corriges.length) return `<li>✅ Leçon : relue, ${doutes.length ? 'rien de corrigé automatiquement' : 'rien à corriger'}.</li>`;
-  return `<li>✏️ Leçon : ${corriges.length} passage${corriges.length > 1 ? 's corrigés' : ' corrigé'}.<ul>${corriges.map(c => `<li><del>${echapper(c.avant)}</del> <ins>${echapper(c.passage)}</ins> ${echapper(c.raison)}</li>`).join('')}</ul></li>`;
+  return `<li>✏️ Leçon : ${corriges.length} passage${corriges.length > 1 ? 's corrigés' : ' corrigé'}.<ul>${corriges.map((c, k) => `<li>${c.retabli ? `<b>Phrase d’origine rétablie :</b> ${echapper(c.avant)}` : `<del>${echapper(c.avant)}</del> <ins>${echapper(c.passage)}</ins>`} ${echapper(c.raison)}${leconBasculee(b, k) === null ? '' : `<br><button type="button" data-correction="${k}">${c.retabli ? 'Remettre la correction' : 'Rétablir la phrase d’origine'}</button>`}</li>`).join('')}</ul></li>`;
 }
 function bilanExercice({ exercise, relecture: r }) {
   const nom = echapper(exercise.titre || 'Exercice');
