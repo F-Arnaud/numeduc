@@ -19,11 +19,12 @@ const { outputFiles } = await esbuild.build({
   write: false,
 });
 const url = "data:text/javascript;base64," + Buffer.from(outputFiles[0].text).toString("base64");
-const { PROGRAMME, DOMAINES, LIBELLE_MATIERE } = await import(url);
+const { PROGRAMME, RETIREES, DOMAINES, LIBELLE_MATIERE } = await import(url);
 
 const domaines = Object.fromEntries(DOMAINES.map((d) => [d.id, d.libelle]));
+// « retiree » : la compétence n'est plus proposée, mais une fiche déjà enregistrée peut encore la demander.
 const competences = Object.fromEntries(
-  PROGRAMME.map((c) => [c.id, { matiere: c.matiere, niveau: c.niveau, domaine: domaines[c.domaineId] || "", titre: c.titre, description: c.description, notions: c.notions }]),
+  PROGRAMME.map((c) => [c.id, { matiere: c.matiere, niveau: c.niveau, domaine: domaines[c.domaineId] || "", titre: c.titre, description: c.description, notions: c.notions, ...(RETIREES.has(c.id) && { retiree: true }) }]),
 );
 const sortie = resolve(dirname(fileURLToPath(import.meta.url)), "../src/exoeduc/programme.json");
 writeFileSync(sortie, JSON.stringify({ matieres: LIBELLE_MATIERE, competences }) + "\n");
