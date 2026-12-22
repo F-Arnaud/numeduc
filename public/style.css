@@ -1708,6 +1708,9 @@ html[data-contrast="high"] .pastille-ico { background: #000; color: #fff; }
   .app-card--large.app-card--testeurs .ac-visual img { height: 100%; }
   .app-card--large.app-card--testeurs .ac-body { align-self: center; }
 }
+/* Accueil : mêmes rubans sur la vidéo d'ExoEduc, sous la barre de fenêtre ; le bouton Pause reste au-dessus */
+.h-screen .rubalise { inset: auto 0 0; aspect-ratio: 8 / 5; border-radius: 0; }
+.h-screen .rubalise ~ .h-play { z-index: 3; }
 html[data-contrast="high"] .ruban { background: #ffe600; color: #000; border-block: 2px solid #000; box-shadow: none; }
 
 /* Page Applications : présentation détaillée de FluxEduc, sous l'image et l'introduction */
