@@ -566,7 +566,6 @@ PAGE_2 = r"""<section class="pro-hero pro-hero--besoins">
       <li><a class="besoin app-scan" href="#scan-manuscrit"><span class="besoin-action">Numériser une page manuscrite</span><span class="besoin-outil"><span class="visually-hidden">avec </span><span class="app-nom app-scan"><span class="app-pre">Scan</span> <span class="app-educ">Manuscrit</span></span></span></a></li>
       <li><a class="besoin app-flux" href="#fluxeduc"><span class="besoin-action">Préparer une fiche de cours</span><span class="besoin-outil"><span class="visually-hidden">avec </span><span class="app-nom app-flux"><span class="app-pre">Flux</span><span class="app-educ">Educ</span></span></span></a></li>
     </ul>
-    <p class="apps-aussi">Aussi sur cette page : <a href="#evaluation">repérer et évaluer</a>, <a href="#autres">applications du quotidien</a>, <a href="#sur-mesure">création sur mesure</a>.</p>
   </div>
 </section>
 
