@@ -188,6 +188,7 @@ details.panneau summary small { font-weight: 400; font-size: .8rem; color: var(-
 .a-verifier summary { cursor: pointer; font-weight: 700; color: var(--c-primary-dark); }
 .a-verifier .bilan li { margin: .35rem 0; overflow-wrap: anywhere; }
 .a-verifier .bilan ul { padding-left: 1.1rem; list-style: disc; }
+.a-verifier .bilan button { min-height: 2.2rem; padding: .25rem .7rem; font-size: .85rem; margin-top: .3rem; }
 .a-verifier del { color: #92400e; } .a-verifier ins { color: #1e6b2a; text-decoration: none; font-weight: 700; }
 @media (min-width: 1250px) {
   .atelier.avec-verification .apercu-fiche { top: 5.3rem; }
