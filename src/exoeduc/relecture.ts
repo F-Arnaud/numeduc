@@ -109,6 +109,9 @@ export function messagesRelecture(d: DemandeValide, consigne: string, items: Obj
       ? `Sujet : ${[d.orientation.sujet, d.orientation.periodeLieu, d.orientation.document].filter(Boolean).join(" ; ")}.`
       : null,
     d.orientation?.lignes?.length ? `Extrait fourni aux élèves :\n${d.orientation.lignes.map((l, k) => `L${k + 1} : ${l}`).join("\n")}` : null,
+    d.orientation?.faits?.length
+      ? `Faits tirés des documents de l'enseignant :\n${d.orientation.faits.map((x) => `- ${x}`).join("\n")}\nLes items s'appuient d'abord sur ces faits, et peuvent aussi utiliser d'autres faits exacts du programme. Signale dans "probleme" un item qui contredit ces faits, ou qui reprend un fait faux.`
+      : null,
     `Consigne de la fiche : ${consigne}`,
     "Items :",
     JSON.stringify(items.map((it) => (d.orientation?.lignes?.length ? avecSource(d.type, it) : copie(d.type, it))), null, 1),

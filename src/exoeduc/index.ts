@@ -117,7 +117,7 @@ function lireLecon(v: unknown): LeconSuivie | undefined {
  * Lignes de l'extrait, numérotées ensuite L1, L2… dans le prompt et sur la fiche. Une ligne trop longue
  * (un paragraphe collé d'un bloc) est coupée entre deux phrases, pour que le corrigé cite une ligne précise.
  */
-export function decouperExtrait(extrait: string): string[] {
+export function decouperExtrait(extrait: string, max = 40): string[] {
   const lignes: string[] = [];
   for (const brute of extrait.replace(/[\u0000-\u0009\u000b-\u001f]/g, " ").split(/\r?\n/)) {
     const l = brute.replace(/\s+/g, " ").trim();
@@ -135,7 +135,7 @@ export function decouperExtrait(extrait: string): string[] {
     }
     if (courante) lignes.push(courante);
   }
-  return lignes.slice(0, 40);
+  return lignes.slice(0, max);
 }
 
 /** Orientation donnée par l'enseignant (thème précis, document, extrait), bornée. Absente si vide. */
@@ -148,7 +148,11 @@ export function lireOrientation(v: unknown): OrientationValide | undefined {
     document: texteCourt(v.document, 150),
     lignes: estTexte(v.extrait) ? decouperExtrait(v.extrait.slice(0, 1500)) : undefined,
   };
-  if (!o.lignes?.length) delete o.lignes;
+  // L'extrait (seule source permise) l'emporte sur les faits à compléter.
+  if (!o.lignes?.length) {
+    delete o.lignes;
+    if (estTexte(v.faits)) o.faits = decouperExtrait(v.faits.slice(0, 3000), 60).map((l) => l.replace(/^[•*-]\s*/, ""));
+  }
   for (const k of Object.keys(o) as (keyof OrientationValide)[]) if (o[k] === undefined) delete o[k];
   return Object.keys(o).length ? o : undefined;
 }
@@ -263,9 +267,9 @@ export function construireExercice(brut: unknown, d: DemandeValide, adaptations:
   };
 }
 
-/** Orientation renvoyée dans l'exercice : l'extrait garde le découpage en lignes cité par le corrigé. */
+/** Orientation renvoyée dans l'exercice, sans les faits des documents : l'extrait garde le découpage en lignes cité par le corrigé. */
 function orientationRendue(o: OrientationValide): Objet {
-  const { lignes, ...reste } = o;
+  const { lignes, faits: _faits, ...reste } = o;
   return { ...reste, ...(lignes?.length ? { extrait: lignes.join("\n") } : {}) };
 }
 
