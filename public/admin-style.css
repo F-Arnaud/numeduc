@@ -300,3 +300,12 @@ html[data-contrast="high"] .budget { --s-mistral: #000; --s-gemini: #00008b; --s
 .admin-ajout .admin-ajout__mail { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; flex: 1 1 100%; margin: 0.25rem 0; }
 .admin-ajout .admin-ajout__mail input { width: 22px; height: 22px; min-height: 0; accent-color: var(--c-primary); }
 .badge--autre { background: #eef0f3; color: #2a1d45; }
+
+/* Lien d'accès à transmettre soi-même */
+.admin-lien { margin: 1rem 0 0; padding: 1rem 1.25rem; background: #fff; border: 2px solid #582f87; border-radius: 12px; max-width: 60rem; display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+.admin-lien[hidden] { display: none; }
+.admin-lien p { margin: 0; flex: 1 1 100%; font-weight: 700; }
+.admin-lien__champ { flex: 1 1 24rem; font: inherit; font-size: .95rem; padding: .5rem .7rem; border: 2px solid #6b4e3d; border-radius: 8px; background: #fffdf9; }
+.admin-lien__mail { font-weight: 700; color: #582f87; }
+.admin-lien-btn { margin-right: .4rem; font: inherit; font-size: .9rem; padding: .3rem .7rem; border: 2px solid #582f87; color: #582f87; background: #fff; border-radius: 999px; cursor: pointer; }
+.admin-lien-btn:hover, .admin-lien-btn:focus-visible { background: #f1eafa; }

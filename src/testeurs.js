@@ -94,6 +94,15 @@ async function tropDeDemandes(env, request) {
   return false;
 }
 
+// Lien d'accès à transmettre soi-même (quand le mail ne peut pas partir). Valable 48 h.
+async function creerLienAcces(env, request, email) {
+  const t = jeton();
+  await env.TESTEURS.put("verif:" + t, JSON.stringify({ email, retour: "" }), { expirationTtl: 48 * HEURE });
+  const lien = new URL("/testeur", request.url);
+  lien.searchParams.set("confirmer", t);
+  return lien.toString();
+}
+
 // Envoie le lien de confirmation (ou de reconnexion). Renvoie "ok", "attendre" ou "indisponible".
 async function envoyerLien(env, request, email, prenom, retour, reconnexion) {
   if (await env.TESTEURS.get("envoi:" + email)) return "attendre";
@@ -321,7 +330,20 @@ async function admin(request, env, url) {
     if (corps.envoyer === true) {
       mail = await envoyerLien(env, request, email, prenom, "", "ajout");
     }
-    return json({ ajoute: email, mail });
+    const reponse = { ajoute: email, mail };
+    if (mail !== "ok") reponse.lien = await creerLienAcces(env, request, email);
+    return json(reponse);
+  }
+  if (action === "/lien") {
+    const email = nettoie(corps.email, 254).toLowerCase();
+    if (!emailValide(email)) return json({ erreur: "email" }, 400);
+    const fiche = await env.TESTEURS.get("testeur:" + email, { type: "json" });
+    if (!fiche) return json({ erreur: "inconnu" }, 404);
+    if (fiche.statut !== "confirme") {
+      fiche.statut = "confirme"; fiche.confirme = new Date().toISOString();
+      await env.TESTEURS.put("testeur:" + email, JSON.stringify(fiche));
+    }
+    return json({ lien: await creerLienAcces(env, request, email) });
   }
   if (action === "/supprimer") {
     const email = nettoie(corps.email, 254).toLowerCase();
