@@ -965,6 +965,26 @@ function editeurItem(ex, it, refaire) {
   return div;
 }
 
+/** Leçon à modifier : un champ pour chaque titre et pour chaque texte. */
+function champsLecon(b, refaire) {
+  const zone = document.createElement('div');
+  const parties = Rendu.partiesLecon(b.contenu);
+  if (!parties.length) parties.push({ titre: null, texte: '' });
+  const garder = () => { b.contenu = Rendu.assemblerParties(parties); };
+  const avecTitres = parties.some(p => p.titre !== null);
+  parties.forEach((p, i) => {
+    const div = document.createElement('div');
+    div.className = 'edit-partie';
+    const lignes = Math.min(10, Math.max(2, Math.ceil(p.texte.length / 55) + p.texte.split('\n').length - 1));
+    if (p.titre !== null) div.appendChild(champ('Titre de la partie', p.titre, v => { p.titre = v; garder(); }));
+    div.appendChild(champ(p.titre !== null ? 'Texte' : avecTitres ? 'Début de la leçon' : 'Texte de la leçon', p.texte, v => { p.texte = v; garder(); }, avecTitres ? lignes : 8));
+    if (p.titre !== null) div.appendChild(bouton('Retirer cette partie', 'lien danger', () => { parties.splice(i, 1); garder(); refaire(); }));
+    zone.appendChild(div);
+  });
+  zone.appendChild(bouton('Ajouter une partie', 'secondaire', () => { parties.push({ titre: 'Nouvelle partie', texte: '' }); garder(); refaire(); }));
+  return zone;
+}
+
 function afficherEditeur() {
   const zone = $('editeur');
   zone.innerHTML = '';
@@ -978,7 +998,7 @@ function afficherEditeur() {
       carte.dataset.cle = `lecon-${bi}`;
       const h = document.createElement('h3');
       h.textContent = 'Leçon';
-      carte.append(h, champ('Texte de la leçon (une ligne qui commence par # est un titre)', b.contenu, v => { b.contenu = v; }, 14),
+      carte.append(h, champsLecon(b, refaire),
         bouton('Retirer la leçon de la fiche', 'lien danger', () => { fiche.blocs.splice(bi, 1); refaire(); }));
       zone.appendChild(carte);
     }

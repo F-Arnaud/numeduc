@@ -332,6 +332,22 @@ var require_rendu = __commonJS({
         }
       }
       const TITRE_PARTIE = /^\s*#{1,6}\s+(?=\S)/;
+      function partiesLecon(contenu) {
+        const parties = [];
+        texte(contenu).split(/\r?\n/).forEach((l) => {
+          if (TITRE_PARTIE.test(l)) parties.push({ titre: l.replace(TITRE_PARTIE, "").trim(), texte: "" });
+          else if (parties.length) parties[parties.length - 1].texte += `${l}
+`;
+          else parties.push({ titre: null, texte: `${l}
+` });
+        });
+        return parties.map((p) => ({ ...p, texte: p.texte.trim() })).filter((p) => p.titre !== null || p.texte);
+      }
+      const assemblerParties = (parties) => parties.map((p) => [
+        texte(p.titre).trim() ? `# ${texte(p.titre).replace(/\s+/g, " ").trim()}` : "",
+        texte(p.texte).trim()
+      ].filter(Boolean).join("\n")).filter(Boolean).join("\n\n");
+      const PARTIE_MOTS = /mots à connaître/i;
       const sansTitres = (t) => texte(t).split("\n").filter((l) => !TITRE_PARTIE.test(l)).join("\n");
       function trousLecon(contenu, motsCles, a) {
         const echappeRe = (m2) => m2.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -368,8 +384,13 @@ var require_rendu = __commonJS({
         const attr = (m2) => cliquable ? ` data-mot="${echapper(m2.trou)}" title="Cliquer pour remontrer ce mot"` : "";
         const html = morceaux ? morceaux.map((m2) => m2.texte !== void 0 ? cliquable ? motsCliquables(m2.texte) : echapper(m2.texte) : r ? `<span class="trou rep"${attr(m2)}>${echapper(m2.trou)}</span>` : `<span class="trou${m2.indice ? " indice" : ""}" role="img" aria-label="à compléter"${attr(m2)}>${echapper(m2.indice)}</span>`).join("") : echapper(contenu);
         let n = 0;
+        let mots = false;
         const corps = html.split(/\n\s*\n|\n/).filter((p) => p.trim()).map((p) => {
-          if (TITRE_PARTIE.test(p)) return `<h3>${p.replace(TITRE_PARTIE, "")}</h3>`;
+          if (TITRE_PARTIE.test(p)) {
+            mots = PARTIE_MOTS.test(p);
+            return `<h3>${p.replace(TITRE_PARTIE, "")}</h3>`;
+          }
+          if (mots) p = p.replace(/^(.{1,200}?)(\s:\s)/, "<strong>$1</strong>$2");
           if (!a.alternerCouleurs) return `<p>${p}</p>`;
           const x = alternerPhrases(p, n);
           n = x.suivant;
@@ -657,6 +678,17 @@ ${fractionsHtml(corps)}
             });
           });
         }
+        let mots = false;
+        paragraphes.forEach((p) => {
+          if (p.titre) {
+            mots = PARTIE_MOTS.test(p.map((m2) => m2.t).join(""));
+            return;
+          }
+          const k = mots ? p.findIndex((m2) => /\s:\s/.test(m2.t)) : -1;
+          if (k < 0) return;
+          const i = p[k].t.search(/\s:\s/);
+          p.splice(0, k + 1, ...p.slice(0, k).map((m2) => ({ ...m2, g: true })), ...i ? [{ ...p[k], t: p[k].t.slice(0, i), g: true }] : [], { ...p[k], t: p[k].t.slice(i) });
+        });
         return { trous, paragraphes: paragraphes.filter((p) => p.some((m2) => m2.t.trim())) };
       }
       function ficheVersLignes(fiche, options, reglages) {
@@ -731,6 +763,8 @@ ${fractionsHtml(corps)}
         limiterChoix,
         trousLecon,
         sansTitres,
+        partiesLecon,
+        assemblerParties,
         colonneDroite,
         datesFrise,
         anneeDe,
