@@ -35,6 +35,11 @@ export interface OrientationValide {
   document?: string;
   /** Lignes non vides de l'extrait, numérotées L1, L2… dans le prompt et dans la fiche. */
   lignes?: string[];
+  /**
+   * Faits tirés des documents de l'enseignant, à compléter par le programme et les connaissances du modèle.
+   * Contrairement à l'extrait : pas imprimés sur la fiche, et les items peuvent aller au-delà.
+   */
+  faits?: string[];
 }
 
 /** Lignes du prompt pour l'orientation : thème précis, document, extrait numéroté et règle des faits permis. */
@@ -44,6 +49,15 @@ export function lignesOrientation(o: OrientationValide, avecLecon: boolean): str
   if (o.sujet) l.push(`Sujet étudié : ${o.sujet}.`);
   if (o.periodeLieu) l.push(`Période ou lieu : ${o.periodeLieu}.`);
   if (o.document) l.push(`Document étudié en classe : ${o.document}. Les questions sont centrées sur ce document.`);
+  if (o.faits?.length) {
+    l.push("Faits tirés des documents de l'enseignant (les élèves ne les ont PAS sous les yeux) :");
+    o.faits.forEach((x) => l.push(`- ${x}`));
+    l.push(
+      "Appuie-toi d'abord sur ces faits : au moins deux items sur trois portent dessus, s'ils servent la compétence. Complète avec le programme et des connaissances exactes et sûres, sur le même sujet.",
+      "Ne contredis pas ces faits. Si l'un d'eux est manifestement faux, ne l'utilise pas.",
+      "Chaque question se comprend seule : n'écris jamais « d'après le document » ni « dans le texte ».",
+    );
+  }
   if (o.lignes?.length) {
     l.push("Extrait étudié, lignes numérotées (les élèves l'ont sous les yeux, imprimé sur la fiche) :");
     o.lignes.forEach((x, k) => l.push(`L${k + 1} : ${x}`));

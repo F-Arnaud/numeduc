@@ -90,7 +90,7 @@
   function erreur(t) { var e = $("budget-erreur"); e.textContent = t || ""; e.hidden = !t; }
 
   // ---------------------------------------------------------------- Calculs
-  function taux() { return nombre(etat.d.reglages.taux_usd_eur) || 0.92; }
+  function taux() { return nombre(etat.d.reglages.taux_usd_eur) || 0.85; }
   function enEur(montant, devise) { return devise === "USD" ? montant * taux() : montant; }
   function totalFrais(f) { return enEur(nombre(f.montant), f.devise) * (f.quantite == null ? 1 : f.quantite); }
   function mensuelService(s) { return s.actif ? enEur(nombre(s.montant), s.devise) / (s.periodicite === "an" ? 12 : 1) : 0; }

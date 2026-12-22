@@ -8,6 +8,7 @@
  *   résout les items sans voir les réponses (relecture.ts) ; les items en désaccord sont remplacés une
  *   fois, et ceux qui restent douteux sont retirés.
  * Sortie : ReponseGeneration, soit { exercice } (format vérifié comme shared/valider.ts),
+ *   avec { relecture } (complete: false si des items n'ont pas pu être relus),
  *   soit { erreur } avec un code HTTP adapté.
  *
  * Secret Cloudflare : MISTRAL_API_KEY (le même que Scan Manuscrit).
@@ -32,7 +33,7 @@ import {
 } from "./format";
 import { controlerItem, depuisCouples, nettoyerExercice } from "./controle";
 import { type DemandeValide, type LeconSuivie, type OrientationValide, promptCorrection, promptDemande, promptRemplacement, promptSysteme } from "./prompts";
-import { messagesRelecture, problemes } from "./relecture";
+import { itemsJuges, messagesRelecture, problemes } from "./relecture";
 
 interface Env {
   MISTRAL_API_KEY?: string;
@@ -53,6 +54,21 @@ const MODELE_DEFAUT = "mistral-medium-latest";
 const RELECTEUR_DEFAUT = "mistral-large-latest";
 export const NB_ITEMS_MAX = 15;
 const TIMEOUT_MS = 60_000;
+const JETONS_REDACTION = 6000;
+/**
+ * Relecture : le relecteur (Mistral Large) réfléchit par écrit avant de répondre, et sa réflexion compte dans
+ * max_tokens. Avec 6 000 jetons, la réponse était coupée avant d'arriver (mesuré le 22/12/2026).
+ * 12 000 jetons prennent environ 100 s : au-delà, la connexion à Mistral pourrait être coupée avant la réponse.
+ * S'il faut plus de place, relire() partage les items en deux.
+ */
+const JETONS_RELECTURE = 12_000;
+const TIMEOUT_RELECTURE_MS = 200_000;
+/** Au-delà, les items sont relus en deux moitiés dès le premier essai. */
+const ITEMS_PAR_RELECTURE = 8;
+/** Durée totale d'une génération : le navigateur perd la connexion après 400 s sans réponse. */
+const DUREE_MAX_MS = 370_000;
+/** Temps qu'il faut garder pour réécrire des items puis les relire. */
+const DUREE_REMPLACEMENT_MS = 170_000;
 /** Tours « remplacer les items signalés puis les relire » au plus. */
 const TOURS_REMPLACEMENT = 2;
 
@@ -101,7 +117,7 @@ function lireLecon(v: unknown): LeconSuivie | undefined {
  * Lignes de l'extrait, numérotées ensuite L1, L2… dans le prompt et sur la fiche. Une ligne trop longue
  * (un paragraphe collé d'un bloc) est coupée entre deux phrases, pour que le corrigé cite une ligne précise.
  */
-export function decouperExtrait(extrait: string): string[] {
+export function decouperExtrait(extrait: string, max = 40): string[] {
   const lignes: string[] = [];
   for (const brute of extrait.replace(/[\u0000-\u0009\u000b-\u001f]/g, " ").split(/\r?\n/)) {
     const l = brute.replace(/\s+/g, " ").trim();
@@ -119,7 +135,7 @@ export function decouperExtrait(extrait: string): string[] {
     }
     if (courante) lignes.push(courante);
   }
-  return lignes.slice(0, 40);
+  return lignes.slice(0, max);
 }
 
 /** Orientation donnée par l'enseignant (thème précis, document, extrait), bornée. Absente si vide. */
@@ -132,7 +148,11 @@ export function lireOrientation(v: unknown): OrientationValide | undefined {
     document: texteCourt(v.document, 150),
     lignes: estTexte(v.extrait) ? decouperExtrait(v.extrait.slice(0, 1500)) : undefined,
   };
-  if (!o.lignes?.length) delete o.lignes;
+  // L'extrait (seule source permise) l'emporte sur les faits à compléter.
+  if (!o.lignes?.length) {
+    delete o.lignes;
+    if (estTexte(v.faits)) o.faits = decouperExtrait(v.faits.slice(0, 3000), 60).map((l) => l.replace(/^[•*-]\s*/, ""));
+  }
   for (const k of Object.keys(o) as (keyof OrientationValide)[]) if (o[k] === undefined) delete o[k];
   return Object.keys(o).length ? o : undefined;
 }
@@ -247,24 +267,42 @@ export function construireExercice(brut: unknown, d: DemandeValide, adaptations:
   };
 }
 
-/** Orientation renvoyée dans l'exercice : l'extrait garde le découpage en lignes cité par le corrigé. */
+/** Orientation renvoyée dans l'exercice, sans les faits des documents : l'extrait garde le découpage en lignes cité par le corrigé. */
 function orientationRendue(o: OrientationValide): Objet {
-  const { lignes, ...reste } = o;
+  const { lignes, faits: _faits, ...reste } = o;
   return { ...reste, ...(lignes?.length ? { extrait: lignes.join("\n") } : {}) };
 }
 
 type Message = { role: "system" | "user" | "assistant"; content: string };
 
-async function appelerMistral(messages: Message[], env: Env, modele = env.EXOEDUC_MODELE || MODELE_DEFAUT, temperature = 0.3): Promise<string> {
+/** Texte de la réponse : une chaîne, ou une liste de morceaux dont la réflexion (« thinking ») est ignorée. */
+export function texteReponse(contenu: unknown): string {
+  if (typeof contenu === "string") return contenu;
+  if (!Array.isArray(contenu)) return "";
+  return contenu.map((m) => (estObjet(m) && m.type === "text" && typeof m.text === "string" ? m.text : "")).join("");
+}
+
+interface OptionsAppel {
+  modele?: string;
+  temperature?: number;
+  maxTokens?: number;
+  timeoutMs?: number;
+  retries?: number;
+}
+
+async function appelerMistral(messages: Message[], env: Env, options: OptionsAppel = {}): Promise<string> {
+  const { modele = env.EXOEDUC_MODELE || MODELE_DEFAUT, temperature = 0.3, maxTokens = JETONS_REDACTION, timeoutMs = TIMEOUT_MS, retries } = options;
   const r = await postMistral(
     "/chat/completions",
-    { model: modele, temperature, max_tokens: 6000, response_format: { type: "json_object" }, messages },
+    { model: modele, temperature, max_tokens: maxTokens, response_format: { type: "json_object" }, messages },
     env.MISTRAL_API_KEY as string,
-    { timeoutMs: TIMEOUT_MS },
+    { timeoutMs, retries },
   );
   await compterMistral(env, modele, r);
-  const contenu = (r as { choices?: { message?: { content?: unknown } }[] })?.choices?.[0]?.message?.content;
-  if (typeof contenu !== "string" || !contenu.trim()) throw new MistralError("bad_response");
+  const choix = (r as { choices?: { finish_reason?: unknown; message?: { content?: unknown } }[] })?.choices?.[0];
+  const contenu = texteReponse(choix?.message?.content);
+  if (choix?.finish_reason === "length") logWarn("exoeduc_reponse_coupee", { modele, max: maxTokens });
+  if (!contenu.trim()) throw new MistralError("bad_response");
   return contenu;
 }
 
@@ -304,24 +342,64 @@ async function produire(messages: Message[], d: DemandeValide, adaptations: Obje
   return { erreurs };
 }
 
-/** Relit les items par un second modèle ; une panne du relecteur ne bloque pas la génération. */
-async function relire(d: DemandeValide, exercice: Objet, ids: Set<string> | null, env: Env): Promise<Map<string, string> | null> {
-  const items = (exercice.items as Objet[]).filter((it) => !ids || ids.has(it.id as string));
-  if (!items.length) return new Map();
-  try {
-    const brut = await appelerMistral(messagesRelecture(d, String((exercice.consigne as Objet).texte), items), env, env.EXOEDUC_RELECTEUR || RELECTEUR_DEFAUT, 0);
-    const relu = extraireJson(brut);
-    return problemes(d.type, items, relu);
-  } catch (e) {
-    logWarn("exoeduc_relecture_echec", { kind: e instanceof MistralError ? e.kind : "json" });
-    return null;
+interface Relecture {
+  /** Problème par identifiant d'item. */
+  problemes: Map<string, string>;
+  /** Items que le relecteur n'a pas pu juger. */
+  nonRelus: Set<string>;
+}
+
+const moities = (items: Objet[]) => {
+  const m = Math.ceil(items.length / 2);
+  return [items.slice(0, m), items.slice(m)].filter((l) => l.length);
+};
+
+/** Fait relire un lot. Réponse coupée, absente ou incomplète : second essai avec deux fois moins d'items à la fois. */
+async function relireLot(d: DemandeValide, consigne: string, items: Objet[], env: Env, limite: number, dernierEssai = false): Promise<Relecture> {
+  let restants = items;
+  let trouves = new Map<string, string>();
+  const temps = Math.min(TIMEOUT_RELECTURE_MS, limite - Date.now());
+  if (temps > 10_000) {
+    try {
+      const brut = await appelerMistral(messagesRelecture(d, consigne, items), env, {
+        modele: env.EXOEDUC_RELECTEUR || RELECTEUR_DEFAUT,
+        temperature: 0,
+        maxTokens: JETONS_RELECTURE,
+        timeoutMs: temps,
+        retries: 0, // le second essai est fait ici, avec moins d'items
+      });
+      const relu = extraireJson(brut);
+      trouves = problemes(d.type, items, relu);
+      const juges = itemsJuges(relu);
+      restants = items.filter((it) => !juges.has(it.id as string));
+    } catch (e) {
+      logWarn("exoeduc_relecture_echec", { kind: e instanceof MistralError ? e.kind : "json", nb: items.length, dernier: dernierEssai });
+    }
   }
+  if (restants.length && !dernierEssai && limite - Date.now() > 10_000) {
+    const suite = await Promise.all(moities(restants).map((lot) => relireLot(d, consigne, lot, env, limite, true)));
+    return { problemes: new Map([trouves, ...suite.map((x) => x.problemes)].flatMap((m) => [...m])), nonRelus: new Set(suite.flatMap((x) => [...x.nonRelus])) };
+  }
+  return { problemes: trouves, nonRelus: new Set(restants.map((it) => it.id as string)) };
+}
+
+/** Relit les items par un second modèle ; une panne du relecteur ne bloque pas la génération, mais elle est signalée. */
+async function relire(d: DemandeValide, exercice: Objet, ids: Set<string> | null, env: Env, limite: number): Promise<Relecture> {
+  const items = (exercice.items as Objet[]).filter((it) => !ids || ids.has(it.id as string));
+  const consigne = String((exercice.consigne as Objet).texte);
+  const lots = items.length > ITEMS_PAR_RELECTURE ? moities(items) : items.length ? [items] : [];
+  const r = await Promise.all(lots.map((lot) => relireLot(d, consigne, lot, env, limite)));
+  return { problemes: new Map(r.flatMap((x) => [...x.problemes])), nonRelus: new Set(r.flatMap((x) => [...x.nonRelus])) };
 }
 
 export interface Bilan {
   essais: number;
   signales: number;
   retires: number;
+  /** Items gardés sans avoir pu être relus : l'application prévient l'enseignant. */
+  nonRelus: number;
+  /** Ce que la relecture a signalé, tour par tour, pour l'enseignant (jamais dans les journaux). */
+  motifs: string[];
 }
 
 /**
@@ -329,6 +407,7 @@ export interface Bilan {
  * et retire ceux qui restent douteux.
  */
 export async function generer(d: DemandeValide, adaptations: Objet, env: Env): Promise<({ exercice: Objet } & Bilan) | { erreurs: string[] }> {
+  const debut = Date.now();
   const messages: Message[] = [
     { role: "system", content: promptSysteme() },
     { role: "user", content: promptDemande(d) },
@@ -337,13 +416,20 @@ export async function generer(d: DemandeValide, adaptations: Objet, env: Env): P
   if ("erreurs" in premier) return premier;
   let exercice = premier.exercice;
 
-  const signales = await relire(d, exercice, null, env);
-  if (!signales || signales.size === 0) return { exercice, essais: 1, signales: 0, retires: 0 };
+  const limite = debut + DUREE_MAX_MS;
+  const motifs: string[] = [];
+  const noter = (ex: Objet, pb: Map<string, string>) => {
+    for (const it of ex.items as Objet[]) if (pb.has(it.id as string)) motifs.push(`question ${String(it.id).slice(1)}, ${pb.get(it.id as string)}`);
+  };
+  const premiere = await relire(d, exercice, null, env, limite);
+  const nonRelus = premiere.nonRelus;
+  noter(exercice, premiere.problemes);
+  if (premiere.problemes.size === 0) return { exercice, essais: 1, signales: 0, retires: 0, nonRelus: nonRelus.size, motifs };
 
   // Jusqu'à 2 tours de remplacement ; on relit les items signalés et ceux que le modèle a changés.
-  let douteux = new Set(signales.keys());
-  let aCorriger = signales;
-  for (let tour = 0; tour < TOURS_REMPLACEMENT && aCorriger.size; tour++) {
+  let aCorriger = premiere.problemes;
+  let essais = 1;
+  for (let tour = 0; tour < TOURS_REMPLACEMENT && aCorriger.size && limite - Date.now() > DUREE_REMPLACEMENT_MS; tour++) {
     messages.push({ role: "user", content: promptRemplacement(aCorriger) });
     let suivant: Awaited<ReturnType<typeof produire>>;
     try {
@@ -353,23 +439,26 @@ export async function generer(d: DemandeValide, adaptations: Objet, env: Env): P
       break;
     }
     if ("erreurs" in suivant) break;
+    essais++;
     const avant = new Map((exercice.items as Objet[]).map((it) => [it.id as string, JSON.stringify(it)]));
     const nouveau: Objet = { ...suivant.exercice, id: exercice.id };
-    const aRelire = new Set(douteux);
+    const presents = new Set((nouveau.items as Objet[]).map((it) => it.id as string));
+    const aRelire = new Set([...aCorriger.keys(), ...nonRelus]);
     for (const it of nouveau.items as Objet[]) if (avant.get(it.id as string) !== JSON.stringify(it)) aRelire.add(it.id as string);
-    const encore = await relire(d, nouveau, aRelire, env);
+    const encore = await relire(d, nouveau, aRelire, env, limite);
     exercice = nouveau;
-    if (!encore) {
-      douteux = new Set();
-      break;
-    }
-    douteux = new Set(encore.keys());
-    aCorriger = encore;
+    noter(exercice, encore.problemes);
+    for (const id of [...nonRelus]) if (!presents.has(id) || aRelire.has(id)) nonRelus.delete(id);
+    for (const id of encore.nonRelus) nonRelus.add(id);
+    aCorriger = encore.problemes;
   }
-  const items = (exercice.items as Objet[]).filter((it) => !douteux.has(it.id as string));
+  // Un item encore signalé après la dernière relecture est retiré.
+  const items = (exercice.items as Objet[]).filter((it) => !aCorriger.has(it.id as string));
+  const retires = (exercice.items as Objet[]).length - items.length;
   if (!items.length) return { erreurs: ["tous les items sont restés douteux après relecture"] };
+  const sansRelecture = items.filter((it) => nonRelus.has(it.id as string)).length;
   exercice = { ...exercice, items: items.map((it, i) => ({ ...it, id: `i${i + 1}` })) };
-  return { exercice, essais: 2, signales: signales.size, retires: douteux.size };
+  return { exercice, essais, signales: premiere.problemes.size, retires, nonRelus: sansRelecture, motifs };
 }
 
 export async function handleExoeduc(request: Request, env: Env, url: URL): Promise<Response> {
@@ -402,9 +491,10 @@ export async function handleExoeduc(request: Request, env: Env, url: URL): Promi
       const detail = env.APERCU === "oui" ? ` (préversion : ${r.erreurs.slice(0, 5).join(" ; ")})` : "";
       return erreur(502, "L'exercice produit était incomplet. Relancez la génération." + detail);
     }
-    logInfo("exoeduc_ok", { type: d.type, matiere: d.matiere, nb: d.nbItems, signales: r.signales, retires: r.retires, ms: Date.now() - debut });
+    logInfo("exoeduc_ok", { type: d.type, matiere: d.matiere, nb: d.nbItems, signales: r.signales, retires: r.retires, nonRelus: r.nonRelus, ms: Date.now() - debut });
     await compterGeneration(env);
-    return json(200, { exercice: r.exercice });
+    const relecture = { complete: r.nonRelus === 0, signales: r.signales, retires: r.retires, nonRelus: r.nonRelus, motifs: r.motifs };
+    return json(200, { exercice: r.exercice, relecture });
   } catch (e) {
     const kind = e instanceof MistralError ? e.kind : "inconnu";
     logWarn("exoeduc_echec", { kind, ms: Date.now() - debut });

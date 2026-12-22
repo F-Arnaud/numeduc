@@ -346,7 +346,8 @@ function etapesPrevues(demande) {
   if (aDoc) e.push([demande.documents.fichiers.length > 1 ? 'Lecture de tes documents' : 'Lecture de ton document', 4]);
   if (/lecon/.test(demande.production) || aDoc) e.push([/lecon/.test(demande.production) ? 'Écriture de la leçon' : 'Préparation des exercices', 14]);
   demande.exercices.forEach((x, i) => e.push([`Exercice ${i + 1} : ${LIBELLES_TYPES[x.type] || 'exercice'}`, 9]));
-  e.push(['Vérification des réponses', 10], ['Mise en page de la fiche', 3]);
+  if (demande.exercices.length) e.push(['Vérification des réponses', 90]);
+  e.push(['Mise en page de la fiche', 3]);
   return e;
 }
 function majProgression(pourcent, texte) {
@@ -408,12 +409,25 @@ function afficherApercu() {
   const sources = (fiche.sources || []).filter(x => x && x.texte);
   $('sources-app').hidden = !sources.length;
   $('sources-liste').innerHTML = sources.map(x => `<li class="${x.type === 'ia' ? 'ia' : ''}">${x.type === 'document' ? '📄' : x.type === 'programme' ? '📘' : '🤖'} ${nommerAppli(echapper(x.texte))}</li>`).join('');
+  afficherRelecture();
   $('ligne-banque-exo').hidden = !!lecon || !exos.some(ex => ex.type === 'texte_a_trous');
   if (lecon && !$('trous-etat').textContent) {
     const n = (lecon.motsCles || []).length;
     $('trous-etat').textContent = n ? `${n} mots-clés choisis.` : '';
   }
   $('apercu').srcdoc = Rendu.ficheHtml(fiche, { ...options, choixMots: true }, reglages, location.origin);
+}
+// Vérification des questions par la seconde IA : dans l'app seulement, jamais sur la fiche
+function afficherRelecture() {
+  const relus = fiche.blocs.flatMap(b => b.resultats || []).filter(r => r.exercise && r.relecture);
+  $('relecture-app').hidden = !relus.length;
+  $('relecture-liste').innerHTML = relus.map(({ exercise, relecture: r }) => {
+    const nom = echapper(exercise.titre || 'Exercice');
+    if (r.complete === false) return `<li class="a-relire">⚠️ ${nom} : la vérification n’a pas pu se terminer. Relis bien ses questions.</li>`;
+    if (!r.signales) return `<li>✅ ${nom} : vérifié, rien à corriger.</li>`;
+    const motifs = (r.motifs || []).map(m => `<li>${echapper(m)}</li>`).join('');
+    return `<li>✏️ ${nom} : vérifié. ${r.signales} question${r.signales > 1 ? 's signalées puis réécrites' : ' signalée puis réécrite'}${r.retires ? `, et ${r.retires} retirée${r.retires > 1 ? 's' : ''} car toujours douteuse${r.retires > 1 ? 's' : ''}` : ''}.${motifs ? `<details><summary>Voir ce qui a été signalé</summary><ul>${motifs}</ul></details>` : ''}</li>`;
+  }).join('');
 }
 function afficherBientot() {
   clearTimeout(minuterie);

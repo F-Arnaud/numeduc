@@ -241,7 +241,8 @@ button.danger-plein:hover:not(:disabled) { background: #7f1727; }
 .sources-app h3 small { font-weight: normal; color: #4a5563; font-size: .8rem; }
 .sources-app ul { list-style: none; margin: 0; padding: 0; font-size: .88rem; color: #374151; }
 .sources-app li { margin: .25rem 0; }
-.sources-app li.ia { color: #92400e; }
+.sources-app li.ia, .sources-app li.a-relire { color: #92400e; }
+.sources-app li ul { padding-left: 1.2rem; list-style: disc; }
 
 /* Version en ligne : bandeau « En développement » (ajouté par tools/build-numeduc.js) */
 .en-developpement { background: repeating-linear-gradient(135deg, #fff4e0 0 18px, #ffecc9 18px 36px); border-bottom: 2px solid var(--c-orange); color: #3b2400; }

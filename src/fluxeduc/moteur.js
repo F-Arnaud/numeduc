@@ -18757,7 +18757,7 @@ var require_agent = __commonJS({
     function orientationDocument(prepa, demande) {
       if (!prepa) return void 0;
       const titre = String(demande.documents && demande.documents.titre || "").slice(0, 150) || void 0;
-      if (prepa.theme) return { ...titre ? { document: titre } : {}, texte: couper(prepa.theme, 300) };
+      if (prepa.theme || prepa.faits) return { ...titre ? { document: titre } : {}, ...prepa.theme ? { texte: couper(prepa.theme, 300) } : {}, ...prepa.faits ? { faits: couper(prepa.faits, 3e3) } : {} };
       if (prepa.extrait) return { ...titre ? { document: titre } : {}, extrait: couper(prepa.extrait, 1500) };
       return void 0;
     }
@@ -18790,12 +18790,13 @@ var require_agent = __commonJS({
       const res = await appeler(EXOEDUC_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        // La relecture des questions peut durer plusieurs minutes (370 s au plus côté ExoEduc)
         body: JSON.stringify(body),
-        signal: AbortSignal.timeout(9e4)
+        signal: AbortSignal.timeout(39e4)
       });
       const data = await res.json();
       if (!res.ok || data.erreur) throw new Error(data.erreur || `création de l’exercice impossible (erreur ${res.status})`);
-      return data.exercice;
+      return { exercice: data.exercice, relecture: data.relecture };
     }
     var LIMITE_DOCUMENTS = 6e4;
     function texteDesFichiers(demande) {
@@ -18869,7 +18870,7 @@ ${t}` : "";
           return null;
         }
         const tout = docs.map((x) => x.texte).join("\n\n");
-        return mode === "mix" ? { lecon: avecLecon ? tout : "", theme: couper(tout.replace(/\s+/g, " "), 300), mode } : { lecon: avecLecon ? tout : "", extrait: couper(tout, 1500), mode };
+        return mode === "mix" ? { lecon: avecLecon ? tout : "", theme: couper(tout.replace(/\s+/g, " "), 300), faits: couper(tout, 3e3), mode } : { lecon: avecLecon ? tout : "", extrait: couper(tout, 1500), mode };
       }
       const { texte: documents, coupe } = documentsPourIA(docs);
       if (coupe) logs.push(`Documents très longs : seuls les ${LIMITE_DOCUMENTS.toLocaleString("fr")} premiers caractères ont été lus`);
@@ -18879,7 +18880,7 @@ ${t}` : "";
         seul: `Utilise UNIQUEMENT les documents fournis : n'ajoute aucun fait, aucune date, aucun nom qui n'y figure pas. Notions visées : ${listeNotions}.
 Réponds en JSON : { ${lecon} "extrait": les faits essentiels des documents pour créer des exercices, une phrase courte par ligne, 1 400 caractères au maximum }`,
         mix: `Fais la fiche la plus équilibrée possible en combinant trois ressources : les documents fournis (en priorité), le programme officiel des notions (${listeNotions}) et tes connaissances, exactes et vérifiées. Tout ce qui vient des documents doit rester fidèle aux documents.
-Réponds en JSON : { ${lecon} "theme": le thème précis des documents et ce qu'il faut travailler, en 280 caractères au maximum }`
+Réponds en JSON : { ${lecon} "theme": le thème précis des documents et ce qu'il faut travailler, en 280 caractères au maximum, "faits": les faits essentiels des documents pour créer des exercices (noms, dates, lieux, définitions, événements), répartis sur l'ensemble des documents, sans rien ajouter, une phrase courte et complète par ligne, 2 800 caractères au maximum }`
       };
       const contenu = await appelMistral([
         { role: "system", content: `Tu es un enseignant expert qui prépare une fiche de séance pour des élèves de ${niveau || "collège"}. Tu écris en français correct, sans Markdown. Tu réponds uniquement en JSON.` },
@@ -18889,10 +18890,15 @@ DOCUMENTS :
 ${documents}` : "") }
       ], 9e4, true, appeler);
       const r = JSON.parse(String(contenu).replace(/```json|```/g, "").trim());
+      const lignes = (v) => {
+        const t = Array.isArray(v) ? v.filter((x) => typeof x === "string").join("\n") : v;
+        return typeof t === "string" && t.trim() ? texteSimple(t) : void 0;
+      };
       return {
         lecon: avecLecon && typeof r.lecon === "string" ? texteSimple(r.lecon) : "",
-        extrait: mode === "seul" && typeof r.extrait === "string" ? texteSimple(r.extrait) : void 0,
+        extrait: mode === "seul" ? lignes(r.extrait) : void 0,
         theme: mode === "mix" && typeof r.theme === "string" ? texteSimple(r.theme) : void 0,
+        faits: mode === "mix" ? lignes(r.faits) : void 0,
         mode
       };
     }
@@ -18937,6 +18943,12 @@ ${documents}` : "") }
       if (resultats.exercices.filter((e) => e.exercise).length < attendus) problemes.push(`${resultats.exercices.filter((e) => e.exercise).length}/${attendus} exercices créés`);
       return problemes;
     }
+    function noterRelecture(ex, relecture, logs) {
+      if (!relecture) return;
+      const nom = ex.titre || "Exercice";
+      if (relecture.complete === false) logs.push(`Vérification incomplète pour « ${nom} » : relis bien ses questions`);
+      (Array.isArray(relecture.motifs) ? relecture.motifs : []).forEach((m2) => logs.push(`Relecture de « ${nom} » : ${m2}`));
+    }
     async function agentUnique(demande, { appeler } = {}) {
       demande.documents = demande.documents || {};
       const logs = [];
@@ -18951,15 +18963,17 @@ ${documents}` : "") }
         logs.push(`Échec de la préparation de la leçon : ${e.message}`);
         if (docs.length) {
           const tout = docs.map((x) => x.texte).join("\n");
-          prepa = demande.documents.mode === "mix" ? { theme: couper(tout, 300), mode: "mix" } : { extrait: couper(tout, 1500), mode: "seul" };
+          prepa = demande.documents.mode === "mix" ? { theme: couper(tout, 300), faits: couper(tout, 3e3), mode: "mix" } : { extrait: couper(tout, 1500), mode: "seul" };
         }
       }
       const orientation = orientationDocument(prepa, demande);
       const plan = planifierRegles(demande);
       await Promise.all(plan.taches.map(async (tache) => {
         try {
-          const ex = await outilGenererExercice(tache.exo, orientation, appeler);
-          resultats.exercices.push({ exercise: normaliserExercice(ex) });
+          const { exercice, relecture } = await outilGenererExercice(tache.exo, orientation, appeler);
+          const ex = normaliserExercice(exercice);
+          resultats.exercices.push({ exercise: ex, ...relecture ? { relecture } : {} });
+          noterRelecture(ex, relecture, logs);
         } catch (e) {
           resultats.exercices.push({ erreur: e.message });
           logs.push(`Échec de création d’un exercice : ${e.message}`);
@@ -19016,7 +19030,7 @@ var require_generate = __commonJS({
         blocs.push({
           type: "exercices",
           titre: production === "evaluation" ? "Support d’évaluation" : "Exercices",
-          resultats: resultats.exercices.map((r) => r.exercise ? { exercise: r.exercise } : { titre: "Exercice (échec génération)", simulation: "API injoignable ou erreur" })
+          resultats: resultats.exercices.map((r) => r.exercise ? { exercise: r.exercise, ...r.relecture ? { relecture: r.relecture } : {} } : { titre: "Exercice (échec génération)", simulation: "API injoignable ou erreur" })
         });
       }
       if (!blocs.length) {
