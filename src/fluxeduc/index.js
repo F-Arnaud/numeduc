@@ -138,6 +138,11 @@ export function lireDemande(c) {
   const d = c.documents && typeof c.documents === "object" ? c.documents : {};
   const o = c.options && typeof c.options === "object" ? c.options : {};
   const notions = (Array.isArray(o.notions) ? o.notions : []).filter((n) => typeof n === "string").slice(0, 3);
+  // Notions clés cochées par compétence ; le moteur ne garde que celles du programme.
+  const cles = o.notionsCles && typeof o.notionsCles === "object" ? o.notionsCles : {};
+  const notionsCles = Object.fromEntries(
+    notions.filter((id) => Object.hasOwn(cles, id) && Array.isArray(cles[id])).map((id) => [id, cles[id].filter((m) => typeof m === "string").slice(0, 10).map((m) => m.slice(0, 80))]),
+  );
   return {
     documents: {
       titre: texte(d.titre, 150),
@@ -151,7 +156,7 @@ export function lireDemande(c) {
     },
     production: c.production,
     source: c.source === "documents" ? "documents" : "eduscol",
-    options: { matiere: texte(o.matiere, 40), niveau: texte(o.niveau, 10), notion: notions[0] || "", notions },
+    options: { matiere: texte(o.matiere, 40), niveau: texte(o.niveau, 10), notion: notions[0] || "", notions, notionsCles },
     exercices: exercices.map((e) => ({ type: texte(e.type, 30), nbQuestions: nbQuestions(e), notionId: texte(e.notionId, 80) })),
   };
 }
