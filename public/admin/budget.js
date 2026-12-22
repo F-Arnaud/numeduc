@@ -14,7 +14,14 @@
     if (r.source === "mistral") return !r.projet || PROJETS_NUMEDUC.test(r.projet);
     return true;
   }
-  var PROJETS_MISTRAL = ["exoeduc-web", "exoeduc-app", "numadapt-web", "numadapt-app", "scanmanuscrit-web", "scanmanuscrit-app", "fluxeduc-web"];
+  var PROJETS_MISTRAL = ["exoeduc-web", "exoeduc-app", "numadapt-web", "numadapt-app", "scanmanuscrit-web", "scanmanuscrit-app",
+    "fluxeduc-web", "fluxeduc-via-exoeduc", "fluxeduc-via-texteduc", "fluxeduc-via-scan"];
+  // FluxEduc consomme de deux façons, comptées et affichées séparément, sans doublon chez l'appli appelée :
+  // directement (leçon, suggestion) et par les services d'autres applis (exercices ExoEduc, mots-clés TextEduc, photos Scan).
+  var LIBELLES_CLES = {
+    "fluxeduc-web": "FluxEduc direct (leçon, suggestion)", "fluxeduc-via-exoeduc": "FluxEduc via ExoEduc (exercices des fiches)",
+    "fluxeduc-via-texteduc": "FluxEduc via TextEduc (mots-clés)", "fluxeduc-via-scan": "FluxEduc via Scan Manuscrit (photos, 1 page chacune)"
+  };
   var SOURCES = { mistral: "Mistral", gemini: "Gemini", cloudflare: "Cloudflare", firebase: "Firebase", google_cloud: "Google Cloud", autre: "Autre" };
   var COULEURS = { mistral: "var(--s-mistral)", gemini: "var(--s-gemini)", autre: "var(--s-autre)" };
   // Quatre familles du coût du projet (palette catégorielle validée, ordre fixe).
@@ -680,7 +687,7 @@
       [est ? "Crédits du compte (estimation)" : "Crédits du compte", c.credit ? eur(est ? est.valeur : c.credit.credits_restants) : "–"]]));
     zm.appendChild(miniTable(["Clé / projet", "Coût", "Requêtes", "Relevé"], PROJETS_MISTRAL.concat(m.map(function (r) { return r.projet; })).filter(unique).map(function (p) {
       var r = m.filter(function (x) { return x.projet === p; }).sort(function (a, b) { return (b.cout_eur || 0) - (a.cout_eur || 0); })[0];
-      return [p || "Total du compte (console Mistral)", r ? eur(r.cout_eur) : "–", r ? nb(r.requetes) : "–", r ? dateHeure(r.ts) + (r.origine === "compteur" ? " (compteur)" : "") : "pas encore de relevé"];
+      return [p ? (LIBELLES_CLES[p] ? LIBELLES_CLES[p] + " · " + p : p) : "Total du compte (console Mistral)", r ? eur(r.cout_eur) : "–", r ? nb(r.requetes) : "–", r ? dateHeure(r.ts) + (r.origine === "compteur" ? " (compteur)" : "") : "pas encore de relevé"];
     })));
     var noms = Object.keys(modeles);
     if (noms.length) {

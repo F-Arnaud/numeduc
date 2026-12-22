@@ -107,8 +107,8 @@ function appelerPour(request, env, url) {
     const cible = new URL(adresse);
     if (cible.pathname === "/api/exoeduc") {
       const headers = { "Content-Type": "application/json", "CF-Connecting-IP": request.headers.get("CF-Connecting-IP") || "" };
-      // Tableau Budget : les exercices d'une fiche comptent pour FluxEduc (jetons), et la fiche entière une seule fois.
-      const envFiche = { ...env, COMPTEUR_CLE: "fluxeduc-web", COMPTER_GENERATION: "non" };
+      // Tableau Budget : les exercices d'une fiche comptent pour FluxEduc « via ExoEduc » (jetons), la fiche entière une seule fois.
+      const envFiche = { ...env, COMPTEUR_CLE: "fluxeduc-via-exoeduc", COMPTER_GENERATION: "non" };
       return handleExoeduc(new Request(url.origin + "/api/exoeduc", { method: "POST", headers, body: options.body }), envFiche, url);
     }
     if (cible.hostname === "api.mistral.ai") {
@@ -120,7 +120,7 @@ function appelerPour(request, env, url) {
       // Seul le cookie testeur est transmis (TextEduc peut être réservé aux testeurs), jamais la session administrateur.
       const testeur = (request.headers.get("Cookie") || "").split(/;\s*/).find((c) => c.startsWith("numeduc_testeur=")) || "";
       // Tableau Budget : TextEduc compte cet appel à la clé de FluxEduc, sans générer de doublon (docadapt).
-      return fetch(adresse, { ...options, headers: { ...options.headers, "X-NumEduc-Compteur": "fluxeduc-web", ...(testeur ? { Cookie: testeur } : {}) } });
+      return fetch(adresse, { ...options, headers: { ...options.headers, "X-NumEduc-Compteur": "fluxeduc-via-texteduc", ...(testeur ? { Cookie: testeur } : {}) } });
     }
     throw new Error("adresse non prévue");
   };
