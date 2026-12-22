@@ -18702,6 +18702,76 @@ var require_notions = __commonJS({
   }
 });
 
+// orchestrator/relecture-lecon.js
+var require_relecture_lecon = __commonJS({
+  "orchestrator/relecture-lecon.js"(exports, module) {
+    var TITRE = /^\s*#{1,6}\s+/;
+    var MOTIFS_MAX = 12;
+    var plier = (t) => String(t || "").normalize("NFC").toLowerCase().replace(/[’‘]/g, "'").replace(/[«»“”"]/g, "").replace(/[–—]/g, "-").replace(/j\.\s*-?\s*c\.?/g, "jc").replace(/\s+/g, " ").trim();
+    var citeDans = (extrait, source) => plier(extrait).length > 5 && plier(source).includes(plier(extrait).replace(/[.…]+$/, ""));
+    function messagesRelecture({ lecon, faits, documents, mode, niveau, programme }) {
+      const avecDocs = !!documents;
+      const lignes = (faits || "").split("\n").filter((l) => l.trim());
+      const systeme = [
+        "Tu es un second enseignant, très rigoureux, qui relit une leçon avant de la donner à des élèves. Une erreur donnée à un élève est grave.",
+        "Relis chaque phrase, chaque définition et « Je retiens », un par un.",
+        mode === "seul" ? "- La leçon doit dire uniquement ce que disent les documents. Pour chaque affirmation, cherche la phrase du document qui la justifie. Signale toute affirmation, comparaison ou conclusion que le document n’écrit pas, même si elle te paraît vraie. Une définition simple d’un mot courant est permise si elle est exacte." : avecDocs ? "- Ce qui vient des documents doit leur être fidèle. Le reste vient du programme et doit être exact. Signale aussi un passage qui reprend une erreur des documents." : "- Chaque affirmation doit être exacte et conforme au programme.",
+        "- Vérifie les dates et les siècles : 753 av. J.-C. est dans le VIIIe siècle av. J.-C., donc des traces du VIIIe siècle ne sont pas forcément « plus anciennes » que 753.",
+        "- Vérifie les liens entre les personnes (père, fils, ancêtre), les lieux, les auteurs des actions, les causes, les règles, les calculs et les exemples, ainsi que l’orthographe.",
+        "- Signale une phrase ambiguë qui peut faire comprendre une chose fausse. Une erreur répétée est signalée à chaque endroit. Ne signale ni le style, ni un simple résumé fidèle.",
+        "Tu réponds uniquement par un objet JSON :",
+        '{"problemes": [{"passage": "…", "raison": "…", "document": "…", "sur": true, "correction": "…"}], "faits_faux": [{"numero": 1, "raison": "…"}]}',
+        "- passage : la phrase entière de la leçon, recopiée exactement, sur une seule ligne, sans la reformuler.",
+        "- raison : une phrase courte et simple, pour l’enseignant, qui dit ce qui est faux ou douteux et pourquoi.",
+        `- document : ${avecDocs ? 'la phrase du document qui le montre, recopiée exactement, ou "" si aucune n’en parle' : '""'}.`,
+        "- sur : true seulement si tu es certain que le passage est faux ; false s’il y a un doute.",
+        '- correction : la phrase qui remplace le passage, juste, simple et adaptée aux élèves ; "" si tu n’en as pas.',
+        lignes.length ? "- faits_faux : les faits numérotés qui sont faux ou que les documents ne disent pas, [] si tous sont justes." : "- faits_faux : [].",
+        'Si tout est juste : {"problemes": [], "faits_faux": []}.'
+      ].join("\n");
+      const utilisateur = [
+        `Classe : ${niveau || "collège"}.`,
+        programme,
+        lecon ? `LEÇON À RELIRE :
+${lecon}` : "",
+        lignes.length ? `FAITS À RELIRE (ils servent à créer les exercices) :
+${lignes.map((l, k) => `${k + 1}. ${l}`).join("\n")}` : "",
+        avecDocs ? `DOCUMENTS :
+${documents}` : ""
+      ].filter(Boolean).join("\n\n");
+      return [{ role: "system", content: systeme }, { role: "user", content: utilisateur }];
+    }
+    function appliquerRelecture(r, { lecon, faits, documents, mode, dateInconnue = () => false }) {
+      if (!r || !Array.isArray(r.problemes)) throw new Error("réponse inattendue");
+      const texte = (v) => typeof v === "string" ? v.replace(/\s+/g, " ").trim() : "";
+      const corriges = [];
+      const doutes = [];
+      for (const p of r.problemes.slice(0, MOTIFS_MAX)) {
+        if (!p || !texte(p.raison)) continue;
+        const passage = texte(p.passage).replace(TITRE, "");
+        const correction = texte(p.correction).replace(TITRE, "");
+        const extrait = citeDans(p.document, documents) ? texte(p.document) : "";
+        const point = { raison: texte(p.raison), ...extrait ? { document: extrait } : {} };
+        const present = passage && lecon.includes(passage);
+        if (present && p.sur === true && correction && correction !== passage && (mode !== "seul" || extrait && !dateInconnue(correction))) {
+          lecon = lecon.replace(passage, () => correction);
+          corriges.push({ ...point, passage: correction, avant: passage });
+        } else doutes.push({ ...point, passage: present ? passage : "", ...present ? {} : { cite: passage }, ...correction && correction !== passage ? { proposition: correction } : {} });
+      }
+      const faux = new Set((Array.isArray(r.faits_faux) ? r.faits_faux : []).map((f) => Number(f && typeof f === "object" ? f.numero : f)));
+      const lignes = (faits || "").split("\n").filter((l) => l.trim());
+      const gardes = lignes.filter((l, k) => !faux.has(k + 1));
+      return {
+        lecon,
+        faits: faits === void 0 ? void 0 : gardes.join("\n"),
+        faitsRetires: lignes.length - gardes.length,
+        relecture: { complete: true, corriges, doutes }
+      };
+    }
+    module.exports = { messagesRelecture, appliquerRelecture };
+  }
+});
+
 // orchestrator/competences.json
 var require_competences = __commonJS({
   "orchestrator/competences.json"(exports, module) {
@@ -19958,11 +20028,15 @@ var require_agent = __commonJS({
       return String(t || "").replace(/^\s{0,3}#{1,6}\s*/gm, "").replace(/\*\*(.+?)\*\*/g, "$1").replace(/(^|[^*])\*(?!\s)([^*\n]+?)\*(?!\*)/g, "$1$2").replace(/^\s*[-*]\s+/gm, "• ").replace(/\n{3,}/g, "\n\n").trim();
     }
     var cleMistral = () => process.env.MISTRAL_API_KEY || "";
+    var MODELE_RELECTURE = process.env.MISTRAL_MODELE_RELECTURE || "mistral-large-latest";
+    var JETONS_RELECTURE = 16e3;
+    var DUREE_RELECTURE_MS = 2e5;
     var MODELE_LECON = process.env.MISTRAL_MODELE_LECON || "mistral-medium-latest";
     var EXOEDUC_URL = process.env.EXOEDUC_URL || process.env.EXOEDUC_API_URL || "https://numeduc.fr/api/exoeduc";
     var TEXTEDUC_URL = process.env.TEXTEDUC_URL || process.env.TEXTEDUC_API_URL || "https://texteduc.numeduc.fr";
     var SCAN_URL = process.env.SCAN_URL || process.env.SCAN_API_URL || "https://numeduc.fr/api/scan";
     var NOTIONS_INDEX = Object.fromEntries(require_notions().map((n) => [n.id, { matiere: n.matiere, niveau: n.niveau, titre: n.titre, types: n.types || [] }]));
+    var { messagesRelecture, appliquerRelecture } = require_relecture_lecon();
     var COMPETENCES = require_competences();
     var TYPE_MAP = {
       "Texte à trous": "texte_a_trous",
@@ -20029,17 +20103,26 @@ ${mots.map((m2) => `${uneLigne(m2.mot)} : ${uneLigne(m2.definition)}`).join("\n"
 ${t(l.retiens)}` : ""
       ].filter(Boolean).join("\n\n");
     }
+    function datesAbsentes(texte, source) {
+      const trouver = (t) => [
+        ...[...String(t).matchAll(/(?<=(?:^|[^\p{L}])(?:en|vers|depuis|dès)\s)\d{3,4}(?![\d,.]*\d)|(?<!\d)\d{1,4}(?=\s+(?:av|avant|ap|apr|après)\.?\s+J)/giu)].map((m2) => m2[0]),
+        ...[...String(t).matchAll(/(?<!\p{L})([IVX]+)(?:er|e|ème)\s+siècle/giu)].map((m2) => `${m2[1].toUpperCase()}e siècle`)
+      ];
+      const nombres = new Set(String(source).match(/\d+/g) || []);
+      const siecles = new Set([...String(source).matchAll(/(?<!\p{L})([IVX]+)(?:er|e|ème)(?!\p{L})/giu)].map((m2) => `${m2[1].toUpperCase()}e siècle`));
+      return [...new Set(trouver(texte))].filter((d) => /^\d/.test(d) ? !nombres.has(d) : !siecles.has(d));
+    }
     function extraireTexte(content) {
       if (typeof content === "string") return content;
       if (Array.isArray(content)) return content.map((part) => part.text || part.content || "").join("");
       return String(content || "");
     }
     var appelReseau = (...a) => fetch(...a);
-    async function appelMistral(messages, timeout = 9e4, json = false, appeler = appelReseau) {
+    async function appelMistral(messages, timeout = 9e4, json = false, appeler = appelReseau, options = {}) {
       const res = await appeler("https://api.mistral.ai/v1/chat/completions", {
         method: "POST",
         headers: { "Content-Type": "application/json", "Authorization": `Bearer ${cleMistral()}` },
-        body: JSON.stringify({ model: MODELE_LECON, messages, ...json ? { response_format: { type: "json_object" } } : {} }),
+        body: JSON.stringify({ model: MODELE_LECON, messages, ...options, ...json ? { response_format: { type: "json_object" } } : {} }),
         signal: AbortSignal.timeout(timeout)
       });
       if (!res.ok) throw new Error(`l’IA n’a pas répondu (erreur ${res.status})`);
@@ -20197,12 +20280,19 @@ ${programme}
 Réponds en JSON, avec ce champ :
 - ${lecon}`,
         seul: `Utilise UNIQUEMENT les documents fournis : n'ajoute aucun fait, aucune date, aucun nom qui n'y figure pas. Les notions servent à choisir et à ordonner ce que disent les documents, jamais à les compléter.
+Règles de fidélité, pour la leçon, les mots expliqués, « Je retiens » et l'extrait :
+- Aucune déduction : n'écris une comparaison, une cause ou une conclusion que si un document l'écrit.
+- Dates et siècles : recopie-les tels quels, sans dire qu'un fait est plus ancien ou plus récent qu'un autre si le document ne le dit pas. Une année appartient à son siècle : 753 av. J.-C. est dans le VIIIe siècle av. J.-C., donc « VIIIe siècle » ne veut pas dire « avant 753 ».
+- Liens entre les personnes (père, fils, ancêtre), lieux et auteurs d'une action : exactement ceux du document.
+- Si les documents ne répondent pas à une question, ne réponds pas à leur place : dis seulement ce qu'ils disent.
+- N'oublie pas les dates et les événements que les documents présentent comme importants pour ces notions.
+- Avant de répondre, retrouve dans les documents la phrase qui justifie chaque affirmation ; retire celles qui n'en ont pas.
 ${programme}
 
 Réponds en JSON, avec ces champs :
 - ${lecon}
 - "extrait": les faits essentiels des documents pour créer des exercices sur ces notions${avecLecon ? ", tous expliqués dans la leçon" : ""}, une phrase courte par ligne, 1 400 caractères au maximum${absentes}`,
-        mix: `Fais la fiche la plus équilibrée possible en combinant trois ressources : les documents fournis (en priorité), le programme officiel des notions et tes connaissances, exactes et vérifiées. Tout ce qui vient des documents doit rester fidèle aux documents ; n'en reprends pas une erreur manifeste.
+        mix: `Fais la fiche la plus équilibrée possible en combinant trois ressources : les documents fournis (en priorité), le programme officiel des notions et tes connaissances, exactes et vérifiées. Tout ce qui vient des documents doit rester fidèle aux documents (dates, siècles, liens de parenté) ; n'en reprends pas une erreur manifeste, et n'en tire pas de déduction hasardeuse : « VIIIe siècle av. J.-C. » ne veut pas dire « avant 753 av. J.-C. ».
 ${programme}
 
 Réponds en JSON, avec ces champs :
@@ -20226,9 +20316,16 @@ ${documents}` : "") }
         const t = Array.isArray(v) ? v.filter((x) => typeof x === "string").join("\n") : v;
         return typeof t === "string" && t.trim() ? texteSimple(t) : void 0;
       };
+      const texteLecon = avecLecon ? assemblerLecon(r.lecon) : "";
+      let extrait = mode === "seul" ? lignes(r.extrait) : void 0;
+      if (mode === "seul") {
+        const source = docs.map((x) => x.texte).join("\n");
+        if (extrait) extrait = extrait.split("\n").filter((l) => !datesAbsentes(l, source).length).join("\n") || extrait;
+      }
       return {
-        lecon: avecLecon ? assemblerLecon(r.lecon) : "",
-        extrait: mode === "seul" ? lignes(r.extrait) : void 0,
+        lecon: texteLecon,
+        extrait,
+        aRelire: { documents, programme, niveau },
         theme: mode === "mix" && typeof r.theme === "string" ? texteSimple(r.theme) : void 0,
         faits: mode === "mix" ? lignes(r.faits) : void 0,
         mode
@@ -20275,6 +20372,30 @@ ${documents}` : "") }
       if (resultats.exercices.filter((e) => e.exercise).length < attendus) problemes.push(`${resultats.exercices.filter((e) => e.exercise).length}/${attendus} exercices créés`);
       return problemes;
     }
+    async function relireLecon(prepa, docs, logs, appeler) {
+      const cle = prepa.mode === "seul" ? "extrait" : "faits";
+      const source = docs.map((x) => x.texte).join("\n");
+      const inconnues = (t) => prepa.mode === "seul" ? datesAbsentes(t, source) : [];
+      const contexte = { lecon: prepa.lecon, faits: prepa[cle], mode: prepa.mode, ...prepa.aRelire };
+      let relecture = { complete: false, corriges: [], doutes: [] };
+      if (!contexte.lecon && !contexte.faits) return relecture;
+      try {
+        const brut = await appelMistral(messagesRelecture(contexte), DUREE_RELECTURE_MS, true, appeler, { model: MODELE_RELECTURE, temperature: 0, max_tokens: JETONS_RELECTURE });
+        const r = appliquerRelecture(JSON.parse(String(brut).replace(/```json|```/g, "").trim()), { ...contexte, documents: source, dateInconnue: (t) => inconnues(t).length > 0 });
+        relecture = r.relecture;
+        prepa.lecon = r.lecon;
+        if (r.faits) prepa[cle] = r.faits;
+        if (r.faitsRetires) logs.push(r.faits ? `Relecture : ${r.faitsRetires} fait(s) douteux écarté(s) avant de créer les exercices` : "Avertissement : les faits donnés aux exercices sont douteux, relis bien les exercices");
+        relecture.corriges.forEach((c) => logs.push(`Relecture de la leçon, corrigé : ${c.raison}`));
+      } catch (e) {
+        logs.push(`Vérification incomplète pour la leçon : ${e.message}`);
+      }
+      for (const phrase of (prepa.lecon || "").split("\n").flatMap((l) => l.replace(/^#+\s+/, "").split(/(?<=[.!?])\s+(?=\p{Lu})(?<!\b(?:av|apr?)\.\s)/u))) {
+        const d = inconnues(phrase);
+        if (d.length && !relecture.doutes.some((x) => x.passage.includes(phrase))) relecture.doutes.push({ passage: phrase, raison: `${d.join(", ")} : ${d.length > 1 ? "ces dates ne sont" : "cette date n’est"} pas dans tes documents.` });
+      }
+      return relecture;
+    }
     function noterRelecture(ex, relecture, logs) {
       if (!relecture) return;
       const nom = ex.titre || "Exercice";
@@ -20297,6 +20418,10 @@ ${documents}` : "") }
           const tout = docs.map((x) => x.texte).join("\n");
           prepa = demande.documents.mode === "mix" ? { theme: couper(tout, 300), faits: couper(tout, 3e3), mode: "mix" } : { extrait: couper(tout, 1500), mode: "seul" };
         }
+      }
+      if (prepa && prepa.aRelire) {
+        const relecture = await relireLecon(prepa, docs, logs, appeler);
+        if (resultats.lecon) Object.assign(resultats.lecon, { contenu: prepa.lecon, relecture });
       }
       const orientation = orientationDocument(prepa, demande);
       const plan = planifierRegles(demande);
@@ -20329,6 +20454,7 @@ ${documents}` : "") }
       texteSimple,
       assemblerLecon,
       LECON_PAR_CLASSE,
+      datesAbsentes,
       orientationDocument,
       verifierRegles,
       texteInitial,
@@ -20357,6 +20483,7 @@ var require_generate = __commonJS({
           type: "lecon",
           titre: "Leçon",
           contenu: resultats.lecon.contenu || "",
+          ...resultats.lecon.relecture ? { relecture: resultats.lecon.relecture } : {},
           ...resultats.lecon.motsCles && resultats.lecon.motsCles.length ? { motsCles: resultats.lecon.motsCles } : {}
         });
       }

@@ -398,6 +398,8 @@ export interface Bilan {
   retires: number;
   /** Items gardés sans avoir pu être relus : l'application prévient l'enseignant. */
   nonRelus: number;
+  /** Leurs identifiants dans l'exercice rendu, pour les montrer sur la fiche. */
+  aVerifier?: string[];
   /** Ce que la relecture a signalé, tour par tour, pour l'enseignant (jamais dans les journaux). */
   motifs: string[];
 }
@@ -424,7 +426,7 @@ export async function generer(d: DemandeValide, adaptations: Objet, env: Env): P
   const premiere = await relire(d, exercice, null, env, limite);
   const nonRelus = premiere.nonRelus;
   noter(exercice, premiere.problemes);
-  if (premiere.problemes.size === 0) return { exercice, essais: 1, signales: 0, retires: 0, nonRelus: nonRelus.size, motifs };
+  if (premiere.problemes.size === 0) return { exercice, essais: 1, signales: 0, retires: 0, nonRelus: nonRelus.size, aVerifier: [...nonRelus], motifs };
 
   // Jusqu'à 2 tours de remplacement ; on relit les items signalés et ceux que le modèle a changés.
   let aCorriger = premiere.problemes;
@@ -456,9 +458,9 @@ export async function generer(d: DemandeValide, adaptations: Objet, env: Env): P
   const items = (exercice.items as Objet[]).filter((it) => !aCorriger.has(it.id as string));
   const retires = (exercice.items as Objet[]).length - items.length;
   if (!items.length) return { erreurs: ["tous les items sont restés douteux après relecture"] };
-  const sansRelecture = items.filter((it) => nonRelus.has(it.id as string)).length;
+  const aVerifier = items.flatMap((it, i) => (nonRelus.has(it.id as string) ? [`i${i + 1}`] : []));
   exercice = { ...exercice, items: items.map((it, i) => ({ ...it, id: `i${i + 1}` })) };
-  return { exercice, essais, signales: premiere.problemes.size, retires, nonRelus: sansRelecture, motifs };
+  return { exercice, essais, signales: premiere.problemes.size, retires, nonRelus: aVerifier.length, aVerifier, motifs };
 }
 
 export async function handleExoeduc(request: Request, env: Env, url: URL): Promise<Response> {
@@ -493,7 +495,7 @@ export async function handleExoeduc(request: Request, env: Env, url: URL): Promi
     }
     logInfo("exoeduc_ok", { type: d.type, matiere: d.matiere, nb: d.nbItems, signales: r.signales, retires: r.retires, nonRelus: r.nonRelus, ms: Date.now() - debut });
     await compterGeneration(env);
-    const relecture = { complete: r.nonRelus === 0, signales: r.signales, retires: r.retires, nonRelus: r.nonRelus, motifs: r.motifs };
+    const relecture = { complete: r.nonRelus === 0, signales: r.signales, retires: r.retires, nonRelus: r.nonRelus, aVerifier: r.aVerifier, motifs: r.motifs };
     return json(200, { exercice: r.exercice, relecture });
   } catch (e) {
     const kind = e instanceof MistralError ? e.kind : "inconnu";

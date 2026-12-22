@@ -37,6 +37,31 @@ function json(status, data) {
 }
 const erreur = (status, message) => json(status, { erreur: message });
 
+/**
+ * Réponse longue (plusieurs minutes) : le navigateur abandonne après 5 minutes sans rien recevoir.
+ * Une espace est donc envoyée toutes les 15 s avant le JSON, qui reste lisible tel quel.
+ * Le code 200 part avant la fin : un échec est rendu dans { erreur }.
+ */
+export function reponseLongue(travail, delai = 15000) {
+  const { readable, writable } = new TransformStream();
+  const sortie = writable.getWriter();
+  const enOctets = new TextEncoder();
+  const ecrire = (t) => sortie.write(enOctets.encode(t)).catch(() => {});
+  ecrire(" ");
+  const battement = setInterval(() => ecrire(" "), delai);
+  const fini = travail
+    .catch((e) => {
+      console.error("fluxeduc", "generate", e && e.message);
+      return { erreur: "La demande n'a pas abouti. Réessaie dans un moment." };
+    })
+    .then(async (data) => {
+      clearInterval(battement);
+      await ecrire(JSON.stringify(data));
+      await sortie.close().catch(() => {});
+    });
+  return { fini, reponse: new Response(readable, { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } }) };
+}
+
 async function accesPermis(request, env) {
   if (env.FLUXEDUC_ACCES === "tous") return true;
   return (await adminConnecte(request, env.TESTEURS)) || !!(await testeurReconnu(request, env.TESTEURS));
@@ -154,7 +179,7 @@ export async function handleFluxeduc(request, env, url) {
 
   const appeler = appelerPour(request, env, url);
   try {
-    if (action === "generate") return json(200, await generateFiche(demande, { appeler }));
+    if (action === "generate") return reponseLongue(generateFiche(demande, { appeler })).reponse;
     if (action === "trous") {
       const n = Math.round(Number(corps.nbMots));
       const r = await outilAdapterTexte(corps.texte.slice(0, 20000), "trous", n >= 3 && n <= 40 ? { nbMots: n } : undefined, appeler);
