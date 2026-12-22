@@ -252,6 +252,7 @@ button.danger-plein:hover:not(:disabled) { background: #7f1727; }
 /* Liste déroulante avec recherche (public/liste.js) */
 .titre-champ { margin: 0 0 .3rem; font-weight: 700; font-size: .92rem; }
 .titre-champ small { font-weight: 400; color: var(--c-muted); }
+#bloc-toutes-cles { margin-top: .8rem; }
 .liste-recherche { position: relative; }
 .liste-recherche::after { content: ''; position: absolute; right: 1rem; top: 1.15rem; width: .5rem; height: .5rem; border: solid var(--c-text); border-width: 0 2px 2px 0; transform: rotate(45deg); pointer-events: none; }
 .liste-recherche input:not([type=file]) { padding-right: 2.4rem; min-height: 2.9rem; cursor: pointer; text-overflow: ellipsis; }

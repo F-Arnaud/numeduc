@@ -91,8 +91,29 @@ const listeCompetences = ListeRecherche.creer($('competences'), {
   choisir: id => (notionsChoisies.includes(id) ? retirerNotion : ajouterNotion)(id),
 });
 
+// Avant tout choix : toutes les notions clés de la classe et de la matière. En choisir une choisit aussi sa compétence.
+const listeToutesCles = ListeRecherche.creer($('toutes-cles'), {
+  libelle: 'Notions clés',
+  indication: 'Choisis ou recherche une notion clé : radical, périmètre…',
+  fermer: true,
+  options(recherche) {
+    const toutes = notions.filter(n => n.niveau === $('niveau').value && n.matiere === $('matiere').value)
+      .flatMap(n => (n.mots || []).map((m, i) => ({ titre: m, mots: [n.titre], valeur: `${i}:${n.id}` })));
+    return Recherche.chercher(toutes, recherche).map(x => ({ valeur: x.valeur,
+      html: `<b>${surligner(x.titre, recherche)}</b><small>Compétence : ${surligner(x.mots[0], recherche)}</small>` }));
+  },
+  message: (recherche, options) => (options.length ? 'La compétence qui va avec est choisie en même temps.' : 'Aucune notion clé trouvée dans cette classe et cette matière. Essaie un autre mot.'),
+  choisir(valeur) {
+    const [, i, id] = /^(\d+):(.*)$/.exec(valeur);
+    const { mots } = notions.find(n => n.id === id);
+    if (mots.length > 1) notionsCles[id] = [mots[i]];
+    ajouterNotion(id);
+  },
+});
+
 function remplirNotions() {
   listeCompetences.vider();
+  listeToutesCles.vider();
   majNotionsChoisies();
 }
 
@@ -118,6 +139,7 @@ function majNotionsChoisies() {
     return `<li><div class="choisie"><b>${echapper(n.titre)}</b> <button type="button" data-retirer="${id}" title="Retirer cette compétence" aria-label="Retirer ${echapper(n.titre)}">✕</button></div></li>`;
   }).join('');
   [...$('notions-choisies').children].forEach((li, i) => ajouterListeCles(li, notions.find(n => n.id === notionsChoisies[i])));
+  $('bloc-toutes-cles').hidden = notionsChoisies.length > 0;
   document.querySelectorAll('.exo-notion').forEach(remplirNotionExo);
 }
 
