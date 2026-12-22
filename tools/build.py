@@ -564,7 +564,7 @@ PAGE_2 = r"""<section class="pro-hero pro-hero--besoins">
       <li><a class="besoin app-texte" href="#numadapt"><span class="besoin-action">Adapter un cours ou un texte</span><span class="besoin-outil"><span class="visually-hidden">avec </span><span class="app-nom app-texte"><span class="app-pre">Text</span><span class="app-educ">Educ</span></span></span></a></li>
       <li><a class="besoin app-picto" href="#pictoeduc"><span class="besoin-action">Illustrer une consigne</span><span class="besoin-outil"><span class="visually-hidden">avec </span><span class="app-nom app-picto"><span class="app-pre">Picto</span><span class="app-educ">Educ</span></span></span></a></li>
       <li><a class="besoin app-scan" href="#scan-manuscrit"><span class="besoin-action">Numériser une page manuscrite</span><span class="besoin-outil"><span class="visually-hidden">avec </span><span class="app-nom app-scan"><span class="app-pre">Scan</span> <span class="app-educ">Manuscrit</span></span></span></a></li>
-      <li><a class="besoin app-flux" href="#fluxeduc"><span class="besoin-action">Préparer une fiche de cours</span><span class="besoin-outil"><span class="visually-hidden">avec </span><span class="app-nom app-flux"><span class="app-pre">Flux</span><span class="app-educ">Educ</span></span></span></a></li>
+      <li><a class="besoin app-flux" href="#fluxeduc"><span class="besoin-action">Préparer une fiche de cours adaptée, avec ou sans exercices</span><span class="besoin-outil"><span class="visually-hidden">avec </span><span class="app-nom app-flux"><span class="app-pre">Flux</span><span class="app-educ">Educ</span></span></span></a></li>
     </ul>
   </div>
 </section>
