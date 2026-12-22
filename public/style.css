@@ -1689,19 +1689,19 @@ html[data-contrast="high"] .pastille { background: #fff; color: #000; border-col
 html[data-contrast="high"] .pastille-ico { background: #000; color: #fff; }
 
 /* Page Applications : rubans jaunes croisés, inclinés en diagonale et coupés net au bord de l'image.
-   Dessus « Réservé aux testeurs ! », dessous « En développement ». Ils se croisent à gauche (--x, --y)
-   pour que les deux textes restent lisibles. */
+   Dessus « Réservé aux testeurs ! », dessous « En développement ». Ils se croisent au centre :
+   le ruban du dessus cache une partie du texte du dessous (choix d'Arnaud). */
 .app-card--testeurs .ac-visual { position: relative; overflow: hidden; border-radius: 0.75rem 0.75rem 0 0; }
-.rubalise { --x: 19%; --y: 76%; position: absolute; z-index: 2; inset: 0; overflow: hidden; border-radius: inherit; container-type: size; pointer-events: none; }
-.ruban { position: absolute; top: var(--y); left: var(--x); width: 260%; height: 13cqw; font-size: 7cqw; font-weight: 900; line-height: 1; letter-spacing: 0.01em; text-transform: uppercase; white-space: nowrap; color: #2b2b2b; background: linear-gradient(180deg, #fff27a 0%, #ffe93b 38%, #ffc91f 62%, #ffe93b 100%); box-shadow: 0 0.3rem 0.8rem rgb(0 0 0 / 38%); transform: translate(-50%, -50%) rotate(var(--angle)); }
+.rubalise { position: absolute; z-index: 2; inset: 0; overflow: hidden; border-radius: inherit; container-type: size; pointer-events: none; }
+.ruban { position: absolute; top: 50%; left: 50%; width: 160%; height: 13cqw; font-size: 7cqw; font-weight: 900; line-height: 1; letter-spacing: 0.01em; text-transform: uppercase; white-space: nowrap; color: #2b2b2b; background: linear-gradient(180deg, #fff27a 0%, #ffe93b 38%, #ffc91f 62%, #ffe93b 100%); box-shadow: 0 0.3rem 0.8rem rgb(0 0 0 / 38%); transform: translate(-50%, -50%) rotate(var(--angle)); }
 .ruban > span { position: absolute; top: 50%; left: calc(50% + var(--texte)); transform: translate(-50%, -50%) scaleX(0.84); }
-.ruban--dessous { --angle: -36deg; --texte: 49.5cqw; font-size: 5.3cqw; }
-.ruban--dessus { --angle: -11deg; --texte: 31.5cqw; }
+.ruban--dessous { --angle: -34deg; --texte: 3cqw; }
+.ruban--dessus { --angle: -14deg; --texte: 0cqw; }
 /* Détail ouvert : sur grand écran l'image devient une bande basse et large ; ailleurs elle garde sa forme */
 @media (max-width: 859px) { .app-card.app-card--testeurs:has(details[open]) .ac-visual img { height: auto; aspect-ratio: 16 / 10; } }
 @media (min-width: 860px) {
   .app-card--testeurs:has(details[open]) .ruban { height: 1.9rem; font-size: 1.05rem; }
-  .app-card--testeurs:has(details[open]) .ruban--dessous { --angle: -6deg; --texte: 48cqw; }
+  .app-card--testeurs:has(details[open]) .ruban--dessous { --angle: -6deg; --texte: 25cqw; }
   .app-card--testeurs:has(details[open]) .ruban--dessus { --angle: -1.5deg; }
   .app-card--large.app-card--testeurs { align-items: stretch; }
   .app-card--large.app-card--testeurs .ac-visual { border-radius: 0.7rem 0 0 1rem; }
