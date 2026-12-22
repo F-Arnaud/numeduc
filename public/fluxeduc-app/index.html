@@ -75,11 +75,15 @@
             <select id="matiere"></select>
           </label>
         </div>
-        <label>Notions du programme <small>(jusqu’à 3 : clique pour ajouter)</small>
-          <input type="search" id="recherche-notion" placeholder="Rechercher : fractions, Rome, accord…" autocomplete="off">
-          <select id="notion" size="6" aria-label="Notions du programme"></select>
+        <label>Rechercher une compétence
+          <input type="search" id="recherche-notion" placeholder="fractions, Rome, accord…" autocomplete="off">
         </label>
-        <ul class="notions-choisies" id="notions-choisies" aria-label="Notions choisies"></ul>
+        <fieldset class="competences">
+          <legend>Compétences du programme <small>(<span id="nb-competences" role="status"></span>, coche-en jusqu’à 3)</small></legend>
+          <div id="competences"></div>
+        </fieldset>
+        <p class="note" id="limite-competences" role="status" hidden>Limite atteinte : 3 compétences au plus par fiche. Pour en choisir une autre, décoche-en une.</p>
+        <ul class="notions-choisies" id="notions-choisies" aria-label="Compétences choisies"></ul>
       </section>
 
       <section class="panneau">
@@ -89,7 +93,7 @@
           <label class="choix-carte"><input type="radio" name="mode-doc" value="seul"><span><b>📄 Mes documents seulement</b><small>Tout vient de tes documents, rien d’autre.</small></span></label>
           <label class="choix-carte"><input type="radio" name="mode-doc" value="mix"><span><b>📄 + 🤖 Mes documents + l’IA</b><small>Tes documents, complétés par le programme officiel et l’IA.</small></span></label>
         </div>
-        <p class="note info-programme">ℹ️ <b>« Programme officiel »</b> : les programmes de l’Éducation nationale publiés au Bulletin officiel et mis à disposition sur <a href="https://eduscol.education.gouv.fr/" target="_blank" rel="noopener">Éduscol</a>. <span class="app-nom"><span class="app-pre">Flux</span><span class="app-educ">Educ</span></span> utilise une liste de notions par classe tirée de ces textes.</p>
+        <p class="note info-programme">ℹ️ <b>« Programme officiel »</b> : les programmes de l’Éducation nationale publiés au Bulletin officiel et mis à disposition sur <a href="https://eduscol.education.gouv.fr/" target="_blank" rel="noopener">Éduscol</a>. <span class="app-nom"><span class="app-pre">Flux</span><span class="app-educ">Educ</span></span> utilise une liste de compétences par classe tirée de ces textes.</p>
         <div id="zone-docs" hidden>
         <label>Texte
           <textarea id="texte" rows="4" placeholder="Colle ici un texte (leçon, extrait, consignes…)."></textarea>
@@ -101,10 +105,10 @@
         <ul id="liste-fichiers" class="liste-fichiers"></ul>
         <div class="suggestion" id="suggestion" hidden>
           <p id="suggestion-texte"></p>
-          <button type="button" class="secondaire" id="suggestion-oui">Utiliser cette notion</button>
+          <button type="button" class="secondaire" id="suggestion-oui">Utiliser cette compétence</button>
           <button type="button" class="lien" id="suggestion-non">Non merci</button>
         </div>
-        <button type="button" class="lien" id="suggerer" hidden>Trouver la notion du programme à partir de mon texte</button>
+        <button type="button" class="lien" id="suggerer" hidden>Trouver la compétence du programme à partir de mon texte</button>
         <p class="rgpd">Ne mets jamais le nom d’un élève dans tes documents.</p>
         </div>
       </section>
@@ -257,6 +261,7 @@
 <script src="/fluxeduc-app/rendu.js"></script>
 <script src="/fluxeduc-app/paginer.js"></script>
 <script src="/fluxeduc-app/bibliotheque.js"></script>
+<script src="/fluxeduc-app/recherche.js"></script>
 <script src="/fluxeduc-app/app.js"></script>
 </body>
 </html>

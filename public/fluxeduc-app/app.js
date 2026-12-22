@@ -1,7 +1,8 @@
 // FluxEduc — interface sur un seul écran (comme TextEduc et ExoEduc) :
 // la demande à gauche, la fiche à droite, mise à jour aussitôt.
 // Aucun appel aux IA sans clic explicite : « Créer la fiche » (une génération)
-// et « Trouver la notion » (une suggestion).
+// et « Trouver la compétence » (une suggestion).
+// Une « compétence » à l'écran (élément du programme) s'appelle « notion » dans le code et l'API.
 
 const $ = id => document.getElementById(id);
 
@@ -53,8 +54,7 @@ const memoire = {
 function notionsFiltrees() {
   const niveau = $('niveau').value;
   const matiere = $('matiere').value;
-  const q = $('recherche-notion').value.trim().toLowerCase();
-  return notions.filter(n => n.niveau === niveau && n.matiere === matiere && (!q || n.titre.toLowerCase().includes(q)));
+  return Recherche.chercher(notions.filter(n => n.niveau === niveau && n.matiere === matiere), $('recherche-notion').value);
 }
 
 function remplirMatieres() {
@@ -71,26 +71,42 @@ let notionsChoisies = [];
 
 function remplirNotions() {
   const liste = notionsFiltrees();
-  $('notion').innerHTML = liste.map(n => `<option value="${n.id}"${notionsChoisies.includes(n.id) ? ' disabled' : ''}>${notionsChoisies.includes(n.id) ? '✓ ' : ''}${echapper(n.titre)}</option>`).join('')
-    || '<option value="" disabled>Aucune notion trouvée</option>';
-  $('notion').size = Math.min(6, Math.max(2, liste.length));
+  const recherche = $('recherche-notion').value;
+  const surligner = t => Recherche.morceaux(t, recherche).map(m => m.trouve ? `<mark>${echapper(m.texte)}</mark>` : echapper(m.texte)).join('');
+  $('competences').innerHTML = liste.map(n => {
+    const cles = surligner((n.mots || []).join(', '));
+    const titre = surligner(n.titre);
+    // Trouvée grâce au domaine ou à la description : on les montre, sinon le résultat surprend
+    const description = Recherche.chercher([{ titre: n.titre, mots: n.mots }], recherche).length ? '' : surligner(`${n.domaine} : ${n.description}`);
+    return `<label class="competence"><input type="checkbox" value="${n.id}"><span><b>${titre}</b>`
+      + `${cles ? `<small>Notions clés : ${cles}</small>` : ''}${description ? `<small>${description}</small>` : ''}</span></label>`;
+  }).join('') || '<p class="note">Aucune compétence trouvée dans cette classe et cette matière. Essaie un autre mot ou efface la recherche.</p>';
+  $('nb-competences').textContent = `${liste.length} ${recherche.trim() ? 'trouvée' : 'proposée'}${liste.length > 1 ? 's' : ''}`;
   majNotionsChoisies();
 }
 
 function ajouterNotion(id) {
-  if (!id || notionsChoisies.includes(id)) return;
-  if (notionsChoisies.length >= NOTIONS_MAX) return montrerErreur(`${NOTIONS_MAX} notions au plus par fiche : retire-en une pour en ajouter une autre.`);
+  if (!id || notionsChoisies.includes(id) || notionsChoisies.length >= NOTIONS_MAX) return;
   montrerErreur('');
   notionsChoisies.push(id);
-  remplirNotions();
+  majNotionsChoisies();
+}
+
+function retirerNotion(id) {
+  notionsChoisies = notionsChoisies.filter(x => x !== id);
+  majNotionsChoisies();
 }
 
 function majNotionsChoisies() {
   // Une notion d'une autre classe ou matière ne reste pas choisie
   notionsChoisies = notionsChoisies.filter(id => { const n = notions.find(x => x.id === id); return n && n.niveau === $('niveau').value && n.matiere === $('matiere').value; });
+  // Les cases sont mises à jour sur place : la liste garde sa position et le clavier son repère
+  const plein = notionsChoisies.length >= NOTIONS_MAX;
+  document.querySelectorAll('#competences input').forEach(c => { c.checked = notionsChoisies.includes(c.value); c.disabled = plein && !c.checked; });
+  $('limite-competences').hidden = !plein;
   $('notions-choisies').innerHTML = notionsChoisies.map(id => {
     const n = notions.find(x => x.id === id);
-    return `<li><span>${echapper(n.titre)}</span> <button type="button" data-retirer="${id}" title="Retirer cette notion" aria-label="Retirer ${echapper(n.titre)}">✕</button></li>`;
+    return `<li><span>${echapper(n.titre)}</span> <button type="button" data-retirer="${id}" title="Retirer cette compétence" aria-label="Retirer ${echapper(n.titre)}">✕</button></li>`;
   }).join('');
   document.querySelectorAll('.exo-notion').forEach(remplirNotionExo);
 }
@@ -101,9 +117,9 @@ function remplirNotionExo(select) {
   const choisies = liste.filter(n => notionsChoisies.includes(n.id));
   const autres = liste.filter(n => !notionsChoisies.includes(n.id));
   const opt = n => `<option value="${n.id}">${echapper(n.titre)}</option>`;
-  select.innerHTML = `<option value="">${notionsChoisies.length > 1 ? 'Notions de la fiche (réparties)' : 'Notion de la fiche'}</option>`
-    + (choisies.length ? `<optgroup label="Notions choisies">${choisies.map(opt).join('')}</optgroup>` : '')
-    + (autres.length ? `<optgroup label="Autres notions">${autres.map(opt).join('')}</optgroup>` : '');
+  select.innerHTML = `<option value="">${notionsChoisies.length > 1 ? 'Compétences de la fiche (réparties)' : 'Compétence de la fiche'}</option>`
+    + (choisies.length ? `<optgroup label="Compétences choisies">${choisies.map(opt).join('')}</optgroup>` : '')
+    + (autres.length ? `<optgroup label="Autres compétences">${autres.map(opt).join('')}</optgroup>` : '');
   if (liste.some(n => n.id === avant)) select.value = avant;
   const carte = select.closest('.carte-exo');
   if (carte) remplirTypes(carte);
@@ -163,7 +179,7 @@ function ajouterExercice(type, nb = 5) {
         <select class="exo-nb">${NB_QUESTIONS.map(n => `<option${n === nb ? ' selected' : ''}>${n}</option>`).join('')}</select>
       </label>
     </div>
-    <label>Notion <select class="exo-notion"></select></label>
+    <label>Compétence <select class="exo-notion"></select></label>
     <button type="button" class="retirer" title="Retirer cet exercice" aria-label="Retirer cet exercice">✕</button>`;
   carte.querySelector('.retirer').addEventListener('click', () => { carte.remove(); document.querySelectorAll('.carte-exo').forEach(remplirTypes); majTotal(); });
   carte.querySelector('.exo-nb').addEventListener('change', majTotal);
@@ -266,8 +282,8 @@ $('suggerer').addEventListener('click', async () => {
   $('suggestion').hidden = false;
   $('suggestion-oui').hidden = !suggestion;
   $('suggestion-texte').textContent = suggestion
-    ? `Notion proposée : ${suggestion.titre} (${MATIERES[suggestion.matiere] || suggestion.matiere}, ${suggestion.niveau}).`
-    : 'Aucune notion trouvée automatiquement. Choisis-la dans la liste.';
+    ? `Compétence proposée : ${suggestion.titre} (${MATIERES[suggestion.matiere] || suggestion.matiere}, ${suggestion.niveau}).`
+    : 'Aucune compétence trouvée automatiquement. Choisis-la dans la liste.';
 });
 $('suggestion-oui').addEventListener('click', () => {
   if (!suggestion) return;
@@ -278,7 +294,6 @@ $('suggestion-oui').addEventListener('click', () => {
   notionsChoisies = [];
   remplirNotions();
   ajouterNotion(suggestion.notionId);
-  majNotionsChoisies();
   $('suggestion').hidden = true;
 });
 $('suggestion-non').addEventListener('click', () => { $('suggestion').hidden = true; });
@@ -301,8 +316,8 @@ $('creer').addEventListener('click', async () => {
   const docs = mode === 'aucun' ? [] : fichiers;
   if (mode !== 'aucun' && !texte && !docs.length) return montrerErreur('Ajoute au moins un document (texte ou fichier), ou choisis « Sans document ».');
   if (!lecon && !exercices.length) return montrerErreur('Ajoute au moins un exercice, ou choisis « La leçon ».');
-  if (exercices.some(e => !e.notionId)) return montrerErreur('Choisis au moins une notion du programme (étape 1) : les exercices en ont besoin.');
-  if (lecon && mode === 'aucun' && !notionId) return montrerErreur('Choisis au moins une notion du programme (étape 1) pour la leçon.');
+  if (exercices.some(e => !e.notionId)) return montrerErreur('Choisis au moins une compétence du programme (étape 1) : les exercices en ont besoin.');
+  if (lecon && mode === 'aucun' && !notionId) return montrerErreur('Choisis au moins une compétence du programme (étape 1) pour la leçon.');
 
   const production = lecon && exercices.length ? 'lecon+exercices' : lecon ? 'lecon' : 'exercices';
   const titres = notionsChoisies.map(id => (notions.find(n => n.id === id) || {}).titre).filter(Boolean);
@@ -1466,10 +1481,10 @@ async function demarrer() {
   $('niveau').addEventListener('change', () => { remplirMatieres(); remplirNotions(); enregistrerSujet(); });
   $('matiere').addEventListener('change', () => { remplirNotions(); enregistrerSujet(); });
   $('recherche-notion').addEventListener('input', remplirNotions);
-  $('notion').addEventListener('change', () => { ajouterNotion($('notion').value); $('notion').selectedIndex = -1; });
+  $('competences').addEventListener('change', e => (e.target.checked ? ajouterNotion : retirerNotion)(e.target.value));
   $('notions-choisies').addEventListener('click', e => {
     const id = e.target.dataset && e.target.dataset.retirer;
-    if (id) { notionsChoisies = notionsChoisies.filter(x => x !== id); montrerErreur(''); remplirNotions(); }
+    if (id) retirerNotion(id);
   });
 
   reglages = Rendu.normaliser(memoire.lire('reglages', Rendu.REGLAGES_DEFAUT));

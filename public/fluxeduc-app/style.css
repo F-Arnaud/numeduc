@@ -51,8 +51,6 @@ input, select, textarea, button { font: inherit; }
 input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]), select, textarea {
   width: 100%; padding: .55rem .7rem; border: 1.5px solid var(--c-field); border-radius: var(--radius-sm); background: #fff; color: var(--c-text); font-weight: 400;
 }
-select[size] { padding: .2rem; }
-select[size] option { padding: .3rem .4rem; border-radius: .3rem; }
 textarea { resize: vertical; }
 input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible { outline: 3px solid var(--c-orange); outline-offset: 2px; }
 .deux { display: grid; grid-template-columns: 1fr 1fr; gap: 0 .8rem; }
@@ -251,7 +249,24 @@ button.danger-plein:hover:not(:disabled) { background: #7f1727; }
 .biblio-sauvegarde { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; border-top: 1px solid var(--c-border); padding-top: .9rem; }
 @media (max-width: 40rem) { .biblio-filtres { grid-template-columns: 1fr; } }
 
-/* Notions choisies (3 au plus) */
+/* Compétences du programme : liste à cocher, comme ExoEduc */
+.competences { border: 1.5px solid var(--c-field); border-radius: var(--radius-sm); margin: 0; padding: .2rem .4rem .4rem; background: #fff; min-width: 0; }
+.competences legend { font-weight: 700; font-size: .92rem; padding: 0 .3rem; }
+.competences legend small { font-weight: 400; color: var(--c-muted); }
+#competences { max-height: 21.5rem; overflow-y: auto; }
+#competences .note { padding: 0 .4rem; }
+.competence { flex-direction: row; align-items: flex-start; gap: .6rem; margin: 0; padding: .45rem .4rem; border-radius: .5rem; font-weight: 400; line-height: 1.4; cursor: pointer; }
+.competence:hover { background: #fcf6ee; }
+.competence:has(:checked) { background: var(--c-lavande); box-shadow: inset 0 0 0 1px #dfc3a3; }
+.competence:has(:disabled) { opacity: .55; cursor: not-allowed; }
+.competence input { width: 1.2rem; height: 1.2rem; margin: .1rem 0 0; accent-color: var(--c-primary); flex: none; }
+.competence input:focus-visible { outline-offset: 0; }
+.competence span { min-width: 0; overflow-wrap: break-word; }
+.competence b { font-weight: 800; }
+.competence small { display: block; color: var(--c-muted); font-size: .85rem; }
+.competence mark { background: #ffe08a; color: inherit; border-radius: .2rem; }
+
+/* Compétences choisies (3 au plus) */
 .notions-choisies { list-style: none; margin: .5rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
 .notions-choisies:empty { display: none; }
 .notions-choisies li { display: inline-flex; align-items: center; gap: .35rem; background: #f7ecdf; color: #56310f; border: 1px solid #dfc3a3; border-radius: 999px; padding: .2rem .3rem .2rem .7rem; font-size: .92rem; }
