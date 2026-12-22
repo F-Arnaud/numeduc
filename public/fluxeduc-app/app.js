@@ -68,6 +68,8 @@ function remplirMatieres() {
 // Jusqu'à 3 notions par fiche : la leçon les couvre toutes, les exercices se les répartissent
 const NOTIONS_MAX = 3;
 let notionsChoisies = [];
+// Notions clés à traiter, par compétence choisie : { id: [notions clés] } ; rien de coché = toutes
+let notionsCles = {};
 
 function remplirNotions() {
   const liste = notionsFiltrees();
@@ -94,19 +96,23 @@ function ajouterNotion(id) {
 
 function retirerNotion(id) {
   notionsChoisies = notionsChoisies.filter(x => x !== id);
+  delete notionsCles[id];
   majNotionsChoisies();
 }
 
 function majNotionsChoisies() {
   // Une notion d'une autre classe ou matière ne reste pas choisie
   notionsChoisies = notionsChoisies.filter(id => { const n = notions.find(x => x.id === id); return n && n.niveau === $('niveau').value && n.matiere === $('matiere').value; });
+  notionsCles = Object.fromEntries(Object.entries(notionsCles).filter(([id]) => notionsChoisies.includes(id)));
   // Les cases sont mises à jour sur place : la liste garde sa position et le clavier son repère
   const plein = notionsChoisies.length >= NOTIONS_MAX;
   document.querySelectorAll('#competences input').forEach(c => { c.checked = notionsChoisies.includes(c.value); c.disabled = plein && !c.checked; });
   $('limite-competences').hidden = !plein;
   $('notions-choisies').innerHTML = notionsChoisies.map(id => {
     const n = notions.find(x => x.id === id);
-    return `<li><span>${echapper(n.titre)}</span> <button type="button" data-retirer="${id}" title="Retirer cette compétence" aria-label="Retirer ${echapper(n.titre)}">✕</button></li>`;
+    const cles = (n.mots || []).length < 2 ? '' : `<fieldset class="cles"><legend>Notions clés à traiter <small>(rien de coché : toutes)</small></legend>${n.mots.map(m =>
+      `<label class="cle"><input type="checkbox" data-competence="${id}" value="${echapper(m)}"${(notionsCles[id] || []).includes(m) ? ' checked' : ''}>${echapper(m)}</label>`).join('')}</fieldset>`;
+    return `<li><div class="choisie"><b>${echapper(n.titre)}</b> <button type="button" data-retirer="${id}" title="Retirer cette compétence" aria-label="Retirer ${echapper(n.titre)}">✕</button></div>${cles}</li>`;
   }).join('');
   document.querySelectorAll('.exo-notion').forEach(remplirNotionExo);
 }
@@ -332,7 +338,7 @@ $('creer').addEventListener('click', async () => {
     },
     production,
     source: texte || docs.length ? 'documents' : 'eduscol',
-    options: { matiere: $('matiere').value, niveau: $('niveau').value, notion: notionId, notions: notionsChoisies.slice() },
+    options: { matiere: $('matiere').value, niveau: $('niveau').value, notion: notionId, notions: notionsChoisies.slice(), notionsCles },
     exercices,
   };
 
@@ -1485,6 +1491,10 @@ async function demarrer() {
   $('notions-choisies').addEventListener('click', e => {
     const id = e.target.dataset && e.target.dataset.retirer;
     if (id) retirerNotion(id);
+  });
+  $('notions-choisies').addEventListener('change', e => {
+    const id = e.target.dataset.competence;
+    if (id) notionsCles[id] = [...$('notions-choisies').querySelectorAll('input:checked')].filter(c => c.dataset.competence === id).map(c => c.value);
   });
 
   reglages = Rendu.normaliser(memoire.lire('reglages', Rendu.REGLAGES_DEFAUT));

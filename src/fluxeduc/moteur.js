@@ -2180,7 +2180,11 @@ var require_agent = __commonJS({
       "1re": "3 ou 4 parties, 22 à 30 phrases en tout, vocabulaire précis de la matière. 4 à 6 mots expliqués",
       Tle: "3 ou 4 parties, 24 à 32 phrases en tout, vocabulaire précis de la matière. 4 à 6 mots expliqués"
     };
-    var programmeDe = (notions) => notions.map((n) => `- ${libelleNotion(n)}${n.description ? ` : ${n.description}` : ""}${n.mots.length ? ` Mots clés : ${n.mots.join(", ")}.` : ""}`).join("\n");
+    var programmeDe = (notions) => notions.map((n) => {
+      const autres = n.mots.filter((m2) => !(n.cles || []).includes(m2));
+      const cles = n.cles ? ` L'enseignant veut travailler seulement ces notions clés : ${n.cles.join(", ")}. N'explique pas les autres (${autres.join(", ")}), sauf un court rappel indispensable.` : n.mots.length ? ` Mots clés : ${n.mots.join(", ")}.` : "";
+      return `- ${libelleNotion(n)}${n.description ? ` : ${n.description}` : ""}${cles}`;
+    }).join("\n");
     function consignesLecon(niveau, mode) {
       return `"lecon": {"question": "la question à laquelle la leçon répond", "parties": [{"titre": "…", "texte": "…"}], "mots": [{"mot": "…", "definition": "…"}], "retiens": "…"}
 Règles de la leçon :
@@ -2260,6 +2264,11 @@ ${t(l.retiens)}` : ""
       });
       if (!res.ok) throw new Error(`TextEduc : erreur HTTP ${res.status}`);
       return res.json();
+    }
+    function orientationExercice(orientation, notion) {
+      if (!notion || !notion.cles) return orientation;
+      const cles = `travailler seulement ces notions clés : ${notion.cles.join(", ")}`;
+      return { ...orientation, texte: orientation && orientation.texte ? couper(`${cles}. ${orientation.texte}`, 300) : cles };
     }
     function orientationDocument(prepa, demande) {
       if (!prepa) return void 0;
@@ -2352,7 +2361,12 @@ ${t}` : "";
     function notionsDe(demande) {
       const o = demande.options || {};
       const ids = [...Array.isArray(o.notions) ? o.notions : [], o.notion, ...(demande.exercices || []).map((e) => e.notionId)].filter((id) => id && NOTIONS_INDEX[id]);
-      return [...new Set(ids)].slice(0, 6).map((id) => ({ id, ...NOTIONS_INDEX[id] }));
+      return [...new Set(ids)].slice(0, 6).map((id) => {
+        const n = NOTIONS_INDEX[id];
+        const voulues = o.notionsCles && Array.isArray(o.notionsCles[id]) ? o.notionsCles[id] : [];
+        const cles = n.mots.filter((m2) => voulues.includes(m2));
+        return { id, ...n, ...cles.length && cles.length < n.mots.length ? { cles } : {} };
+      });
     }
     var MATIERES_LIBELLES = {
       francais: "Français",
@@ -2467,7 +2481,7 @@ ${documents}` : "") }
       const mode = prepa ? prepa.mode : docs.length ? "seul" : "aucun";
       const exos = resultats.exercices.filter((e) => e.exercise).length;
       if (mode !== "seul" && (exos || resultats.lecon && cleMistral())) {
-        notions.forEach((n) => sources.push({ type: "programme", texte: `Programmes officiels de l’Éducation nationale (Bulletin officiel, Éduscol), d’après la liste de compétences de FluxEduc : ${libelleNotion(n)}` }));
+        notions.forEach((n) => sources.push({ type: "programme", texte: `Programmes officiels de l’Éducation nationale (Bulletin officiel, Éduscol), d’après la liste de compétences de FluxEduc : ${libelleNotion(n)}${n.cles ? `, notions clés choisies : ${n.cles.join(", ")}` : ""}` }));
       }
       if (resultats.lecon && cleMistral()) {
         sources.push({
@@ -2540,7 +2554,7 @@ ${documents}` : "") }
       const plan = planifierRegles(demande);
       await Promise.all(plan.taches.map(async (tache) => {
         try {
-          const { exercice, relecture } = await outilGenererExercice(tache.exo, orientation, appeler);
+          const { exercice, relecture } = await outilGenererExercice(tache.exo, orientationExercice(orientation, notions.find((n) => n.id === tache.exo.notionId)), appeler);
           const ex = normaliserExercice(exercice);
           resultats.exercices.push({ exercise: ex, ...relecture ? { relecture } : {} });
           noterRelecture(ex, relecture, logs);
