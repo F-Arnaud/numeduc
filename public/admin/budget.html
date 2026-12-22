@@ -56,6 +56,7 @@
       <li><a href="#vue" data-onglet="vue">Vue d’ensemble</a></li>
       <li><a href="#par-mois" data-onglet="par-mois">Coût par mois</a></li>
       <li><a href="#generations" data-onglet="generations">Générations</a></li>
+      <li><a href="#applis" data-onglet="applis">Par appli</a></li>
       <li><a href="#frais" data-onglet="frais">Frais et abonnements</a></li>
       <li><a href="#api" data-onglet="api">API d’IA</a></li>
       <li><a href="#simulateur" data-onglet="simulateur">Simulateur</a></li>
@@ -99,7 +100,7 @@
   <!-- Générations App / Web -->
   <section id="generations" data-onglet="generations" class="budget-section" aria-labelledby="t-gen">
     <h2 id="t-gen">Générations de documents et de pictos : appli et site web</h2>
-    <p class="note">Comptées automatiquement par chaque appli, sans aucune saisie : un document ou un exercice généré (ExoEduc, TextEduc ; lecture OCR exclue), un picto généré (PictoEduc). Chaque appli garde sa couleur ; en plein pour le site web, hachurée pour la version app (future appli Play Store). Scan Manuscrit n’est pas compté tant qu’il est gelé.</p>
+    <p class="note">Comptées automatiquement par chaque appli, sans aucune saisie : un exercice ExoEduc, un document TextEduc ou une fiche FluxEduc (leçon et exercices comptés une fois ; lecture OCR exclue), un picto généré (PictoEduc). Chaque appli garde sa couleur ; en plein pour le site web, hachurée pour la version app (future appli Play Store). Scan Manuscrit n’est pas compté tant qu’il est gelé.</p>
     <div class="kpis" id="gen-kpis"></div>
     <figure class="panneau graphe graphe--large">
       <figcaption><strong>Générations par jour, 30 derniers jours</strong> <span class="note">(plein : site web · hachuré : appli)</span></figcaption>
@@ -111,6 +112,14 @@
       <tbody></tbody>
       <tfoot><tr><th scope="row">Total</th><td class="num" id="gen-t-wj"></td><td class="num" id="gen-t-aj"></td><td class="num" id="gen-t-wm"></td><td class="num" id="gen-t-am"></td><td class="num fort" id="gen-t-m"></td><td class="num" id="gen-t-30"></td></tr></tfoot>
     </table></div>
+  </section>
+
+  <!-- Consommation de chaque appli, une couleur par appli -->
+  <section id="applis" data-onglet="applis" class="budget-section" aria-labelledby="t-applis">
+    <h2 id="t-applis">Consommation de chaque appli</h2>
+    <p class="note">Une appli à la fois, à sa couleur : générations, coût des API (calculé avec les prix des réglages), jetons, pages lues et images, pour le site web et la version app. Pour FluxEduc, ce qu'il consomme directement et ce qui passe par ExoEduc, TextEduc ou Scan Manuscrit est séparé, et compté une seule fois. Scan Manuscrit n’est pas compté tant qu’il est gelé.</p>
+    <div class="applis-onglets" role="tablist" aria-label="Choisir une appli" id="applis-onglets"></div>
+    <div class="appli-panneau" id="appli-panneau" role="tabpanel"></div>
   </section>
 
   <!-- 2. Frais fixes de création -->
@@ -283,7 +292,7 @@
       <p id="google-etat" class="note" role="status" aria-live="polite"></p>
       <button type="button" class="btn btn--ghost btn--petit" id="btn-google">Relever la facture Google maintenant</button>
       <h4>Compteur des applis (en direct)</h4>
-      <p class="note">ExoEduc et TextEduc comptent eux-mêmes chaque appel à Mistral (jetons, pages d’OCR), PictoEduc chaque appel à Gemini (jetons, images) : le coût apparaît à chaque actualisation de la page, clé par clé. Scan Manuscrit n’est pas compté tant qu’il est gelé. Seul le solde de crédits se saisit à la main, une fois par recharge ; entre deux saisies, le tableau l’estime. Quand un relevé global de la console Mistral existe aussi, le plus élevé des deux fait foi.</p>
+      <p class="note">ExoEduc, TextEduc et FluxEduc comptent eux-mêmes chaque appel à Mistral (jetons, pages d’OCR ; pour FluxEduc, 1 page par photo ; ce que FluxEduc consomme directement et ce qui passe par ExoEduc, TextEduc ou Scan Manuscrit est compté à part, une seule fois), PictoEduc chaque appel à Gemini (jetons, images) : le coût apparaît à chaque actualisation de la page, clé par clé. Scan Manuscrit n’est pas compté tant qu’il est gelé. Seul le solde de crédits se saisit à la main, une fois par recharge ; entre deux saisies, le tableau l’estime. Quand un relevé global de la console Mistral existe aussi, le plus élevé des deux fait foi.</p>
       <h4>Pousser des relevés automatiquement</h4>
       <p>Une routine (tâche planifiée, GitHub Actions, script) envoie la consommation du mois au point d’entrée sécurisé ci-dessous, avec le jeton <code>METRICS_API_TOKEN</code> (secret Cloudflare du Worker). Chaque relevé donne le <strong>cumul du mois à date</strong> pour une source et un projet ; le plus récent fait foi.</p>
       <pre class="code"><code id="exemple-curl"></code></pre>

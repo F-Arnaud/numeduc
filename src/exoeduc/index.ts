@@ -46,6 +46,8 @@ interface Env {
   /** Tableau de bord Budget : base D1 de production et clé du compteur (src/compteur-budget.js). */
   CONSO?: D1Database;
   COMPTEUR_CLE?: string;
+  /** "non" quand FluxEduc appelle ExoEduc : la fiche entière est comptée par FluxEduc. */
+  COMPTER_GENERATION?: string;
 }
 
 const MAX_BODY = 16 * 1024;

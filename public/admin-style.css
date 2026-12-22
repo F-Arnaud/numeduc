@@ -9,7 +9,7 @@
   --st-info: #3e1f63; --st-info-bg: #f3ecfa;
   /* Familles du coût par mois : palette catégorielle validée (daltonisme), ordre fixe. */
   /* Couleurs des applis (charte NumEduc). */
-  --a-exoeduc: #1b4f9c; --a-texteduc: #0e6e64; --a-pictoeduc: #b0175b;
+  --a-exoeduc: #1b4f9c; --a-texteduc: #0e6e64; --a-pictoeduc: #b0175b; --a-fluxeduc: #7a4a1e;
   --f-creation: #257de0; --f-abos: #f47230; --f-ponct: #00b894; --f-google: #f2a600;
 }
 html[data-contrast="high"] .budget { --s-mistral: #000; --s-gemini: #00008b; --s-autre: #555; }
@@ -284,3 +284,16 @@ html[data-contrast="high"] .budget { --s-mistral: #000; --s-gemini: #00008b; --s
 .admin-connexion { background: var(--c-surface); border: 1px solid var(--c-border); border-top: 6px solid var(--c-primary); border-radius: var(--radius); box-shadow: var(--shadow); }
 .budget-etat[hidden], .admin-page [hidden] { display: none !important; }
 .budget table thead th:first-child, .budget table tfoot th:first-child { text-align: left; }
+
+/* Consommation par appli : un sous-onglet et un panneau à la couleur de chaque appli */
+.applis-onglets { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0 0; }
+.applis-onglet { --a-c: #582f87; font: inherit; font-weight: 800; padding: .6rem 1.2rem; border-radius: 999px; cursor: pointer;
+  border: 2px solid var(--a-c); background: #fff; color: var(--a-c); }
+.applis-onglet[aria-selected="true"] { background: var(--a-c); color: #fff; box-shadow: 0 4px 14px color-mix(in srgb, var(--a-c) 35%, transparent); }
+.applis-onglet:focus-visible { outline: 3px solid var(--a-c); outline-offset: 2px; }
+.appli-panneau { --a-c: #582f87; margin-top: 1rem; padding: 0 1.25rem 1.25rem; border: 2px solid var(--a-c); border-top-width: 10px; border-radius: 14px;
+  background: color-mix(in srgb, var(--a-c) 4%, #fff); }
+.appli-bandeau { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1rem; padding: 1rem 0 .25rem; }
+.appli-bandeau h3 { margin: 0; color: var(--a-c); font-size: 1.5rem; }
+.appli-bandeau p { margin: 0; color: #5b5470; font-size: .95rem; }
+.pastille--hachure { background-image: repeating-linear-gradient(45deg, transparent 0 2px, #fff 2px 4px) !important; }

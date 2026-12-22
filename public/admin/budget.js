@@ -14,7 +14,14 @@
     if (r.source === "mistral") return !r.projet || PROJETS_NUMEDUC.test(r.projet);
     return true;
   }
-  var PROJETS_MISTRAL = ["exoeduc-web", "exoeduc-app", "numadapt-web", "numadapt-app", "scanmanuscrit-web", "scanmanuscrit-app", "fluxeduc-web"];
+  var PROJETS_MISTRAL = ["exoeduc-web", "exoeduc-app", "numadapt-web", "numadapt-app", "scanmanuscrit-web", "scanmanuscrit-app",
+    "fluxeduc-web", "fluxeduc-via-exoeduc", "fluxeduc-via-texteduc", "fluxeduc-via-scan"];
+  // FluxEduc consomme de deux façons, comptées et affichées séparément, sans doublon chez l'appli appelée :
+  // directement (leçon, suggestion) et par les services d'autres applis (exercices ExoEduc, mots-clés TextEduc, photos Scan).
+  var LIBELLES_CLES = {
+    "fluxeduc-web": "FluxEduc direct (leçon, suggestion)", "fluxeduc-via-exoeduc": "FluxEduc via ExoEduc (exercices des fiches)",
+    "fluxeduc-via-texteduc": "FluxEduc via TextEduc (mots-clés)", "fluxeduc-via-scan": "FluxEduc via Scan Manuscrit (photos, 1 page chacune)"
+  };
   var SOURCES = { mistral: "Mistral", gemini: "Gemini", cloudflare: "Cloudflare", firebase: "Firebase", google_cloud: "Google Cloud", autre: "Autre" };
   var COULEURS = { mistral: "var(--s-mistral)", gemini: "var(--s-gemini)", autre: "var(--s-autre)" };
   // Quatre familles du coût du projet (palette catégorielle validée, ordre fixe).
@@ -28,7 +35,8 @@
   var APPLIS_GEN = [
     { cle: "exoeduc", nom: "ExoEduc", couleur: "var(--a-exoeduc)", web: "exoeduc-web", app: "exoeduc-app" },
     { cle: "texteduc", nom: "TextEduc", couleur: "var(--a-texteduc)", web: "numadapt-web", app: "numadapt-app" },
-    { cle: "pictoeduc", nom: "PictoEduc", couleur: "var(--a-pictoeduc)", web: "pictoeduc-web", app: "pictoeduc-app" }
+    { cle: "pictoeduc", nom: "PictoEduc", couleur: "var(--a-pictoeduc)", web: "pictoeduc-web", app: "pictoeduc-app" },
+    { cle: "fluxeduc", nom: "FluxEduc", couleur: "var(--a-fluxeduc)", web: "fluxeduc-web", app: "fluxeduc-app" }
   ];
   var CATEGORIES_PONCT = [["recharge_api", "Recharge d’API"], ["achat", "Achat"], ["service", "Service"], ["autre", "Autre"]];
 
@@ -333,14 +341,15 @@
   }
 
   // ---------------------------------------------------------------- Générations App / Web
-  // Une génération = un document (appel Mistral réussi, lecture OCR exclue) ou un picto (image Gemini).
+  // Une génération = un document (exercice ExoEduc, fiche FluxEduc, texte TextEduc ; lecture OCR exclue)
+  // ou un picto (image Gemini). Les appels internes (relecture…) n'ajoutent que des jetons (requetes = 0).
   function estGeneration(l) { return !/ocr/i.test(l.modele || ""); }
   function generationsParJour() {
     var parJour = {};
     (etat.d.conso || []).forEach(function (l) {
       if (!estGeneration(l)) return;
       var j = parJour[l.jour] = parJour[l.jour] || {};
-      // PictoEduc : un picto = une image générée ; ExoEduc et TextEduc : un document = un appel réussi.
+      // PictoEduc : un picto = une image générée ; ExoEduc, FluxEduc, TextEduc : un document réussi.
       j[l.projet] = (j[l.projet] || 0) + (l.source === "gemini" ? (l.unites || 0) : (l.requetes || 0));
     });
     return parJour;
@@ -384,10 +393,96 @@
     $("gen-t-m").textContent = fmtN(tot.webMois + tot.appMois); $("gen-t-30").textContent = fmtN(tot.web30 + tot.app30);
     var z = vider($("gen-kpis")), mois = nomMois(c.periode).replace(/ \d{4}$/, "");
     z.appendChild(kpi("Générations en " + mois, fmtN(tot.webMois + tot.appMois), "Web " + fmtN(tot.webMois) + " · app " + fmtN(tot.appMois) + ". Sur 30 jours : " + fmtN(tot.web30 + tot.app30) + "."));
-    z.appendChild(kpi("Site web (" + mois + ")", fmtN(tot.webMois), "ExoEduc, TextEduc et PictoEduc sur numeduc.fr."));
+    z.appendChild(kpi("Site web (" + mois + ")", fmtN(tot.webMois), "ExoEduc, TextEduc, PictoEduc et FluxEduc (une fiche = 1)."));
     z.appendChild(kpi("Applis Play Store (" + mois + ")", fmtN(tot.appMois), "Versions app- (futures applis Android)."));
     var dernier = (etat.d.conso || []).reduce(function (m, l) { return l.maj && l.maj > m ? l.maj : m; }, "");
     z.appendChild(kpi("Dernière génération comptée", dernier ? dateHeure(dernier) : "–", dernier ? "Mis à jour à chaque actualisation de la page." : "Aucune génération comptée pour l’instant."));
+  }
+
+  // ---------------------------------------------------------------- Consommation par appli
+  // Une appli = ses clés de compteur. « app » : version app- (hachurée) ; pour FluxEduc, les appels
+  // passés par une autre appli (hachurés aussi), à part de sa consommation directe.
+  var APPLIS_CONSO = [
+    { cle: "exoeduc", nom: "ExoEduc", couleur: "#1b4f9c", adresse: "exoeduc.numeduc.fr · app-exoeduc.numeduc.fr · numeduc.fr/api/exoeduc",
+      cles: [{ k: "exoeduc-web", lib: "Site web (et site de test)" }, { k: "exoeduc-app", lib: "Version app (app-exoeduc)", app: true }] },
+    { cle: "texteduc", nom: "TextEduc", couleur: "#0e6e64", adresse: "texteduc.numeduc.fr · app-texteduc.numeduc.fr",
+      cles: [{ k: "numadapt-web", lib: "Site web" }, { k: "numadapt-app", lib: "Version app (app-texteduc)", app: true }] },
+    { cle: "pictoeduc", nom: "PictoEduc", couleur: "#b0175b", adresse: "pictoeduc.numeduc.fr · app-pictoeduc.numeduc.fr",
+      cles: [{ k: "pictoeduc-web", lib: "Site web" }, { k: "pictoeduc-app", lib: "Version app (app-pictoeduc)", app: true }] },
+    { cle: "fluxeduc", nom: "FluxEduc", couleur: "#7a4a1e", adresse: "numeduc.fr/fluxeduc-app (testeurs) · une fiche = une génération",
+      legende: ["Direct", "Via une autre appli"],
+      cles: [{ k: "fluxeduc-web", lib: "Direct : fiches, leçon, suggestion" }, { k: "fluxeduc-via-exoeduc", lib: "Via ExoEduc : exercices des fiches", app: true },
+        { k: "fluxeduc-via-texteduc", lib: "Via TextEduc : mots-clés", app: true }, { k: "fluxeduc-via-scan", lib: "Via Scan Manuscrit : photos (1 page chacune)", app: true }] }
+  ];
+  etat.appli = etat.appli || "exoeduc";
+  function rendreApplis(c) {
+    var prix = prixMistral(), auj = jourParis(etat.d.maintenant), lignes = etat.d.conso || [];
+    var nav = vider($("applis-onglets"));
+    APPLIS_CONSO.forEach(function (a) {
+      var b = el("button", { type: "button", classe: "applis-onglet", texte: a.nom });
+      b.setAttribute("role", "tab"); b.setAttribute("aria-selected", String(a.cle === etat.appli));
+      b.style.setProperty("--a-c", a.couleur);
+      b.addEventListener("click", function () { etat.appli = a.cle; rendreApplis(c); });
+      nav.appendChild(b);
+    });
+    var a = APPLIS_CONSO.filter(function (x) { return x.cle === etat.appli; })[0] || APPLIS_CONSO[0];
+    var z = vider($("appli-panneau"));
+    z.style.setProperty("--a-c", a.couleur);
+    z.appendChild(el("div", { classe: "appli-bandeau" }, [el("h3", { texte: a.nom }), el("p", { texte: a.adresse })]));
+    // Cumuls par clé : mois choisi, aujourd'hui, 30 jours.
+    var gen = function (l) { return !/ocr/i.test(l.modele || "") ? (l.source === "gemini" ? l.unites || 0 : l.requetes || 0) : 0; };
+    var parCle = {}, parJour = {};
+    a.cles.forEach(function (k) { parCle[k.k] = { gm: 0, gj: 0, cm: 0, cj: 0, te: 0, ts: 0, pages: 0, images: 0 }; });
+    lignes.forEach(function (l) {
+      var t = parCle[l.projet]; if (!t) return;
+      var cout = coutConso(l, prix), g = gen(l), mois = l.jour.slice(0, 7) === c.periode;
+      if (mois) {
+        t.gm += g; t.cm += cout; t.te += l.tokens_entree || 0; t.ts += l.tokens_sortie || 0;
+        if (l.source === "gemini") t.images += l.unites || 0; else if (/ocr/i.test(l.modele || "")) t.pages += l.unites || 0;
+      }
+      if (l.jour === auj) { t.gj += g; t.cj += cout; }
+      var j = parJour[l.jour] = parJour[l.jour] || {};
+      var serie = a.cles.filter(function (k) { return k.k === l.projet; })[0].app ? "b" : "a";
+      j[serie] = (j[serie] || 0) + cout;
+    });
+    var tot = { gm: 0, gj: 0, cm: 0, cj: 0, te: 0, ts: 0, pages: 0, images: 0 };
+    a.cles.forEach(function (k) { Object.keys(tot).forEach(function (x) { tot[x] += parCle[k.k][x]; }); });
+    var mois = nomMois(c.periode);
+    var k = vider(el("div", { classe: "kpis" }));
+    k.appendChild(kpi("Générations (" + mois + ")", nb(tot.gm), "Aujourd’hui : " + nb(tot.gj) + "."));
+    k.appendChild(kpi("Coût des API (" + mois + ")", eur(tot.cm), "Aujourd’hui : " + eur(tot.cj) + ". Calculé avec les prix des réglages."));
+    k.appendChild(kpi("Jetons envoyés / reçus", nb(tot.te) + " / " + nb(tot.ts), "Sur le mois."));
+    k.appendChild(kpi(a.cle === "pictoeduc" ? "Images générées" : "Pages lues (OCR)", nb(a.cle === "pictoeduc" ? tot.images : tot.pages), "Sur le mois."));
+    z.appendChild(k);
+    // Tableau par clé.
+    var t = el("table", { classe: "table-simple" });
+    t.appendChild(el("thead", null, [el("tr", null, ["Origine", "Générations aujourd’hui", "Générations du mois", "Coût du mois", "Jetons envoyés", "Jetons reçus", a.cle === "pictoeduc" ? "Images" : "Pages lues"].map(function (h) { return el("th", { scope: "col", texte: h }); }))]));
+    var tb = el("tbody");
+    a.cles.forEach(function (cle) {
+      var v = parCle[cle.k];
+      var pastille = el("i", { classe: "pastille" + (cle.app ? " pastille--hachure" : "") }); pastille.style.background = a.couleur;
+      tb.appendChild(el("tr", null, [el("th", { scope: "row" }, [pastille, cle.lib, el("span", { classe: "note", texte: " · " + cle.k })]),
+        el("td", { classe: "num", texte: nb(v.gj) }), el("td", { classe: "num", texte: nb(v.gm) }), el("td", { classe: "num fort", texte: eur(v.cm) }),
+        el("td", { classe: "num", texte: nb(v.te) }), el("td", { classe: "num", texte: nb(v.ts) }), el("td", { classe: "num", texte: nb(a.cle === "pictoeduc" ? v.images : v.pages) })]));
+    });
+    t.appendChild(tb);
+    t.appendChild(el("tfoot", null, [el("tr", null, [el("th", { scope: "row", texte: "Total " + a.nom }), el("td", { classe: "num", texte: nb(tot.gj) }), el("td", { classe: "num", texte: nb(tot.gm) }),
+      el("td", { classe: "num fort", texte: eur(tot.cm) }), el("td", { classe: "num", texte: nb(tot.te) }), el("td", { classe: "num", texte: nb(tot.ts) }), el("td", { classe: "num", texte: nb(a.cle === "pictoeduc" ? tot.images : tot.pages) })])]));
+    z.appendChild(el("div", { classe: "tableau-defile" }, [t]));
+    // Coût par jour, 30 jours : plein = web (ou direct), hachuré = app (ou via une autre appli).
+    var noms = a.legende || ["Site web", "Version app"];
+    var series = [{ cle: "a", nom: noms[0], couleur: a.couleur }, { cle: "b", nom: noms[1], couleur: a.couleur, motif: "hachure-appli-" + a.cle }];
+    var jours = [], base = new Date(auj + "T12:00:00Z");
+    for (var n = 29; n >= 0; n--) {
+      var d = new Date(base.getTime() - n * 86400000);
+      jours.push({ jour: d.toISOString().slice(0, 10), court: String(d.getUTCDate()), long: d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }) });
+    }
+    var fig = el("figure", { classe: "panneau graphe graphe--large" }, [el("figcaption", null, [el("strong", { texte: "Coût des API par jour, 30 derniers jours" }), el("span", { classe: "note", texte: " (plein : " + noms[0].toLowerCase() + " · hachuré : " + noms[1].toLowerCase() + ")" })])]);
+    var leg = el("div", { classe: "legende", id: "leg-appli" }), zone = el("div", { classe: "graphe-zone", id: "g-appli" });
+    fig.appendChild(leg); fig.appendChild(zone); z.appendChild(fig);
+    legende("leg-appli", series);
+    barres(zone, jours.map(function (j, i) { return { etiquette: i % 5 === 0 || i === jours.length - 1 ? j.court : "", long: j.long, valeurs: parJour[j.jour] || {} }; }),
+      series, "Coût des API de " + a.nom + " par jour sur 30 jours", { fmt: eur, fmtBulle: eur, masquerZero: true });
   }
 
   // ---------------------------------------------------------------- 3. Frais ponctuels
@@ -678,7 +773,7 @@
       [est ? "Crédits du compte (estimation)" : "Crédits du compte", c.credit ? eur(est ? est.valeur : c.credit.credits_restants) : "–"]]));
     zm.appendChild(miniTable(["Clé / projet", "Coût", "Requêtes", "Relevé"], PROJETS_MISTRAL.concat(m.map(function (r) { return r.projet; })).filter(unique).map(function (p) {
       var r = m.filter(function (x) { return x.projet === p; }).sort(function (a, b) { return (b.cout_eur || 0) - (a.cout_eur || 0); })[0];
-      return [p || "Total du compte (console Mistral)", r ? eur(r.cout_eur) : "–", r ? nb(r.requetes) : "–", r ? dateHeure(r.ts) + (r.origine === "compteur" ? " (compteur)" : "") : "pas encore de relevé"];
+      return [p ? (LIBELLES_CLES[p] ? LIBELLES_CLES[p] + " · " + p : p) : "Total du compte (console Mistral)", r ? eur(r.cout_eur) : "–", r ? nb(r.requetes) : "–", r ? dateHeure(r.ts) + (r.origine === "compteur" ? " (compteur)" : "") : "pas encore de relevé"];
     })));
     var noms = Object.keys(modeles);
     if (noms.length) {
@@ -1077,6 +1172,12 @@
       ["Données", "KV numeduc-testeurs (version web)"],
       ["API payantes", "Mistral : clés numadapt-web et numadapt-app (OCR mistral-ocr, mistral-small / medium)", true],
       ["Code", "GitHub F-Arnaud/docadapt ; publication auto des deux Workers"]] },
+    { nom: "FluxEduc (web, en développement)", couleur: "#7a4a1e", adresse: "numeduc.fr/fluxeduc-app (réservé à l’administrateur et aux testeurs)", lignes: [
+      ["Hébergement", "Dans le Worker « numeduc » (API /api/fluxeduc) ; limites : 10 fiches par jour et par connexion, 40 pour tout le site"],
+      ["Données", "KV numeduc-biblio (limites du jour), numeduc-testeurs (accès)"],
+      ["API payantes", "Mistral : clé du site (scanmanuscrit-web), comptée à la clé fluxeduc-web : leçon (Mistral Medium), exercices par ExoEduc avec une relecture (Mistral Large), photos lues par Scan Manuscrit (OCR, 1 page par photo)", true],
+      ["Appels internes", "ExoEduc (dans le même Worker), TextEduc (mots-clés, compté par TextEduc)"],
+      ["Code", "Dépôt FluxEduc (projet à part), construit dans F-Arnaud/numeduc (public/fluxeduc-app, src/fluxeduc)"]] },
     { nom: "Scan Manuscrit web", couleur: "#4338ca", adresse: "numeduc.fr/scan-manuscrit-app", lignes: [
       ["Hébergement", "Dans le Worker « numeduc » (API /api/scan, relais photo téléphone → ordinateur)"],
       ["Données", "Durable Object RelaisPhoto (photo non stockée)"],
@@ -1118,7 +1219,7 @@
   }
   function rendreCalculs() {
     var c = calculs();
-    totaux(c); rendreParMois(c); rendreVue(c); rendreGenerations(c); rendreDetailApi(c); rendreSimu(); rendreGraphes(c);
+    totaux(c); rendreParMois(c); rendreVue(c); rendreGenerations(c); rendreApplis(c); rendreDetailApi(c); rendreSimu(); rendreGraphes(c);
   }
   function rendreTout() {
     rendreFrais(); rendrePonctuels(); rendreServices(); rendreReleves(); rendreReglages(); rendreCalculs();
