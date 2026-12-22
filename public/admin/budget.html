@@ -56,6 +56,7 @@
       <li><a href="#vue" data-onglet="vue">Vue d’ensemble</a></li>
       <li><a href="#par-mois" data-onglet="par-mois">Coût par mois</a></li>
       <li><a href="#generations" data-onglet="generations">Générations</a></li>
+      <li><a href="#applis" data-onglet="applis">Par appli</a></li>
       <li><a href="#frais" data-onglet="frais">Frais et abonnements</a></li>
       <li><a href="#api" data-onglet="api">API d’IA</a></li>
       <li><a href="#simulateur" data-onglet="simulateur">Simulateur</a></li>
@@ -111,6 +112,14 @@
       <tbody></tbody>
       <tfoot><tr><th scope="row">Total</th><td class="num" id="gen-t-wj"></td><td class="num" id="gen-t-aj"></td><td class="num" id="gen-t-wm"></td><td class="num" id="gen-t-am"></td><td class="num fort" id="gen-t-m"></td><td class="num" id="gen-t-30"></td></tr></tfoot>
     </table></div>
+  </section>
+
+  <!-- Consommation de chaque appli, une couleur par appli -->
+  <section id="applis" data-onglet="applis" class="budget-section" aria-labelledby="t-applis">
+    <h2 id="t-applis">Consommation de chaque appli</h2>
+    <p class="note">Une appli à la fois, à sa couleur : générations, coût des API (calculé avec les prix des réglages), jetons, pages lues et images, pour le site web et la version app. Pour FluxEduc, ce qu'il consomme directement et ce qui passe par ExoEduc, TextEduc ou Scan Manuscrit est séparé, et compté une seule fois. Scan Manuscrit n’est pas compté tant qu’il est gelé.</p>
+    <div class="applis-onglets" role="tablist" aria-label="Choisir une appli" id="applis-onglets"></div>
+    <div class="appli-panneau" id="appli-panneau" role="tabpanel"></div>
   </section>
 
   <!-- 2. Frais fixes de création -->

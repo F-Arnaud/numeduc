@@ -399,6 +399,92 @@
     z.appendChild(kpi("Dernière génération comptée", dernier ? dateHeure(dernier) : "–", dernier ? "Mis à jour à chaque actualisation de la page." : "Aucune génération comptée pour l’instant."));
   }
 
+  // ---------------------------------------------------------------- Consommation par appli
+  // Une appli = ses clés de compteur. « app » : version app- (hachurée) ; pour FluxEduc, les appels
+  // passés par une autre appli (hachurés aussi), à part de sa consommation directe.
+  var APPLIS_CONSO = [
+    { cle: "exoeduc", nom: "ExoEduc", couleur: "#1b4f9c", adresse: "exoeduc.numeduc.fr · app-exoeduc.numeduc.fr · numeduc.fr/api/exoeduc",
+      cles: [{ k: "exoeduc-web", lib: "Site web (et site de test)" }, { k: "exoeduc-app", lib: "Version app (app-exoeduc)", app: true }] },
+    { cle: "texteduc", nom: "TextEduc", couleur: "#0e6e64", adresse: "texteduc.numeduc.fr · app-texteduc.numeduc.fr",
+      cles: [{ k: "numadapt-web", lib: "Site web" }, { k: "numadapt-app", lib: "Version app (app-texteduc)", app: true }] },
+    { cle: "pictoeduc", nom: "PictoEduc", couleur: "#b0175b", adresse: "pictoeduc.numeduc.fr · app-pictoeduc.numeduc.fr",
+      cles: [{ k: "pictoeduc-web", lib: "Site web" }, { k: "pictoeduc-app", lib: "Version app (app-pictoeduc)", app: true }] },
+    { cle: "fluxeduc", nom: "FluxEduc", couleur: "#7a4a1e", adresse: "numeduc.fr/fluxeduc-app (testeurs) · une fiche = une génération",
+      legende: ["Direct", "Via une autre appli"],
+      cles: [{ k: "fluxeduc-web", lib: "Direct : fiches, leçon, suggestion" }, { k: "fluxeduc-via-exoeduc", lib: "Via ExoEduc : exercices des fiches", app: true },
+        { k: "fluxeduc-via-texteduc", lib: "Via TextEduc : mots-clés", app: true }, { k: "fluxeduc-via-scan", lib: "Via Scan Manuscrit : photos (1 page chacune)", app: true }] }
+  ];
+  etat.appli = etat.appli || "exoeduc";
+  function rendreApplis(c) {
+    var prix = prixMistral(), auj = jourParis(etat.d.maintenant), lignes = etat.d.conso || [];
+    var nav = vider($("applis-onglets"));
+    APPLIS_CONSO.forEach(function (a) {
+      var b = el("button", { type: "button", classe: "applis-onglet", texte: a.nom });
+      b.setAttribute("role", "tab"); b.setAttribute("aria-selected", String(a.cle === etat.appli));
+      b.style.setProperty("--a-c", a.couleur);
+      b.addEventListener("click", function () { etat.appli = a.cle; rendreApplis(c); });
+      nav.appendChild(b);
+    });
+    var a = APPLIS_CONSO.filter(function (x) { return x.cle === etat.appli; })[0] || APPLIS_CONSO[0];
+    var z = vider($("appli-panneau"));
+    z.style.setProperty("--a-c", a.couleur);
+    z.appendChild(el("div", { classe: "appli-bandeau" }, [el("h3", { texte: a.nom }), el("p", { texte: a.adresse })]));
+    // Cumuls par clé : mois choisi, aujourd'hui, 30 jours.
+    var gen = function (l) { return !/ocr/i.test(l.modele || "") ? (l.source === "gemini" ? l.unites || 0 : l.requetes || 0) : 0; };
+    var parCle = {}, parJour = {};
+    a.cles.forEach(function (k) { parCle[k.k] = { gm: 0, gj: 0, cm: 0, cj: 0, te: 0, ts: 0, pages: 0, images: 0 }; });
+    lignes.forEach(function (l) {
+      var t = parCle[l.projet]; if (!t) return;
+      var cout = coutConso(l, prix), g = gen(l), mois = l.jour.slice(0, 7) === c.periode;
+      if (mois) {
+        t.gm += g; t.cm += cout; t.te += l.tokens_entree || 0; t.ts += l.tokens_sortie || 0;
+        if (l.source === "gemini") t.images += l.unites || 0; else if (/ocr/i.test(l.modele || "")) t.pages += l.unites || 0;
+      }
+      if (l.jour === auj) { t.gj += g; t.cj += cout; }
+      var j = parJour[l.jour] = parJour[l.jour] || {};
+      var serie = a.cles.filter(function (k) { return k.k === l.projet; })[0].app ? "b" : "a";
+      j[serie] = (j[serie] || 0) + cout;
+    });
+    var tot = { gm: 0, gj: 0, cm: 0, cj: 0, te: 0, ts: 0, pages: 0, images: 0 };
+    a.cles.forEach(function (k) { Object.keys(tot).forEach(function (x) { tot[x] += parCle[k.k][x]; }); });
+    var mois = nomMois(c.periode);
+    var k = vider(el("div", { classe: "kpis" }));
+    k.appendChild(kpi("Générations (" + mois + ")", nb(tot.gm), "Aujourd’hui : " + nb(tot.gj) + "."));
+    k.appendChild(kpi("Coût des API (" + mois + ")", eur(tot.cm), "Aujourd’hui : " + eur(tot.cj) + ". Calculé avec les prix des réglages."));
+    k.appendChild(kpi("Jetons envoyés / reçus", nb(tot.te) + " / " + nb(tot.ts), "Sur le mois."));
+    k.appendChild(kpi(a.cle === "pictoeduc" ? "Images générées" : "Pages lues (OCR)", nb(a.cle === "pictoeduc" ? tot.images : tot.pages), "Sur le mois."));
+    z.appendChild(k);
+    // Tableau par clé.
+    var t = el("table", { classe: "table-simple" });
+    t.appendChild(el("thead", null, [el("tr", null, ["Origine", "Générations aujourd’hui", "Générations du mois", "Coût du mois", "Jetons envoyés", "Jetons reçus", a.cle === "pictoeduc" ? "Images" : "Pages lues"].map(function (h) { return el("th", { scope: "col", texte: h }); }))]));
+    var tb = el("tbody");
+    a.cles.forEach(function (cle) {
+      var v = parCle[cle.k];
+      var pastille = el("i", { classe: "pastille" + (cle.app ? " pastille--hachure" : "") }); pastille.style.background = a.couleur;
+      tb.appendChild(el("tr", null, [el("th", { scope: "row" }, [pastille, cle.lib, el("span", { classe: "note", texte: " · " + cle.k })]),
+        el("td", { classe: "num", texte: nb(v.gj) }), el("td", { classe: "num", texte: nb(v.gm) }), el("td", { classe: "num fort", texte: eur(v.cm) }),
+        el("td", { classe: "num", texte: nb(v.te) }), el("td", { classe: "num", texte: nb(v.ts) }), el("td", { classe: "num", texte: nb(a.cle === "pictoeduc" ? v.images : v.pages) })]));
+    });
+    t.appendChild(tb);
+    t.appendChild(el("tfoot", null, [el("tr", null, [el("th", { scope: "row", texte: "Total " + a.nom }), el("td", { classe: "num", texte: nb(tot.gj) }), el("td", { classe: "num", texte: nb(tot.gm) }),
+      el("td", { classe: "num fort", texte: eur(tot.cm) }), el("td", { classe: "num", texte: nb(tot.te) }), el("td", { classe: "num", texte: nb(tot.ts) }), el("td", { classe: "num", texte: nb(a.cle === "pictoeduc" ? tot.images : tot.pages) })])]));
+    z.appendChild(el("div", { classe: "tableau-defile" }, [t]));
+    // Coût par jour, 30 jours : plein = web (ou direct), hachuré = app (ou via une autre appli).
+    var noms = a.legende || ["Site web", "Version app"];
+    var series = [{ cle: "a", nom: noms[0], couleur: a.couleur }, { cle: "b", nom: noms[1], couleur: a.couleur, motif: "hachure-appli-" + a.cle }];
+    var jours = [], base = new Date(auj + "T12:00:00Z");
+    for (var n = 29; n >= 0; n--) {
+      var d = new Date(base.getTime() - n * 86400000);
+      jours.push({ jour: d.toISOString().slice(0, 10), court: String(d.getUTCDate()), long: d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }) });
+    }
+    var fig = el("figure", { classe: "panneau graphe graphe--large" }, [el("figcaption", null, [el("strong", { texte: "Coût des API par jour, 30 derniers jours" }), el("span", { classe: "note", texte: " (plein : " + noms[0].toLowerCase() + " · hachuré : " + noms[1].toLowerCase() + ")" })])]);
+    var leg = el("div", { classe: "legende", id: "leg-appli" }), zone = el("div", { classe: "graphe-zone", id: "g-appli" });
+    fig.appendChild(leg); fig.appendChild(zone); z.appendChild(fig);
+    legende("leg-appli", series);
+    barres(zone, jours.map(function (j, i) { return { etiquette: i % 5 === 0 || i === jours.length - 1 ? j.court : "", long: j.long, valeurs: parJour[j.jour] || {} }; }),
+      series, "Coût des API de " + a.nom + " par jour sur 30 jours", { fmt: eur, fmtBulle: eur, masquerZero: true });
+  }
+
   // ---------------------------------------------------------------- 3. Frais ponctuels
   function rendrePonctuels() {
     var tbody = vider($("table-ponctuels").tBodies[0]);
@@ -1133,7 +1219,7 @@
   }
   function rendreCalculs() {
     var c = calculs();
-    totaux(c); rendreParMois(c); rendreVue(c); rendreGenerations(c); rendreDetailApi(c); rendreSimu(); rendreGraphes(c);
+    totaux(c); rendreParMois(c); rendreVue(c); rendreGenerations(c); rendreApplis(c); rendreDetailApi(c); rendreSimu(); rendreGraphes(c);
   }
   function rendreTout() {
     rendreFrais(); rendrePonctuels(); rendreServices(); rendreReleves(); rendreReglages(); rendreCalculs();
