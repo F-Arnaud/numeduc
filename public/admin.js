@@ -13,6 +13,22 @@
       return r.json().then(function (j) { if (!r.ok) throw Object.assign(new Error(j.erreur || r.status), { statut: r.status }); return j; });
     });
   }
+  // Affiche un lien d'accès à copier et transmettre soi-même.
+  function montrerLien(cible, nom, lien) {
+    cible.textContent = "";
+    var p = document.createElement("p"); p.textContent = "Lien d’accès de " + nom + " (valable 48 h, à lui envoyer vous-même) :";
+    var champ = document.createElement("input"); champ.type = "text"; champ.readOnly = true; champ.value = lien; champ.className = "admin-lien__champ";
+    champ.setAttribute("aria-label", "Lien d’accès de " + nom);
+    var b = document.createElement("button"); b.type = "button"; b.className = "btn admin-lien__copier"; b.textContent = "Copier le lien";
+    b.addEventListener("click", function () {
+      champ.select();
+      (navigator.clipboard ? navigator.clipboard.writeText(lien) : Promise.reject()).then(function () { b.textContent = "Copié ✓"; }, function () { document.execCommand("copy"); b.textContent = "Copié ✓"; });
+    });
+    var mail = document.createElement("a"); mail.className = "admin-lien__mail";
+    mail.href = "mailto:" + encodeURIComponent(cible.dataset.email || "") + "?subject=" + encodeURIComponent("NumEduc – votre accès testeur") + "&body=" + encodeURIComponent("Bonjour,\n\nVoici votre lien d’accès testeur aux applications NumEduc (valable 48 heures) :\n" + lien + "\n\nNumEduc – https://numeduc.fr");
+    mail.textContent = "Ouvrir un mail prêt à envoyer";
+    cible.append(p, champ, b, mail); cible.hidden = false;
+  }
   function message(t) { var m = $("admin-message"); m.textContent = t; m.hidden = !t; }
   function fmtDate(iso) { return iso ? new Date(iso).toLocaleDateString("fr-FR") : ""; }
   var NOMS_PROFIL = { apf: "APF", autre: "Autre" };
@@ -78,7 +94,14 @@
         if (!confirm("Supprimer " + f.email + " ? Son accès testeur sera retiré.")) return;
         api("/supprimer", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: f.email }) }).then(charger).catch(function (e) { message("Suppression impossible : " + e.message); });
       });
-      td.appendChild(b);
+      var bl = document.createElement("button"); bl.type = "button"; bl.className = "admin-lien-btn"; bl.textContent = "Lien d’accès";
+      bl.setAttribute("aria-label", "Lien d’accès de " + f.prenom + " " + f.nom);
+      bl.addEventListener("click", function () {
+        api("/lien", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: f.email }) })
+          .then(function (j) { var c = $("admin-lien"); c.dataset.email = f.email; montrerLien(c, f.prenom + " " + f.nom, j.lien); c.scrollIntoView({ block: "center" }); })
+          .catch(function (e) { message("Lien impossible : " + e.message); });
+      });
+      td.append(bl, b);
       tbody.appendChild(tr);
     });
   }
@@ -114,8 +137,10 @@
     if (!corps.nom || !corps.prenom) { etat.textContent = "Indiquez le nom et le prénom."; return; }
     etat.textContent = "Ajout en cours…";
     api("/ajouter", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corps) }).then(function (j) {
-      var suite = j.mail === "ok" ? " Son lien d’accès lui a été envoyé par mail." : j.mail === "non" ? " Elle pourra demander son lien sur numeduc.fr/testeur (« Déjà inscrit ? »)." : " Le mail n’a pas pu partir : elle peut demander son lien sur numeduc.fr/testeur (« Déjà inscrit ? »).";
-      etat.textContent = corps.prenom + " " + corps.nom + " est ajouté(e) comme testeur." + suite;
+      var nomComplet = corps.prenom + " " + corps.nom;
+      etat.textContent = nomComplet + " est ajouté(e) comme testeur." + (j.mail === "ok" ? " Son lien d’accès lui a été envoyé par mail." : j.mail === "non" ? "" : " Le mail n’a pas pu partir.");
+      var zone = $("admin-ajout-lien"); zone.hidden = true;
+      if (j.lien) { zone.dataset.email = corps.email; montrerLien(zone, nomComplet, j.lien); }
       $("admin-ajout").reset(); $("ajout-profil").value = "autre"; $("ajout-envoyer").checked = true;
       return charger();
     }).catch(function (err) {
