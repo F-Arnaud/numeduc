@@ -131,7 +131,7 @@ const JOURNAL_DEPART = [
 ];
 
 const REGLAGES_DEPART = {
-  taux_usd_eur: "0.92",
+  taux_usd_eur: "0.85",
   seuil_recharge: "10",
   recharge_montant: "10",
   recharge_auto: "oui",
@@ -139,13 +139,15 @@ const REGLAGES_DEPART = {
   fin_gratuit_mistral: "2027-01-01",
   scenario: "lancement",
   // Prix Mistral en $ par million de jetons (entrée / sortie) et par 1 000 pages pour l'OCR.
-  // Prix publics à vérifier sur mistral.ai/pricing ; modifiables dans les réglages du tableau de bord.
+  // Prix publics relevés le 22/12/2026 (docs.mistral.ai/inference/pricing, hors taxes, 1 $ = 0,85 €) ;
+  // modifiables dans les réglages du tableau de bord. S'ils changent, ajouter aussi l'ancien prix à corrigerPrix().
   prix_mistral: JSON.stringify({
-    "mistral-medium-latest": { entree: 0.4, sortie: 2 },
-    "mistral-large-latest": { entree: 0.5, sortie: 1.5 },
+    "mistral-medium-latest": { entree: 1.5, sortie: 7.5 },
+    "mistral-large-latest": { entree: 0.7, sortie: 2.1 },
+    "mistral-5-nano": { entree: 0.105, sortie: 0.3 },
     "mistral-small-latest": { entree: 0.15, sortie: 0.6 },
-    "mistral-ocr-latest": { pages: 1 },
-    "mistral-ocr-4-1": { pages: 1 },
+    "mistral-ocr-latest": { pages: 4 },
+    "mistral-ocr-4-1": { pages: 4 },
     "*": { entree: 0.5, sortie: 1.5 },
   }),
   // Prix Gemini en $ (mêmes champs) ; « pages » = $ pour 1 000 images générées. À vérifier sur ai.google.dev/pricing.
@@ -162,6 +164,37 @@ const REGLAGES_DEPART = {
 };
 
 let schemaPret = false;
+
+// Premiers prix enregistrés (21/12/2026), trop bas : remplacés une fois par ceux de REGLAGES_DEPART.
+const PRIX_PERIMES = {
+  "mistral-medium-latest": { entree: 0.4, sortie: 2 },
+  "mistral-large-latest": { entree: 0.5, sortie: 1.5 },
+  "mistral-ocr-latest": { pages: 1 },
+  "mistral-ocr-4-1": { pages: 1 },
+};
+
+/** Prix Mistral corrigés : un prix changé à la main dans le tableau de bord est gardé. */
+export function corrigerPrix(enregistres) {
+  const bons = JSON.parse(REGLAGES_DEPART.prix_mistral);
+  const prix = { ...enregistres };
+  const pareil = (a, b) => ["entree", "sortie", "pages"].every((c) => (a[c] ?? null) === (b[c] ?? null));
+  for (const [m, ancien] of Object.entries(PRIX_PERIMES)) if (prix[m] && pareil(prix[m], ancien)) prix[m] = bons[m];
+  if (!prix["mistral-5-nano"]) prix["mistral-5-nano"] = bons["mistral-5-nano"];
+  return prix;
+}
+
+async function mettreAJourPrix(db) {
+  if (await db.prepare("SELECT valeur FROM reglages WHERE cle = 'prix_maj_2026_12_22'").first()) return;
+  const lire = async (cle) => (await db.prepare("SELECT valeur FROM reglages WHERE cle = ?").bind(cle).first())?.valeur;
+  const ecrire = (cle, valeur) => db.prepare("INSERT OR REPLACE INTO reglages (cle, valeur) VALUES (?, ?)").bind(cle, valeur);
+  const req = [ecrire("prix_maj_2026_12_22", new Date().toISOString())];
+  try {
+    const prix = JSON.parse((await lire("prix_mistral")) || "null");
+    if (prix && typeof prix === "object") req.push(ecrire("prix_mistral", JSON.stringify(corrigerPrix(prix))));
+  } catch { /* réglage illisible : laissé tel quel */ }
+  if ((await lire("taux_usd_eur")) === "0.92") req.push(ecrire("taux_usd_eur", REGLAGES_DEPART.taux_usd_eur));
+  await db.batch(req);
+}
 
 async function preparer(db) {
   if (schemaPret) return;
@@ -192,6 +225,7 @@ async function preparer(db) {
     await db.prepare("INSERT INTO services (id, libelle, categorie, fournisseur, offre, montant, devise, periodicite, actif, cle, note, ordre, maj) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)")
       .bind(idNouveau(), "Abonnement Claude", "Outils", "Anthropic", "À préciser", 0, "EUR", "mois", 1, "claude", "Montant et date de début à compléter avec la facture.", 99, new Date().toISOString()).run();
   }
+  await mettreAJourPrix(db);
   schemaPret = true;
 }
 
@@ -285,7 +319,7 @@ export function estNumEduc(source, projet) {
 
 async function enregistrerReleves(db, liste, origine) {
   const reglages = await lireReglages(db);
-  const taux = nombre(reglages.taux_usd_eur) || 0.92;
+  const taux = nombre(reglages.taux_usd_eur) || 0.85;
   const propres = [];
   for (let i = 0; i < liste.length; i++) {
     const r = lireReleve(liste[i] || {}, taux, origine);
@@ -369,7 +403,7 @@ async function genererEcheances(db, taux) {
 
 async function donnees(db) {
   const debut = new Date(Date.now() - 400 * 86400 * 1000).toISOString();
-  const tauxActuel = nombre((await lireReglages(db)).taux_usd_eur) || 0.92;
+  const tauxActuel = nombre((await lireReglages(db)).taux_usd_eur) || 0.85;
   await genererEcheances(db, tauxActuel);
   const [frais, services, releves, reglages, conso, journal] = await Promise.all([
     db.prepare("SELECT * FROM frais ORDER BY ordre, libelle").all(),
@@ -518,7 +552,7 @@ export async function handleBudget(request, env, url) {
   }
   if (action === "/journal") {
     // Dépense ponctuelle (ou consommation figée d'un mois) : montant en € calculé au taux du jour.
-    const taux = nombre((await lireReglages(db)).taux_usd_eur) || 0.92;
+    const taux = nombre((await lireReglages(db)).taux_usd_eur) || 0.85;
     const id = /^[a-z0-9-]{4,40}$/.test(corps.id || "") ? corps.id : null;
     const v = {};
     for (const [c, f] of Object.entries(CHAMPS_JOURNAL)) if (c in corps || !id) v[c] = f(corps[c]);

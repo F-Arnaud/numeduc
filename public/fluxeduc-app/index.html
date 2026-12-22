@@ -140,7 +140,7 @@
       </div>
       <p class="attente-ligne"><span class="rond" aria-hidden="true"></span> <b id="attente-etape">Préparation…</b> <span id="attente-pourcent">0 %</span></p>
       <ol class="attente-etapes" id="attente-etapes"></ol>
-      <p class="note">Cela prend en général moins d’une minute. Les réglages de la fiche apparaîtront ici dès qu’elle sera prête.</p>
+      <p class="note">Cela prend en général 2 à 3 minutes avec des exercices : chaque question est vérifiée. Les réglages de la fiche apparaîtront ici dès qu’elle sera prête.</p>
     </div>
 
     <div class="atelier" id="atelier" hidden>
@@ -160,6 +160,12 @@
         <section class="panneau sources-app" id="sources-app" hidden>
           <h3>Sources de cette fiche <small>(pour toi, elles n’apparaissent pas sur la fiche)</small></h3>
           <ul id="sources-liste"></ul>
+        </section>
+
+        <!-- Vérification des questions : pour l'enseignant seulement -->
+        <section class="panneau sources-app" id="relecture-app" hidden>
+          <h3>Vérification des questions <small>(par une seconde IA, relis toujours la fiche)</small></h3>
+          <ul id="relecture-liste"></ul>
         </section>
 
         <section class="panneau">

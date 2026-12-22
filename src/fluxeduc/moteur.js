@@ -18790,12 +18790,13 @@ var require_agent = __commonJS({
       const res = await appeler(EXOEDUC_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        // La relecture des questions peut durer plusieurs minutes (370 s au plus côté ExoEduc)
         body: JSON.stringify(body),
-        signal: AbortSignal.timeout(9e4)
+        signal: AbortSignal.timeout(39e4)
       });
       const data = await res.json();
       if (!res.ok || data.erreur) throw new Error(data.erreur || `création de l’exercice impossible (erreur ${res.status})`);
-      return data.exercice;
+      return { exercice: data.exercice, relecture: data.relecture };
     }
     var LIMITE_DOCUMENTS = 6e4;
     function texteDesFichiers(demande) {
@@ -18937,6 +18938,12 @@ ${documents}` : "") }
       if (resultats.exercices.filter((e) => e.exercise).length < attendus) problemes.push(`${resultats.exercices.filter((e) => e.exercise).length}/${attendus} exercices créés`);
       return problemes;
     }
+    function noterRelecture(ex, relecture, logs) {
+      if (!relecture) return;
+      const nom = ex.titre || "Exercice";
+      if (relecture.complete === false) logs.push(`Vérification incomplète pour « ${nom} » : relis bien ses questions`);
+      (Array.isArray(relecture.motifs) ? relecture.motifs : []).forEach((m2) => logs.push(`Relecture de « ${nom} » : ${m2}`));
+    }
     async function agentUnique(demande, { appeler } = {}) {
       demande.documents = demande.documents || {};
       const logs = [];
@@ -18958,8 +18965,10 @@ ${documents}` : "") }
       const plan = planifierRegles(demande);
       await Promise.all(plan.taches.map(async (tache) => {
         try {
-          const ex = await outilGenererExercice(tache.exo, orientation, appeler);
-          resultats.exercices.push({ exercise: normaliserExercice(ex) });
+          const { exercice, relecture } = await outilGenererExercice(tache.exo, orientation, appeler);
+          const ex = normaliserExercice(exercice);
+          resultats.exercices.push({ exercise: ex, ...relecture ? { relecture } : {} });
+          noterRelecture(ex, relecture, logs);
         } catch (e) {
           resultats.exercices.push({ erreur: e.message });
           logs.push(`Échec de création d’un exercice : ${e.message}`);
@@ -19016,7 +19025,7 @@ var require_generate = __commonJS({
         blocs.push({
           type: "exercices",
           titre: production === "evaluation" ? "Support d’évaluation" : "Exercices",
-          resultats: resultats.exercices.map((r) => r.exercise ? { exercise: r.exercise } : { titre: "Exercice (échec génération)", simulation: "API injoignable ou erreur" })
+          resultats: resultats.exercices.map((r) => r.exercise ? { exercise: r.exercise, ...r.relecture ? { relecture: r.relecture } : {} } : { titre: "Exercice (échec génération)", simulation: "API injoignable ou erreur" })
         });
       }
       if (!blocs.length) {

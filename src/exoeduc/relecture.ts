@@ -203,6 +203,12 @@ export function desaccord(type: TypeExercice, it: Objet, rep: unknown): string |
   }
 }
 
+/** Identifiants des items que le relecteur a vraiment jugés : avec une réponse. */
+export function itemsJuges(relu: unknown): Set<string> {
+  const liste = estObjet(relu) && Array.isArray(relu.items) ? relu.items : [];
+  return new Set(liste.flatMap((r) => (estObjet(r) && typeof r.id === "string" && r.reponse !== undefined && r.reponse !== null ? [r.id] : [])));
+}
+
 /** Problèmes par identifiant d'item, d'après la réponse JSON du relecteur. */
 export function problemes(type: TypeExercice, items: Objet[], relu: unknown): Map<string, string> {
   const out = new Map<string, string>();
