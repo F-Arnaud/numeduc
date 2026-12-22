@@ -1688,28 +1688,24 @@ html[data-contrast="high"] .h1-marque .h1-num, html[data-contrast="high"] .h1-ma
 html[data-contrast="high"] .pastille { background: #fff; color: #000; border-color: #000; box-shadow: none; }
 html[data-contrast="high"] .pastille-ico { background: #000; color: #fff; }
 
-/* Page Applications : rubans jaunes croisés « Réservé aux testeurs ! », un peu plus larges que l'encart, l'ensemble incliné en diagonale */
-.app-card.app-card--testeurs, .app-card.app-card--testeurs .ac-visual.ac-visual--capture { position: relative; overflow: visible; }
-.app-card.app-card--testeurs .ac-visual.ac-visual--capture { border-radius: 0; background: none; }
-.app-card--testeurs .ac-visual img { border-radius: 0.75rem 0.75rem 0 0; }
-.rubalise { position: absolute; z-index: 2; inset: 0; container-type: size; pointer-events: none; }
-.ruban { --pente: -24deg; --ecart: 9.5deg; position: absolute; top: 47%; left: 50%; display: grid; place-items: center; width: min(114cqw, 100cqw + 2rem); overflow: hidden; padding: 0.42em 0; font-size: clamp(0.8rem, min(8cqw, 12.8cqh), 3rem); font-weight: 900; line-height: 1; letter-spacing: 0.01em; text-transform: uppercase; white-space: nowrap; color: #2b2b2b; background: linear-gradient(180deg, #fff27a 0%, #ffe93b 38%, #ffc91f 62%, #ffe93b 100%); box-shadow: 0 0.45rem 0.8rem rgb(0 0 0 / 38%); }
-.ruban > span { transform: scaleX(0.84); }
-.ruban--dessous { transform: translate(-50%, -50%) rotate(calc(var(--pente) - var(--ecart))); }
-.ruban--dessous > span { transform: translateX(6%) scaleX(0.84); }
-.ruban--dessus { transform: translate(-50%, -50%) rotate(calc(var(--pente) + var(--ecart))); }
-/* Détail ouvert : l'image devient une bande très large et basse, les rubans aussi */
-.app-card--testeurs:has(details[open]) .ruban { --pente: -5deg; --ecart: 2.5deg; top: 50%; width: 101cqw; }
+/* Page Applications : rubans jaunes croisés, inclinés en diagonale et coupés net au bord de l'image.
+   Dessus « Réservé aux testeurs ! », dessous « En développement ». Ils se croisent à gauche (--x, --y)
+   pour que les deux textes restent lisibles. */
+.app-card--testeurs .ac-visual { position: relative; overflow: hidden; border-radius: 0.75rem 0.75rem 0 0; }
+.rubalise { --x: 19%; --y: 76%; position: absolute; z-index: 2; inset: 0; overflow: hidden; border-radius: inherit; container-type: size; pointer-events: none; }
+.ruban { position: absolute; top: var(--y); left: var(--x); width: 260%; height: 13cqw; font-size: 7cqw; font-weight: 900; line-height: 1; letter-spacing: 0.01em; text-transform: uppercase; white-space: nowrap; color: #2b2b2b; background: linear-gradient(180deg, #fff27a 0%, #ffe93b 38%, #ffc91f 62%, #ffe93b 100%); box-shadow: 0 0.3rem 0.8rem rgb(0 0 0 / 38%); transform: translate(-50%, -50%) rotate(var(--angle)); }
+.ruban > span { position: absolute; top: 50%; left: calc(50% + var(--texte)); transform: translate(-50%, -50%) scaleX(0.84); }
+.ruban--dessous { --angle: -36deg; --texte: 49.5cqw; font-size: 5.3cqw; }
+.ruban--dessus { --angle: -11deg; --texte: 31.5cqw; }
+/* Détail ouvert : sur grand écran l'image devient une bande basse et large ; ailleurs elle garde sa forme */
+@media (max-width: 859px) { .app-card.app-card--testeurs:has(details[open]) .ac-visual img { height: auto; aspect-ratio: 16 / 10; } }
 @media (min-width: 860px) {
+  .app-card--testeurs:has(details[open]) .ruban { height: 1.9rem; font-size: 1.05rem; }
+  .app-card--testeurs:has(details[open]) .ruban--dessous { --angle: -6deg; --texte: 48cqw; }
+  .app-card--testeurs:has(details[open]) .ruban--dessus { --angle: -1.5deg; }
   .app-card--large.app-card--testeurs { align-items: stretch; }
-  .app-card--large.app-card--testeurs .ac-visual img { height: 100%; border-radius: 0.7rem 0 0 1rem; }
+  .app-card--large.app-card--testeurs .ac-visual { border-radius: 0.7rem 0 0 1rem; }
+  .app-card--large.app-card--testeurs .ac-visual img { height: 100%; }
   .app-card--large.app-card--testeurs .ac-body { align-self: center; }
-  .app-card--large .ruban { left: 48.5%; width: 101cqw; font-size: clamp(0.8rem, 7.1cqw, 2.6rem); }
 }
-@media (max-width: 859px) { .app-card--large.app-card--testeurs .pastilles { left: 0.5rem; right: auto; } }
-@media (prefers-reduced-motion: no-preference) {
-  .ruban { animation: ruban-flotte 6s ease-in-out infinite; }
-  .ruban--dessous { animation-delay: -3s; }
-}
-@keyframes ruban-flotte { 50% { translate: 0 -0.25rem; } }
 html[data-contrast="high"] .ruban { background: #ffe600; color: #000; border-block: 2px solid #000; box-shadow: none; }
