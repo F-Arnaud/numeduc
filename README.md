@@ -57,7 +57,7 @@ de signature dérivée de `CONTACT_TO`.
   https://test.numeduc.fr (et son adresse workers.dev) ; numeduc.fr n'est pas touché, pages non indexées à chaque push sur une branche de préversion.
 
 ## FluxEduc (/fluxeduc-app, /api/fluxeduc), en développement
-- Visible seulement dans la page Applications, avec les pastilles « Réservé aux testeurs » et « En développement ». Pas indexé, absent du menu et de l'accueil.
+- Visible seulement dans la page Applications, avec les rubans « Réservé aux testeurs ! » et la pastille « En développement ». Pas indexé, absent du menu et de l'accueil.
 - `public/fluxeduc-app/`, `src/fluxeduc/moteur.js` et `src/fluxeduc/empreintes.js` viennent du dépôt `FluxEduc`
   (`npm run build:numeduc -- ../numeduc`) : ne pas les modifier ici.
 - `src/fluxeduc/index.js` : accès, limites et API. Utilise la clé `MISTRAL_API_KEY` du site.

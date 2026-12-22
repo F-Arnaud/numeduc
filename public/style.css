@@ -1668,15 +1668,13 @@ html[data-contrast="high"] .h1-marque .h1-num, html[data-contrast="high"] .h1-ma
   .app-card--large .ac-visual img { border-bottom: 0; }
 }
 
-/* Page Applications : pastilles flottantes « Réservé aux testeurs » et « En développement », posées sur le coin de l'encart */
+/* Page Applications : pastille flottante « En développement », posée sur le coin de l'encart */
 .app-card:has(.pastilles) { position: relative; overflow: visible; }
 .app-card:has(.pastilles) .ac-visual { border-radius: 0.75rem 0.75rem 0 0; overflow: hidden; }
 .app-card .pastilles { position: absolute; z-index: 2; top: -1.15rem; right: -0.5rem; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
 .app-card .pastille { display: inline-flex; align-items: center; gap: 0.5rem; margin: 0; padding: 0.3rem 0.95rem 0.3rem 0.3rem; border-radius: 999px; font-size: 0.92rem; font-weight: 800; line-height: 1.2; white-space: nowrap; }
 .pastille-ico { display: grid; place-items: center; flex: 0 0 auto; width: 1.75rem; height: 1.75rem; border-radius: 50%; }
 .pastille-ico svg { width: 1.05rem; height: 1.05rem; }
-.pastille--testeurs { background: linear-gradient(120deg, var(--app-dark), var(--app)); color: #fff; border: 2px solid #fff; box-shadow: 0 0.6rem 1.4rem color-mix(in srgb, var(--app) 40%, transparent); }
-.pastille--testeurs .pastille-ico { background: #fff; color: var(--app); }
 .pastille--dev { background: #fff; color: #8f4300; border: 2px solid #f0b27a; box-shadow: 0 0.6rem 1.4rem rgb(184 90 0 / 22%); }
 .pastille--dev .pastille-ico { background: #ffecd6; color: #b85a00; }
 .app-card--testeurs { border-color: color-mix(in srgb, var(--app) 45%, #fff); border-top-color: var(--app); box-shadow: 0 0.9rem 2.4rem color-mix(in srgb, var(--app) 20%, transparent); }
@@ -1684,9 +1682,28 @@ html[data-contrast="high"] .h1-marque .h1-num, html[data-contrast="high"] .h1-ma
 @media (max-width: 30rem) { .app-card .pastilles { right: 0.5rem; } .app-card .pastille { font-size: 0.85rem; } }
 @media (prefers-reduced-motion: no-preference) {
   .pastille { animation: pastille-flotte 4.5s ease-in-out infinite; }
-  .pastille + .pastille { animation-delay: -2.2s; }
   .app-card:is(:hover, :focus-within) .pastille { animation-play-state: paused; }
 }
 @keyframes pastille-flotte { 50% { transform: translateY(-0.35rem); } }
 html[data-contrast="high"] .pastille { background: #fff; color: #000; border-color: #000; box-shadow: none; }
 html[data-contrast="high"] .pastille-ico { background: #000; color: #fff; }
+
+/* Page Applications : rubans jaunes croisés « Réservé aux testeurs ! », tendus sur l'image de l'encart et un peu plus larges que lui */
+.app-card--testeurs { position: relative; overflow: visible; }
+.app-card.app-card--testeurs .ac-visual.ac-visual--capture { position: relative; overflow: visible; border-radius: 0; }
+.app-card--testeurs .ac-visual img { border-radius: 0.75rem 0.75rem 0 0; }
+.rubalise { position: absolute; z-index: 2; inset: 0 -0.7rem; display: grid; place-items: center; container-type: inline-size; pointer-events: none; }
+.ruban { grid-area: 1 / 1; display: grid; place-items: center; width: 100%; overflow: hidden; padding: 0.42em 0; font-size: clamp(1rem, 7.6cqi, 2.5rem); font-weight: 900; line-height: 1; letter-spacing: 0.01em; text-transform: uppercase; white-space: nowrap; color: #2b2b2b; background: linear-gradient(180deg, #fff27a 0%, #ffe93b 38%, #ffc91f 62%, #ffe93b 100%); box-shadow: 0 0.45rem 0.8rem rgb(0 0 0 / 38%); }
+.ruban > span { transform: scaleX(0.84); }
+.ruban--dessous { transform: rotate(-11deg); }
+.ruban--dessous > span { transform: translateX(6%) scaleX(0.84); }
+.ruban--dessus { transform: rotate(8deg); }
+.app-card--testeurs:has(details[open]) .ruban--dessous { transform: rotate(-3deg); }
+.app-card--testeurs:has(details[open]) .ruban--dessus { transform: rotate(2.5deg); }
+@media (min-width: 860px) { .app-card--large.app-card--testeurs .ac-visual img { border-radius: 0.75rem 0 0 0.75rem; } .app-card--large .rubalise { right: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .ruban { animation: ruban-flotte 6s ease-in-out infinite; }
+  .ruban--dessous { animation-delay: -3s; }
+}
+@keyframes ruban-flotte { 50% { translate: 0 -0.25rem; } }
+html[data-contrast="high"] .ruban { background: #ffe600; color: #000; border-block: 2px solid #000; box-shadow: none; }
