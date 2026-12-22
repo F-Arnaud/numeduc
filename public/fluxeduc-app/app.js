@@ -718,6 +718,10 @@ $('nouvelle-fiche').addEventListener('click', () => {
 // Bonnes réponses des QCM remises en index (fiches anciennes ou corrigées par le LLM)
 function normaliserFiche(f) {
   if (!f) return f;
+  // Doutes dont l'IA avait changé les apostrophes (fiches du 22/12) : passage retrouvé, pour le clic et « Remplacer »
+  f.blocs.filter(b => b.type === 'lecon' && b.relecture).forEach(b => (b.relecture.doutes || []).forEach(d => {
+    if (!d.passage && d.cite) d.passage = Rendu.trouverPassage(b.contenu, d.cite);
+  }));
   Rendu.exercicesDe(f).forEach(ex => {
     if (['qcm', 'entourer'].includes(ex.type)) (ex.items || []).forEach(it => {
       if (!it || !Array.isArray(it.choix)) return;
