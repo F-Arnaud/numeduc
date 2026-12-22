@@ -24,13 +24,14 @@
 }
 @media print { .ex-feuilles { display: none !important; } }`;
 
-  /** Morceaux qui ne se coupent pas : questions, consignes, titres… Une longue liste se coupe entre ses lignes. */
+  /** Morceaux qui ne se coupent pas : questions, consignes, titres… Une longue liste se coupe entre ses lignes,
+   *  la leçon entre ses paragraphes (sinon une leçon d'une demi-page laissait la première feuille vide). */
   function unites(main) {
     const sortie = [];
     const ajouter = (el, saut) => {
       if (el.matches('ol.items, ol.lignes-lecon')) {
         Array.from(el.children).forEach((li, k) => sortie.push({ el: li, saut: saut && k === 0 }));
-      } else if ((el.matches('.document') || el.matches('.texte-lecon')) && el.getBoundingClientRect().height > UTILE) {
+      } else if (el.matches('.texte-lecon') || (el.matches('.document') && el.getBoundingClientRect().height > UTILE)) {
         const morceaux = el.querySelectorAll(':scope > h3, :scope > ol > li, :scope > p, :scope > ol.lignes-lecon > li');
         if (morceaux.length) Array.from(morceaux).forEach((x, k) => sortie.push({ el: x, saut: saut && k === 0 }));
         else sortie.push({ el, saut });
