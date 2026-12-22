@@ -1589,14 +1589,6 @@ html[data-contrast="high"] .h-objectif-float .h-objectif { box-shadow: none; }
 html[data-contrast="high"] .pro-cta.pro-cta--doux { background: #fff; border: 2px solid #000; }
 html[data-contrast="high"] .pro-cta.pro-cta--doux h2, html[data-contrast="high"] .pro-cta.pro-cta--doux h3, html[data-contrast="high"] .pro-cta.pro-cta--doux p { color: #000; }
 
-/* Page Applications : bandeau « en cours de développement » (outils d'évaluation) */
-.dev-band { display: flex; align-items: center; gap: 0.85rem; background: repeating-linear-gradient(135deg, #fff4e0 0 18px, #ffecc9 18px 36px); border: 2px solid #d96a00; border-radius: 0.9rem; padding: 0.85rem 1.15rem; margin: 0 0 1.5rem; color: #3b2400; }
-.dev-band svg { flex: 0 0 auto; width: 1.7rem; height: 1.7rem; color: #b85a00; }
-.dev-band p { margin: 0; line-height: 1.5; }
-.dev-band strong { color: #8f4300; }
-html[data-contrast="high"] .dev-band { background: #fff; border-color: #000; color: #000; }
-html[data-contrast="high"] .dev-band strong, html[data-contrast="high"] .dev-band svg { color: #000; }
-
 /* En-tête : 4 liens (Accueil, Références, À propos, Contact) sur une seule ligne */
 .main-nav ul { grid-template-columns: 1fr auto auto 1fr; }
 .main-nav a { white-space: nowrap; }
@@ -1669,10 +1661,49 @@ html[data-contrast="high"] .hero h1 .h1-question, html[data-contrast="high"] .he
 html[data-contrast="high"] .h1-marque .h1-num, html[data-contrast="high"] .h1-marque .h1-educ { color: #000; }
 
 /* Page Applications : FluxEduc, en développement, sur toute la largeur sous les outils */
-.dev-band--flux { margin-top: 2rem; margin-bottom: 1rem; }
-.app-card--large { margin-bottom: 2rem; }
+.app-card--large { margin-top: 2.5rem; margin-bottom: 2rem; }
 .app-card--large .ac-body ul { margin: 0; padding-left: 1.2rem; }
 @media (min-width: 860px) {
   .app-card--large { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: center; }
   .app-card--large .ac-visual img { border-bottom: 0; }
 }
+
+/* Page Applications : pastille flottante « En développement », posée sur le coin de l'encart */
+.app-card:has(.pastilles) { position: relative; overflow: visible; }
+.app-card:has(.pastilles) .ac-visual { border-radius: 0.75rem 0.75rem 0 0; overflow: hidden; }
+.app-card .pastilles { position: absolute; z-index: 2; top: -1.15rem; right: -0.5rem; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+.app-card .pastille { display: inline-flex; align-items: center; gap: 0.5rem; margin: 0; padding: 0.3rem 0.95rem 0.3rem 0.3rem; border-radius: 999px; font-size: 0.92rem; font-weight: 800; line-height: 1.2; white-space: nowrap; }
+.pastille-ico { display: grid; place-items: center; flex: 0 0 auto; width: 1.75rem; height: 1.75rem; border-radius: 50%; }
+.pastille-ico svg { width: 1.05rem; height: 1.05rem; }
+.pastille--dev { background: #fff; color: #8f4300; border: 2px solid #f0b27a; box-shadow: 0 0.6rem 1.4rem rgb(184 90 0 / 22%); }
+.pastille--dev .pastille-ico { background: #ffecd6; color: #b85a00; }
+.app-card--testeurs { border-color: color-mix(in srgb, var(--app) 45%, #fff); border-top-color: var(--app); box-shadow: 0 0.9rem 2.4rem color-mix(in srgb, var(--app) 20%, transparent); }
+@media (min-width: 860px) { .app-card--large:has(.pastilles) .ac-visual { border-radius: 0.75rem 0 0 0.75rem; } }
+@media (max-width: 30rem) { .app-card .pastilles { right: 0.5rem; } .app-card .pastille { font-size: 0.85rem; } }
+@media (prefers-reduced-motion: no-preference) {
+  .pastille { animation: pastille-flotte 4.5s ease-in-out infinite; }
+  .app-card:is(:hover, :focus-within) .pastille { animation-play-state: paused; }
+}
+@keyframes pastille-flotte { 50% { transform: translateY(-0.35rem); } }
+html[data-contrast="high"] .pastille { background: #fff; color: #000; border-color: #000; box-shadow: none; }
+html[data-contrast="high"] .pastille-ico { background: #000; color: #fff; }
+
+/* Page Applications : rubans jaunes croisés « Réservé aux testeurs ! », tendus d'un coin à l'autre de l'image, coupés net à ses bords */
+.app-card--testeurs .ac-visual { position: relative; overflow: hidden; border-radius: 0.75rem 0.75rem 0 0; }
+.rubalise { position: absolute; z-index: 2; inset: 0; overflow: hidden; border-radius: inherit; container-type: size; pointer-events: none; }
+.ruban { position: absolute; top: 50%; left: 50%; display: grid; place-items: center; width: 150%; overflow: hidden; padding: 0.4em 0; font-size: clamp(0.8rem, min(7.4cqw, 11.8cqh), 3rem); font-weight: 900; line-height: 1; letter-spacing: 0.01em; text-transform: uppercase; white-space: nowrap; color: #2b2b2b; background: linear-gradient(180deg, #fff27a 0%, #ffe93b 38%, #ffc91f 62%, #ffe93b 100%); box-shadow: 0 0.3rem 0.8rem rgb(0 0 0 / 40%); }
+.ruban > span { transform: scaleX(0.84); }
+/* Angle de la diagonale : 32° pour une image 16/10, recalculé si l'image change de forme (détail ouvert, encart large) */
+.ruban--dessous { transform: translate(-50%, -50%) rotate(-32deg); transform: translate(-50%, -50%) rotate(calc(-1 * atan2(100cqh, 100cqw))); }
+.ruban--dessus { transform: translate(-50%, -50%) rotate(32deg); transform: translate(-50%, -50%) rotate(atan2(100cqh, 100cqw)); }
+@media (min-width: 860px) {
+  .app-card--large.app-card--testeurs { align-items: stretch; }
+  .app-card--large.app-card--testeurs .ac-visual { border-radius: 0.7rem 0 0 1rem; }
+  .app-card--large.app-card--testeurs .ac-visual img { height: 100%; }
+  .app-card--large.app-card--testeurs .ac-body { align-self: center; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ruban::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 42%, rgb(255 255 255 / 65%) 50%, transparent 58%); transform: translateX(-100%); animation: ruban-reflet 7s ease-in-out infinite; }
+}
+@keyframes ruban-reflet { 0%, 60% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+html[data-contrast="high"] .ruban { background: #ffe600; color: #000; border-block: 2px solid #000; box-shadow: none; }

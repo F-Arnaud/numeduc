@@ -9,7 +9,7 @@ import { handleExoeduc } from "./exoeduc/index.ts";
 import { handleTesteur } from "./testeurs.js";
 import { handleBibliothequeExo } from "./exoeduc/bibliotheque.ts";
 import { handleBudget, synchroniserGoogle } from "./budget.js";
-import { adminConnecte } from "./acces-testeurs.js";
+import { adminConnecte, verifierAcces } from "./acces-testeurs.js";
 import { FLUXEDUC_HEADERS, handleFluxeduc, verifierPageFluxeduc } from "./fluxeduc/index.js";
 
 // En-têtes de sécurité (identiques à public/_headers) : comme le Worker passe en premier
@@ -151,6 +151,12 @@ export default {
     }
     if (pathname === "/api/scan") {
       return handleScan(request, env, url);
+    }
+    // ExoEduc réservé aux testeurs : l'ancienne API du site suit la même règle que exoeduc.numeduc.fr
+    // (EXOEDUC_ACCES dans wrangler.jsonc). FluxEduc appelle handleExoeduc directement, il n'est pas concerné.
+    if (pathname === "/api/exoeduc" || pathname.startsWith("/api/exoeduc/")) {
+      const refus = await verifierAcces(request, { TESTEURS: env.TESTEURS, ACCES: env.EXOEDUC_ACCES });
+      if (refus) return refus;
     }
     if (pathname.startsWith("/api/exoeduc/bibliotheque/")) {
       return handleBibliothequeExo(request, env, url);

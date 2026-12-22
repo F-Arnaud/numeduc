@@ -144,9 +144,10 @@ async function inscrire(request, env) {
   const nom = nettoie(form.get("nom"), 100);
   const prenom = nettoie(form.get("prenom"), 100);
   const retour = retourValide(nettoie(form.get("retour"), 500));
-  if (!emailValide(email) || !nom || !prenom || form.get("consentement") !== "oui") return vers(request, "erreur", profil);
+  if (!emailValide(email) || !nom || !prenom || form.get("consentement") !== "oui" || form.get("developpement") !== "oui") return vers(request, "erreur", profil);
 
-  const fiche = { email, profil, nom, prenom, statut: "en_attente", inscrit: new Date().toISOString(), confirme: null };
+  // accepteDeveloppement : case « J’accepte d’utiliser un outil en cours de développement » (obligatoire).
+  const fiche = { email, profil, nom, prenom, accepteDeveloppement: true, statut: "en_attente", inscrit: new Date().toISOString(), confirme: null };
   if (profil === "educ-nat") {
     if (!domaineAccepte(email, env.DOMAINES_EDUCNAT || DOMAINES_EDUCNAT_DEFAUT)) return vers(request, "domaine", profil);
     const statut = String(form.get("statut") || "");
