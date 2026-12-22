@@ -63,7 +63,7 @@ const FORME_REPONSE: Record<TypeExercice, string> = {
   calcul: 'le résultat, ex. "72"',
   vrai_faux: "true si l'affirmation est vraie, false sinon",
   association: "une liste de true/false, un par couple, dans l'ordre : true si les deux éléments vont vraiment ensemble (vérifie dates, siècles, définitions), ex. [true, false, true]",
-  reponse_courte: 'la réponse, ex. "le verbe"',
+  reponse_courte: 'la réponse la plus courte qui suffit, sans précision ni parenthèse, ex. "le verbe". Si plusieurs réponses différentes conviennent, donne-les toutes, séparées par des virgules, et mets reponse_unique_ok à false',
   entourer: "une liste de true/false, un par choix, dans l'ordre : juge CHAQUE choix seul, sans le comparer aux autres. true s'il répond juste à la question (ex. pour « Entoure le groupe nominal correct », tout groupe bien accordé est true, même s'il n'est pas celui que l'auteur attendait). Exemple de forme : [true, false, true, false]",
   surligner: 'la liste des mots de la phrase à surligner selon la consigne, dans l\'ordre. Examine CHAQUE mot de la phrase un par un et donne sa nature avant de décider (un nom en -ier n\'est pas un verbe). Ex. ["chat", "canapé"]',
   barrer_intrus: 'l\'élément intrus, tel qu\'il est écrit dans la liste, ex. "maison"',
@@ -131,6 +131,32 @@ const memeTexte = (a: unknown, attendus: unknown[]) => {
     return va !== null && vx !== null ? egal(va, vx) : plier(a) === plier(x);
   });
 };
+
+const MOIS = "janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre";
+const ARTICLE = /^(?:l'|(?:le|la|les|un|une|des|du|de la)\s)/;
+/** Réponse sans ce qui ne change pas son sens : parenthèses, article, « av. » pour « avant ». */
+const simplifier = (v: unknown) =>
+  plier(String(v ?? "").replace(/\s*\((?!(?:[^)]*\s)?(?:ou|et|non|pas)\s)[^)]*\)/g, ""))
+    .replace(/(^|\s)av\.?(?=\s)/g, "$1avant")
+    .replace(/(^|\s)(?:ap|apr)\.?(?=\s)/g, "$1après")
+    .replace(/j\.?\s*-?\s*c\.?/g, "jc")
+    .replace(ARTICLE, "");
+
+/**
+ * Le relecteur donne la même réponse, avec plus de détails : « Mars (le dieu Mars) », « le 21 avril 753 av. J.-C. »
+ * pour « 753 av. J.-C. », « des cabanes du VIIIe siècle » pour « des cabanes ». Une liste, un autre mot ou un
+ * adjectif en plus (« un triangle rectangle » pour « un triangle ») restent un désaccord.
+ */
+export function memeReponsePrecisee(attendue: unknown, trouvee: unknown): boolean {
+  const a = simplifier(attendue);
+  let t = simplifier(trouvee);
+  if (!a || !t) return false;
+  if (a === t) return true;
+  if (/^\d/.test(a) && !new RegExp(MOIS).test(a)) t = t.replace(new RegExp(`^\\d{1,2}(?:er)? (?:${MOIS}) (?=\\d)`), "");
+  if (a === t) return true;
+  if (!t.startsWith(a + " ") || /[,;/]|(?:^|\s)(?:et|ou|non|pas|ni)(?:\s|$)/.test(t)) return false;
+  return /^(?:(?:du|de|des|sur|au|aux|en|dans)\s|d')/.test(t.slice(a.length + 1));
+}
 
 const affiche = (v: unknown) => (typeof v === "string" ? `« ${v} »` : JSON.stringify(v));
 
@@ -228,10 +254,14 @@ export function problemes(type: TypeExercice, items: Objet[], relu: unknown): Ma
       [r.source_ok, "fait absent de l'extrait ou de la leçon (n'utilise que l'extrait)"],
       [r.cibles_ok, "mot à surligner faux ou oublié"],
     ].filter(([v]) => v === false).map(([, m]) => m as string);
+    const remarque = typeof r.probleme === "string" && !!r.probleme.trim();
+    // Le reste est jugé bon par le relecteur : une même réponse écrite autrement n'est pas une erreur.
+    const reponses = type === "reponse_courte" ? [it.reponse, ...(Array.isArray(it.variantes) ? it.variantes : [])] : [];
+    const memeSens = r.reponse_unique_ok === true && r.explication_ok === true && !verifs.length && !remarque && reponses.some((x) => memeReponsePrecisee(x, r.reponse));
     const motifs = [
-      desaccord(type, it, r.reponse),
+      memeSens ? null : desaccord(type, it, r.reponse),
       verifs.length ? `relecture : ${verifs.join(", ")}` : null,
-      typeof r.probleme === "string" && r.probleme.trim() ? `relecture : ${r.probleme.trim().slice(0, 300)}` : null,
+      remarque ? `relecture : ${String(r.probleme).trim().slice(0, 300)}` : null,
     ].filter(Boolean);
     if (motifs.length) out.set(r.id, motifs.join(" ; "));
   }
