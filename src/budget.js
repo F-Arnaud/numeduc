@@ -276,7 +276,7 @@ function depuisKit(k) {
 
 // Seul le projet NumEduc compte (demande d'Arnaud, 21/12/2026) : les autres projets du même compte
 // Google Cloud ou Mistral (vivideotheque, BabelMedia…) ne sont ni enregistrés ni affichés.
-const PROJETS_NUMEDUC = /numeduc|pictoeduc|exoeduc|texteduc|numadapt|scan[- ]?manuscrit|scanmanuscrit/i;
+const PROJETS_NUMEDUC = /numeduc|pictoeduc|exoeduc|fluxeduc|texteduc|numadapt|scan[- ]?manuscrit|scanmanuscrit/i;
 export function estNumEduc(source, projet) {
   if (source === "gemini" || source === "google_cloud" || source === "firebase") return PROJETS_NUMEDUC.test(projet || "");
   if (source === "mistral") return !projet || PROJETS_NUMEDUC.test(projet);

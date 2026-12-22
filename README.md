@@ -54,6 +54,14 @@ de signature dérivée de `CONTACT_TO`.
 - Préversion de test : `.github/workflows/preversion.yml` publie le Worker séparé `numeduc-preview` sur
   https://test.numeduc.fr (et son adresse workers.dev) ; numeduc.fr n'est pas touché, pages non indexées à chaque push sur une branche de préversion.
 
+## FluxEduc (/fluxeduc-app, /api/fluxeduc), en développement
+- Visible seulement dans la page Applications, avec un bandeau « En développement ». Pas indexé, absent du menu et de l'accueil.
+- `public/fluxeduc-app/`, `src/fluxeduc/moteur.js` et `src/fluxeduc/empreintes.js` viennent du dépôt `FluxEduc`
+  (`npm run build:numeduc -- ../numeduc`) : ne pas les modifier ici.
+- `src/fluxeduc/index.js` : accès, limites et API. Utilise la clé `MISTRAL_API_KEY` du site.
+- Crédits : `FLUXEDUC_ACCES` (« testeurs » : administrateur connecté sur /admin et testeurs confirmés ; « tous » : tout le monde),
+  `FLUXEDUC_PAR_JOUR` fiches par connexion, `FLUXEDUC_TOTAL_PAR_JOUR` pour tout le site. Compteur Budget : `fluxeduc-web`.
+
 ## Scan Manuscrit : photo prise au téléphone depuis un ordinateur
 - Sur ordinateur, « Prendre une photo » affiche un QR code. Le téléphone ouvre `/scan-manuscrit-app?relais=CODE`,
   prend la photo et l'envoie ; l'ordinateur la relève toutes les 2 secondes et passe au cadrage.

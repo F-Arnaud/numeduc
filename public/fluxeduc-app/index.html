@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#4338ca">
+<title>FluxEduc · Fiches de séance adaptées</title>
+<link rel="stylesheet" href="/fluxeduc-app/entete-commun.css">
+<link rel="stylesheet" href="/fluxeduc-app/style.css">
+</head>
+<body>
+
+<header class="ne-entete" style="--ne-c: #4338ca">
+  <div class="ne-barre">
+    <a class="ne-retour" href="https://numeduc.fr/"><span aria-hidden="true">←</span> <span class="ne-txt">numeduc.fr</span><span class="ne-cache"> : retour au site</span></a>
+    <span class="ne-marque">
+      <svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="11" fill="#4338ca"/><path d="M12 12h20M12 22h14M12 32h20" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="33" cy="22" r="4" fill="#d96a00"/></svg>
+      <span><span class="ne-nom">Flux<em>Educ</em></span><span class="ne-sous">Fiches de séance par NumEduc</span></span>
+    </span>
+    <nav class="ne-onglets" aria-label="Pages de FluxEduc">
+      <button type="button" id="nav-creer" aria-current="page">Créer</button>
+      <button type="button" id="nav-biblio">Bibliothèque</button>
+    </nav>
+    <span class="ne-espace"></span>
+  </div>
+</header>
+<div class="en-developpement" role="note"><p><strong>En développement.</strong> FluxEduc n’est pas terminé : certaines fonctions peuvent changer ou manquer. Relis toujours la fiche avant de la distribuer. Le texte de tes documents est envoyé à Mistral AI (Paris) pour préparer la fiche : n’y laisse aucun nom d’élève.</p></div>
+
+<main class="page">
+  <!-- Bibliothèque : mes fiches, gardées dans ce navigateur -->
+  <section class="panneau bibliotheque" id="vue-biblio" aria-labelledby="titre-biblio" hidden>
+    <div class="biblio-tete">
+      <h2 id="titre-biblio">Bibliothèque · Mes fiches <span id="biblio-nombre"></span></h2>
+      <p class="note">Chaque fiche créée est rangée ici automatiquement, avec ses adaptations. Ouvre-la pour la modifier, l’imprimer ou l’exporter, sans la refaire. Les fiches restent dans ce navigateur : « Sauvegarder mes fiches » en garde une copie.</p>
+    </div>
+    <div class="biblio-filtres">
+      <label>Rechercher
+        <input type="search" id="biblio-recherche" placeholder="fractions, Rome, accord…" autocomplete="off">
+      </label>
+      <label>Matière
+        <select id="biblio-matiere"><option value="">Toutes</option></select>
+      </label>
+    </div>
+    <p class="note" id="biblio-message" role="status" hidden></p>
+    <div id="biblio-liste"></div>
+    <div class="biblio-sauvegarde">
+      <button type="button" id="biblio-sauver">Sauvegarder mes fiches</button>
+      <button type="button" id="biblio-importer">Importer une sauvegarde</button>
+      <input type="file" id="biblio-fichier" accept=".json,application/json" hidden>
+    </div>
+  </section>
+
+  <div id="vue-creer">
+  <ol class="etapes" aria-label="Étapes">
+    <li id="pas-creer" aria-current="step"><span class="num">1</span> Créer la fiche</li>
+    <li id="pas-fiche"><span class="num">2</span> Modifier et adapter</li>
+  </ol>
+
+  <div class="erreur" id="erreur" role="alert" hidden></div>
+
+  <!-- Étape 1 : la création -->
+  <div id="etape-creer" class="etape-creer">
+    <h1 class="grand-titre">Créer une fiche de séance adaptée</h1>
+    <p class="intro">Choisis le sujet, ajoute ton document si tu en as un, puis coche ce que tu veux sur la fiche. Tu pourras tout modifier et adapter une fois la fiche créée.</p>
+    <p class="retour-fiche" id="retour-fiche" hidden><button type="button" class="lien" id="revoir-fiche">Revenir à ma fiche sans la refaire →</button></p>
+
+      <section class="panneau">
+        <h2><span class="num">1</span> Le sujet</h2>
+        <div class="deux">
+          <label>Classe
+            <select id="niveau"></select>
+          </label>
+          <label>Matière
+            <select id="matiere"></select>
+          </label>
+        </div>
+        <label>Notions du programme <small>(jusqu’à 3 : clique pour ajouter)</small>
+          <input type="search" id="recherche-notion" placeholder="Rechercher : fractions, Rome, accord…" autocomplete="off">
+          <select id="notion" size="6" aria-label="Notions du programme"></select>
+        </label>
+        <ul class="notions-choisies" id="notions-choisies" aria-label="Notions choisies"></ul>
+      </section>
+
+      <section class="panneau">
+        <h2><span class="num">2</span> D’où vient le contenu ?</h2>
+        <div class="choix-cartes" id="mode-doc" role="radiogroup" aria-label="D’où vient le contenu">
+          <label class="choix-carte"><input type="radio" name="mode-doc" value="aucun" checked><span><b>📘 Sans document</b><small>L’IA s’appuie sur le programme officiel (Éduscol) et ses connaissances.</small></span></label>
+          <label class="choix-carte"><input type="radio" name="mode-doc" value="seul"><span><b>📄 Mes documents seulement</b><small>Tout vient de tes documents, rien d’autre.</small></span></label>
+          <label class="choix-carte"><input type="radio" name="mode-doc" value="mix"><span><b>📄 + 🤖 Mes documents + l’IA</b><small>Tes documents, complétés par le programme officiel et l’IA.</small></span></label>
+        </div>
+        <p class="note info-programme">ℹ️ <b>« Programme officiel »</b> : les programmes de l’Éducation nationale publiés au Bulletin officiel et mis à disposition sur <a href="https://eduscol.education.gouv.fr/" target="_blank" rel="noopener">Éduscol</a>. FluxEduc utilise une liste de notions par classe tirée de ces textes.</p>
+        <div id="zone-docs" hidden>
+        <label>Texte
+          <textarea id="texte" rows="4" placeholder="Colle ici un texte (leçon, extrait, consignes…)."></textarea>
+        </label>
+        <label class="fichier">Ou un ou plusieurs fichiers
+          <input type="file" id="fichiers" multiple accept=".docx,.xlsx,.odt,.ods,.odp,.pdf,.txt,.csv,.jpg,.jpeg,.png,image/jpeg,image/png">
+        </label>
+        <p class="note">Word (.docx), Excel (.xlsx), LibreOffice (.odt, .ods, .odp), PDF, photos (.jpg, .jpeg, .png) et texte. <b>Google Docs</b> : dans Google Docs, fais Fichier &gt; Télécharger &gt; Microsoft Word (.docx) ou PDF, puis importe ce fichier ici. Environ 30 pages de texte au total sont lues ; au-delà, la fin est ignorée.</p>
+        <ul id="liste-fichiers" class="liste-fichiers"></ul>
+        <div class="suggestion" id="suggestion" hidden>
+          <p id="suggestion-texte"></p>
+          <button type="button" class="secondaire" id="suggestion-oui">Utiliser cette notion</button>
+          <button type="button" class="lien" id="suggestion-non">Non merci</button>
+        </div>
+        <button type="button" class="lien" id="suggerer" hidden>Trouver la notion du programme à partir de mon texte</button>
+        <p class="rgpd">Ne mets jamais le nom d’un élève dans tes documents.</p>
+        </div>
+      </section>
+
+      <section class="panneau">
+        <h2><span class="num">3</span> Sur la fiche</h2>
+        <div class="choix-cartes trois" role="radiogroup" aria-label="Sur la fiche">
+          <label class="choix-carte"><input type="radio" name="contenu" value="lecon"><span><b>La leçon</b></span></label>
+          <label class="choix-carte"><input type="radio" name="contenu" value="exercices" checked><span><b>Les exercices</b></span></label>
+          <label class="choix-carte"><input type="radio" name="contenu" value="les-deux"><span><b>La leçon et les exercices</b></span></label>
+        </div>
+        <p class="resume-contenu" id="resume-contenu"></p>
+        <div id="exercices"></div>
+        <button type="button" class="secondaire" id="ajouter-exo">＋ Ajouter un exercice</button>
+        <p class="total" id="total"></p>
+      </section>
+      <section class="panneau creer">
+        <button type="button" class="principal" id="creer">Créer la fiche</button>
+      </section>
+  </div>
+
+  <!-- Étape 2 : modifier et adapter la fiche créée -->
+  <div id="etape-fiche" class="etape-fiche" hidden>
+    <div class="barre-fiche">
+      <button type="button" class="lien" id="modifier-demande">← Revenir à la création</button>
+      <button type="button" class="lien" id="nouvelle-fiche">Nouvelle fiche</button>
+    </div>
+
+    <div class="attente-fiche panneau" id="attente" hidden>
+      <h2>Création de ta fiche</h2>
+      <div class="barre-progression" role="progressbar" aria-labelledby="attente-etape" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progression">
+        <span id="progression-remplie"></span>
+      </div>
+      <p class="attente-ligne"><span class="rond" aria-hidden="true"></span> <b id="attente-etape">Préparation…</b> <span id="attente-pourcent">0 %</span></p>
+      <ol class="attente-etapes" id="attente-etapes"></ol>
+      <p class="note">Cela prend en général moins d’une minute. Les réglages de la fiche apparaîtront ici dès qu’elle sera prête.</p>
+    </div>
+
+    <div class="atelier" id="atelier" hidden>
+      <div class="outils">
+        <section class="panneau">
+          <label>Titre de la fiche
+            <input id="titre" placeholder="Titre de la fiche">
+          </label>
+          <div class="actions">
+            <button type="button" id="imprimer">🖨 Imprimer ou PDF</button>
+            <button type="button" id="export-docx">Word</button>
+            <button type="button" id="export-odt">LibreOffice</button>
+          </div>
+        </section>
+
+        <!-- Sources : pour l'enseignant seulement, jamais sur la fiche ni dans les exports -->
+        <section class="panneau sources-app" id="sources-app" hidden>
+          <h3>Sources de cette fiche <small>(pour toi, elles n’apparaissent pas sur la fiche)</small></h3>
+          <ul id="sources-liste"></ul>
+        </section>
+
+        <section class="panneau">
+          <div class="onglets" role="tablist">
+            <button type="button" role="tab" id="onglet-adapter" aria-selected="true" aria-controls="volet-adapter">Adapter la fiche</button>
+            <button type="button" role="tab" id="onglet-modifier" aria-selected="false" aria-controls="volet-modifier">Modifier le contenu</button>
+          </div>
+          <div id="volet-adapter" role="tabpanel" aria-labelledby="onglet-adapter">
+            <div class="adapter" id="adapter">
+              <fieldset>
+                <legend>Sur la fiche</legend>
+                <label class="coche"><input type="checkbox" id="opt-corrige"> Corrigé (réponses en vert)</label>
+                <label class="coche" id="ligne-aides"><input type="checkbox" id="opt-aides"> Coups de pouce</label>
+                <label class="coche" id="ligne-banque-exo"><input type="checkbox" id="r-banque-exo"> Boîte à mots dans les textes à trous</label>
+                <label class="coche"><input type="checkbox" id="r-fond"> Fond crème</label>
+                <label class="coche"><input type="checkbox" id="r-gras"> Verbes de la consigne en gras</label>
+              </fieldset>
+
+              <fieldset id="bloc-trous" class="bloc-trous">
+                <legend><label class="coche titre-bloc"><input type="checkbox" id="opt-lecon-trous"> <span aria-hidden="true">🧩</span> Texte à trous de la leçon</label></legend>
+                <div id="trous-reglages">
+                  <p class="astuce">👆 Dans la fiche, <b>clique sur un mot de la leçon</b> pour le cacher, et <b>sur un trou</b> pour remontrer le mot.</p>
+                  <label class="ligne-nombre">Nombre de mots-clés <input type="number" id="r-nbmots" min="3" max="40" step="1"></label>
+                  <div class="boutons-trous">
+                    <button type="button" class="plein" id="trous-proposer">🔄 Nouvelle proposition</button>
+                    <button type="button" id="trous-rapide">Choix rapide</button>
+                  </div>
+                  <p class="note" id="trous-etat" aria-live="polite"></p>
+                  <label class="coche"><input type="checkbox" id="r-banque"> Boîte à mots</label>
+                  <label class="coche"><input type="checkbox" id="r-premiere"> Donner la première lettre</label>
+                  <label class="coche"><input type="checkbox" id="r-untrou"> Un seul trou par mot (1re fois)</label>
+                </div>
+              </fieldset>
+
+              <fieldset>
+                <legend><span aria-hidden="true">🎨</span> Présentation et mise en forme</legend>
+                <label class="coche"><input type="checkbox" id="r-alternance"> Alterner deux couleurs</label>
+                <label><span>Taille : <b id="v-taille"></b> pt</span>
+                  <input type="range" id="r-taille" min="10" max="24" step="1">
+                </label>
+                <label><span>Interlignage : <b id="v-interligne"></b></span>
+                  <input type="range" id="r-interligne" min="1" max="3" step="0.1">
+                </label>
+                <label><span>Espace entre les lettres : <b id="v-lettres"></b> em</span>
+                  <input type="range" id="r-lettres" min="0" max="0.3" step="0.01">
+                </label>
+                <label><span>Espace entre les mots : <b id="v-mots"></b> em</span>
+                  <input type="range" id="r-mots" min="0" max="1" step="0.05">
+                </label>
+                <label><span>Espace entre les paragraphes : <b id="v-paragraphes"></b> em</span>
+                  <input type="range" id="r-paragraphes" min="0" max="2.5" step="0.1">
+                </label>
+                <button type="button" class="lien" id="r-defaut">Revenir aux réglages conseillés</button>
+              </fieldset>
+            </div>
+          </div>
+          <div id="volet-modifier" role="tabpanel" aria-labelledby="onglet-modifier" hidden>
+            <p class="note">Clique sur un élément de la fiche, à droite, pour aller directement à ce qu’il faut modifier.</p>
+            <div id="editeur"></div>
+          </div>
+        </section>
+
+        <p class="avertissement" id="avertissement-ia">Contenu créé par une IA : relis les questions et le corrigé avant de donner la fiche aux élèves.</p>
+        <details class="journal" id="journal" hidden>
+          <summary>Ce qui n’a pas marché</summary>
+          <ul id="journal-liste"></ul>
+        </details>
+      </div>
+
+      <div class="apercu-fiche">
+        <p class="pages" id="pages" aria-live="polite"></p>
+        <iframe id="apercu" title="Aperçu de la fiche"></iframe>
+      </div>
+    </div>
+  </div>
+  </div>
+</main>
+
+<footer class="pied">FluxEduc · projet NumEduc, indépendant de numeduc.fr</footer>
+
+<script src="/fluxeduc-app/en-ligne.js"></script>
+<script src="/fluxeduc-app/rendu.js"></script>
+<script src="/fluxeduc-app/paginer.js"></script>
+<script src="/fluxeduc-app/bibliotheque.js"></script>
+<script src="/fluxeduc-app/app.js"></script>
+</body>
+</html>

@@ -10,6 +10,7 @@ import { handleTesteur } from "./testeurs.js";
 import { handleBibliothequeExo } from "./exoeduc/bibliotheque.ts";
 import { handleBudget, synchroniserGoogle } from "./budget.js";
 import { adminConnecte } from "./acces-testeurs.js";
+import { FLUXEDUC_HEADERS, handleFluxeduc, verifierPageFluxeduc } from "./fluxeduc/index.js";
 
 // En-têtes de sécurité (identiques à public/_headers) : comme le Worker passe en premier
 // (run_worker_first), on les ajoute ici aux réponses des fichiers statiques.
@@ -44,6 +45,9 @@ function withHeaders(response, pathname) {
   }
   if (pathname === "/scan-manuscrit-app" || pathname.startsWith("/scan-manuscrit-app/")) {
     for (const [k, v] of Object.entries(SCAN_HEADERS)) res.headers.set(k, v);
+  }
+  if (pathname === "/fluxeduc-app" || pathname.startsWith("/fluxeduc-app/")) {
+    for (const [k, v] of Object.entries(FLUXEDUC_HEADERS)) res.headers.set(k, v);
   }
   if (pathname.startsWith("/assets/") && response.status === 200) {
     res.headers.set("Cache-Control", "public, max-age=86400");
@@ -113,6 +117,17 @@ export default {
     // ExoEduc aussi.
     if (pathname === "/exoeduc" || pathname === "/exoeduc/") {
       return Response.redirect(url.origin + "/exoeduc-app/" + url.search, 301);
+    }
+    // FluxEduc, en développement : seule la page Applications y mène, accès réservé (src/fluxeduc/index.js).
+    if (pathname === "/fluxeduc" || pathname === "/fluxeduc/") {
+      return Response.redirect(url.origin + "/fluxeduc-app" + url.search, 302);
+    }
+    if (pathname === "/fluxeduc-app" || pathname.startsWith("/fluxeduc-app/")) {
+      const refus = await verifierPageFluxeduc(request, env, url);
+      if (refus) return refus;
+    }
+    if (pathname.startsWith("/api/fluxeduc/")) {
+      return handleFluxeduc(request, env, url);
     }
     // Page d'administration : nouvelle adresse /admin (ancienne : /testeur-admin).
     if (pathname === "/testeur-admin" || pathname === "/testeur-admin.html") {
