@@ -1782,3 +1782,4 @@ html[data-contrast="high"] .warm .flux-plus-info summary { background: #fff; col
 }
 @media (prefers-reduced-motion: reduce) { .besoin { transition: none; } .besoin:hover { transform: none; } }
 html[data-contrast="high"] .besoin { background: #fff; border-color: #000; color: #000; }
+@media (min-width: 60rem) { .pro .app-card[id] { scroll-margin-top: 2.5rem; } }
