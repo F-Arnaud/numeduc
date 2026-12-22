@@ -108,6 +108,32 @@ export function anneeSiecle(a: string, b: string): string | null {
   return juste === si ? null : `${an} est au ${juste}e siècle, pas au ${si}e`;
 }
 
+/** Siècle d'une date écrite seule, négatif avant J.-C. (« 753 av. J.-C. » -> -8), et si elle donne l'année ; null si illisible. */
+function siecleDe(texte: string): { siecle: number; precis: boolean } | null {
+  const t = texte.replace(/avant/gi, "av.").replace(/Jésus-Christ/gi, "J.-C.");
+  const signe = /av\.?\s*J/i.test(t) ? -1 : 1;
+  const s = /(?:^|\s)([IVXLC]+)(?:er|ème|e)\s*(?:siècle|s\.)/.exec(t);
+  const n = s ? romain(s[1]) : null;
+  if (n) return { siecle: signe * n, precis: false };
+  const a = /(?:^|\s)(\d{1,4})(?=\s*(?:$|[a.]))/.exec(t);
+  return a ? { siecle: signe * Math.ceil(Number(a[1]) / 100), precis: true } : null;
+}
+
+/** Relier des dates : problème de l'item k face aux précédents (date ou événement répété, année et son siècle), ou null. */
+export function doublonDeDate(items: Record<string, unknown>[], k: number): string | null {
+  const couple = (it: Record<string, unknown>) => [String((it.gauche as string[])[0]), String((it.droite as string[])[0])];
+  const [date, evenement] = couple(items[k]);
+  const sa = siecleDe(date);
+  for (const autre of items.slice(0, k)) {
+    const [d, e] = couple(autre);
+    if (plier(d) === plier(date)) return `la date « ${date} » sert déjà : une date par événement`;
+    if (plier(e) === plier(evenement)) return `l'événement « ${evenement} » sert déjà`;
+    const sb = siecleDe(d);
+    if (sa && sb && sa.siecle === sb.siecle && !(sa.precis && sb.precis)) return `« ${date} » et « ${d} » peuvent se confondre : garde une seule de ces deux dates`;
+  }
+  return null;
+}
+
 /** Couples [gauche, droite] du modèle -> colonnes et paires, colonne de droite mélangée. */
 export function depuisCouples(it: Record<string, unknown>, hasard: () => number = Math.random, garderOrdre = false): Record<string, unknown> {
   const couples = it.couples;

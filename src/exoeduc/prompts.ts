@@ -16,6 +16,8 @@ export interface DemandeValide {
   /** Compétence trouvée dans le référentiel (absente si l'identifiant est inconnu du Worker). */
   competence?: Competence;
   type: TypeExercice;
+  /** « dates » : relier des dates et des événements. Un item = un seul couple, vérifié seul, puis réuni en tableaux. */
+  variante?: "dates";
   nbItems: number;
   theme?: string;
   /** Leçon de manuel suivie (titre seulement : le contenu des manuels d'éditeurs n'est pas repris). */
@@ -213,6 +215,18 @@ const FICHES: Record<TypeExercice, string> = {
   ].join("\n"),
 };
 
+/** Relier des dates et des événements (demande.variante = « dates »). */
+const FICHE_DATES = [
+  "Type : relier des dates à leurs événements. Tous les items seront réunis dans un même tableau à relier.",
+  'Item : { "id": "i1", "couples": [["1789", "Prise de la Bastille"]], "explication": "…" }',
+  "- Un item = UN SEUL couple [date, événement]. L'événement tient en quelques mots et ne contient pas sa date.",
+  "- Prends les dates sûres de l'extrait, des faits ou de la leçon donnés ; à défaut, les repères du programme. Une date juste du cours convient toujours, même si elle s'éloigne un peu de la compétence.",
+  "- Dates écrites comme dans un manuel (« 1492 », « 52 av. J.-C. », « VIIIe siècle av. J.-C. »), toujours avec « av. J.-C. » quand il le faut.",
+  "- Chaque date et chaque événement ne servent qu'une fois. Une seule date possible par événement : pas une année et le siècle qui la contient (753 av. J.-C. et le VIIIe siècle av. J.-C.).",
+  "- Date d'une légende ou d'une tradition : dis-le dans l'événement (« Fondation de Rome selon la légende »). N'invente jamais de date pour un récit qui n'en a pas.",
+  "- S'il n'y a pas assez de dates sûres, produis moins d'items (2 au moins) plutôt qu'une date incertaine.",
+].join("\n");
+
 const DIFFICULTES: Record<1 | 2 | 3, string> = {
   1: "Facile : en dessous des attentes du niveau, pour consolider. Items très courts et une « aide » utile dans chaque item.",
   2: "Attendu : ce qu'un élève du niveau doit savoir faire. Une « aide » courte dans chaque item.",
@@ -254,11 +268,11 @@ export function promptDemande(d: DemandeValide): string {
         ? "Thème des exemples : tire-le de la leçon suivie (son sujet, ses exemples typiques) ; si son titre n'en suggère pas, prends des situations variées de la vie des élèves."
         : null,
     "",
-    FICHES[d.type],
+    d.variante === "dates" ? FICHE_DATES : FICHES[d.type],
     d.type === "qcm" ? `- ${d.choixMax} choix par question au plus.` : null,
     d.consignesCourtes ? CONSIGNE_COURTE : null,
     "",
-    `Produis exactement ${d.nbItems} item(s), du plus simple au plus difficile. Reprends l'identifiant de notion « ${d.notionId} » dans "notion.id".`,
+    `Produis ${d.variante === "dates" ? "si possible" : "exactement"} ${d.nbItems} item(s), du plus simple au plus difficile. Reprends l'identifiant de notion « ${d.notionId} » dans "notion.id".`,
   ];
   return lignes.filter((l) => l !== null).join("\n");
 }

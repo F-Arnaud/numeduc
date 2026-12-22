@@ -31,7 +31,7 @@ import {
   verifItem,
   type TypeExercice,
 } from "./format";
-import { controlerItem, depuisCouples, nettoyerExercice } from "./controle";
+import { controlerItem, depuisCouples, doublonDeDate, nettoyerExercice } from "./controle";
 import { type DemandeValide, type LeconSuivie, type OrientationValide, promptCorrection, promptDemande, promptRemplacement, promptSysteme } from "./prompts";
 import { itemsJuges, messagesRelecture, problemes } from "./relecture";
 
@@ -67,10 +67,8 @@ const TIMEOUT_RELECTURE_MS = 200_000;
 const ITEMS_PAR_RELECTURE = 8;
 /** Durée totale d'une génération : le navigateur perd la connexion après 400 s sans réponse. */
 const DUREE_MAX_MS = 370_000;
-/** Temps qu'il faut garder pour réécrire des items puis les relire. */
-const DUREE_REMPLACEMENT_MS = 170_000;
-/** Tours « remplacer les items signalés puis les relire » au plus. */
-const TOURS_REMPLACEMENT = 2;
+/** Temps qu'il faut garder pour réécrire des items (deux essais au plus). */
+const DUREE_REMPLACEMENT_MS = 125_000;
 
 type Objet = Record<string, unknown>;
 
@@ -183,6 +181,7 @@ export function lireDemande(c: unknown): DemandeValide | string {
     notionId: c.notionId,
     competence,
     type: c.type as TypeExercice,
+    ...(c.type === "association" && c.variante === "dates" ? { variante: "dates" as const } : {}),
     nbItems: nb,
     theme: texteCourt(c.theme, 200),
     lecon: lireLecon(c.lecon),
@@ -219,11 +218,23 @@ export function construireExercice(brut: unknown, d: DemandeValide, adaptations:
     EN_COUPLES.includes(d.type) && estObjet(it) ? depuisCouples(it, Math.random, d.type !== "association") : it,
   );
   if (items.length === 0) erreurs.push("aucun item");
-  else if (items.length < d.nbItems) erreurs.push(`${d.nbItems} items attendus, ${items.length} reçus`);
+  else if (items.length < (d.variante === "dates" ? Math.min(2, d.nbItems) : d.nbItems)) erreurs.push(`${d.nbItems} items attendus, ${items.length} reçus`);
   items.slice(0, d.nbItems).forEach((it, i) => {
     const pb = estObjet(it) ? verifItem[d.type](it) ?? controlerItem(d.type, it) : "pas un objet";
     if (pb) erreurs.push(`item ${i + 1} : ${pb}`);
   });
+  if (!erreurs.length && d.variante === "dates") {
+    const couples = items.slice(0, d.nbItems) as Objet[];
+    couples.forEach((it, i) => {
+      const pb = (it.paires as unknown[]).length !== 1 ? "un seul couple [date, événement] par item" : null;
+      if (pb) erreurs.push(`item ${i + 1} : ${pb}`);
+    });
+    if (!erreurs.length)
+      couples.forEach((_it, i) => {
+        const pb = doublonDeDate(couples, i);
+        if (pb) erreurs.push(`item ${i + 1} : ${pb}`);
+      });
+  }
   if (!erreurs.length && d.type === "vrai_faux" && d.nbItems >= 4) {
     const vrais = (items.slice(0, d.nbItems) as Objet[]).filter((it) => it.reponse === true).length;
     const minimum = Math.floor(d.nbItems / 3);
@@ -247,12 +258,13 @@ export function construireExercice(brut: unknown, d: DemandeValide, adaptations:
       niveau: d.niveau,
       matiere: d.matiere,
       type: d.type,
+      ...(d.variante ? { variante: d.variante } : {}),
       notion: { id: d.notionId, libelle, ...(domaine ? { domaine } : {}) },
       ...(d.lecon ? { lecon: d.lecon } : {}),
       ...(d.orientation ? { orientation: orientationRendue(d.orientation) } : {}),
       consigne: {
-        texte: consigne.texte,
-        ...(Array.isArray(consigne.motsCles) ? { motsCles: consigne.motsCles.filter(estTexte) } : {}),
+        texte: d.variante === "dates" ? CONSIGNE_DATES : consigne.texte,
+        ...(d.variante === "dates" ? { motsCles: ["Relie"] } : Array.isArray(consigne.motsCles) ? { motsCles: consigne.motsCles.filter(estTexte) } : {}),
         // Pas d'exemple résolu (décision d'Arnaud du 18/12 : trop souvent faux) : jamais renvoyé.
       },
       items: (items.slice(0, d.nbItems) as Objet[]).map((it, i) => ({
@@ -342,6 +354,31 @@ async function produire(messages: Message[], d: DemandeValide, adaptations: Obje
   return { erreurs };
 }
 
+const CONSIGNE_DATES = "Relie chaque date à son événement.";
+const DATES_PAR_TABLEAU = 5;
+
+/** Couples vérifiés un par un -> tableaux à relier de 5 dates au plus, avec les couples à contrôler de chaque tableau. */
+export function reunirDates(couples: Objet[], aVerifier: string[], raisons: Record<string, string>, hasard: () => number = Math.random) {
+  const nb = Math.max(1, Math.ceil(couples.length / DATES_PAR_TABLEAU));
+  const raisonsTableaux: Record<string, string> = {};
+  const items = Array.from({ length: nb }, (_, t): Objet => {
+    const lot = couples.slice(Math.round((t * couples.length) / nb), Math.round(((t + 1) * couples.length) / nb));
+    const id = `i${t + 1}`;
+    const date = (it: Objet) => (it.gauche as string[])[0];
+    const points = lot.filter((it) => aVerifier.includes(it.id as string)).map((it) => `« ${date(it)} » : ${raisons[it.id as string] ?? "pas relu, à contrôler"}`);
+    if (points.length) raisonsTableaux[id] = points.join(" ");
+    const joindre = (champ: string, entre: string) => lot.map((it) => it[champ]).filter(estTexte).join(entre);
+    const explication = joindre("explication", " ");
+    const source = joindre("source", " ; ");
+    return {
+      ...depuisCouples({ id, couples: lot.map((it) => [date(it), (it.droite as string[])[0]]) }, hasard),
+      ...(explication ? { explication } : {}),
+      ...(source ? { source } : {}),
+    };
+  });
+  return { items, aVerifier: Object.keys(raisonsTableaux), raisons: raisonsTableaux };
+}
+
 interface Relecture {
   /** Problème par identifiant d'item. */
   problemes: Map<string, string>;
@@ -398,17 +435,30 @@ export interface Bilan {
   retires: number;
   /** Items gardés sans avoir pu être relus : l'application prévient l'enseignant. */
   nonRelus: number;
-  /** Leurs identifiants dans l'exercice rendu, pour les montrer sur la fiche. */
+  /** Identifiants des items à contrôler par l'enseignant : non relus, réécrits après la relecture ou douteux. */
   aVerifier?: string[];
+  /** Pourquoi, par identifiant (absent pour un item simplement non relu). */
+  raisons?: Record<string, string>;
+  /** Dates demandées mais pas proposées, faute de dates sûres dans le cours. */
+  manquants?: number;
   /** Ce que la relecture a signalé, tour par tour, pour l'enseignant (jamais dans les journaux). */
   motifs: string[];
 }
 
 /**
- * Génère, vérifie, fait relire, fait remplacer une fois les items signalés, relit les remplaçants
- * et retire ceux qui restent douteux.
+ * Génère, vérifie, fait relire une seule fois, puis fait réécrire les items signalés.
+ * Les items réécrits, restés douteux ou non relus sont indiqués à l'enseignant.
  */
 export async function generer(d: DemandeValide, adaptations: Objet, env: Env): Promise<({ exercice: Objet } & Bilan) | { erreurs: string[] }> {
+  const r = await genererItems(d, adaptations, env);
+  if ("erreurs" in r || d.variante !== "dates") return r;
+  const couples = r.exercice.items as Objet[];
+  if (couples.length < 2) return { erreurs: ["pas assez de dates sûres"] };
+  const { items, aVerifier, raisons } = reunirDates(couples, r.aVerifier ?? [], r.raisons ?? {});
+  return { ...r, exercice: { ...r.exercice, items }, aVerifier, raisons, manquants: Math.max(0, d.nbItems - couples.length - r.retires) };
+}
+
+async function genererItems(d: DemandeValide, adaptations: Objet, env: Env): Promise<({ exercice: Objet } & Bilan) | { erreurs: string[] }> {
   const debut = Date.now();
   const messages: Message[] = [
     { role: "system", content: promptSysteme() },
@@ -428,39 +478,43 @@ export async function generer(d: DemandeValide, adaptations: Objet, env: Env): P
   noter(exercice, premiere.problemes);
   if (premiere.problemes.size === 0) return { exercice, essais: 1, signales: 0, retires: 0, nonRelus: nonRelus.size, aVerifier: [...nonRelus], motifs };
 
-  // Jusqu'à 2 tours de remplacement ; on relit les items signalés et ceux que le modèle a changés.
-  let aCorriger = premiere.problemes;
-  let essais = 1;
-  for (let tour = 0; tour < TOURS_REMPLACEMENT && aCorriger.size && limite - Date.now() > DUREE_REMPLACEMENT_MS; tour++) {
-    messages.push({ role: "user", content: promptRemplacement(aCorriger) });
-    let suivant: Awaited<ReturnType<typeof produire>>;
+  // Les questions signalées sont réécrites une fois, sans nouvelle relecture (demande d'Arnaud, 22/12/2026) :
+  // l'enseignant les contrôle lui-même (« aVerifier » et « raisons »). Les autres questions ne changent pas.
+  const signales = premiere.problemes;
+  let reecrits: Objet[] | null = null;
+  if (limite - Date.now() > DUREE_REMPLACEMENT_MS) {
+    messages.push({ role: "user", content: promptRemplacement(signales) });
     try {
-      suivant = await produire(messages, d, adaptations, env);
+      const suivant = await produire(messages, d, adaptations, env);
+      // Une question en moins décalerait les identifiants : on garde alors la première version, signalée.
+      if ("exercice" in suivant && (suivant.exercice.items as Objet[]).length === (exercice.items as Objet[]).length) reecrits = suivant.exercice.items as Objet[];
     } catch (e) {
       logWarn("exoeduc_remplacement_echec", { kind: e instanceof MistralError ? e.kind : "inconnu" });
-      break;
     }
-    if ("erreurs" in suivant) break;
-    essais++;
-    const avant = new Map((exercice.items as Objet[]).map((it) => [it.id as string, JSON.stringify(it)]));
-    const nouveau: Objet = { ...suivant.exercice, id: exercice.id };
-    const presents = new Set((nouveau.items as Objet[]).map((it) => it.id as string));
-    const aRelire = new Set([...aCorriger.keys(), ...nonRelus]);
-    for (const it of nouveau.items as Objet[]) if (avant.get(it.id as string) !== JSON.stringify(it)) aRelire.add(it.id as string);
-    const encore = await relire(d, nouveau, aRelire, env, limite);
-    exercice = nouveau;
-    noter(exercice, encore.problemes);
-    for (const id of [...nonRelus]) if (!presents.has(id) || aRelire.has(id)) nonRelus.delete(id);
-    for (const id of encore.nonRelus) nonRelus.add(id);
-    aCorriger = encore.problemes;
   }
-  // Un item encore signalé après la dernière relecture est retiré.
-  const items = (exercice.items as Objet[]).filter((it) => !aCorriger.has(it.id as string));
-  const retires = (exercice.items as Objet[]).length - items.length;
-  if (!items.length) return { erreurs: ["tous les items sont restés douteux après relecture"] };
-  const aVerifier = items.flatMap((it, i) => (nonRelus.has(it.id as string) ? [`i${i + 1}`] : []));
-  exercice = { ...exercice, items: items.map((it, i) => ({ ...it, id: `i${i + 1}` })) };
-  return { exercice, essais, signales: premiere.problemes.size, retires, nonRelus: aVerifier.length, aVerifier, motifs };
+  const raisons: Record<string, string> = {};
+  let items = (exercice.items as Objet[]).map((it, k) => {
+    const id = it.id as string;
+    const pb = signales.get(id)?.replace(/(^| ; )relecture : /g, "$1");
+    if (!pb) return it;
+    const nouveau = reecrits?.[k];
+    const change = !!nouveau && JSON.stringify(nouveau) !== JSON.stringify(it);
+    raisons[id] = change ? `Réécrit par l'IA après la relecture, à contrôler. Problème de la première version : ${pb}` : `La relecture a un doute : ${pb}`;
+    return change ? nouveau : it;
+  });
+  let retires = 0;
+  if (d.variante === "dates") {
+    // Une date réécrite peut répéter une date déjà présente : elle est retirée
+    const avant = items.length;
+    for (const id of signales.keys()) {
+      const autres = items.filter((it) => it.id !== id);
+      if (doublonDeDate([...autres, ...items.filter((it) => it.id === id)], autres.length)) items = autres;
+    }
+    retires = avant - items.length;
+  }
+  exercice = { ...exercice, items };
+  const aVerifier = items.map((it) => it.id as string).filter((id) => nonRelus.has(id) || raisons[id]);
+  return { exercice, essais: reecrits ? 2 : 1, signales: signales.size, retires, nonRelus: nonRelus.size, aVerifier, raisons, motifs };
 }
 
 export async function handleExoeduc(request: Request, env: Env, url: URL): Promise<Response> {
@@ -490,12 +544,13 @@ export async function handleExoeduc(request: Request, env: Env, url: URL): Promi
     const r = await generer(d, adaptations, env);
     if ("erreurs" in r) {
       logWarn("exoeduc_format", { type: d.type, nb: d.nbItems, erreurs: r.erreurs.length, ms: Date.now() - debut });
+      if (d.variante === "dates") return erreur(502, "Pas assez de dates sûres pour cet exercice. Choisis un autre type d'exercice, ou un document avec plus de dates.");
       const detail = env.APERCU === "oui" ? ` (préversion : ${r.erreurs.slice(0, 5).join(" ; ")})` : "";
       return erreur(502, "L'exercice produit était incomplet. Relancez la génération." + detail);
     }
     logInfo("exoeduc_ok", { type: d.type, matiere: d.matiere, nb: d.nbItems, signales: r.signales, retires: r.retires, nonRelus: r.nonRelus, ms: Date.now() - debut });
     await compterGeneration(env);
-    const relecture = { complete: r.nonRelus === 0, signales: r.signales, retires: r.retires, nonRelus: r.nonRelus, aVerifier: r.aVerifier, motifs: r.motifs };
+    const relecture = { complete: r.nonRelus === 0, signales: r.signales, retires: r.retires, nonRelus: r.nonRelus, aVerifier: r.aVerifier, raisons: r.raisons, motifs: r.motifs, ...(r.manquants ? { manquants: r.manquants } : {}) };
     return json(200, { exercice: r.exercice, relecture });
   } catch (e) {
     const kind = e instanceof MistralError ? e.kind : "inconnu";

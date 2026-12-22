@@ -11924,7 +11924,7 @@ var require_notions = __commonJS({
         titre: "Se repérer dans la journée",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -11967,7 +11967,7 @@ var require_notions = __commonJS({
         domaine: "Histoire",
         titre: "Frise chronologique",
         types: [
-          "frise",
+          "dates",
           "qcm",
           "association",
           "vrai_faux",
@@ -11998,7 +11998,7 @@ var require_notions = __commonJS({
         titre: "La cité athénienne",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -12031,7 +12031,7 @@ var require_notions = __commonJS({
         titre: "Seigneurs et paysans",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -12064,7 +12064,7 @@ var require_notions = __commonJS({
         titre: "La Révolution française",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -12094,7 +12094,7 @@ var require_notions = __commonJS({
         titre: "Repères des guerres mondiales",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -12127,7 +12127,7 @@ var require_notions = __commonJS({
         titre: "Humanisme et Renaissance",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -12160,7 +12160,7 @@ var require_notions = __commonJS({
         titre: "La IIIe République et l'école",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -12860,7 +12860,7 @@ var require_notions = __commonJS({
         titre: "Les jours de la semaine",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -12875,7 +12875,7 @@ var require_notions = __commonJS({
         titre: "Les mois et les saisons",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -12890,7 +12890,7 @@ var require_notions = __commonJS({
         titre: "Le jour et la nuit",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -12905,7 +12905,7 @@ var require_notions = __commonJS({
         titre: "Passé, présent, futur",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -12920,7 +12920,7 @@ var require_notions = __commonJS({
         titre: "Mesurer le temps",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -12935,7 +12935,7 @@ var require_notions = __commonJS({
         titre: "Les générations d’une famille",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -13136,7 +13136,7 @@ var require_notions = __commonJS({
         titre: "Lire un calendrier",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -13151,7 +13151,7 @@ var require_notions = __commonJS({
         titre: "Les unités de temps",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -13166,7 +13166,7 @@ var require_notions = __commonJS({
         titre: "Avant, après, en même temps",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -13181,7 +13181,7 @@ var require_notions = __commonJS({
         titre: "La vie d’autrefois et d’aujourd’hui",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -13381,7 +13381,7 @@ var require_notions = __commonJS({
         titre: "Les grandes périodes de l’histoire",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -13396,7 +13396,7 @@ var require_notions = __commonJS({
         titre: "Année, siècle, millénaire",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -13411,7 +13411,7 @@ var require_notions = __commonJS({
         titre: "La vie à la Préhistoire",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -13426,7 +13426,7 @@ var require_notions = __commonJS({
         titre: "Quelques personnages et dates",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -13441,7 +13441,7 @@ var require_notions = __commonJS({
         titre: "Les modes de vie à travers le temps",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -13684,7 +13684,7 @@ var require_notions = __commonJS({
         titre: "La seigneurie au Moyen Âge",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -13701,7 +13701,7 @@ var require_notions = __commonJS({
         titre: "L’Église au Moyen Âge",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -13718,7 +13718,7 @@ var require_notions = __commonJS({
         titre: "Les villes au Moyen Âge",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -13735,7 +13735,7 @@ var require_notions = __commonJS({
         titre: "François Ier et la Renaissance",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -13752,7 +13752,7 @@ var require_notions = __commonJS({
         titre: "Henri IV et l’édit de Nantes",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -13769,7 +13769,7 @@ var require_notions = __commonJS({
         titre: "Louis XIV, un roi absolu",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -13786,7 +13786,7 @@ var require_notions = __commonJS({
         titre: "Les trois ordres",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -13803,7 +13803,7 @@ var require_notions = __commonJS({
         titre: "Les grandes explorations",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -13820,7 +13820,7 @@ var require_notions = __commonJS({
         titre: "La traite et l’esclavage",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -13836,7 +13836,7 @@ var require_notions = __commonJS({
         domaine: "Histoire",
         titre: "L’année 1789",
         types: [
-          "frise",
+          "dates",
           "qcm",
           "association",
           "vrai_faux",
@@ -13915,7 +13915,7 @@ var require_notions = __commonJS({
         titre: "Le temps de la République",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -13932,7 +13932,7 @@ var require_notions = __commonJS({
         titre: "L’école de Jules Ferry",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -13949,7 +13949,7 @@ var require_notions = __commonJS({
         titre: "Les droits conquis",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -13966,7 +13966,7 @@ var require_notions = __commonJS({
         titre: "L’âge industriel",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -13983,7 +13983,7 @@ var require_notions = __commonJS({
         titre: "La ville et la campagne au XIXe siècle",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -14000,7 +14000,7 @@ var require_notions = __commonJS({
         titre: "La Première Guerre mondiale",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -14017,7 +14017,7 @@ var require_notions = __commonJS({
         titre: "La Seconde Guerre mondiale",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -14034,7 +14034,7 @@ var require_notions = __commonJS({
         titre: "Le génocide des Juifs",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -14051,7 +14051,7 @@ var require_notions = __commonJS({
         titre: "La construction européenne",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -14132,7 +14132,7 @@ var require_notions = __commonJS({
         titre: "Les débuts de l’humanité",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -14149,7 +14149,7 @@ var require_notions = __commonJS({
         titre: "La révolution néolithique",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -14166,7 +14166,7 @@ var require_notions = __commonJS({
         titre: "Premiers États, premières écritures",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -14183,7 +14183,7 @@ var require_notions = __commonJS({
         titre: "Le monde des cités grecques",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -14200,7 +14200,7 @@ var require_notions = __commonJS({
         titre: "Rome, du mythe à l’histoire",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -14217,7 +14217,7 @@ var require_notions = __commonJS({
         titre: "La naissance du monothéisme juif",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -14234,7 +14234,7 @@ var require_notions = __commonJS({
         titre: "L’Empire romain",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -14251,7 +14251,7 @@ var require_notions = __commonJS({
         titre: "Les débuts du christianisme",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -14268,7 +14268,7 @@ var require_notions = __commonJS({
         titre: "La route de la soie et la Chine des Han",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -14365,7 +14365,7 @@ var require_notions = __commonJS({
         titre: "Byzance et l’Europe carolingienne",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -14382,7 +14382,7 @@ var require_notions = __commonJS({
         titre: "La naissance de l’islam",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -14399,7 +14399,7 @@ var require_notions = __commonJS({
         titre: "La nouvelle société urbaine",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -14416,7 +14416,7 @@ var require_notions = __commonJS({
         titre: "Les rois capétiens et valois",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -14433,7 +14433,7 @@ var require_notions = __commonJS({
         titre: "Charles Quint et Soliman",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -14450,7 +14450,7 @@ var require_notions = __commonJS({
         titre: "Humanisme et Renaissance",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -14467,7 +14467,7 @@ var require_notions = __commonJS({
         titre: "Les réformes et les guerres de religion",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -14484,7 +14484,7 @@ var require_notions = __commonJS({
         titre: "De la Renaissance au roi absolu",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -14581,7 +14581,7 @@ var require_notions = __commonJS({
         titre: "Négoce, traites et esclavage",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -14598,7 +14598,7 @@ var require_notions = __commonJS({
         titre: "L’Europe des Lumières",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -14615,7 +14615,7 @@ var require_notions = __commonJS({
         titre: "Napoléon Bonaparte et l’Empire",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -14632,7 +14632,7 @@ var require_notions = __commonJS({
         titre: "L’Europe de la révolution industrielle",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -14649,7 +14649,7 @@ var require_notions = __commonJS({
         titre: "Conquêtes et sociétés coloniales",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -14666,7 +14666,7 @@ var require_notions = __commonJS({
         titre: "Voter de 1815 à 1870",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -14683,7 +14683,7 @@ var require_notions = __commonJS({
         titre: "La Troisième République",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -14700,7 +14700,7 @@ var require_notions = __commonJS({
         titre: "Les femmes au XIXe siècle",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -14810,7 +14810,7 @@ var require_notions = __commonJS({
         titre: "Civils et militaires, 1914-1918",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -14827,7 +14827,7 @@ var require_notions = __commonJS({
         titre: "Les régimes totalitaires",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -14844,7 +14844,7 @@ var require_notions = __commonJS({
         titre: "La France des années 1930",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -14861,7 +14861,7 @@ var require_notions = __commonJS({
         titre: "Une guerre d’anéantissement",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -14878,7 +14878,7 @@ var require_notions = __commonJS({
         titre: "Vichy, collaboration et Résistance",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -14895,7 +14895,7 @@ var require_notions = __commonJS({
         titre: "Indépendances et nouveaux États",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -14912,7 +14912,7 @@ var require_notions = __commonJS({
         titre: "Le monde au temps de la guerre froide",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -14929,7 +14929,7 @@ var require_notions = __commonJS({
         titre: "Le projet européen",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -14946,7 +14946,7 @@ var require_notions = __commonJS({
         titre: "Le monde après 1989",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -14963,7 +14963,7 @@ var require_notions = __commonJS({
         titre: "Refonder la République, 1944-1947",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -14980,7 +14980,7 @@ var require_notions = __commonJS({
         titre: "La Ve République",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -14997,7 +14997,7 @@ var require_notions = __commonJS({
         titre: "Femmes et hommes, 1950-1980",
         types: [
           "qcm",
-          "frise",
+          "dates",
           "association",
           "vrai_faux",
           "entourer",
@@ -20075,7 +20075,7 @@ var require_agent = __commonJS({
       "Entourer": "entourer",
       "Surligner": "surligner",
       "Barrer l'intrus": "barrer_intrus",
-      "Frise": "frise",
+      "Relier les dates et les événements": "dates",
       "Colorier": "colorier",
       "Légende": "legende"
     };
@@ -20193,6 +20193,7 @@ ${t(l.retiens)}` : ""
     }
     function typeExercice(demande, notion) {
       const codes = Object.values(TYPE_MAP);
+      if (/^frise$/i.test(demande)) demande = "dates";
       const type = TYPE_MAP[demande] || (codes.includes(demande) ? demande : null);
       const permis = notion && notion.types || [];
       if (permis.length && !permis.includes(type)) return permis[0];
@@ -20202,11 +20203,12 @@ ${t(l.retiens)}` : ""
       if (!exo || typeof exo !== "object") throw new Error("Exercice invalide dans le plan de l’agent");
       const notionInfo = NOTIONS_INDEX[exo.notionId];
       if (!notionInfo) throw new Error(`notion inconnue du programme : ${exo.notionId}`);
+      const type = typeExercice(exo.type, notionInfo);
       const body = {
         niveau: notionInfo.niveau,
         matiere: notionInfo.matiere,
         notionId: exo.notionId,
-        type: typeExercice(exo.type, notionInfo),
+        ...type === "dates" ? { type: "association", variante: "dates" } : { type },
         nbItems: Math.min(exo.nbQuestions || 5, 15),
         ...orientation ? { orientation } : {}
       };

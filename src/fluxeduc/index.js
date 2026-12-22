@@ -21,6 +21,8 @@ import { handleExoeduc } from "../exoeduc/index.ts";
 
 const MAX_BODY = 1024 * 1024; // texte des documents seulement : les fichiers sont lus dans le navigateur
 const EXERCICES_MAX = 5; // au-delà, une fiche pourrait dépasser le nombre d'appels permis par Cloudflare
+const QUESTIONS_MAX = 25; // par fiche, tous exercices confondus
+const nbQuestions = (e) => Math.min(15, Math.max(1, Math.round(Number(e.nbQuestions)) || 5));
 const PRODUCTIONS = ["lecon", "exercices", "lecon+exercices"];
 
 export const FLUXEDUC_HEADERS = {
@@ -129,6 +131,7 @@ export function lireDemande(c) {
   const exercices = c.production === "lecon" ? [] : (Array.isArray(c.exercices) ? c.exercices : []).filter((e) => e && typeof e === "object");
   if (c.production !== "lecon" && !exercices.length) return "Ajoute au moins un exercice.";
   if (exercices.length > EXERCICES_MAX) return `${EXERCICES_MAX} exercices au plus par fiche.`;
+  if (exercices.reduce((n, e) => n + nbQuestions(e), 0) > QUESTIONS_MAX) return `${QUESTIONS_MAX} questions au plus par fiche.`;
   const d = c.documents && typeof c.documents === "object" ? c.documents : {};
   const o = c.options && typeof c.options === "object" ? c.options : {};
   const notions = (Array.isArray(o.notions) ? o.notions : []).filter((n) => typeof n === "string").slice(0, 3);
@@ -146,7 +149,7 @@ export function lireDemande(c) {
     production: c.production,
     source: c.source === "documents" ? "documents" : "eduscol",
     options: { matiere: texte(o.matiere, 40), niveau: texte(o.niveau, 10), notion: notions[0] || "", notions },
-    exercices: exercices.map((e) => ({ type: texte(e.type, 30), nbQuestions: Math.min(15, Math.max(1, Math.round(Number(e.nbQuestions)) || 5)), notionId: texte(e.notionId, 80) })),
+    exercices: exercices.map((e) => ({ type: texte(e.type, 30), nbQuestions: nbQuestions(e), notionId: texte(e.notionId, 80) })),
   };
 }
 

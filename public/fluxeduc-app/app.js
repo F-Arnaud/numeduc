@@ -21,10 +21,15 @@ const NIVEAUX = ['CP', 'CE1', 'CE2', 'CM1', 'CM2', '6e', '5e', '4e', '3e', '2de'
 const LIBELLES_TYPES = {
   qcm: 'QCM', vrai_faux: 'Vrai ou faux', texte_a_trous: 'Texte à trous', reponse_courte: 'Réponse courte',
   association: 'Relier', calcul: 'Calcul', entourer: 'Entourer', surligner: 'Surligner', barrer_intrus: 'Barrer l’intrus',
-  frise: 'Frise chronologique', colorier: 'Colorier', legende: 'Légende',
+  dates: 'Relier les dates et les événements', colorier: 'Colorier', legende: 'Légende',
 };
 const TYPES_DEFAUT = ['qcm', 'vrai_faux', 'association', 'entourer', 'texte_a_trous', 'barrer_intrus', 'reponse_courte'];
+// La frise n'est plus proposée, mais les anciennes fiches qui en ont une s'ouvrent toujours
+const libelleType = t => LIBELLES_TYPES[t] || (t === 'frise' ? 'Frise chronologique' : t);
 const NB_QUESTIONS = [3, 5, 8, 10];
+// Limites d'une fiche (demande d'Arnaud, 22/12/2026)
+const EXERCICES_MAX = 5;
+const QUESTIONS_MAX = 25;
 
 let notions = [];
 let fichiers = [];
@@ -137,7 +142,16 @@ function remplirTypes(carte) {
   if (types.includes(avant)) select.value = avant;
 }
 
+// Questions encore possibles sur la fiche, sans compter celles de la carte donnée
+function questionsRestantes(sauf) {
+  const prises = [...document.querySelectorAll('.carte-exo')].filter(c => c !== sauf).reduce((s, c) => s + Number(c.querySelector('.exo-nb').value), 0);
+  return QUESTIONS_MAX - prises;
+}
+
 function ajouterExercice(type, nb = 5) {
+  const reste = questionsRestantes();
+  if (document.querySelectorAll('.carte-exo').length >= EXERCICES_MAX || reste < NB_QUESTIONS[0]) return;
+  nb = NB_QUESTIONS.filter(n => n <= Math.min(nb, reste)).pop();
   const carte = document.createElement('div');
   carte.className = 'carte-exo';
   carte.innerHTML = `
@@ -177,10 +191,20 @@ function exercicesDemandes() {
 
 function majTotal() {
   const n = exercicesDemandes().reduce((s, e) => s + e.nbQuestions, 0);
-  $('total').textContent = n ? `Total : ${n} question${n > 1 ? 's' : ''}` : '';
+  const cartes = [...document.querySelectorAll('.carte-exo')];
+  const pleinExos = cartes.length >= EXERCICES_MAX;
+  const pleinQuestions = questionsRestantes() < NB_QUESTIONS[0];
+  const limite = pleinExos && pleinQuestions ? `Limite atteinte : ${EXERCICES_MAX} exercices et ${QUESTIONS_MAX} questions au plus par fiche.`
+    : pleinExos ? `Limite atteinte : ${EXERCICES_MAX} exercices au plus par fiche.`
+      : pleinQuestions ? `Limite atteinte : ${QUESTIONS_MAX} questions au plus par fiche. Pour ajouter un exercice, réduis le nombre de questions des autres.` : '';
+  $('total').textContent = n ? `Total : ${n} question${n > 1 ? 's' : ''} sur ${QUESTIONS_MAX} au plus` : '';
+  $('limite').textContent = avecExercices() ? limite : '';
+  // Les nombres de questions qui dépasseraient la limite ne peuvent pas être choisis
+  cartes.forEach(c => { const reste = questionsRestantes(c); c.querySelectorAll('.exo-nb option').forEach(o => { o.disabled = Number(o.value) > reste; }); });
   const avec = avecExercices();
   $('exercices').hidden = !avec;
-  $('ajouter-exo').hidden = !avec || !!(EN_LIGNE && document.querySelectorAll('.carte-exo').length >= EN_LIGNE.exercicesMax);
+  $('ajouter-exo').hidden = !avec;
+  $('ajouter-exo').disabled = pleinExos || pleinQuestions;
 }
 
 // ---------- Document ----------
@@ -351,7 +375,7 @@ function etapesPrevues(demande) {
   if (aDoc) e.push([demande.documents.fichiers.length > 1 ? 'Lecture de tes documents' : 'Lecture de ton document', 4]);
   if (/lecon/.test(demande.production) || aDoc) e.push([/lecon/.test(demande.production) ? 'Écriture de la leçon' : 'Préparation des exercices', 14]);
   if (/lecon/.test(demande.production) || aDoc) e.push([/lecon/.test(demande.production) ? 'Relecture de la leçon' : 'Relecture des faits de tes documents', 80]);
-  demande.exercices.forEach((x, i) => e.push([`Exercice ${i + 1} : ${LIBELLES_TYPES[x.type] || 'exercice'}`, 9]));
+  demande.exercices.forEach((x, i) => e.push([`Exercice ${i + 1} : ${libelleType(x.type) || 'exercice'}`, 9]));
   if (demande.exercices.length) e.push(['Vérification des réponses', 200]);
   e.push(['Mise en page de la fiche', 3]);
   return e;
@@ -445,13 +469,13 @@ function pointsAVerifier() {
       if (!x.exercise) return;
       n++;
       const rel = x.relecture;
-      if (!rel || rel.complete !== false) return;
+      if (!rel || (rel.complete !== false && !(rel.aVerifier || []).length)) return;
       const nom = plusieurs ? `Exercice ${n}` : 'Exercice';
       if (!Array.isArray(rel.aVerifier)) { points.push({ cle: `ex-${bi}-${ri}`, ou: nom, raison: 'La vérification n’a pas pu se terminer. Relis ses questions et leurs réponses.', source: rel }); return; }
       rel.vus = rel.vus || {};
       rel.aVerifier.forEach(id => {
         const i = (x.exercise.items || []).findIndex(it => it && it.id === id);
-        if (i >= 0) points.push({ cle: `it-${bi}-${ri}-${i}`, ou: `${nom}, question ${i + 1}`, raison: 'Cette question n’a pas pu être vérifiée. Relis-la, avec sa réponse.', source: rel.vus, champ: id });
+        if (i >= 0) points.push({ cle: `it-${bi}-${ri}-${i}`, ou: `${nom}, question ${i + 1}`, raison: (rel.raisons || {})[id] || 'Cette question n’a pas pu être vérifiée. Relis-la, avec sa réponse.', source: rel.vus, champ: id });
       });
     });
   });
@@ -531,10 +555,16 @@ function bilanLecon(b) {
   if (!corriges.length) return `<li>✅ Leçon : relue, ${doutes.length ? 'rien de corrigé automatiquement' : 'rien à corriger'}.</li>`;
   return `<li>✏️ Leçon : ${corriges.length} passage${corriges.length > 1 ? 's corrigés' : ' corrigé'}.<ul>${corriges.map((c, k) => `<li>${c.retabli ? `<b>Phrase d’origine rétablie :</b> ${echapper(c.avant)}` : `<del>${echapper(c.avant)}</del> <ins>${echapper(c.passage)}</ins>`} ${echapper(c.raison)}${leconBasculee(b, k) === null ? '' : `<br><button type="button" data-correction="${k}">${c.retabli ? 'Remettre la correction' : 'Rétablir la phrase d’origine'}</button>`}</li>`).join('')}</ul></li>`;
 }
-function bilanExercice({ exercise, relecture: r }) {
+function bilanExercice(x) {
+  const { manquants: m } = x.relecture;
+  return bilanQuestions(x) + (m ? `<li class="a-relire">⚠️ ${echapper(x.exercise.titre || 'Exercice')} : ${m} date${m > 1 ? 's' : ''} de moins que demandé, faute d’autres dates sûres.</li>` : '');
+}
+function bilanQuestions({ exercise, relecture: r }) {
   const nom = echapper(exercise.titre || 'Exercice');
   if (r.complete === false && !r.signales) return `<li class="a-relire">⚠️ ${nom} : vérification incomplète.</li>`;
   if (!r.signales) return `<li>✅ ${nom} : vérifié, rien à corriger.</li>`;
+  // Une seule relecture : les questions réécrites sont à contrôler dans l'encart
+  if (r.raisons) return `<li class="a-relire">✏️ ${nom} : ${r.signales} question${r.signales > 1 ? 's signalées' : ' signalée'} par la relecture, à contrôler ci-dessus.${r.retires ? ` ${r.retires} retirée${r.retires > 1 ? 's' : ''}, car en double.` : ''}${r.complete === false ? ' D’autres n’ont pas pu être relues.' : ''}</li>`;
   const motifs = (r.motifs || []).map(m => `<li>${echapper(m)}</li>`).join('');
   return `<li>${r.complete === false ? '⚠️' : '✏️'} ${nom} : ${r.signales} question${r.signales > 1 ? 's signalées puis réécrites' : ' signalée puis réécrite'}${r.retires ? `, et ${r.retires} retirée${r.retires > 1 ? 's' : ''} car toujours douteuse${r.retires > 1 ? 's' : ''}` : ''}.${motifs ? `<ul>${motifs}</ul>` : ''}</li>`;
 }
@@ -1030,7 +1060,7 @@ function editeurItem(ex, it, refaire) {
     case 'frise':
     case 'legende': {
       // Une rangée = une paire juste ; la fiche mélange la colonne de droite toute seule
-      const [lg, ld] = { association: ['Élément', 'À relier avec'], frise: ['Date', 'Événement'], legende: ['Élément numéroté', 'Nom'] }[ex.type];
+      const [lg, ld] = { association: ex.variante === 'dates' ? ['Date', 'Événement'] : ['Élément', 'À relier avec'], frise: ['Date', 'Événement'], legende: ['Élément numéroté', 'Nom'] }[ex.type];
       const g = it.gauche || [];
       const d = it.droite || [];
       const rangees = (it.paires || []).filter(p => g[p[0]] !== undefined && d[p[1]] !== undefined).map(([x, y]) => [g[x], d[y]]);
@@ -1341,7 +1371,7 @@ function carteFiche(f) {
       const x = document.createElement('li');
       x.innerHTML = `<span class="biblio-competence"></span><span class="biblio-type"></span>`;
       x.children[0].textContent = e.titre || 'Exercice';
-      x.children[1].textContent = LIBELLES_TYPES[e.type] || e.type;
+      x.children[1].textContent = libelleType(e.type);
       ol.appendChild(x);
     });
     infos.appendChild(ol);
