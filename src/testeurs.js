@@ -94,6 +94,27 @@ async function tropDeDemandes(env, request) {
   return false;
 }
 
+// Envoi des mails testeurs. Si le secret BREVO_API_KEY existe, passe par Brevo (envoi vers
+// toutes les adresses) ; sinon par Cloudflare Email Sending (offre gratuite : adresses vérifiées
+// du compte seulement). En cas d'échec, l'admin garde le bouton « Lien d'accès ».
+async function envoyerMailTesteur(env, message) {
+  if (!env.BREVO_API_KEY) return sendMail(env, message);
+  const res = await fetch("https://api.brevo.com/v3/smtp/email", {
+    method: "POST",
+    headers: { "api-key": env.BREVO_API_KEY, "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({
+      sender: { email: message.from.email, name: message.from.name },
+      to: [{ email: message.to }],
+      subject: message.subject,
+      textContent: message.text,
+    }),
+  });
+  if (!res.ok) {
+    const detail = await res.text().catch(() => "");
+    throw Object.assign(new Error("Brevo HTTP " + res.status), { code: "BREVO_" + res.status + " " + detail.slice(0, 200) });
+  }
+}
+
 // Lien d'accès à transmettre soi-même (quand le mail ne peut pas partir). Valable 48 h.
 async function creerLienAcces(env, request, email) {
   const t = jeton();
@@ -126,7 +147,7 @@ async function envoyerLien(env, request, email, prenom, retour, reconnexion) {
     "NumEduc – https://numeduc.fr",
   ].join("\n");
   try {
-    await sendMail(env, {
+    await envoyerMailTesteur(env, {
       to: email,
       from: { email: env.CONTACT_FROM || "contact@numeduc.fr", name: "NumEduc" },
       subject: reconnexion === "ajout" ? "NumEduc – votre accès testeur" : reconnexion ? "NumEduc – votre lien d'accès testeur" : "NumEduc – confirmez votre inscription de testeur",
