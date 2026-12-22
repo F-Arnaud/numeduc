@@ -116,6 +116,11 @@ function echapper(t) {
   return String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
+/** Dans un texte déjà échappé, écrit « FluxEduc » avec sa police et ses couleurs (.app-nom). */
+function nommerAppli(html) {
+  return html.replaceAll('FluxEduc', '<span class="app-nom"><span class="app-pre">Flux</span><span class="app-educ">Educ</span></span>');
+}
+
 // ---------- Exercices demandés ----------
 
 // Types adaptés à la notion d'un exercice (la sienne, sinon celle de la fiche)
@@ -402,7 +407,7 @@ function afficherApercu() {
   // Sources : affichées dans l'app seulement
   const sources = (fiche.sources || []).filter(x => x && x.texte);
   $('sources-app').hidden = !sources.length;
-  $('sources-liste').innerHTML = sources.map(x => `<li class="${x.type === 'ia' ? 'ia' : ''}">${x.type === 'document' ? '📄' : x.type === 'programme' ? '📘' : '🤖'} ${echapper(x.texte)}</li>`).join('');
+  $('sources-liste').innerHTML = sources.map(x => `<li class="${x.type === 'ia' ? 'ia' : ''}">${x.type === 'document' ? '📄' : x.type === 'programme' ? '📘' : '🤖'} ${nommerAppli(echapper(x.texte))}</li>`).join('');
   $('ligne-banque-exo').hidden = !!lecon || !exos.some(ex => ex.type === 'texte_a_trous');
   if (lecon && !$('trous-etat').textContent) {
     const n = (lecon.motsCles || []).length;
@@ -1049,7 +1054,7 @@ function resumeFiche(f) {
   return { exos, lecon, questions, adaptations };
 }
 
-function messageBiblio(t) { $('biblio-message').textContent = t; $('biblio-message').hidden = !t; }
+function messageBiblio(t) { $('biblio-message').innerHTML = nommerAppli(echapper(t)); $('biblio-message').hidden = !t; }
 
 function afficherBiblio() {
   $('biblio-nombre').textContent = `(${mesFiches.length})`;
