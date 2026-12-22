@@ -18697,7 +18697,7 @@ var require_agent = __commonJS({
       return String(t || "").replace(/^\s{0,3}#{1,6}\s*/gm, "").replace(/\*\*(.+?)\*\*/g, "$1").replace(/(^|[^*])\*(?!\s)([^*\n]+?)\*(?!\*)/g, "$1$2").replace(/^\s*[-*]\s+/gm, "• ").replace(/\n{3,}/g, "\n\n").trim();
     }
     var cleMistral = () => process.env.MISTRAL_API_KEY || "";
-    var MISTRAL_MODEL = process.env.MISTRAL_MODEL || "mistral-5-nano";
+    var MODELE_LECON = process.env.MISTRAL_MODELE_LECON || "mistral-medium-latest";
     var EXOEDUC_URL = process.env.EXOEDUC_URL || process.env.EXOEDUC_API_URL || "https://numeduc.fr/api/exoeduc";
     var TEXTEDUC_URL = process.env.TEXTEDUC_URL || process.env.TEXTEDUC_API_URL || "https://texteduc.numeduc.fr";
     var SCAN_URL = process.env.SCAN_URL || process.env.SCAN_API_URL || "https://numeduc.fr/api/scan";
@@ -18726,7 +18726,7 @@ var require_agent = __commonJS({
       const res = await appeler("https://api.mistral.ai/v1/chat/completions", {
         method: "POST",
         headers: { "Content-Type": "application/json", "Authorization": `Bearer ${cleMistral()}` },
-        body: JSON.stringify({ model: MISTRAL_MODEL, messages, ...json ? { response_format: { type: "json_object" } } : {} }),
+        body: JSON.stringify({ model: MODELE_LECON, messages, ...json ? { response_format: { type: "json_object" } } : {} }),
         signal: AbortSignal.timeout(timeout)
       });
       if (!res.ok) throw new Error(`l’IA n’a pas répondu (erreur ${res.status})`);
