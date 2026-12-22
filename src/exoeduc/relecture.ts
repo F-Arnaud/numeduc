@@ -82,9 +82,13 @@ export function messagesRelecture(d: DemandeValide, consigne: string, items: Obj
     '{"items": [{"id": "i1", "reponse": …, "orthographe_ok": true, "competence_ok": true, "reponse_unique_ok": true, "explication_ok": true, "probleme": ""}]}',
     `Forme de "reponse" : ${FORME_REPONSE[d.type]}.`,
     "- orthographe_ok : chaque texte de l'item (énoncé, choix, colonnes, explication) est sans faute d'orthographe, d'accord ou de conjugaison, en dehors des erreurs voulues des distracteurs et des affirmations fausses.",
-    "- competence_ok : l'item travaille exactement la compétence demandée, au niveau demandé (ex. faux si un verbe en -ir apparaît dans un exercice sur les verbes en -er, ou si un mot est classé avec son article, ou si deux mots donnés comme de la même famille n'ont pas de radical commun visible, comme arbre et bois). Si une leçon est indiquée, l'item doit aussi rester dans son sujet.",
+    d.variante === "dates"
+      ? "- competence_ok : true si l'événement appartient au cours, à la période ou au lieu étudiés, ou s'il figure dans les faits, l'extrait ou la leçon donnés, même si la compétence ne le nomme pas. Ne refuse jamais une date juste parce qu'elle s'éloigne de la compétence ; false seulement si l'événement est sans rapport avec le cours ou incompréhensible à ce niveau."
+      : "- competence_ok : l'item travaille exactement la compétence demandée, au niveau demandé (ex. faux si un verbe en -ir apparaît dans un exercice sur les verbes en -er, ou si un mot est classé avec son article, ou si deux mots donnés comme de la même famille n'ont pas de radical commun visible, comme arbre et bois). Si une leçon est indiquée, l'item doit aussi rester dans son sujet.",
     "- Pour un QCM à trou, lis la phrase complétée de CHAQUE choix et juge-la seule (« La chat » est faux, « L'a il est parti » est faux).",
-    "- reponse_unique_ok : une seule réponse possible et sans ambiguïté ; l'énoncé ne renvoie à rien d'absent (un « mot en gras » doit être marqué **ainsi**).",
+    d.variante === "dates"
+      ? "- reponse_unique_ok : les couples forment un même tableau, l'élève relie chaque date à son événement. false si l'événement peut aussi aller avec la date d'un autre item, ou si la date est ambiguë (« Ier siècle » sans dire avant ou après J.-C.). Une date de légende ou de tradition est juste si l'événement le dit."
+      : "- reponse_unique_ok : une seule réponse possible et sans ambiguïté ; l'énoncé ne renvoie à rien d'absent (un « mot en gras » doit être marqué **ainsi**).",
     "- explication_ok : l'explication est juste et correspond à la réponse (ex. faux si elle donne « -es pour tu » alors que la réponse est « is »).",
     ...(d.orientation?.lignes?.length
       ? [

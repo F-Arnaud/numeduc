@@ -11104,7 +11104,7 @@
     "titre": "Se repérer dans la journée",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -11147,7 +11147,7 @@
     "domaine": "Histoire",
     "titre": "Frise chronologique",
     "types": [
-      "frise",
+      "dates",
       "qcm",
       "association",
       "vrai_faux",
@@ -11178,7 +11178,7 @@
     "titre": "La cité athénienne",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -11211,7 +11211,7 @@
     "titre": "Seigneurs et paysans",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -11244,7 +11244,7 @@
     "titre": "La Révolution française",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -11274,7 +11274,7 @@
     "titre": "Repères des guerres mondiales",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -11307,7 +11307,7 @@
     "titre": "Humanisme et Renaissance",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -11340,7 +11340,7 @@
     "titre": "La IIIe République et l'école",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -12040,7 +12040,7 @@
     "titre": "Les jours de la semaine",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -12055,7 +12055,7 @@
     "titre": "Les mois et les saisons",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -12070,7 +12070,7 @@
     "titre": "Le jour et la nuit",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -12085,7 +12085,7 @@
     "titre": "Passé, présent, futur",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -12100,7 +12100,7 @@
     "titre": "Mesurer le temps",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -12115,7 +12115,7 @@
     "titre": "Les générations d’une famille",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -12316,7 +12316,7 @@
     "titre": "Lire un calendrier",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -12331,7 +12331,7 @@
     "titre": "Les unités de temps",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -12346,7 +12346,7 @@
     "titre": "Avant, après, en même temps",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -12361,7 +12361,7 @@
     "titre": "La vie d’autrefois et d’aujourd’hui",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -12561,7 +12561,7 @@
     "titre": "Les grandes périodes de l’histoire",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -12576,7 +12576,7 @@
     "titre": "Année, siècle, millénaire",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -12591,7 +12591,7 @@
     "titre": "La vie à la Préhistoire",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -12606,7 +12606,7 @@
     "titre": "Quelques personnages et dates",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -12621,7 +12621,7 @@
     "titre": "Les modes de vie à travers le temps",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -12864,7 +12864,7 @@
     "titre": "La seigneurie au Moyen Âge",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -12881,7 +12881,7 @@
     "titre": "L’Église au Moyen Âge",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -12898,7 +12898,7 @@
     "titre": "Les villes au Moyen Âge",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -12915,7 +12915,7 @@
     "titre": "François Ier et la Renaissance",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -12932,7 +12932,7 @@
     "titre": "Henri IV et l’édit de Nantes",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -12949,7 +12949,7 @@
     "titre": "Louis XIV, un roi absolu",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -12966,7 +12966,7 @@
     "titre": "Les trois ordres",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -12983,7 +12983,7 @@
     "titre": "Les grandes explorations",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -13000,7 +13000,7 @@
     "titre": "La traite et l’esclavage",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -13016,7 +13016,7 @@
     "domaine": "Histoire",
     "titre": "L’année 1789",
     "types": [
-      "frise",
+      "dates",
       "qcm",
       "association",
       "vrai_faux",
@@ -13095,7 +13095,7 @@
     "titre": "Le temps de la République",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -13112,7 +13112,7 @@
     "titre": "L’école de Jules Ferry",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -13129,7 +13129,7 @@
     "titre": "Les droits conquis",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -13146,7 +13146,7 @@
     "titre": "L’âge industriel",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -13163,7 +13163,7 @@
     "titre": "La ville et la campagne au XIXe siècle",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -13180,7 +13180,7 @@
     "titre": "La Première Guerre mondiale",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -13197,7 +13197,7 @@
     "titre": "La Seconde Guerre mondiale",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -13214,7 +13214,7 @@
     "titre": "Le génocide des Juifs",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -13231,7 +13231,7 @@
     "titre": "La construction européenne",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -13312,7 +13312,7 @@
     "titre": "Les débuts de l’humanité",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -13329,7 +13329,7 @@
     "titre": "La révolution néolithique",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -13346,7 +13346,7 @@
     "titre": "Premiers États, premières écritures",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -13363,7 +13363,7 @@
     "titre": "Le monde des cités grecques",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -13380,7 +13380,7 @@
     "titre": "Rome, du mythe à l’histoire",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -13397,7 +13397,7 @@
     "titre": "La naissance du monothéisme juif",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -13414,7 +13414,7 @@
     "titre": "L’Empire romain",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -13431,7 +13431,7 @@
     "titre": "Les débuts du christianisme",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -13448,7 +13448,7 @@
     "titre": "La route de la soie et la Chine des Han",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -13545,7 +13545,7 @@
     "titre": "Byzance et l’Europe carolingienne",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -13562,7 +13562,7 @@
     "titre": "La naissance de l’islam",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -13579,7 +13579,7 @@
     "titre": "La nouvelle société urbaine",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -13596,7 +13596,7 @@
     "titre": "Les rois capétiens et valois",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -13613,7 +13613,7 @@
     "titre": "Charles Quint et Soliman",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -13630,7 +13630,7 @@
     "titre": "Humanisme et Renaissance",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -13647,7 +13647,7 @@
     "titre": "Les réformes et les guerres de religion",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -13664,7 +13664,7 @@
     "titre": "De la Renaissance au roi absolu",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -13761,7 +13761,7 @@
     "titre": "Négoce, traites et esclavage",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -13778,7 +13778,7 @@
     "titre": "L’Europe des Lumières",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -13795,7 +13795,7 @@
     "titre": "Napoléon Bonaparte et l’Empire",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -13812,7 +13812,7 @@
     "titre": "L’Europe de la révolution industrielle",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -13829,7 +13829,7 @@
     "titre": "Conquêtes et sociétés coloniales",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -13846,7 +13846,7 @@
     "titre": "Voter de 1815 à 1870",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -13863,7 +13863,7 @@
     "titre": "La Troisième République",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -13880,7 +13880,7 @@
     "titre": "Les femmes au XIXe siècle",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -13990,7 +13990,7 @@
     "titre": "Civils et militaires, 1914-1918",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -14007,7 +14007,7 @@
     "titre": "Les régimes totalitaires",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -14024,7 +14024,7 @@
     "titre": "La France des années 1930",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -14041,7 +14041,7 @@
     "titre": "Une guerre d’anéantissement",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -14058,7 +14058,7 @@
     "titre": "Vichy, collaboration et Résistance",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -14075,7 +14075,7 @@
     "titre": "Indépendances et nouveaux États",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -14092,7 +14092,7 @@
     "titre": "Le monde au temps de la guerre froide",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -14109,7 +14109,7 @@
     "titre": "Le projet européen",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -14126,7 +14126,7 @@
     "titre": "Le monde après 1989",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -14143,7 +14143,7 @@
     "titre": "Refonder la République, 1944-1947",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -14160,7 +14160,7 @@
     "titre": "La Ve République",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
@@ -14177,7 +14177,7 @@
     "titre": "Femmes et hommes, 1950-1980",
     "types": [
       "qcm",
-      "frise",
+      "dates",
       "association",
       "vrai_faux",
       "entourer",
