@@ -25,6 +25,19 @@
   var retour = params.get("retour") || "";
   document.querySelectorAll("input[name=retour]").forEach(function (i) { i.value = retour; });
 
+  // Arrivée depuis une application réservée : dire pourquoi la page s'ouvre.
+  var applis = { "exoeduc.numeduc.fr": ["Exo", "app-exo"], "pictoeduc.numeduc.fr": ["Picto", "app-picto"], "texteduc.numeduc.fr": ["Text", "app-texte"] };
+  var appli = null;
+  try { var u = new URL(retour); appli = applis[u.hostname] || (u.pathname.indexOf("/fluxeduc-app") === 0 ? ["Flux", "app-flux"] : null); } catch (e) { /* pas d'adresse de retour */ }
+  if (appli && !params.get("statut") && !params.get("confirmer")) {
+    var info = document.getElementById("testeur-statut"), nom = document.createElement("span"), lien = document.createElement("a");
+    nom.className = "app-nom " + appli[1];
+    nom.innerHTML = '<span class="app-pre">' + appli[0] + '</span><span class="app-educ">Educ</span>';
+    lien.href = "#deja"; lien.textContent = "demandez un lien d’accès";
+    info.setAttribute("data-status", "unavailable");
+    info.append(nom, " est réservé aux testeurs NumEduc. Inscrivez-vous ci-dessous ou, si vous êtes déjà testeur, ", lien, ".");
+  }
+
   // Lien du mail : bouton « Confirmer ».
   var t = params.get("confirmer");
   if (t) {

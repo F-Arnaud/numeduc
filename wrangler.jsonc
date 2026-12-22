@@ -34,6 +34,8 @@
     "EXOEDUC_PAR_JOUR": "40",
     "EXOEDUC_MODELE": "mistral-medium-latest",
     "EXOEDUC_RELECTEUR": "mistral-large-latest",
+    // ExoEduc réservé aux testeurs confirmés et à l'administrateur ("tous" : suit l'interrupteur de /admin).
+    "EXOEDUC_ACCES": "testeurs",
     // FluxEduc (/fluxeduc-app, en développement) : "testeurs" (administrateur et testeurs confirmés) ou "tous" ;
     // fiches par jour, par connexion puis pour tout le site.
     "FLUXEDUC_ACCES": "testeurs",

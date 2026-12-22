@@ -5,6 +5,8 @@
 //   "tous"      -> tout le monde entre (valeur par défaut, aussi si la clé manque) ;
 //   "testeurs"  -> seules les personnes inscrites ET dont l'adresse est confirmée entrent.
 // On la change depuis la page https://numeduc.fr/admin (code administrateur).
+// Une application peut aussi être réservée à elle seule, quel que soit l'interrupteur : variable
+// ACCES = "testeurs" dans son wrangler.jsonc (ExoEduc depuis le 22/12/2026).
 //
 // La personne est reconnue grâce au cookie « numeduc_testeur », posé sur numeduc.fr et tous ses
 // sous-domaines quand elle clique sur le lien reçu par mail. Le cookie est signé avec la clé
@@ -85,8 +87,8 @@ export async function testeurReconnu(request, kv) {
 // sinon la réponse à renvoyer (page -> renvoi vers numeduc.fr/testeur ; API -> 401).
 export async function verifierAcces(request, env) {
   const kv = env.TESTEURS;
-  if ((await modeAcces(kv)) !== "testeurs") return null;
-  if (await testeurReconnu(request, kv)) return null;
+  if (env.ACCES !== "testeurs" && (await modeAcces(kv)) !== "testeurs") return null;
+  if ((await adminConnecte(request, kv)) || (await testeurReconnu(request, kv))) return null;
   const url = new URL(request.url);
   if (url.pathname.startsWith("/api/")) {
     return new Response(JSON.stringify({ erreur: "acces_testeurs", message: "Application réservée aux testeurs NumEduc : inscription sur https://numeduc.fr/testeur" }), {
