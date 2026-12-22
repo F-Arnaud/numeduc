@@ -1756,3 +1756,34 @@ html[data-contrast="high"] :is(.flux-accroche, .flux-plus strong, .flux-detail .
 #fluxeduc .ruban--dessus { --angle: -14deg; }
 html[data-contrast="high"] .warm .flux-plus-info { border: 0; border-top: 2px solid #000; }
 html[data-contrast="high"] .warm .flux-plus-info summary { background: #fff; color: #000; }
+
+/* Page Applications : haut de page, une entrée par besoin */
+.warm.pro .pro-hero--besoins, .warm.pro .pro-hero--bref { padding-block: clamp(2rem, 1.5rem + 2vw, 3.25rem); }
+.pro-hero--besoins .container, .pro-hero--bref .container { position: relative; z-index: 1; }
+.pro-hero--besoins h1 { max-width: none; }
+.apps-besoins { list-style: none; margin: 1.75rem 0 0.5rem; padding: 0; display: grid; gap: 0.9rem; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.apps-besoins li { margin: 0; }
+.besoin {
+  display: flex; flex-direction: column; justify-content: space-between; gap: 1rem; height: 100%;
+  padding: 1.1rem; border-radius: 1.1rem; border: 2px solid var(--app); background: var(--app-tint);
+  color: var(--w-ink); text-decoration: none; transition: transform 0.15s, box-shadow 0.15s;
+}
+.besoin:hover { color: var(--w-ink); transform: translateY(-3px); box-shadow: 0 0.75rem 1.5rem rgb(42 29 69 / 14%); }
+.besoin-action { font-weight: 800; font-size: 1.2rem; line-height: 1.25; }
+.besoin-pied { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.icone-tel { width: 2rem; height: 2rem; flex: none; color: var(--app, var(--c-primary)); }
+.besoins-legende { display: flex; align-items: center; gap: 0.6rem; margin: 1.25rem 0 0; max-width: none; color: var(--w-ink); }
+html[data-contrast="high"] .icone-tel { color: #000; }
+.besoin-outil { align-self: flex-start; background: #fff; border-radius: 999px; padding: 0.2rem 0.75rem; font-size: 1.05rem; }
+@media (max-width: 64rem) { .apps-besoins { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); } }
+@media (max-width: 40rem) {
+  .apps-besoins { grid-template-columns: 1fr; gap: 0.6rem; }
+  .besoin { flex-direction: row; align-items: center; gap: 0.75rem; padding: 0.75rem 0.9rem; }
+  .besoin-action { font-size: 1.05rem; }
+  .besoin-outil { align-self: center; flex: none; }
+  .besoin-pied { flex: none; }
+  .besoin .icone-tel { width: 1.6rem; height: 1.6rem; }
+}
+@media (prefers-reduced-motion: reduce) { .besoin { transition: none; } .besoin:hover { transform: none; } }
+html[data-contrast="high"] .besoin { background: #fff; border-color: #000; color: #000; }
+@media (min-width: 60rem) { .pro .app-card[id] { scroll-margin-top: 2.5rem; } }

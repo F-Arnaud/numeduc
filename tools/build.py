@@ -556,19 +556,17 @@ PAGE_1 = r"""<section class="page-hero g-hero">
 page('/formations', 'formations.html', 'Une formation pour adapter ses supports – NumEduc', 'Une formation de 2 jours (2 à 10 personnes) pour les enseignants, éducateurs, AESH et parents : prise en main des outils NumEduc, des temps d’échange, et vos propres supports adaptés. Inclus : 1 an d’accès illimité aux applications.',
      PAGE_1, ld_html='<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Course", "@id": "https://numeduc.fr/formations#formation", "name": "Adapter ses supports avec les outils NumEduc", "description": "Une formation de 2 jours (2 à 10 personnes) pour les enseignants, éducateurs, AESH et parents : prise en main des outils NumEduc et adaptation de ses propres cours. Inclus : 1 an d’accès illimité aux applications.", "inLanguage": "fr-FR", "url": "https://numeduc.fr/formations", "provider": {"@id": "https://numeduc.fr/#numeduc"}, "audience": {"@type": "EducationalAudience", "educationalRole": ["enseignant", "éducateur", "AESH", "parent"]}, "hasCourseInstance": {"@type": "CourseInstance", "courseMode": "onsite", "duration": "P2D", "location": {"@type": "Place", "address": {"@type": "PostalAddress", "addressLocality": "Verdun", "addressRegion": "Grand Est", "addressCountry": "FR"}}}}, {"@type": "BreadcrumbList", "@id": "https://numeduc.fr/formations#fil", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://numeduc.fr/"}, {"@type": "ListItem", "position": 2, "name": "Formation", "item": "https://numeduc.fr/formations"}]}]}</script>')
 
-PAGE_2 = r"""<section class="pro-hero pro-hero--compact">
-  <div class="container pro-hero-grid">
-    <div>
-      <p class="pro-eyebrow">Applications</p>
-      <h1>Les outils NumEduc, et les autres réalisations</h1>
-      <p class="lead">Quatre outils pour adapter les supports scolaires, puis les autres applications et la création sur mesure.</p>
-      <nav class="apps-jump" aria-label="Sections de la page">
-        <a class="btn btn--light" href="#outils">Outils NumEduc</a>
-        <a class="btn btn--outline-light" href="#evaluation">Outils d’évaluation</a>
-        <a class="btn btn--outline-light" href="#autres">Autres réalisations</a>
-        <a class="btn btn--outline-light" href="#sur-mesure">Sur mesure</a>
-      </nav>
-    </div>
+PAGE_2 = r"""<section class="pro-hero pro-hero--besoins">
+  <div class="container">
+    <h1>Que voulez-vous préparer pour vos élèves ?</h1>
+    <ul class="apps-besoins">
+      <li><a class="besoin app-exo" href="#exoeduc"><span class="besoin-action">Créer des exercices par compétences recherchées</span><span class="besoin-outil"><span class="visually-hidden">avec </span><span class="app-nom app-exo"><span class="app-pre">Exo</span><span class="app-educ">Educ</span></span></span></a></li>
+      <li><a class="besoin app-texte" href="#numadapt"><span class="besoin-action">Adapter un cours ou créer un texte à trous</span><span class="besoin-pied"><span class="besoin-outil"><span class="visually-hidden">avec </span><span class="app-nom app-texte"><span class="app-pre">Text</span><span class="app-educ">Educ</span></span></span><svg class="icone-tel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5.5" y="2" width="13" height="20" rx="2.5"/><path d="M8.5 9.5h1.3l.9-1.5h2.6l.9 1.5h1.3v5.5h-7z"/><circle cx="12" cy="12.2" r="1.4"/><path d="M11 19h2"/></svg><span class="visually-hidden"> (photo au téléphone possible)</span></span></a></li>
+      <li><a class="besoin app-picto" href="#pictoeduc"><span class="besoin-action">Illustrer une consigne</span><span class="besoin-outil"><span class="visually-hidden">avec </span><span class="app-nom app-picto"><span class="app-pre">Picto</span><span class="app-educ">Educ</span></span></span></a></li>
+      <li><a class="besoin app-scan" href="#scan-manuscrit"><span class="besoin-action">Numériser une page manuscrite</span><span class="besoin-pied"><span class="besoin-outil"><span class="visually-hidden">avec </span><span class="app-nom app-scan"><span class="app-pre">Scan</span> <span class="app-educ">Manuscrit</span></span></span><svg class="icone-tel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5.5" y="2" width="13" height="20" rx="2.5"/><path d="M8.5 9.5h1.3l.9-1.5h2.6l.9 1.5h1.3v5.5h-7z"/><circle cx="12" cy="12.2" r="1.4"/><path d="M11 19h2"/></svg><span class="visually-hidden"> (photo au téléphone possible)</span></span></a></li>
+      <li><a class="besoin app-flux" href="#fluxeduc"><span class="besoin-action">Préparer une fiche de cours adaptée, avec ou sans exercices</span><span class="besoin-outil"><span class="visually-hidden">avec </span><span class="app-nom app-flux"><span class="app-pre">Flux</span><span class="app-educ">Educ</span></span></span></a></li>
+    </ul>
+    <p class="besoins-legende"><svg class="icone-tel" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="5.5" y="2" width="13" height="20" rx="2.5"/><path d="M8.5 9.5h1.3l.9-1.5h2.6l.9 1.5h1.3v5.5h-7z"/><circle cx="12" cy="12.2" r="1.4"/><path d="M11 19h2"/></svg> <span>Prenez votre texte en photo avec votre téléphone, même si vous travaillez sur un ordinateur.</span></p>
   </div>
 </section>
 
