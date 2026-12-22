@@ -79,11 +79,26 @@
       <p id="admin-acces-etat" class="note" role="status" aria-live="polite"></p>
     </section>
 
+    <section class="budget-section" aria-labelledby="t-ajout">
+      <h2 id="t-ajout">Ajouter un testeur</h2>
+      <p class="note">Pour une personne qui n’a pas d’adresse académique ou APF : toutes les adresses sont acceptées ici, et la personne est directement « confirmée ».</p>
+      <form id="admin-ajout" class="admin-outils admin-ajout" novalidate>
+        <div class="ne-form__field"><label for="ajout-email">Adresse e-mail</label><input id="ajout-email" type="email" required maxlength="254" autocomplete="off" spellcheck="false"></div>
+        <div class="ne-form__field"><label for="ajout-nom">Nom</label><input id="ajout-nom" type="text" required maxlength="100" autocomplete="off"></div>
+        <div class="ne-form__field"><label for="ajout-prenom">Prénom</label><input id="ajout-prenom" type="text" required maxlength="100" autocomplete="off"></div>
+        <div class="ne-form__field"><label for="ajout-profil">Profil</label><select id="ajout-profil"><option value="educ-nat">Éducation nationale</option><option value="apf">APF France handicap</option><option value="autre" selected>Autre</option></select></div>
+        <div class="ne-form__field"><label for="ajout-precision">Précision (facultatif)</label><input id="ajout-precision" type="text" maxlength="150" placeholder="Métier, structure, ville…" autocomplete="off"></div>
+        <label class="admin-ajout__mail"><input id="ajout-envoyer" type="checkbox" checked> Lui envoyer son lien d’accès par mail</label>
+        <button type="submit" class="btn">Ajouter</button>
+      </form>
+      <p id="admin-ajout-etat" class="note" role="status" aria-live="polite"></p>
+    </section>
+
     <section class="budget-section" aria-labelledby="t-liste">
       <h2 id="t-liste">Testeurs inscrits <span id="admin-compte" class="h-compte"></span></h2>
       <div class="admin-outils">
         <div class="ne-form__field"><label for="admin-recherche">Rechercher</label><input id="admin-recherche" type="search" placeholder="Nom, adresse, ville…" autocomplete="off"></div>
-        <div class="ne-form__field"><label for="admin-filtre-profil">Profil</label><select id="admin-filtre-profil"><option value="">Tous</option><option value="educnat">Éducation nationale</option><option value="apf">APF France handicap</option></select></div>
+        <div class="ne-form__field"><label for="admin-filtre-profil">Profil</label><select id="admin-filtre-profil"><option value="">Tous</option><option value="educnat">Éducation nationale</option><option value="apf">APF France handicap</option><option value="autre">Autre</option><option value="manuel">Ajoutés à la main</option></select></div>
         <div class="ne-form__field"><label for="admin-filtre-statut">Statut</label><select id="admin-filtre-statut"><option value="">Tous</option><option value="confirme">Confirmés</option><option value="en_attente">En attente</option></select></div>
         <button type="button" class="btn btn--ghost" id="admin-export">Télécharger (CSV, Excel)</button>
       </div>

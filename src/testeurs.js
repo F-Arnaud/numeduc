@@ -104,7 +104,9 @@ async function envoyerLien(env, request, email, prenom, retour, reconnexion) {
   const texte = [
     `Bonjour${prenom ? " " + prenom : ""},`,
     "",
-    reconnexion
+    reconnexion === "ajout"
+      ? "NumEduc vous a ajouté comme testeur de ses applications. Pour activer votre accès sur cet appareil, ouvrez ce lien :"
+      : reconnexion
       ? "Voici votre lien pour retrouver l'accès testeur aux applications NumEduc sur cet appareil :"
       : "Merci de votre inscription comme testeur des applications NumEduc. Pour confirmer votre adresse, ouvrez ce lien :",
     "",
@@ -118,7 +120,7 @@ async function envoyerLien(env, request, email, prenom, retour, reconnexion) {
     await sendMail(env, {
       to: email,
       from: { email: env.CONTACT_FROM || "contact@numeduc.fr", name: "NumEduc" },
-      subject: reconnexion ? "NumEduc – votre lien d'accès testeur" : "NumEduc – confirmez votre inscription de testeur",
+      subject: reconnexion === "ajout" ? "NumEduc – votre accès testeur" : reconnexion ? "NumEduc – votre lien d'accès testeur" : "NumEduc – confirmez votre inscription de testeur",
       text: texte,
     });
   } catch (e) {
@@ -293,6 +295,33 @@ async function admin(request, env, url) {
     if (corps.acces !== "tous" && corps.acces !== "testeurs") return json({ erreur: "valeur" }, 400);
     await env.TESTEURS.put("reglage:acces", corps.acces);
     return json({ acces: corps.acces });
+  }
+  // Ajout à la main par l'administrateur : n'importe quelle adresse (les règles de domaine du
+  // formulaire public ne s'appliquent pas), fiche directement « confirmée ».
+  if (action === "/ajouter") {
+    const email = nettoie(corps.email, 254).toLowerCase();
+    const nom = nettoie(corps.nom, 100);
+    const prenom = nettoie(corps.prenom, 100);
+    const profil = ["educ-nat", "apf", "autre"].includes(corps.profil) ? corps.profil : "autre";
+    const precision = nettoie(corps.precision, 150);
+    if (!emailValide(email)) return json({ erreur: "email" }, 400);
+    if (!nom || !prenom) return json({ erreur: "nom" }, 400);
+    const existante = await env.TESTEURS.get("testeur:" + email, { type: "json" });
+    if (existante && existante.statut === "confirme") return json({ erreur: "existe" }, 409);
+    const maintenant = new Date().toISOString();
+    const fiche = {
+      ...(existante || {}),
+      email, profil, nom, prenom,
+      statut: "confirme", ajout: "manuel",
+      inscrit: (existante && existante.inscrit) || maintenant, confirme: maintenant,
+    };
+    if (precision) fiche.precision = precision;
+    await env.TESTEURS.put("testeur:" + email, JSON.stringify(fiche));
+    let mail = "non";
+    if (corps.envoyer === true) {
+      mail = await envoyerLien(env, request, email, prenom, "", "ajout");
+    }
+    return json({ ajoute: email, mail });
   }
   if (action === "/supprimer") {
     const email = nettoie(corps.email, 254).toLowerCase();
