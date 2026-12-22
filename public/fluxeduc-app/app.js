@@ -346,7 +346,7 @@ function etapesPrevues(demande) {
   if (aDoc) e.push([demande.documents.fichiers.length > 1 ? 'Lecture de tes documents' : 'Lecture de ton document', 4]);
   if (/lecon/.test(demande.production) || aDoc) e.push([/lecon/.test(demande.production) ? 'Écriture de la leçon' : 'Préparation des exercices', 14]);
   demande.exercices.forEach((x, i) => e.push([`Exercice ${i + 1} : ${LIBELLES_TYPES[x.type] || 'exercice'}`, 9]));
-  if (demande.exercices.length) e.push(['Vérification des réponses', 90]);
+  if (demande.exercices.length) e.push(['Vérification des réponses', 200]);
   e.push(['Mise en page de la fiche', 3]);
   return e;
 }
