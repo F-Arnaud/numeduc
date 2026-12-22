@@ -16,7 +16,7 @@
 import { generateFiche, suggererNotion, outilAdapterTexte } from "./moteur.js";
 import { EMPREINTES } from "./empreintes.js";
 import { adminConnecte, testeurReconnu } from "../acces-testeurs.js";
-import { compterMistral } from "../compteur-budget.js";
+import { compterGeneration, compterMistral } from "../compteur-budget.js";
 import { handleExoeduc } from "../exoeduc/index.ts";
 
 const MAX_BODY = 1024 * 1024; // texte des documents seulement : les fichiers sont lus dans le navigateur
@@ -107,7 +107,9 @@ function appelerPour(request, env, url) {
     const cible = new URL(adresse);
     if (cible.pathname === "/api/exoeduc") {
       const headers = { "Content-Type": "application/json", "CF-Connecting-IP": request.headers.get("CF-Connecting-IP") || "" };
-      return handleExoeduc(new Request(url.origin + "/api/exoeduc", { method: "POST", headers, body: options.body }), env, url);
+      // Tableau Budget : les exercices d'une fiche comptent pour FluxEduc (jetons), et la fiche entière une seule fois.
+      const envFiche = { ...env, COMPTEUR_CLE: "fluxeduc-web", COMPTER_GENERATION: "non" };
+      return handleExoeduc(new Request(url.origin + "/api/exoeduc", { method: "POST", headers, body: options.body }), envFiche, url);
     }
     if (cible.hostname === "api.mistral.ai") {
       const res = await fetch(adresse, options);
@@ -182,7 +184,13 @@ export async function handleFluxeduc(request, env, url) {
 
   const appeler = appelerPour(request, env, url);
   try {
-    if (action === "generate") return reponseLongue(generateFiche(demande, { appeler })).reponse;
+    if (action === "generate") {
+      const fiche = generateFiche(demande, { appeler }).then(async (r) => {
+        if (r && !r.erreur) await compterGeneration({ CONSO: env.CONSO, COMPTEUR_CLE: "fluxeduc-web" }, "fluxeduc-generation");
+        return r;
+      });
+      return reponseLongue(fiche).reponse;
+    }
     if (action === "trous") {
       const n = Math.round(Number(corps.nbMots));
       const r = await outilAdapterTexte(corps.texte.slice(0, 20000), "trous", n >= 3 && n <= 40 ? { nbMots: n } : undefined, appeler);

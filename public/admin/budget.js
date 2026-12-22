@@ -28,7 +28,8 @@
   var APPLIS_GEN = [
     { cle: "exoeduc", nom: "ExoEduc", couleur: "var(--a-exoeduc)", web: "exoeduc-web", app: "exoeduc-app" },
     { cle: "texteduc", nom: "TextEduc", couleur: "var(--a-texteduc)", web: "numadapt-web", app: "numadapt-app" },
-    { cle: "pictoeduc", nom: "PictoEduc", couleur: "var(--a-pictoeduc)", web: "pictoeduc-web", app: "pictoeduc-app" }
+    { cle: "pictoeduc", nom: "PictoEduc", couleur: "var(--a-pictoeduc)", web: "pictoeduc-web", app: "pictoeduc-app" },
+    { cle: "fluxeduc", nom: "FluxEduc", couleur: "var(--a-fluxeduc)", web: "fluxeduc-web", app: "fluxeduc-app" }
   ];
   var CATEGORIES_PONCT = [["recharge_api", "Recharge d’API"], ["achat", "Achat"], ["service", "Service"], ["autre", "Autre"]];
 
@@ -333,14 +334,15 @@
   }
 
   // ---------------------------------------------------------------- Générations App / Web
-  // Une génération = un document (appel Mistral réussi, lecture OCR exclue) ou un picto (image Gemini).
+  // Une génération = un document (exercice ExoEduc, fiche FluxEduc, texte TextEduc ; lecture OCR exclue)
+  // ou un picto (image Gemini). Les appels internes (relecture…) n'ajoutent que des jetons (requetes = 0).
   function estGeneration(l) { return !/ocr/i.test(l.modele || ""); }
   function generationsParJour() {
     var parJour = {};
     (etat.d.conso || []).forEach(function (l) {
       if (!estGeneration(l)) return;
       var j = parJour[l.jour] = parJour[l.jour] || {};
-      // PictoEduc : un picto = une image générée ; ExoEduc et TextEduc : un document = un appel réussi.
+      // PictoEduc : un picto = une image générée ; ExoEduc, FluxEduc, TextEduc : un document réussi.
       j[l.projet] = (j[l.projet] || 0) + (l.source === "gemini" ? (l.unites || 0) : (l.requetes || 0));
     });
     return parJour;
@@ -384,7 +386,7 @@
     $("gen-t-m").textContent = fmtN(tot.webMois + tot.appMois); $("gen-t-30").textContent = fmtN(tot.web30 + tot.app30);
     var z = vider($("gen-kpis")), mois = nomMois(c.periode).replace(/ \d{4}$/, "");
     z.appendChild(kpi("Générations en " + mois, fmtN(tot.webMois + tot.appMois), "Web " + fmtN(tot.webMois) + " · app " + fmtN(tot.appMois) + ". Sur 30 jours : " + fmtN(tot.web30 + tot.app30) + "."));
-    z.appendChild(kpi("Site web (" + mois + ")", fmtN(tot.webMois), "ExoEduc, TextEduc et PictoEduc sur numeduc.fr."));
+    z.appendChild(kpi("Site web (" + mois + ")", fmtN(tot.webMois), "ExoEduc, TextEduc, PictoEduc et FluxEduc (une fiche = 1)."));
     z.appendChild(kpi("Applis Play Store (" + mois + ")", fmtN(tot.appMois), "Versions app- (futures applis Android)."));
     var dernier = (etat.d.conso || []).reduce(function (m, l) { return l.maj && l.maj > m ? l.maj : m; }, "");
     z.appendChild(kpi("Dernière génération comptée", dernier ? dateHeure(dernier) : "–", dernier ? "Mis à jour à chaque actualisation de la page." : "Aucune génération comptée pour l’instant."));
@@ -1077,6 +1079,12 @@
       ["Données", "KV numeduc-testeurs (version web)"],
       ["API payantes", "Mistral : clés numadapt-web et numadapt-app (OCR mistral-ocr, mistral-small / medium)", true],
       ["Code", "GitHub F-Arnaud/docadapt ; publication auto des deux Workers"]] },
+    { nom: "FluxEduc (web, en développement)", couleur: "#7a4a1e", adresse: "numeduc.fr/fluxeduc-app (réservé à l’administrateur et aux testeurs)", lignes: [
+      ["Hébergement", "Dans le Worker « numeduc » (API /api/fluxeduc) ; limites : 10 fiches par jour et par connexion, 40 pour tout le site"],
+      ["Données", "KV numeduc-biblio (limites du jour), numeduc-testeurs (accès)"],
+      ["API payantes", "Mistral : clé du site (scanmanuscrit-web), comptée à la clé fluxeduc-web : leçon (Mistral Medium), exercices par ExoEduc avec une relecture (Mistral Large), photos lues par Scan Manuscrit (OCR, 1 page par photo)", true],
+      ["Appels internes", "ExoEduc (dans le même Worker), TextEduc (mots-clés, compté par TextEduc)"],
+      ["Code", "Dépôt FluxEduc (projet à part), construit dans F-Arnaud/numeduc (public/fluxeduc-app, src/fluxeduc)"]] },
     { nom: "Scan Manuscrit web", couleur: "#4338ca", adresse: "numeduc.fr/scan-manuscrit-app", lignes: [
       ["Hébergement", "Dans le Worker « numeduc » (API /api/scan, relais photo téléphone → ordinateur)"],
       ["Données", "Durable Object RelaisPhoto (photo non stockée)"],

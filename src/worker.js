@@ -9,6 +9,7 @@ import { handleExoeduc } from "./exoeduc/index.ts";
 import { handleTesteur } from "./testeurs.js";
 import { handleBibliothequeExo } from "./exoeduc/bibliotheque.ts";
 import { handleBudget, synchroniserGoogle } from "./budget.js";
+import { compterPhoto } from "./compteur-budget.js";
 import { adminConnecte, verifierAcces } from "./acces-testeurs.js";
 import { FLUXEDUC_HEADERS, handleFluxeduc, verifierPageFluxeduc } from "./fluxeduc/index.js";
 
@@ -150,7 +151,12 @@ export default {
       return handleRelais(request, env, url);
     }
     if (pathname === "/api/scan") {
-      return handleScan(request, env, url);
+      const res = await handleScan(request, env, url);
+      // Tableau Budget : une photo lue pour FluxEduc compte une page d'OCR à sa clé (Scan Manuscrit lui-même n'est pas modifié).
+      if (res.ok && /\/fluxeduc-app/.test(request.headers.get("Referer") || "")) {
+        await compterPhoto({ CONSO: env.CONSO, COMPTEUR_CLE: "fluxeduc-web" });
+      }
+      return res;
     }
     // ExoEduc réservé aux testeurs : l'ancienne API du site suit la même règle que exoeduc.numeduc.fr
     // (EXOEDUC_ACCES dans wrangler.jsonc). FluxEduc appelle handleExoeduc directement, il n'est pas concerné.

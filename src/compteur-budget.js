@@ -14,17 +14,27 @@ function jourParis() {
 // Une génération d'exercice fait plusieurs appels (rédaction, relecture, parfois un 2e essai) :
 // chaque appel ajoute ses jetons sans compter de requête (requetes = 0), et la génération réussie
 // est comptée une seule fois par compterGeneration (ligne « exoeduc-generation », sans jetons).
-export async function compterGeneration(env) {
-  await ecrire(env, "exoeduc-generation", 1, 0, 0);
+// FluxEduc compte une fiche entière (« fluxeduc-generation ») : ses exercices passent par ExoEduc
+// avec COMPTER_GENERATION = "non" et leurs jetons vont à la clé fluxeduc-web.
+export async function compterGeneration(env, modele = "exoeduc-generation") {
+  if (env && env.COMPTER_GENERATION === "non") return;
+  await ecrire(env, modele, 1, 0, 0, 0);
+}
+
+// Photo lue par Scan Manuscrit pour une autre appli (FluxEduc) : une page d'OCR, sans jetons
+// (le service de lecture ne renvoie pas sa consommation).
+export async function compterPhoto(env, modele = "mistral-ocr-4-1") {
+  await ecrire(env, modele, 0, 0, 0, 1);
 }
 
 export async function compterMistral(env, modeleDemande, reponse) {
   if (!reponse || typeof reponse !== "object") return;
   const usage = reponse.usage || {};
-  await ecrire(env, String(modeleDemande || reponse.model || "inconnu"), 0, usage.prompt_tokens, usage.completion_tokens);
+  const pages = reponse.usage_info ? reponse.usage_info.pages_processed || 0 : 0;
+  await ecrire(env, String(modeleDemande || reponse.model || "inconnu"), 0, usage.prompt_tokens, usage.completion_tokens, pages);
 }
 
-async function ecrire(env, modeleBrut, requetes, entree, sortie) {
+async function ecrire(env, modeleBrut, requetes, entree, sortie, unites = 0) {
   const base = env && env.CONSO;
   const cle = String((env && env.COMPTEUR_CLE) || "").slice(0, 80);
   if (!base || !cle) return;
@@ -34,12 +44,12 @@ async function ecrire(env, modeleBrut, requetes, entree, sortie) {
     await base
       .prepare(
         `INSERT INTO conso (jour, source, projet, modele, requetes, tokens_entree, tokens_sortie, unites, maj)
-         VALUES (?, 'mistral', ?, ?, ?, ?, ?, 0, ?)
+         VALUES (?, 'mistral', ?, ?, ?, ?, ?, ?, ?)
          ON CONFLICT (jour, source, projet, modele) DO UPDATE SET requetes = requetes + excluded.requetes,
            tokens_entree = tokens_entree + excluded.tokens_entree, tokens_sortie = tokens_sortie + excluded.tokens_sortie,
-           maj = excluded.maj`,
+           unites = unites + excluded.unites, maj = excluded.maj`,
       )
-      .bind(jourParis(), cle, modele, requetes, n(entree), n(sortie), new Date().toISOString())
+      .bind(jourParis(), cle, modele, requetes, n(entree), n(sortie), n(unites), new Date().toISOString())
       .run();
   } catch (e) {
     console.warn("compteur_budget", String(e));
