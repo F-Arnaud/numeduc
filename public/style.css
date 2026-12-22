@@ -1760,7 +1760,7 @@ html[data-contrast="high"] .warm .flux-plus-info summary { background: #fff; col
 /* Page Applications : haut de page, une entrée par besoin */
 .warm.pro .pro-hero--besoins, .warm.pro .pro-hero--bref { padding-block: clamp(2rem, 1.5rem + 2vw, 3.25rem); }
 .pro-hero--besoins .container, .pro-hero--bref .container { position: relative; z-index: 1; }
-.pro-hero--besoins h1, .pro-hero--besoins .lead { max-width: none; }
+.pro-hero--besoins h1 { max-width: none; }
 .apps-besoins { list-style: none; margin: 1.75rem 0 0; padding: 0; display: grid; gap: 0.9rem; grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .apps-besoins li { margin: 0; }
 .besoin {
