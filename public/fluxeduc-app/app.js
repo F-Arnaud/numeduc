@@ -316,6 +316,9 @@ $('creer').addEventListener('click', async () => {
     data.blocs.forEach(b => { if (b.resultats) b.resultats = b.resultats.filter(r => r.exercise); });
     data.blocs = data.blocs.filter(b => b.type !== 'info' && !(b.resultats && !b.resultats.length));
     if (echecs) montrerErreur(`${echecs} exercice(s) n’ont pas pu être créés (voir « Ce qui n’a pas marché » sous la fiche).`);
+    // Notions choisies que les documents ne traitent pas (« Mes documents seulement »)
+    const absentes = (data.logs || []).filter(l => l.startsWith('Avertissement : tes documents'));
+    if (absentes.length) montrerErreur(absentes.join(' '));
     fiche = data;
     // Rangée dans la bibliothèque dès sa création, avec ses adaptations
     fiche.id = Bibliotheque.nouvelId();
@@ -400,7 +403,7 @@ function afficherApercu() {
   // Texte à trous coché mais leçon sans mots-clés (nouvelle fiche) :
   // choix rapide tout de suite, sinon la case ne changerait rien
   if (lecon && reglages.leconATrous && !(lecon.motsCles && lecon.motsCles.length)) {
-    lecon.motsCles = choixRapide(lecon.contenu, reglages.nbMotsCles);
+    lecon.motsCles = choixRapide(Rendu.sansTitres(lecon.contenu), reglages.nbMotsCles);
     $('trous-etat').textContent = `${lecon.motsCles.length} mots-clés (choix rapide).`;
     sauverFiche();
   }
@@ -621,7 +624,7 @@ $('opt-lecon-trous').addEventListener('change', () => {
   memoire.ecrire('reglages', reglages);
   const lecon = leconDeFiche();
   // Pas encore de mots-clés : choix rapide immédiat, sans appel
-  if (reglages.leconATrous && lecon && !(lecon.motsCles && lecon.motsCles.length)) mettreMotsCles(choixRapide(lecon.contenu, reglages.nbMotsCles), 'choix rapide');
+  if (reglages.leconATrous && lecon && !(lecon.motsCles && lecon.motsCles.length)) mettreMotsCles(choixRapide(Rendu.sansTitres(lecon.contenu), reglages.nbMotsCles), 'choix rapide');
   ecrireReglages();
   afficherApercu();
   sauverFiche();
@@ -632,7 +635,7 @@ $('trous-rapide').addEventListener('click', () => {
   reglages.leconATrous = true;
   memoire.ecrire('reglages', reglages);
   ecrireReglages();
-  mettreMotsCles(choixRapide(lecon.contenu, reglages.nbMotsCles), 'choix rapide');
+  mettreMotsCles(choixRapide(Rendu.sansTitres(lecon.contenu), reglages.nbMotsCles), 'choix rapide');
 });
 $('trous-proposer').addEventListener('click', async () => {
   const lecon = leconDeFiche();
@@ -641,10 +644,10 @@ $('trous-proposer').addEventListener('click', async () => {
   bouton.disabled = true;
   $('trous-etat').textContent = 'Recherche des mots-clés…';
   try {
-    const res = await fetch(API + '/trous', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ texte: lecon.contenu, nbMots: reglages.nbMotsCles }) });
+    const res = await fetch(API + '/trous', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ texte: Rendu.sansTitres(lecon.contenu), nbMots: reglages.nbMotsCles }) });
     const data = await res.json();
     if (!res.ok) throw new Error(data.erreur || `erreur ${res.status}`);
-    const mots = sansNomsPropres(data.mots_cles || [], lecon.contenu);
+    const mots = sansNomsPropres(data.mots_cles || [], Rendu.sansTitres(lecon.contenu));
     if (!mots.length) throw new Error('aucun mot proposé');
     reglages.leconATrous = true;
     memoire.ecrire('reglages', reglages);
@@ -975,7 +978,7 @@ function afficherEditeur() {
       carte.dataset.cle = `lecon-${bi}`;
       const h = document.createElement('h3');
       h.textContent = 'Leçon';
-      carte.append(h, champ('Texte de la leçon', b.contenu, v => { b.contenu = v; }, 8),
+      carte.append(h, champ('Texte de la leçon (une ligne qui commence par # est un titre)', b.contenu, v => { b.contenu = v; }, 14),
         bouton('Retirer la leçon de la fiche', 'lien danger', () => { fiche.blocs.splice(bi, 1); refaire(); }));
       zone.appendChild(carte);
     }

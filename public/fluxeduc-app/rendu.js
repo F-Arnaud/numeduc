@@ -369,6 +369,10 @@
     }
   }
 
+  // Leçon : une ligne qui commence par « # » est un titre de partie (jamais caché par un trou)
+  const TITRE_PARTIE = /^\s*#{1,6}\s+(?=\S)/;
+  const sansTitres = t => texte(t).split('\n').filter(l => !TITRE_PARTIE.test(l)).join('\n');
+
   /**
    * Découpe la leçon en morceaux : texte, ou trou (mot-clé entier). Options de TextEduc :
    * première lettre donnée, un seul trou par mot (sa première apparition).
@@ -382,6 +386,7 @@
     const vus = new Set();
     let pos = 0;
     for (const m of contenu.matchAll(motif)) {
+      if (TITRE_PARTIE.test(contenu.slice(contenu.lastIndexOf('\n', m.index) + 1))) continue;
       const cle = m[0].toLowerCase();
       if (a.unTrouParMot && vus.has(cle)) continue;
       vus.add(cle);
@@ -401,8 +406,8 @@
   }
 
   // Mots cliquables (écran seulement) : un clic cache le mot, un clic sur le trou le remontre
-  const motsCliquables = t => t.split(/(\p{L}[\p{L}\p{M}'’-]*\p{L}|\p{L})/u)
-    .map((x, k) => (k % 2 && x.length > 1 ? `<span class="mot" data-mot="${echapper(x)}">${echapper(x)}</span>` : echapper(x))).join('');
+  const motsCliquables = t => t.split('\n').map(l => (TITRE_PARTIE.test(l) ? echapper(l) : l.split(/(\p{L}[\p{L}\p{M}'’-]*\p{L}|\p{L})/u)
+    .map((x, k) => (k % 2 && x.length > 1 ? `<span class="mot" data-mot="${echapper(x)}">${echapper(x)}</span>` : echapper(x))).join(''))).join('\n');
 
   function leconHtml(bloc, a, r, cle, choixMots) {
     const contenu = texte(bloc.contenu).trim();
@@ -417,6 +422,7 @@
       : echapper(contenu);
     let n = 0;
     const corps = html.split(/\n\s*\n|\n/).filter(p => p.trim()).map(p => {
+      if (TITRE_PARTIE.test(p)) return `<h3>${p.replace(TITRE_PARTIE, '')}</h3>`;
       if (!a.alternerCouleurs) return `<p>${p}</p>`;
       const x = alternerPhrases(p, n);
       n = x.suivant;
@@ -477,6 +483,7 @@
   .consigne p, .banque p { margin: 0; }
   .banque { border: 2px dashed #5b6878; border-radius: 6px; padding: .5em .8em; margin: 1em 0; }
   .banque span { display: inline-block; margin-right: 1.4em; }
+  .texte-lecon h3:first-child { margin-top: 0; }
   .texte-lecon p { margin: 0 0 ${a.espaceParagraphes}em; }
   ${a.alternerCouleurs ? `.items > li:nth-child(odd) { color: ${COULEURS_ALTERNEES[0]}; } .items > li:nth-child(even) { color: ${COULEURS_ALTERNEES[1]}; }` : ''}
   .frac { display: inline-flex; flex-direction: column; align-items: stretch; vertical-align: middle; text-align: center; line-height: 1.15; font-size: .92em; margin: 0 .12em; letter-spacing: 0; }
@@ -710,6 +717,8 @@ ${fractionsHtml(corps)}
       }
       m.texte.split(/(\n+)/).forEach(bout => {
         if (/^\n+$/.test(bout)) { paragraphes.push([]); return; }
+        const ici = paragraphes[paragraphes.length - 1];
+        if (!ici.length && TITRE_PARTIE.test(bout)) { ici.push(sg(bout.replace(TITRE_PARTIE, '').trim())); ici.titre = true; return; }
         // Fin de phrase (point suivi d'une majuscule) : couleur suivante
         bout.split(/(?<=[.!?…»])(?<!(?:^|[\s(])(?:av|apr|M|Mme|Mlle|Dr|St|Ste|cf|p|ex|env|vol|ch|n°)\.)(\s+)(?=[A-ZÀ-ÖØ-Ý«"(0-9])/u).forEach((x, k) => {
           if (k % 2) { paragraphes[paragraphes.length - 1].push(sg(x)); n++; return; }
@@ -748,7 +757,7 @@ ${fractionsHtml(corps)}
             L('consigne', [sg('✏️ '), sg('Complète', { g: true }), sg(` la leçon${a.banqueDeMots ? ' avec les mots de la liste' : ''}.`)]);
             if (a.banqueDeMots) L('banque', melanger(trous.mots, texte(b.contenu).trim()).join('      '));
           }
-          paragraphes.forEach(p => L('texte', p));
+          paragraphes.forEach(p => L(p.titre ? 'titre3' : 'texte', p));
           continue;
         }
         liste(b.resultats).forEach(res => {
@@ -786,7 +795,7 @@ ${fractionsHtml(corps)}
   }
 
   return {
-    POLICES, REGLAGES_DEFAUT, CHOIX_MAX, decouperFractions, fractionsHtml, COULEURS_ALTERNEES, normaliser, melanger, choixAffiches, limiterChoix, trousLecon, colonneDroite, datesFrise, anneeDe,
+    POLICES, REGLAGES_DEFAUT, CHOIX_MAX, decouperFractions, fractionsHtml, COULEURS_ALTERNEES, normaliser, melanger, choixAffiches, limiterChoix, trousLecon, sansTitres, colonneDroite, datesFrise, anneeDe,
     corrigeTexte, ficheHtml, ficheVersLignes, consigneDe, exercicesDe, bonnesIndices, COULEURS: Object.keys(TEINTES),
   };
 });
