@@ -386,6 +386,31 @@
     texte(p.titre).trim() ? `# ${texte(p.titre).replace(/\s+/g, ' ').trim()}` : '',
     texte(p.texte).trim(),
   ].filter(Boolean).join('\n')).filter(Boolean).join('\n\n');
+  /**
+   * Passage recopié par l'IA → le même passage tel qu'il est écrit dans la leçon, ou ''.
+   * L'IA change souvent les apostrophes (' ou ’), les guillemets, les tirets ou les espaces.
+   */
+  function trouverPassage(contenu, cite) {
+    const plier = t => {
+      const signes = [];
+      const places = [];
+      [...texte(t)].reduce((pos, c) => {
+        const x = c === '\n' ? c : /\s/.test(c) ? ' ' : /[’‘`]/.test(c) ? "'" : /[«»“”"]/.test(c) ? '' : /[‐‑–—]/.test(c) ? '-' : c.toLowerCase();
+        if (x && !(x === ' ' && signes[signes.length - 1] === ' ')) { signes.push(x); places.push([pos, pos + c.length]); }
+        return pos + c.length;
+      }, 0);
+      return { signes, places };
+    };
+    const { signes, places } = plier(contenu);
+    const cherche = plier(cite).signes.join('').trim();
+    for (const c of [cherche, cherche.replace(/[\s.…]+$/, '')]) {
+      const voulu = [...c];
+      if (voulu.length < 4) continue;
+      const i = signes.findIndex((_, k) => voulu.every((x, j) => signes[k + j] === x));
+      if (i >= 0) return contenu.slice(places[i][0], places[i + voulu.length - 1][1]);
+    }
+    return '';
+  }
   // Partie « Les mots à connaître » : le mot expliqué (avant « : ») est en gras
   const PARTIE_MOTS = /mots à connaître/i;
   const sansTitres = t => texte(t).split('\n').filter(l => !TITRE_PARTIE.test(l)).join('\n');
@@ -822,7 +847,7 @@ ${fractionsHtml(corps)}
   }
 
   return {
-    POLICES, REGLAGES_DEFAUT, CHOIX_MAX, decouperFractions, fractionsHtml, COULEURS_ALTERNEES, normaliser, melanger, choixAffiches, limiterChoix, trousLecon, sansTitres, partiesLecon, assemblerParties, colonneDroite, datesFrise, anneeDe,
+    POLICES, REGLAGES_DEFAUT, CHOIX_MAX, decouperFractions, fractionsHtml, COULEURS_ALTERNEES, normaliser, melanger, choixAffiches, limiterChoix, trousLecon, sansTitres, partiesLecon, assemblerParties, trouverPassage, colonneDroite, datesFrise, anneeDe,
     corrigeTexte, ficheHtml, ficheVersLignes, consigneDe, exercicesDe, bonnesIndices, COULEURS: Object.keys(TEINTES),
   };
 });

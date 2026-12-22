@@ -347,6 +347,30 @@ var require_rendu = __commonJS({
         texte(p.titre).trim() ? `# ${texte(p.titre).replace(/\s+/g, " ").trim()}` : "",
         texte(p.texte).trim()
       ].filter(Boolean).join("\n")).filter(Boolean).join("\n\n");
+      function trouverPassage(contenu, cite) {
+        const plier = (t) => {
+          const signes2 = [];
+          const places2 = [];
+          [...texte(t)].reduce((pos, c) => {
+            const x = c === "\n" ? c : /\s/.test(c) ? " " : /[’‘`]/.test(c) ? "'" : /[«»“”"]/.test(c) ? "" : /[‐‑–—]/.test(c) ? "-" : c.toLowerCase();
+            if (x && !(x === " " && signes2[signes2.length - 1] === " ")) {
+              signes2.push(x);
+              places2.push([pos, pos + c.length]);
+            }
+            return pos + c.length;
+          }, 0);
+          return { signes: signes2, places: places2 };
+        };
+        const { signes, places } = plier(contenu);
+        const cherche = plier(cite).signes.join("").trim();
+        for (const c of [cherche, cherche.replace(/[\s.…]+$/, "")]) {
+          const voulu = [...c];
+          if (voulu.length < 4) continue;
+          const i = signes.findIndex((_, k) => voulu.every((x, j) => signes[k + j] === x));
+          if (i >= 0) return contenu.slice(places[i][0], places[i + voulu.length - 1][1]);
+        }
+        return "";
+      }
       const PARTIE_MOTS = /mots à connaître/i;
       const sansTitres = (t) => texte(t).split("\n").filter((l) => !TITRE_PARTIE.test(l)).join("\n");
       function trousLecon(contenu, motsCles, a) {
@@ -765,6 +789,7 @@ ${fractionsHtml(corps)}
         sansTitres,
         partiesLecon,
         assemblerParties,
+        trouverPassage,
         colonneDroite,
         datesFrise,
         anneeDe,
@@ -18705,6 +18730,7 @@ var require_notions = __commonJS({
 // orchestrator/relecture-lecon.js
 var require_relecture_lecon = __commonJS({
   "orchestrator/relecture-lecon.js"(exports, module) {
+    var { trouverPassage } = require_rendu();
     var TITRE = /^\s*#{1,6}\s+/;
     var MOTIFS_MAX = 12;
     var plier = (t) => String(t || "").normalize("NFC").toLowerCase().replace(/[’‘]/g, "'").replace(/[«»“”"]/g, "").replace(/[–—]/g, "-").replace(/j\.\s*-?\s*c\.?/g, "jc").replace(/\s+/g, " ").trim();
@@ -18748,15 +18774,16 @@ ${documents}` : ""
       const doutes = [];
       for (const p of r.problemes.slice(0, MOTIFS_MAX)) {
         if (!p || !texte(p.raison)) continue;
-        const passage = texte(p.passage).replace(TITRE, "");
-        const correction = texte(p.correction).replace(TITRE, "");
+        const cite = texte(p.passage).replace(TITRE, "");
+        const passage = trouverPassage(lecon, cite);
+        const correction = texte(p.correction).replace(TITRE, "").replace(/(\p{L})'(?=\p{L})/gu, "$1’");
         const extrait = citeDans(p.document, documents) ? texte(p.document) : "";
         const point = { raison: texte(p.raison), ...extrait ? { document: extrait } : {} };
-        const present = passage && lecon.includes(passage);
+        const present = !!passage;
         if (present && p.sur === true && correction && correction !== passage && (mode !== "seul" || extrait && !dateInconnue(correction))) {
           lecon = lecon.replace(passage, () => correction);
           corriges.push({ ...point, passage: correction, avant: passage });
-        } else doutes.push({ ...point, passage: present ? passage : "", ...present ? {} : { cite: passage }, ...correction && correction !== passage ? { proposition: correction } : {} });
+        } else doutes.push({ ...point, passage, ...present ? {} : { cite }, ...correction && correction !== passage ? { proposition: correction } : {} });
       }
       const faux = new Set((Array.isArray(r.faits_faux) ? r.faits_faux : []).map((f) => Number(f && typeof f === "object" ? f.numero : f)));
       const lignes = (faits || "").split("\n").filter((l) => l.trim());
