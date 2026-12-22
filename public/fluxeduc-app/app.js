@@ -348,6 +348,7 @@ function etapesPrevues(demande) {
   const aDoc = demande.documents.texte || demande.documents.fichiers.length;
   if (aDoc) e.push([demande.documents.fichiers.length > 1 ? 'Lecture de tes documents' : 'Lecture de ton document', 4]);
   if (/lecon/.test(demande.production) || aDoc) e.push([/lecon/.test(demande.production) ? 'Écriture de la leçon' : 'Préparation des exercices', 14]);
+  if (/lecon/.test(demande.production) || aDoc) e.push([/lecon/.test(demande.production) ? 'Relecture de la leçon' : 'Relecture des faits de tes documents', 80]);
   demande.exercices.forEach((x, i) => e.push([`Exercice ${i + 1} : ${LIBELLES_TYPES[x.type] || 'exercice'}`, 9]));
   if (demande.exercices.length) e.push(['Vérification des réponses', 200]);
   e.push(['Mise en page de la fiche', 3]);
@@ -420,17 +421,174 @@ function afficherApercu() {
   }
   $('apercu').srcdoc = Rendu.ficheHtml(fiche, { ...options, choixMots: true }, reglages, location.origin);
 }
-// Vérification des questions par la seconde IA : dans l'app seulement, jamais sur la fiche
+// ---------- À vérifier : doutes de la relecture, dans l'app seulement, jamais sur la fiche ----------
+
+/** Tous les doutes de la fiche, avec l'endroit à montrer. vu : déjà vérifié par l'enseignant. */
+function pointsAVerifier() {
+  const points = [];
+  const plusieurs = Rendu.exercicesDe(fiche).length > 1;
+  let n = 0;
+  fiche.blocs.forEach((b, bi) => {
+    const r = b.type === 'lecon' && b.relecture;
+    if (r) {
+      const cle = `lecon-${bi}`;
+      if (r.complete === false) points.push({ cle, ou: 'Leçon', raison: 'La relecture de la leçon n’a pas pu se terminer. Relis-la en entier.', source: r });
+      (r.doutes || []).forEach(d => {
+        // Passage modifié depuis : le doute ne s'applique plus
+        if (d.passage && !b.contenu.includes(d.passage)) return;
+        points.push({ cle, ou: 'Leçon', raison: d.raison, passage: d.passage, cite: d.passage || d.cite, document: d.document, proposition: d.passage && d.proposition, bloc: b, source: d });
+      });
+    }
+    (b.resultats || []).forEach((x, ri) => {
+      if (!x.exercise) return;
+      n++;
+      const rel = x.relecture;
+      if (!rel || rel.complete !== false) return;
+      const nom = plusieurs ? `Exercice ${n}` : 'Exercice';
+      if (!Array.isArray(rel.aVerifier)) { points.push({ cle: `ex-${bi}-${ri}`, ou: nom, raison: 'La vérification n’a pas pu se terminer. Relis ses questions et leurs réponses.', source: rel }); return; }
+      rel.vus = rel.vus || {};
+      rel.aVerifier.forEach(id => {
+        const i = (x.exercise.items || []).findIndex(it => it && it.id === id);
+        if (i >= 0) points.push({ cle: `it-${bi}-${ri}-${i}`, ou: `${nom}, question ${i + 1}`, raison: 'Cette question n’a pas pu être vérifiée. Relis-la, avec sa réponse.', source: rel.vus, champ: id });
+      });
+    });
+  });
+  points.forEach(p => { p.champ = p.champ || 'vu'; p.vu = !!p.source[p.champ]; });
+  return points;
+}
+
+let pointActif = null; // source et champ du point montré sur la fiche
+const estActif = p => !!pointActif && p.source === pointActif.source && p.champ === pointActif.champ;
+
 function afficherRelecture() {
-  const relus = fiche.blocs.flatMap(b => b.resultats || []).filter(r => r.exercise && r.relecture);
-  $('relecture-app').hidden = !relus.length;
-  $('relecture-liste').innerHTML = relus.map(({ exercise, relecture: r }) => {
-    const nom = echapper(exercise.titre || 'Exercice');
-    if (r.complete === false) return `<li class="a-relire">⚠️ ${nom} : la vérification n’a pas pu se terminer. Relis bien ses questions.</li>`;
-    if (!r.signales) return `<li>✅ ${nom} : vérifié, rien à corriger.</li>`;
-    const motifs = (r.motifs || []).map(m => `<li>${echapper(m)}</li>`).join('');
-    return `<li>✏️ ${nom} : vérifié. ${r.signales} question${r.signales > 1 ? 's signalées puis réécrites' : ' signalée puis réécrite'}${r.retires ? `, et ${r.retires} retirée${r.retires > 1 ? 's' : ''} car toujours douteuse${r.retires > 1 ? 's' : ''}` : ''}.${motifs ? `<details><summary>Voir ce qui a été signalé</summary><ul>${motifs}</ul></details>` : ''}</li>`;
-  }).join('');
+  const relues = fiche.blocs.some(b => b.relecture || (b.resultats || []).some(r => r.relecture));
+  $('a-verifier').hidden = !relues;
+  $('atelier').classList.toggle('avec-verification', relues);
+  if (!relues) return;
+  const tous = pointsAVerifier();
+  const points = tous.filter(p => !p.vu);
+  $('a-verifier-titre').textContent = points.length ? `À vérifier (${points.length})` : 'À vérifier';
+  $('a-verifier-note').textContent = points.length
+    ? 'Clique sur un point pour le voir sur la fiche. La relecture est faite par une IA : relis aussi le reste.'
+    : tous.length ? 'Tu as tout vérifié. La relecture est faite par une IA : relis quand même la fiche avant de la donner.'
+      : 'Aucun doute signalé. Cela ne garantit pas que tout est juste : relis la fiche avant de la donner.';
+  $('a-verifier-tout').hidden = tous.length === points.length;
+  const liste = $('a-verifier-liste');
+  liste.innerHTML = '';
+  points.forEach(p => {
+    const li = document.createElement('li');
+    li.classList.toggle('actif', estActif(p));
+    const lieu = bouton('', 'point', () => montrerPoint(p));
+    lieu.innerHTML = `<b>${echapper(p.ou)}</b>${p.cite ? `<q>${echapper(p.cite)}</q>` : ''}<span>${echapper(p.raison)}</span>${p.document ? `<span class="preuve">Ton document : « ${echapper(p.document)} »</span>` : ''}${p.proposition ? `<span class="preuve">Proposition : « ${echapper(p.proposition)} »</span>` : ''}`;
+    const actions = document.createElement('div');
+    actions.className = 'point-actions';
+    if (p.proposition) actions.append(bouton('Remplacer', '', () => {
+      p.bloc.contenu = p.bloc.contenu.replace(p.passage, () => p.proposition);
+      p.source.vu = true;
+      sauverFiche(); afficherEditeur(); afficherApercu();
+    }));
+    actions.append(bouton('Modifier', '', () => modifierPoint(p)), bouton('✓ Vérifié', '', () => {
+      p.source[p.champ] = true;
+      sauverFiche(); afficherRelecture(); surlignerPoints();
+    }));
+    li.append(lieu, actions);
+    liste.appendChild(li);
+  });
+  // Bilan : ce qui a été relu et corrigé sans attendre l'enseignant
+  $('relecture-liste').innerHTML = fiche.blocs.flatMap(b => [
+    ...(b.relecture && b.relecture.complete !== false ? [bilanLecon(b.relecture)] : []),
+    ...(b.resultats || []).filter(r => r.exercise && r.relecture).map(bilanExercice),
+  ]).join('');
+  $('relecture-app').hidden = !$('relecture-liste').innerHTML;
+}
+function bilanLecon({ corriges = [], doutes = [] }) {
+  if (!corriges.length) return `<li>✅ Leçon : relue, ${doutes.length ? 'rien de corrigé automatiquement' : 'rien à corriger'}.</li>`;
+  return `<li>✏️ Leçon : ${corriges.length} passage${corriges.length > 1 ? 's corrigés' : ' corrigé'}.<ul>${corriges.map(c => `<li><del>${echapper(c.avant)}</del> <ins>${echapper(c.passage)}</ins> ${echapper(c.raison)}</li>`).join('')}</ul></li>`;
+}
+function bilanExercice({ exercise, relecture: r }) {
+  const nom = echapper(exercise.titre || 'Exercice');
+  if (r.complete === false && !r.signales) return `<li class="a-relire">⚠️ ${nom} : vérification incomplète.</li>`;
+  if (!r.signales) return `<li>✅ ${nom} : vérifié, rien à corriger.</li>`;
+  const motifs = (r.motifs || []).map(m => `<li>${echapper(m)}</li>`).join('');
+  return `<li>${r.complete === false ? '⚠️' : '✏️'} ${nom} : ${r.signales} question${r.signales > 1 ? 's signalées puis réécrites' : ' signalée puis réécrite'}${r.retires ? `, et ${r.retires} retirée${r.retires > 1 ? 's' : ''} car toujours douteuse${r.retires > 1 ? 's' : ''}` : ''}.${motifs ? `<ul>${motifs}</ul>` : ''}</li>`;
+}
+$('a-verifier-tout').addEventListener('click', () => {
+  pointsAVerifier().forEach(p => { p.source[p.champ] = false; });
+  sauverFiche(); afficherRelecture(); surlignerPoints();
+});
+
+/** Élément de l'aperçu qui contient le point : la question, ou la ligne de la leçon. */
+function elementDuPoint(doc, p) {
+  const zone = doc.querySelector(`[data-edit="${p.cle}"]`);
+  if (!zone || !p.passage) return zone;
+  const k = p.bloc.contenu.split('\n').filter(l => l.trim()).findIndex(l => l.includes(p.passage));
+  return zone.querySelectorAll('.texte-lecon > h3, .texte-lecon > p')[k] || zone;
+}
+/** Passage exact dans l'élément (impossible si un trou en cache un mot : tout le paragraphe est alors montré). */
+function zoneDuPassage(doc, el, passage) {
+  const noeuds = [];
+  const marche = doc.createTreeWalker(el, 4 /* textes */);
+  let texte = '';
+  while (marche.nextNode()) { noeuds.push([texte.length, marche.currentNode]); texte += marche.currentNode.data; }
+  const debut = passage ? texte.indexOf(passage) : -1;
+  if (debut < 0) return null;
+  const placer = pos => { const [d, x] = noeuds.filter(([d2]) => d2 <= pos).pop(); return [x, pos - d]; };
+  const zone = doc.createRange();
+  zone.setStart(...placer(debut));
+  const [x, fin] = placer(debut + passage.length - 1);
+  zone.setEnd(x, fin + 1);
+  return zone;
+}
+/** Doutes en jaune sur l'aperçu, celui qu'on regarde en orange. À l'écran seulement : rien à l'impression. */
+function surlignerPoints() {
+  const doc = $('apercu').contentDocument;
+  if (!doc || !doc.querySelector('main') || !fiche) return;
+  if (!doc.getElementById('style-a-verifier')) {
+    const css = doc.createElement('style');
+    css.id = 'style-a-verifier';
+    css.textContent = `@media screen { ::highlight(a-verifier) { background: #ffe58a; color: #1f2933; } ::highlight(a-verifier-actif) { background: #ffb347; color: #1f2933; }
+      .a-verifier { background: #fff3c4 !important; box-shadow: 0 0 0 4px #fff3c4; } .a-verifier-actif { background: #ffd699 !important; box-shadow: 0 0 0 4px #ffd699; } }`;
+    doc.head.appendChild(css);
+  }
+  doc.querySelectorAll('.a-verifier, .a-verifier-actif').forEach(el => el.classList.remove('a-verifier', 'a-verifier-actif'));
+  const { CSS: css, Highlight } = doc.defaultView;
+  const precis = !!(css && css.highlights && Highlight);
+  const zones = { 'a-verifier': [], 'a-verifier-actif': [] };
+  pointsAVerifier().filter(p => !p.vu).forEach(p => {
+    const classe = estActif(p) ? 'a-verifier-actif' : 'a-verifier';
+    const el = elementDuPoint(doc, p);
+    // Leçon ou exercice entier : montré seulement quand on clique dessus
+    if (!el || (el.tagName === 'SECTION' && !estActif(p))) return;
+    const zone = precis && zoneDuPassage(doc, el, p.passage);
+    if (zone) zones[classe].push(zone); else el.classList.add(classe);
+  });
+  if (precis) Object.entries(zones).forEach(([nom, z]) => css.highlights.set(nom, new Highlight(...z)));
+}
+function montrerPoint(p) {
+  pointActif = { source: p.source, champ: p.champ };
+  afficherRelecture();
+  surlignerPoints();
+  const cadre = $('apercu');
+  const el = cadre.contentDocument && elementDuPoint(cadre.contentDocument, p);
+  if (!el) return;
+  // Petit écran : la fiche est plus bas, on l'amène d'abord sous les yeux
+  const c = cadre.getBoundingClientRect();
+  if (c.top > innerHeight * 0.6 || c.bottom < innerHeight * 0.4) cadre.scrollIntoView({ block: 'center' });
+  const h = el.getBoundingClientRect().height;
+  el.scrollIntoView({ block: h > cadre.clientHeight ? 'start' : 'center', behavior: 'smooth' });
+}
+/** Ouvre le champ à modifier, avec le passage sélectionné. */
+function modifierPoint(p) {
+  montrerPoint(p);
+  allerA(p.cle);
+  if (!p.passage) return;
+  setTimeout(() => {
+    const zone = [...document.querySelectorAll(`#editeur [data-cle="${p.cle}"] textarea, #editeur [data-cle="${p.cle}"] input`)].find(c => c.value.includes(p.passage));
+    if (!zone) return;
+    zone.focus({ preventScroll: true });
+    zone.setSelectionRange(zone.value.indexOf(p.passage), zone.value.indexOf(p.passage) + p.passage.length);
+    zone.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }, 400);
 }
 function afficherBientot() {
   clearTimeout(minuterie);
@@ -455,6 +613,7 @@ $('apercu').addEventListener('load', async () => {
     if (el) allerA(el.dataset.edit);
   });
   if (cleEnEdition) marquerApercu(cleEnEdition, false);
+  surlignerPoints();
   doc.defaultView.addEventListener('resize', () => Paginer.ajusterZoom(doc));
   doc.defaultView.addEventListener('scroll', () => { cadre._defilement = doc.defaultView.scrollY; });
 });
@@ -548,7 +707,7 @@ function enregistrerEtAfficher(nouvelle) {
   sauverFiche();
   afficherEditeur();
   // Seuls les problèmes sont montrés, pas le journal technique
-  const problemes = ((fiche && fiche.logs) || []).filter(l => /échec|impossible|avertissement|incomplète/i.test(l));
+  const problemes = ((fiche && fiche.logs) || []).filter(l => !/^(Relecture|Vérification incomplète)/.test(l) && /échec|impossible|avertissement|incomplète/i.test(l)); // la relecture a son encart
   $('journal').hidden = !problemes.length;
   $('journal-liste').innerHTML = problemes.map(l => `<li>${echapper(l)}</li>`).join('');
   if (fiche) { etape(2); afficherApercu(); } else etape(1);

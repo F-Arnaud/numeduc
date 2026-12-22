@@ -140,7 +140,7 @@
       </div>
       <p class="attente-ligne"><span class="rond" aria-hidden="true"></span> <b id="attente-etape">Préparation…</b> <span id="attente-pourcent">0 %</span></p>
       <ol class="attente-etapes" id="attente-etapes"></ol>
-      <p class="note">Avec des exercices, compte 3 à 5 minutes, car chaque question est vérifiée. Garde la page ouverte. Les réglages de la fiche apparaîtront ici dès qu’elle sera prête.</p>
+      <p class="note">Compte 1 à 3 minutes pour une leçon, et 4 à 7 minutes avec des exercices, car tout est relu. Garde la page ouverte. Les réglages de la fiche apparaîtront ici dès qu’elle sera prête.</p>
     </div>
 
     <div class="atelier" id="atelier" hidden>
@@ -160,12 +160,6 @@
         <section class="panneau sources-app" id="sources-app" hidden>
           <h3>Sources de cette fiche <small>(pour toi, elles n’apparaissent pas sur la fiche)</small></h3>
           <ul id="sources-liste"></ul>
-        </section>
-
-        <!-- Vérification des questions : pour l'enseignant seulement -->
-        <section class="panneau sources-app" id="relecture-app" hidden>
-          <h3>Vérification des questions <small>(par une seconde IA, relis toujours la fiche)</small></h3>
-          <ul id="relecture-liste"></ul>
         </section>
 
         <section class="panneau">
@@ -239,6 +233,18 @@
         <p class="pages" id="pages" aria-live="polite"></p>
         <iframe id="apercu" title="Aperçu de la fiche"></iframe>
       </div>
+
+      <!-- À vérifier : doutes de la relecture. Pour l'enseignant seulement, jamais imprimé ni exporté -->
+      <aside class="panneau a-verifier" id="a-verifier" aria-labelledby="a-verifier-titre" hidden>
+        <h2 id="a-verifier-titre" aria-live="polite">À vérifier</h2>
+        <p class="note" id="a-verifier-note"></p>
+        <ul class="points" id="a-verifier-liste"></ul>
+        <button type="button" class="lien" id="a-verifier-tout" hidden>Remontrer les points déjà vérifiés</button>
+        <details id="relecture-app">
+          <summary>Ce qui a été relu et corrigé</summary>
+          <ul class="bilan" id="relecture-liste"></ul>
+        </details>
+      </aside>
     </div>
   </div>
   </div>
