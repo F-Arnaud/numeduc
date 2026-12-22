@@ -15,7 +15,9 @@
   }
   function message(t) { var m = $("admin-message"); m.textContent = t; m.hidden = !t; }
   function fmtDate(iso) { return iso ? new Date(iso).toLocaleDateString("fr-FR") : ""; }
+  var NOMS_PROFIL = { apf: "APF", autre: "Autre" };
   function details(f) {
+    if (f.ajout === "manuel") return ["Ajouté à la main", f.precision].filter(Boolean).join(" · ");
     return f.profil === "apf"
       ? [f.metier, f.structure, f.ville].filter(Boolean).join(" · ")
       : [f.fonction, (f.matieres || []).join(", "), (f.classes || []).join(", "), f.departement ? "dép. " + f.departement : ""].filter(Boolean).join(" · ");
@@ -34,8 +36,9 @@
     var z = $("admin-kpis"); z.textContent = "";
     var conf = donnees.filter(function (f) { return f.statut === "confirme"; }).length;
     var apf = donnees.filter(function (f) { return f.profil === "apf"; }).length;
+    var autre = donnees.filter(function (f) { return f.profil === "autre"; }).length;
     var semaine = donnees.filter(function (f) { return f.inscrit && Date.now() - new Date(f.inscrit).getTime() < 7 * 86400000; }).length;
-    z.appendChild(carte("Testeurs inscrits", String(donnees.length), "Éducation nationale " + (donnees.length - apf) + " · APF " + apf + "."));
+    z.appendChild(carte("Testeurs inscrits", String(donnees.length), "Éducation nationale " + (donnees.length - apf - autre) + " · APF " + apf + (autre ? " · Autre " + autre : "") + "."));
     z.appendChild(carte("Adresses confirmées", String(conf), (donnees.length - conf) + " en attente de confirmation.", donnees.length - conf ? "attention" : null));
     z.appendChild(carte("Nouveaux cette semaine", String(semaine), "Inscriptions des 7 derniers jours."));
     z.appendChild(carte("Accès aux applis", acces === "testeurs" ? "Testeurs" : "Tous", acces === "testeurs" ? "Réservé aux testeurs confirmés." : "Ouvert à tout le monde.", acces === "testeurs" ? "fort" : null));
@@ -43,7 +46,8 @@
   function filtres() {
     var q = ($("admin-recherche").value || "").trim().toLowerCase(), p = $("admin-filtre-profil").value, st = $("admin-filtre-statut").value;
     return donnees.filter(function (f) {
-      if (p && (p === "apf") !== (f.profil === "apf")) return false;
+      if (p === "manuel" && f.ajout !== "manuel") return false;
+      if (p && p !== "manuel" && (p === "educnat" ? (f.profil === "apf" || f.profil === "autre") : f.profil !== p)) return false;
       if (st && f.statut !== st) return false;
       if (!q) return true;
       return [f.nom, f.prenom, f.email, details(f)].join(" ").toLowerCase().indexOf(q) >= 0;
@@ -63,7 +67,7 @@
       var tr = document.createElement("tr");
       cellule(tr, fmtDate(f.inscrit));
       var tdp = cellule(tr, ""), bp = document.createElement("span");
-      bp.className = "badge badge--" + (f.profil === "apf" ? "apf" : "educnat"); bp.textContent = f.profil === "apf" ? "APF" : "Éduc. nat."; tdp.appendChild(bp);
+      bp.className = "badge badge--" + (NOMS_PROFIL[f.profil] ? f.profil : "educnat"); bp.textContent = NOMS_PROFIL[f.profil] || "Éduc. nat."; tdp.appendChild(bp);
       cellule(tr, f.nom, "gauche"); cellule(tr, f.prenom, "gauche"); cellule(tr, f.email, "gauche"); cellule(tr, details(f), "gauche");
       var tds = cellule(tr, ""), bs = document.createElement("span");
       bs.className = "badge badge--" + f.statut; bs.textContent = f.statut === "confirme" ? "Confirmé" : "En attente"; tds.appendChild(bs);
@@ -99,6 +103,25 @@
       else message("Erreur : " + e.message);
     });
   }
+  $("admin-ajout").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var etat = $("admin-ajout-etat");
+    var corps = {
+      email: $("ajout-email").value.trim(), nom: $("ajout-nom").value.trim(), prenom: $("ajout-prenom").value.trim(),
+      profil: $("ajout-profil").value, precision: $("ajout-precision").value.trim(), envoyer: $("ajout-envoyer").checked
+    };
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(corps.email)) { etat.textContent = "Adresse e-mail invalide."; $("ajout-email").focus(); return; }
+    if (!corps.nom || !corps.prenom) { etat.textContent = "Indiquez le nom et le prénom."; return; }
+    etat.textContent = "Ajout en cours…";
+    api("/ajouter", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corps) }).then(function (j) {
+      var suite = j.mail === "ok" ? " Son lien d’accès lui a été envoyé par mail." : j.mail === "non" ? " Elle pourra demander son lien sur numeduc.fr/testeur (« Déjà inscrit ? »)." : " Le mail n’a pas pu partir : elle peut demander son lien sur numeduc.fr/testeur (« Déjà inscrit ? »).";
+      etat.textContent = corps.prenom + " " + corps.nom + " est ajouté(e) comme testeur." + suite;
+      $("admin-ajout").reset(); $("ajout-profil").value = "autre"; $("ajout-envoyer").checked = true;
+      return charger();
+    }).catch(function (err) {
+      etat.textContent = err.message === "existe" ? "Cette adresse est déjà un testeur confirmé." : err.message === "email" ? "Adresse e-mail invalide." : "Ajout impossible : " + err.message;
+    });
+  });
   $("admin-connexion").addEventListener("submit", function (e) {
     e.preventDefault(); code = $("code-admin").value; charger();
   });
