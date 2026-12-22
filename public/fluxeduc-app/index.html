@@ -66,7 +66,7 @@
     <p class="retour-fiche" id="retour-fiche" hidden><button type="button" class="lien" id="revoir-fiche">Revenir à ma fiche sans la refaire →</button></p>
 
       <section class="panneau">
-        <h2><span class="num">1</span> Le sujet</h2>
+        <h2><span class="num">1</span> Le sujet <span data-place-aide="sujet"></span></h2>
         <div class="deux">
           <label>Classe
             <select id="niveau"></select>
@@ -75,19 +75,13 @@
             <select id="matiere"></select>
           </label>
         </div>
-        <label>Rechercher une compétence
-          <input type="search" id="recherche-notion" placeholder="fractions, Rome, accord…" autocomplete="off">
-        </label>
-        <fieldset class="competences">
-          <legend>Compétences du programme <small>(<span id="nb-competences" role="status"></span>, coche-en jusqu’à 3)</small></legend>
-          <div id="competences"></div>
-        </fieldset>
-        <p class="note" id="limite-competences" role="status" hidden>Limite atteinte : 3 compétences au plus par fiche. Pour en choisir une autre, décoche-en une.</p>
+        <p class="titre-champ">Compétences du programme <small>(jusqu’à 3)</small> <span data-place-aide="competences"></span></p>
+        <div id="competences"></div>
         <ul class="notions-choisies" id="notions-choisies" aria-label="Compétences choisies"></ul>
       </section>
 
       <section class="panneau">
-        <h2><span class="num">2</span> D’où vient le contenu ?</h2>
+        <h2><span class="num">2</span> D’où vient le contenu ? <span data-place-aide="contenu"></span></h2>
         <div class="choix-cartes" id="mode-doc" role="radiogroup" aria-label="D’où vient le contenu">
           <label class="choix-carte"><input type="radio" name="mode-doc" value="aucun" checked><span><b>📘 Sans document</b><small>L’IA s’appuie sur le programme officiel (Éduscol) et ses connaissances.</small></span></label>
           <label class="choix-carte"><input type="radio" name="mode-doc" value="seul"><span><b>📄 Mes documents seulement</b><small>Tout vient de tes documents, rien d’autre.</small></span></label>
@@ -114,7 +108,7 @@
       </section>
 
       <section class="panneau">
-        <h2><span class="num">3</span> Sur la fiche</h2>
+        <h2><span class="num">3</span> Sur la fiche <span data-place-aide="fiche"></span></h2>
         <div class="choix-cartes trois" role="radiogroup" aria-label="Sur la fiche">
           <label class="choix-carte"><input type="radio" name="contenu" value="lecon"><span><b>La leçon</b></span></label>
           <label class="choix-carte"><input type="radio" name="contenu" value="exercices" checked><span><b>Les exercices</b></span></label>
@@ -158,19 +152,23 @@
             <button type="button" id="imprimer">🖨 Imprimer ou PDF</button>
             <button type="button" id="export-docx">Word</button>
             <button type="button" id="export-odt">LibreOffice</button>
+            <span data-place-aide="titre"></span>
           </div>
         </section>
 
         <!-- Sources : pour l'enseignant seulement, jamais sur la fiche ni dans les exports -->
         <section class="panneau sources-app" id="sources-app" hidden>
-          <h3>Sources de cette fiche <small>(pour toi, elles n’apparaissent pas sur la fiche)</small></h3>
+          <h3>Sources de cette fiche <small>(pour toi, elles n’apparaissent pas sur la fiche)</small> <span data-place-aide="sources"></span></h3>
           <ul id="sources-liste"></ul>
         </section>
 
         <section class="panneau">
+          <div class="ligne-onglets">
           <div class="onglets" role="tablist">
             <button type="button" role="tab" id="onglet-adapter" aria-selected="true" aria-controls="volet-adapter">Adapter la fiche</button>
             <button type="button" role="tab" id="onglet-modifier" aria-selected="false" aria-controls="volet-modifier">Modifier le contenu</button>
+          </div>
+          <span data-place-aide="reglages"></span>
           </div>
           <div id="volet-adapter" role="tabpanel" aria-labelledby="onglet-adapter">
             <div class="adapter" id="adapter">
@@ -241,7 +239,7 @@
 
       <!-- À vérifier : doutes de la relecture. Pour l'enseignant seulement, jamais imprimé ni exporté -->
       <aside class="panneau a-verifier" id="a-verifier" aria-labelledby="a-verifier-titre" hidden>
-        <h2 id="a-verifier-titre" aria-live="polite">À vérifier</h2>
+        <div class="titre-aide"><h2 id="a-verifier-titre" aria-live="polite">À vérifier</h2> <span data-place-aide="verifier"></span></div>
         <p class="note" id="a-verifier-note"></p>
         <ul class="points" id="a-verifier-liste"></ul>
         <button type="button" class="lien" id="a-verifier-tout" hidden>Remontrer les points conservés</button>
@@ -262,6 +260,8 @@
 <script src="/fluxeduc-app/paginer.js"></script>
 <script src="/fluxeduc-app/bibliotheque.js"></script>
 <script src="/fluxeduc-app/recherche.js"></script>
+<script src="/fluxeduc-app/liste.js"></script>
+<script src="/fluxeduc-app/aides.js"></script>
 <script src="/fluxeduc-app/app.js"></script>
 </body>
 </html>

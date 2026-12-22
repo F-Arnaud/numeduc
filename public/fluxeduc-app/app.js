@@ -51,12 +51,6 @@ const memoire = {
 
 // ---------- Sujet : classe, matière, notion ----------
 
-function notionsFiltrees() {
-  const niveau = $('niveau').value;
-  const matiere = $('matiere').value;
-  return Recherche.chercher(notions.filter(n => n.niveau === niveau && n.matiere === matiere), $('recherche-notion').value);
-}
-
 function remplirMatieres() {
   const niveau = $('niveau').value;
   const dispo = Object.keys(MATIERES).filter(m => notions.some(n => n.matiere === m && n.niveau === niveau));
@@ -68,22 +62,37 @@ function remplirMatieres() {
 // Jusqu'à 3 notions par fiche : la leçon les couvre toutes, les exercices se les répartissent
 const NOTIONS_MAX = 3;
 let notionsChoisies = [];
-// Notions clés à traiter, par compétence choisie : { id: [notions clés] } ; rien de coché = toutes
+// Notions clés à traiter, par compétence choisie : { id: [notions clés] } ; aucun choix = toutes
 let notionsCles = {};
 
+const surligner = (t, recherche) => Recherche.morceaux(t, recherche).map(m => m.trouve ? `<mark>${echapper(m.texte)}</mark>` : echapper(m.texte)).join('');
+
+const listeCompetences = ListeRecherche.creer($('competences'), {
+  libelle: 'Compétences du programme',
+  indication: 'Choisis ou recherche : fractions, Rome, accord…',
+  fermer: true,
+  options(recherche) {
+    const plein = notionsChoisies.length >= NOTIONS_MAX;
+    const liste = notions.filter(n => n.niveau === $('niveau').value && n.matiere === $('matiere').value);
+    return Recherche.chercher(liste, recherche).map(n => {
+      const cles = surligner((n.mots || []).join(', '), recherche);
+      // Trouvée grâce au domaine ou à la description : on les montre, sinon le résultat surprend
+      const description = Recherche.chercher([{ titre: n.titre, mots: n.mots }], recherche).length ? '' : surligner(`${n.domaine} : ${n.description}`, recherche);
+      const choisie = notionsChoisies.includes(n.id);
+      return { valeur: n.id, choisie, bloquee: plein && !choisie,
+        html: `<b>${surligner(n.titre, recherche)}</b>${cles ? `<small>Notions clés : ${cles}</small>` : ''}${description ? `<small>${description}</small>` : ''}` };
+    });
+  },
+  message(recherche, options) {
+    if (!options.length) return 'Aucune compétence trouvée dans cette classe et cette matière. Essaie un autre mot.';
+    if (notionsChoisies.length >= NOTIONS_MAX) return `Limite atteinte : ${NOTIONS_MAX} compétences au plus par fiche. Retires-en une pour en choisir une autre.`;
+    return `${options.length} compétence${options.length > 1 ? 's' : ''}`;
+  },
+  choisir: id => (notionsChoisies.includes(id) ? retirerNotion : ajouterNotion)(id),
+});
+
 function remplirNotions() {
-  const liste = notionsFiltrees();
-  const recherche = $('recherche-notion').value;
-  const surligner = t => Recherche.morceaux(t, recherche).map(m => m.trouve ? `<mark>${echapper(m.texte)}</mark>` : echapper(m.texte)).join('');
-  $('competences').innerHTML = liste.map(n => {
-    const cles = surligner((n.mots || []).join(', '));
-    const titre = surligner(n.titre);
-    // Trouvée grâce au domaine ou à la description : on les montre, sinon le résultat surprend
-    const description = Recherche.chercher([{ titre: n.titre, mots: n.mots }], recherche).length ? '' : surligner(`${n.domaine} : ${n.description}`);
-    return `<label class="competence"><input type="checkbox" value="${n.id}"><span><b>${titre}</b>`
-      + `${cles ? `<small>Notions clés : ${cles}</small>` : ''}${description ? `<small>${description}</small>` : ''}</span></label>`;
-  }).join('') || '<p class="note">Aucune compétence trouvée dans cette classe et cette matière. Essaie un autre mot ou efface la recherche.</p>';
-  $('nb-competences').textContent = `${liste.length} ${recherche.trim() ? 'trouvée' : 'proposée'}${liste.length > 1 ? 's' : ''}`;
+  listeCompetences.vider();
   majNotionsChoisies();
 }
 
@@ -104,17 +113,44 @@ function majNotionsChoisies() {
   // Une notion d'une autre classe ou matière ne reste pas choisie
   notionsChoisies = notionsChoisies.filter(id => { const n = notions.find(x => x.id === id); return n && n.niveau === $('niveau').value && n.matiere === $('matiere').value; });
   notionsCles = Object.fromEntries(Object.entries(notionsCles).filter(([id]) => notionsChoisies.includes(id)));
-  // Les cases sont mises à jour sur place : la liste garde sa position et le clavier son repère
-  const plein = notionsChoisies.length >= NOTIONS_MAX;
-  document.querySelectorAll('#competences input').forEach(c => { c.checked = notionsChoisies.includes(c.value); c.disabled = plein && !c.checked; });
-  $('limite-competences').hidden = !plein;
   $('notions-choisies').innerHTML = notionsChoisies.map(id => {
     const n = notions.find(x => x.id === id);
-    const cles = (n.mots || []).length < 2 ? '' : `<fieldset class="cles"><legend>Notions clés à traiter <small>(rien de coché : toutes)</small></legend>${n.mots.map(m =>
-      `<label class="cle"><input type="checkbox" data-competence="${id}" value="${echapper(m)}"${(notionsCles[id] || []).includes(m) ? ' checked' : ''}>${echapper(m)}</label>`).join('')}</fieldset>`;
-    return `<li><div class="choisie"><b>${echapper(n.titre)}</b> <button type="button" data-retirer="${id}" title="Retirer cette compétence" aria-label="Retirer ${echapper(n.titre)}">✕</button></div>${cles}</li>`;
+    return `<li><div class="choisie"><b>${echapper(n.titre)}</b> <button type="button" data-retirer="${id}" title="Retirer cette compétence" aria-label="Retirer ${echapper(n.titre)}">✕</button></div></li>`;
   }).join('');
+  [...$('notions-choisies').children].forEach((li, i) => ajouterListeCles(li, notions.find(n => n.id === notionsChoisies[i])));
   document.querySelectorAll('.exo-notion').forEach(remplirNotionExo);
+}
+
+/** Sous une compétence choisie : la liste de ses notions clés, et celles choisies en pastilles. */
+function ajouterListeCles(li, n) {
+  const mots = n.mots || [];
+  if (mots.length < 2) return;
+  li.insertAdjacentHTML('beforeend', `<p class="cles-titre">Notions clés à traiter ${boutonAide('cles')}</p><ul class="cles"></ul><div></div>`);
+  const [zone, pastilles] = [li.querySelector('.cles + div'), li.querySelector('.cles')];
+  const choisies = () => notionsCles[n.id] || [];
+  const basculer = m => {
+    notionsCles[n.id] = mots.filter(x => (x === m) !== choisies().includes(x));
+    montrer();
+  };
+  const montrer = () => {
+    pastilles.innerHTML = choisies().map(m => `<li>${echapper(m)} <button type="button" title="Retirer cette notion clé" aria-label="Retirer ${echapper(m)}">✕</button></li>`).join('')
+      || '<li class="toutes">Toutes (aucun choix fait)</li>';
+  };
+  const liste = ListeRecherche.creer(zone, {
+    libelle: `Notions clés à traiter : ${n.titre}`,
+    indication: 'Choisis ou recherche une notion clé…',
+    options: recherche => Recherche.chercher(mots.map(m => ({ titre: m })), recherche)
+      .map(({ titre }) => ({ valeur: titre, choisie: choisies().includes(titre), html: surligner(titre, recherche) })),
+    message: (recherche, options) => (options.length ? 'Tu peux en choisir plusieurs. Sans choix, toutes sont traitées.' : 'Aucune notion clé trouvée.'),
+    choisir: basculer,
+  });
+  pastilles.addEventListener('click', e => {
+    const bouton = e.target.closest('button');
+    if (!bouton) return;
+    basculer(choisies()[[...pastilles.children].indexOf(bouton.parentElement)]);
+    liste.rafraichir();
+  });
+  montrer();
 }
 
 function remplirNotionExo(select) {
@@ -296,7 +332,6 @@ $('suggestion-oui').addEventListener('click', () => {
   $('niveau').value = suggestion.niveau;
   remplirMatieres();
   $('matiere').value = suggestion.matiere;
-  $('recherche-notion').value = '';
   notionsChoisies = [];
   remplirNotions();
   ajouterNotion(suggestion.notionId);
@@ -1486,15 +1521,9 @@ async function demarrer() {
   const enregistrerSujet = () => memoire.ecrire('sujet', { niveau: $('niveau').value, matiere: $('matiere').value });
   $('niveau').addEventListener('change', () => { remplirMatieres(); remplirNotions(); enregistrerSujet(); });
   $('matiere').addEventListener('change', () => { remplirNotions(); enregistrerSujet(); });
-  $('recherche-notion').addEventListener('input', remplirNotions);
-  $('competences').addEventListener('change', e => (e.target.checked ? ajouterNotion : retirerNotion)(e.target.value));
   $('notions-choisies').addEventListener('click', e => {
     const id = e.target.dataset && e.target.dataset.retirer;
     if (id) retirerNotion(id);
-  });
-  $('notions-choisies').addEventListener('change', e => {
-    const id = e.target.dataset.competence;
-    if (id) notionsCles[id] = [...$('notions-choisies').querySelectorAll('input:checked')].filter(c => c.dataset.competence === id).map(c => c.value);
   });
 
   reglages = Rendu.normaliser(memoire.lire('reglages', Rendu.REGLAGES_DEFAUT));
