@@ -8,13 +8,13 @@
   var FUSEAU = "Europe/Paris";
   var PROJETS_GEMINI = ["Projet Gemininumeduc-pictos", "pictoeduc-web", "pictoeduc-app", "Scan Manuscrit"];
   // Seul NumEduc compte : les autres projets du même compte (vivideotheque, BabelMedia…) sont écartés.
-  var PROJETS_NUMEDUC = /numeduc|pictoeduc|exoeduc|texteduc|numadapt|scan[- ]?manuscrit|scanmanuscrit/i;
+  var PROJETS_NUMEDUC = /numeduc|pictoeduc|exoeduc|fluxeduc|texteduc|numadapt|scan[- ]?manuscrit|scanmanuscrit/i;
   function estNumEduc(r) {
     if (r.source === "gemini" || r.source === "google_cloud" || r.source === "firebase") return PROJETS_NUMEDUC.test(r.projet || "");
     if (r.source === "mistral") return !r.projet || PROJETS_NUMEDUC.test(r.projet);
     return true;
   }
-  var PROJETS_MISTRAL = ["exoeduc-web", "exoeduc-app", "numadapt-web", "numadapt-app", "scanmanuscrit-web", "scanmanuscrit-app"];
+  var PROJETS_MISTRAL = ["exoeduc-web", "exoeduc-app", "numadapt-web", "numadapt-app", "scanmanuscrit-web", "scanmanuscrit-app", "fluxeduc-web"];
   var SOURCES = { mistral: "Mistral", gemini: "Gemini", cloudflare: "Cloudflare", firebase: "Firebase", google_cloud: "Google Cloud", autre: "Autre" };
   var COULEURS = { mistral: "var(--s-mistral)", gemini: "var(--s-gemini)", autre: "var(--s-autre)" };
   // Quatre familles du coût du projet (palette catégorielle validée, ordre fixe).
