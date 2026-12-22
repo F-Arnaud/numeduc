@@ -153,6 +153,7 @@ export default {
     if (pathname === "/api/scan") {
       const res = await handleScan(request, env, url);
       // Tableau Budget : une photo lue pour FluxEduc compte une page d'OCR à sa clé (Scan Manuscrit lui-même n'est pas modifié).
+      // Quand Scan Manuscrit sera compté (après le gel), ne pas compter aussi ces photos à sa clé : pas de doublon.
       if (res.ok && /\/fluxeduc-app/.test(request.headers.get("Referer") || "")) {
         await compterPhoto({ CONSO: env.CONSO, COMPTEUR_CLE: "fluxeduc-web" });
       }

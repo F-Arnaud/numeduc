@@ -119,7 +119,8 @@ function appelerPour(request, env, url) {
     if (cible.hostname === "texteduc.numeduc.fr") {
       // Seul le cookie testeur est transmis (TextEduc peut être réservé aux testeurs), jamais la session administrateur.
       const testeur = (request.headers.get("Cookie") || "").split(/;\s*/).find((c) => c.startsWith("numeduc_testeur=")) || "";
-      return fetch(adresse, { ...options, headers: { ...options.headers, ...(testeur ? { Cookie: testeur } : {}) } });
+      // Tableau Budget : TextEduc compte cet appel à la clé de FluxEduc, sans générer de doublon (docadapt).
+      return fetch(adresse, { ...options, headers: { ...options.headers, "X-NumEduc-Compteur": "fluxeduc-web", ...(testeur ? { Cookie: testeur } : {}) } });
     }
     throw new Error("adresse non prévue");
   };
