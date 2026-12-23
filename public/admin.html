@@ -72,9 +72,10 @@
 
     <section class="budget-section" aria-labelledby="t-acces">
       <h2 id="t-acces">Accès aux applications</h2>
-      <p class="note">ExoEduc, TextEduc et PictoEduc sur le site. Les versions Play Store et Scan Manuscrit ne sont pas concernées.</p>
+      <p class="note">TextEduc et PictoEduc. ExoEduc et FluxEduc, en développement, restent toujours réservés aux testeurs. Scan Manuscrit n’est pas concerné.</p>
       <div class="admin-interrupteur" role="radiogroup" aria-label="Accès aux applications">
         <label class="admin-choix"><input type="radio" name="acces" value="tous"><span><strong>Accès à tous</strong><br>Tout le monde peut utiliser les applications.</span></label>
+        <label class="admin-choix"><input type="radio" name="acces" value="inscrits"><span><strong>Compte obligatoire</strong><br>Il faut un compte NumEduc ; les autres sont envoyés vers l’inscription. Les testeurs entrent sans rien refaire.</span></label>
         <label class="admin-choix"><input type="radio" name="acces" value="testeurs"><span><strong>Accès réservé aux testeurs</strong><br>Seuls les testeurs qui ont confirmé leur adresse entrent ; les autres sont envoyés vers l’inscription.</span></label>
       </div>
       <p id="admin-acces-etat" class="note" role="status" aria-live="polite"></p>
@@ -107,6 +108,15 @@
       <div class="tableau-defile"><table class="table-simple admin-table">
         <thead><tr><th scope="col">Inscrit le</th><th scope="col">Profil</th><th scope="col">Nom</th><th scope="col">Prénom</th><th scope="col">Adresse</th><th scope="col">Détails</th><th scope="col">Statut</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
         <tbody id="admin-liste"></tbody>
+      </table></div>
+    </section>
+
+    <section class="budget-section" aria-labelledby="t-comptes">
+      <h2 id="t-comptes">Comptes inscrits <span id="comptes-compte" class="h-compte"></span></h2>
+      <p class="note">Personnes inscrites pour utiliser les applications ouvertes. Un compte seul n’ouvre pas les applications en développement.</p>
+      <div class="tableau-defile"><table class="table-simple admin-table">
+        <thead><tr><th scope="col">Inscrit le</th><th scope="col">Dernière connexion</th><th scope="col">Nom</th><th scope="col">Prénom</th><th scope="col">Adresse</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+        <tbody id="comptes-liste"></tbody>
       </table></div>
     </section>
 
