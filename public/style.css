@@ -1830,3 +1830,14 @@ html[data-contrast="high"] .besoin { background: #fff; border-color: #000; color
 html[data-contrast="high"] .h-compteur .h-compteur__carte { background: #fff; border-color: #000; box-shadow: none; }
 html[data-contrast="high"] .h-compteur__feuille { --f: #000; box-shadow: none; }
 html[data-contrast="high"] .h-compteur :is(.h-compteur__nombre, .h-compteur__texte) { color: #000; }
+
+/* Applications : même compteur que l'accueil, à droite, à cheval entre le haut de page et « Les outils NumEduc ».
+   Sur petit écran, au-dessus du titre de la section. */
+.outils-tete { position: relative; }
+.outils-tete .h-compteur { margin: 0 auto 2.5rem; }
+@media (min-width: 56rem) {
+  .outils-tete .h-compteur { position: absolute; top: -5.5rem; right: 5.5rem; bottom: auto; margin: 0; }
+}
+@media (min-width: 72rem) { .outils-tete .h-compteur { top: -6.5rem; } }
+/* Applications : l'encart « Demander une création » suit les boutons « Devenir testeur ». */
+.pro-cta--creation { margin-top: 2rem; }
