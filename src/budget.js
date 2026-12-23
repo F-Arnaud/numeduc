@@ -17,6 +17,7 @@
 
 import { adminConnecte } from "./acces-testeurs.js";
 import { releverFacturationGoogle } from "./facturation-google.js";
+import { totalGenerations, AVANT_COMPTEURS } from "./total-generations.js";
 
 const PREFIXE = "/api/admin/budget";
 
@@ -401,7 +402,7 @@ async function genererEcheances(db, taux) {
 
 // ------------------------------------------------------------------ Lecture de tout le tableau
 
-async function donnees(db) {
+async function donnees(db, env) {
   const debut = new Date(Date.now() - 400 * 86400 * 1000).toISOString();
   const tauxActuel = nombre((await lireReglages(db)).taux_usd_eur) || 0.85;
   await genererEcheances(db, tauxActuel);
@@ -421,6 +422,8 @@ async function donnees(db) {
     conso: conso.results,
     journal: journal.results,
     reglages,
+    // Total officiel des générations (le compteur public de l'accueil en est une copie).
+    generations: await totalGenerations({ CONSO: (env && env.CONSO) || db }).then((t) => ({ ...t, detail_avant: AVANT_COMPTEURS })).catch(() => null),
   };
 }
 
@@ -529,7 +532,7 @@ export async function handleBudget(request, env, url) {
   if (!(await adminConnecte(request, env.TESTEURS))) return json({ erreur: "connexion" }, 401);
   await preparer(db);
 
-  if ((action === "/donnees" || action === "/state") && request.method === "GET") return json(await donnees(db));
+  if ((action === "/donnees" || action === "/state") && request.method === "GET") return json(await donnees(db, env));
   if (request.method !== "POST") return json({ erreur: "methode" }, 405);
   let corps;
   try { corps = await request.json(); } catch { return json({ erreur: "json" }, 400); }

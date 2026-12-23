@@ -117,7 +117,9 @@
       var bloc = el("div");
       bloc.appendChild(el("dt", "", p[0]));
       var dd = el("dd");
-      dd.appendChild(el("strong", "", fmtNb.format(p[1].g) + " générations"));
+      var officiel = p[1] === grand.total && d.generations && typeof d.generations.total === "number";
+      dd.appendChild(el("strong", "", fmtNb.format(officiel ? d.generations.total : p[1].g) + " générations"));
+      if (officiel) dd.appendChild(el("span", "synthese__source", "dont " + fmtNb.format(d.generations.avant) + " créations d’avant les compteurs"));
       dd.appendChild(el("span", "", fmtEur.format(p[1].c)));
       if (p[1].ge) dd.appendChild(el("span", "synthese__estime", "dont ~" + fmtNb.format(p[1].ge) + " estimées"));
       bloc.appendChild(dd); dl.appendChild(bloc);
@@ -129,7 +131,21 @@
     grille.appendChild(tot);
     grille.appendChild(carteMois(d));
     zone.appendChild(grille);
-    comparerAccueil(tot, grand.total.g);
+    comparerAccueil(tot, grand.total.g, d.generations);
+  }
+
+  // Total officiel (src/total-generations.js, renvoyé par /api/admin/budget/donnees) : le compteur public de l'accueil
+  // et de la page Applications en est une copie. Il ajoute aux générations comptées les créations d'avant les compteurs,
+  // relevées une par une à la source.
+  function comparerAccueil(carte, totalAdmin, g) {
+    if (!g || typeof g.total !== "number") return;
+    var p = el("p", "synthese__note");
+    p.appendChild(el("strong", "", "Total officiel (repris par l’accueil) : " + fmtNb.format(g.total) + " générations"));
+    p.appendChild(document.createTextNode(" = " + fmtNb.format(g.comptees) + " comptées par les applis + " + fmtNb.format(g.avant) + " créations d’avant les compteurs, relevées à la source :"));
+    var ul = el("ul", "synthese__avant");
+    (g.detail_avant || []).forEach(function (a) { ul.appendChild(el("li", "", a.appli + " : " + fmtNb.format(a.nombre) + " (" + a.source + ")")); });
+    carte.appendChild(p); carte.appendChild(ul);
+    if (g.comptees !== totalAdmin) carte.appendChild(el("p", "synthese__note", "Écart entre " + fmtNb.format(g.comptees) + " et le total ci-dessus (" + fmtNb.format(totalAdmin) + ") : données en cours de mise à jour, recharger la page."));
   }
 
   // ------------------------------------------------ Coût réel des API, mois par mois, depuis septembre 2026
@@ -197,22 +213,6 @@
       "jetons, pages et images enregistrés par les compteurs des applis ; le reste du montant réel va dans « Autre / utilisation inconnue ». " +
       "« inconnu » = aucune source pour ce mois. Les recharges Mistral sont des paiements, pas une consommation : elles sont dans l’onglet Mois par mois du Budget."));
     return carte;
-  }
-
-  // Le compteur public (accueil, page Applications) lit les mêmes lignes avec la même règle (src/generations.js),
-  // plus les documents créés avant les compteurs, relevés à la source. On l'affiche ici pour que les deux concordent.
-  function comparerAccueil(carte, totalAdmin) {
-    fetch("/api/generations", { headers: { Accept: "application/json" } })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (j) {
-        if (!j || typeof j.total !== "number") return;
-        var avant = j.total - totalAdmin, p = el("p", "synthese__note");
-        p.appendChild(el("strong", "", "Compteur de l’accueil : " + fmtNb.format(j.total) + " générations. "));
-        p.appendChild(document.createTextNode(avant >= 0
-          ? "= " + fmtNb.format(totalAdmin) + " comptées ici + " + fmtNb.format(avant) + " documents créés avant les compteurs (relevés un par un dans les bibliothèques et la base de Scan Manuscrit Android)."
-          : "Écart avec le total ci-dessus : à vérifier (le compteur public se met à jour toutes les 15 secondes)."));
-        carte.appendChild(p);
-      }).catch(function () {});
   }
 
   /** Pour /admin : charge les données du Budget puis affiche (rien si la session admin manque). */
