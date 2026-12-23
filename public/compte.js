@@ -29,6 +29,7 @@
       envoye: ["success", "C’est presque fini : regardez vos mails. Un lien a été envoyé à " + (params.get("a") || "votre adresse") + " si elle est correcte et, pour une connexion, si elle a déjà un compte. Ouvrez-le pour vous connecter (pensez à regarder dans les indésirables)."],
       confirme: ["success", "Votre compte est actif : vous êtes connecté sur cet appareil."],
       erreur: ["error", "Le formulaire est incomplet. Vérifiez les champs et renvoyez-le."],
+      jetable: ["error", "Cette adresse est une adresse temporaire : elle ne permet pas d’ouvrir un compte. Utilisez votre adresse habituelle, personnelle ou professionnelle. Si c’est une erreur, écrivez-nous depuis la page Contact."],
       rapide: ["unavailable", "Le formulaire est parti trop vite. Attendez quelques secondes puis renvoyez-le."],
       expire: ["unavailable", "La page était ouverte depuis trop longtemps. Renvoyez le formulaire."],
       trop: ["unavailable", "Trop de demandes depuis cette connexion. Réessayez dans une heure."],
