@@ -1,0 +1,161 @@
+// Tests des crédits (src/credits.js, src/credits-admin.js), sur une vraie base SQLite en mémoire :
+//   node --test tools/test-credits.mjs
+import test from "node:test";
+import assert from "node:assert/strict";
+import { DatabaseSync } from "node:sqlite";
+import { fabriquerCookie, fabriquerCookieAdmin } from "../src/acces-testeurs.js";
+import { creditsDuCompte, ENTETE_DEJA_COMPTE, laissezPasser, moisParis, ouvrirGeneration, preparerCredits } from "../src/credits.js";
+import { handleCreditsAdmin, purgerCredits } from "../src/credits-admin.js";
+import { handleCompte } from "../src/comptes.js";
+
+const EMAIL = "camille@example.com";
+function d1() {
+  const sql = new DatabaseSync(":memory:");
+  const lancer = (s, v) => {
+    const st = sql.prepare(s);
+    if (st.columns().length) return { results: st.all(...v), meta: { changes: 0 } };
+    return { results: [], meta: { changes: Number(st.run(...v).changes) } };
+  };
+  const prepare = (s, v = []) => ({
+    bind: (...x) => prepare(s, x),
+    exec: () => lancer(s, v),
+    run: async () => lancer(s, v),
+    all: async () => lancer(s, v),
+    first: async () => lancer(s, v).results[0] ?? null,
+  });
+  return {
+    sql, prepare,
+    async batch(liste) {
+      sql.exec("BEGIN");
+      try { const r = liste.map((p) => p.exec()); sql.exec("COMMIT"); return r; } catch (e) { sql.exec("ROLLBACK"); throw e; }
+    },
+  };
+}
+function kv(entrees) {
+  const m = new Map([["reglage:secret", "test"], ...entrees]);
+  return {
+    get: async (c, o) => { const v = m.get(c); return v === undefined ? null : o && o.type === "json" ? JSON.parse(v) : v; },
+    put: async (c, v) => void m.set(c, v),
+    delete: async (c) => void m.delete(c),
+    list: async ({ prefix }) => ({ keys: [...m.keys()].filter((k) => k.startsWith(prefix)).map((name) => ({ name })), list_complete: true }),
+  };
+}
+async function decor(reglages = {}) {
+  const env = { BUDGET: d1(), COMPTEUR_CLE: "exoeduc-web", TESTEURS: kv([["utilisateur:" + EMAIL, JSON.stringify({ email: EMAIL, prenom: "Camille", nom: "Exemple" })]]) };
+  const cookie = (await fabriquerCookie(env.TESTEURS, EMAIL)).split(";")[0];
+  const admin = (await fabriquerCookieAdmin(env.TESTEURS)).split(";")[0];
+  const requete = (entetes = {}) => new Request("https://numeduc.fr/api/exoeduc", { method: "POST", headers: { Cookie: cookie, ...entetes } });
+  const api = async (chemin, corps, c = admin) => {
+    const url = new URL("https://numeduc.fr/api/admin/credits" + chemin);
+    const r = await handleCreditsAdmin(new Request(url, { method: corps ? "POST" : "GET", headers: { Cookie: c }, body: corps && JSON.stringify(corps) }), env, url);
+    return { statut: r.status, ...(await r.json()) };
+  };
+  if (Object.keys(reglages).length) assert.equal((await api("/reglages", reglages)).statut, 200);
+  return { env, cookie, admin, requete, api, solde: () => creditsDuCompte(env, EMAIL), ajuster: (quantite, demande = crypto.randomUUID()) => api("/ajuster", { email: EMAIL, quantite, demande }) };
+}
+
+test("compte 1 pour ExoEduc et 3 pour FluxEduc ; un échec rend les crédits, une seule fois", async () => {
+  const { env, requete, solde } = await decor();
+  await (await ouvrirGeneration(requete(), env, "exoeduc")).fin(true);
+  await (await ouvrirGeneration(requete(), env, "fluxeduc")).fin(true);
+  assert.equal((await solde()).reste, 26);
+  const g = await ouvrirGeneration(requete(), env, "fluxeduc");
+  assert.equal((await solde()).reste, 23);
+  await g.fin(false); await g.fin(false); await g.fin(true);
+  const s = await solde();
+  assert.deepEqual([s.reste, s.utilises, s.generations], [26, 4, 2]);
+});
+test("mode compter : jamais refusé, même à zéro", async () => {
+  const { env, requete, solde } = await decor({ par_mois: 2 });
+  const g = await ouvrirGeneration(requete(), env, "fluxeduc");
+  assert.equal(g.refus, ""); await g.fin(true);
+  assert.equal((await solde()).reste, 0);
+  assert.equal((await ouvrirGeneration(requete(), env, "fluxeduc")).refus, "");
+});
+test("mode bloquer : dix clics simultanés ne dépassent pas la limite ; l'administrateur passe toujours", async () => {
+  const { env, requete, solde, cookie, admin } = await decor({ mode: "bloquer", par_mois: 4 });
+  const r = await Promise.all(Array.from({ length: 10 }, () => ouvrirGeneration(requete(), env, "exoeduc")));
+  assert.equal(r.filter((g) => !g.refus).length, 4);
+  assert.match(r.find((g) => g.refus).refus, /pas assez de crédits/);
+  assert.equal((await solde()).reste, 0);
+  assert.equal((await ouvrirGeneration(requete({ Cookie: cookie + "; " + admin }), env, "exoeduc")).refus, "");
+});
+test("ordre des réserves : mois, puis offerts, puis achetés ; l'échec rend chacune", async () => {
+  const { env, requete, solde, ajuster } = await decor({ mode: "bloquer", par_mois: 1 });
+  await ajuster(1);
+  env.BUDGET.sql.exec("UPDATE credits_comptes SET achetes = 5");
+  const g = await ouvrirGeneration(requete(), env, "fluxeduc");
+  let s = await solde(); assert.deepEqual([s.reste_mois, s.offerts, s.achetes], [0, 0, 4]);
+  await g.fin(false);
+  s = await solde(); assert.deepEqual([s.reste_mois, s.offerts, s.achetes], [1, 1, 5]);
+});
+test("ajout et retrait : jamais sous zéro, achats intacts, double envoi sans effet", async () => {
+  const { env, solde, ajuster, api } = await decor({ par_mois: 10 });
+  const d = crypto.randomUUID();
+  assert.equal((await ajuster(20, d)).applique, 20);
+  assert.equal((await ajuster(20, d)).applique, 20);
+  assert.equal((await solde()).reste, 30);
+  env.BUDGET.sql.exec("UPDATE credits_comptes SET achetes = 7");
+  assert.equal((await ajuster(-25)).applique, -25);
+  let s = await solde(); assert.deepEqual([s.reste_mois, s.offerts, s.achetes], [5, 0, 7]);
+  assert.equal((await ajuster(-100)).applique, -5);
+  s = await solde(); assert.deepEqual([s.reste_mois, s.offerts, s.achetes], [0, 0, 7]);
+  assert.equal((await api("/ajuster", { email: "inconnu@example.com", quantite: 1, demande: crypto.randomUUID() })).statut, 404);
+});
+test("nouveau mois : crédits du mois remis à neuf, offerts gardés ; rendu tardif sans cadeau", async () => {
+  const { env, requete, solde, ajuster } = await decor({ par_mois: 5 });
+  await ajuster(2);
+  const g = await ouvrirGeneration(requete(), env, "fluxeduc");
+  env.BUDGET.sql.exec("UPDATE credits_comptes SET mois = '2026-01'; UPDATE credits_mouvements SET mois = '2026-01'");
+  assert.deepEqual([(await solde()).reste_mois, (await solde()).offerts], [5, 2]);
+  await (await ouvrirGeneration(requete(), env, "exoeduc")).fin(true);
+  await g.fin(false);
+  assert.equal((await solde()).reste_mois, 4);
+});
+test("page fermée en cours de route : crédits rendus après 30 minutes", async () => {
+  const { env, requete, solde } = await decor();
+  await ouvrirGeneration(requete(), env, "fluxeduc");
+  env.BUDGET.sql.exec("UPDATE credits_mouvements SET ts = '2026-01-01T00:00:00Z'");
+  assert.equal((await solde()).reste, 30);
+});
+test("sans compte ou base en panne : rien n'est noté ni bloqué", async () => {
+  const { env, requete } = await decor({ mode: "bloquer", par_mois: 0 });
+  assert.equal((await ouvrirGeneration(requete({ Cookie: "" }), env, "exoeduc")).refus, "");
+  const panne = { ...env, BUDGET: { prepare() { throw new Error("panne"); } } };
+  assert.equal((await ouvrirGeneration(requete(), panne, "exoeduc")).refus, "");
+});
+test("appel de FluxEduc vers TextEduc : gratuit avec la signature, compté si elle est inventée", async () => {
+  const { env, requete, solde } = await decor();
+  await (await ouvrirGeneration(requete({ [ENTETE_DEJA_COMPTE]: await laissezPasser(env.TESTEURS) }), env, "texteduc")).fin(true);
+  assert.equal((await solde()).reste, 30);
+  await (await ouvrirGeneration(requete({ [ENTETE_DEJA_COMPTE]: "9999999999." + "a".repeat(64) }), env, "texteduc")).fin(true);
+  assert.equal((await solde()).reste, 29);
+});
+test("admin : coût par utilisateur, aides gratuites mais chiffrées, réglages vérifiés, accès protégé", async () => {
+  const { env, requete, api, cookie } = await decor();
+  const g = await ouvrirGeneration(requete(), env, "exoeduc");
+  g.noter("mistral", "mistral-medium-latest", 1e6, 0, 0); g.noter("mistral", "mistral-medium-latest", 1e6, 0, 0);
+  await g.fin(true);
+  const aide = await ouvrirGeneration(requete(), env, "fluxeduc", { aide: true });
+  aide.noter("gemini", "gemini-nano-banana-3", 0, 0, 1000); await aide.fin(true);
+  const [c] = (await api("")).comptes;
+  assert.deepEqual([c.prenom, c.mois.n, c.mois.credits, c.solde.reste], ["Camille", 1, 1, 29]);
+  assert.ok(Math.abs(c.mois.cout - (2 * 1.5 + 39) * 0.85) < 1e-9);
+  assert.equal((await api("/historique?email=" + EMAIL)).mouvements.length, 1);
+  assert.equal((await api("/reglages", { par_mois: -1 })).statut, 400);
+  assert.equal((await api("/reglages", { prix: { exoeduc: 1.5, texteduc: 1, pictoeduc: 1, fluxeduc: 3 } })).statut, 400);
+  assert.equal((await api("", null, cookie)).statut, 401);
+});
+test("suppression du compte et purge : plus rien dans la base", async () => {
+  const { env, requete, cookie } = await decor();
+  await (await ouvrirGeneration(requete(), env, "exoeduc")).fin(true);
+  const url = new URL("https://numeduc.fr/api/compte/supprimer");
+  const n = () => env.BUDGET.sql.prepare("SELECT (SELECT COUNT(*) FROM credits_comptes) + (SELECT COUNT(*) FROM credits_mouvements) AS n").get().n;
+  assert.equal(n(), 2);
+  assert.equal((await handleCompte(new Request(url, { method: "POST", headers: { Cookie: cookie } }), env, url)).status, 200);
+  assert.equal(n(), 0);
+  await preparerCredits(env.BUDGET);
+  env.BUDGET.sql.exec(`INSERT INTO credits_mouvements (id, compte, ts, mois, type, statut) VALUES ('x', 'a', '2020-01-01', '${moisParis()}', 'generation', 'fait')`);
+  await purgerCredits(env.BUDGET);
+  assert.equal(n(), 0);
+});

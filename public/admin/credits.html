@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crédits par utilisateur (administration) – NumEduc</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#582f87">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<script>
+(function (r) {
+  try {
+    var s = parseInt(localStorage.getItem("numeduc-text-size"), 10);
+    if (s >= -1 && s <= 3 && s !== 0) { r.setAttribute("data-text-size", String(s)); }
+    if (localStorage.getItem("numeduc-contrast") === "high") { r.setAttribute("data-contrast", "high"); }
+  } catch (e) { /* stockage indisponible */ }
+  r.classList.add("js");
+})(document.documentElement);
+</script>
+<link rel="stylesheet" href="/a11y.css">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/contact-form.css">
+<link rel="stylesheet" href="/testeur.css">
+<link rel="stylesheet" href="/admin-style.css">
+<script src="/a11y.js" defer></script>
+<script src="/admin/credits.js" defer></script>
+</head>
+<body class="warm budget">
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/admin"><img src="/assets/logo/numeduc-logo-icone.svg" alt="" width="48" height="48"><span><span class="brand-name">Num<span class="brand-educ">Educ</span></span><span class="brand-sub">Espace administrateur</span></span><span class="visually-hidden"> – administration</span></a>
+    <div class="a11y">
+      <button type="button" class="a11y-toggle" aria-expanded="false" aria-controls="a11y-options"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg> Affichage</button>
+      <div class="a11y-bar" id="a11y-options" role="group" aria-label="Options d’accessibilité">
+        <button type="button" data-a11y="smaller">A−<span class="visually-hidden"> : réduire le texte</span></button>
+        <button type="button" data-a11y="larger">A+<span class="visually-hidden"> : agrandir le texte</span></button>
+        <button type="button" data-a11y="contrast" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg> Contraste</button>
+        <button type="button" data-a11y="reset">Réinitialiser</button>
+        <span class="visually-hidden" role="status" aria-live="polite" data-a11y-status></span>
+      </div>
+    </div>
+  </div>
+</header>
+<main id="contenu" tabindex="-1">
+<section class="page-hero budget-hero">
+  <div class="container">
+    <nav class="admin-onglets" aria-label="Espace administrateur"><a href="/admin">Testeurs et accès</a><a href="/admin/budget">Budget &amp; suivi</a><a href="/admin/credits" aria-current="page">Crédits</a></nav>
+    <p class="eyebrow">Administration · privé</p>
+    <h1>Crédits par utilisateur</h1>
+    <p class="budget-etat"><span id="etat-actualise" role="status" aria-live="polite">Chargement…</span> <button type="button" class="btn btn--ghost btn--petit" id="btn-actualiser">Actualiser</button></p>
+    <p id="budget-erreur" class="budget-erreur" role="alert" hidden></p>
+  </div>
+</section>
+<div class="container budget-corps">
+  <section class="budget-section" aria-labelledby="t-resume">
+    <h2 id="t-resume" class="visually-hidden">En bref</h2>
+    <div class="kpis kpis--4" id="credits-kpis"></div>
+  </section>
+
+  <section class="budget-section" aria-labelledby="t-reglages">
+    <h2 id="t-reglages">Réglages</h2>
+    <form id="form-reglages" class="ne-form">
+      <div class="ligne-champs">
+        <div class="ne-form__field"><label for="r-mois">Crédits gratuits par mois et par compte</label><input id="r-mois" type="number" min="0" max="100000" step="1" required></div>
+        <div class="ne-form__field"><label for="r-nom-un">Nom au singulier</label><input id="r-nom-un" type="text" maxlength="30" required></div>
+        <div class="ne-form__field"><label for="r-nom-plusieurs">Nom au pluriel</label><input id="r-nom-plusieurs" type="text" maxlength="30" required></div>
+      </div>
+      <h3>Prix d’une génération</h3>
+      <div class="ligne-champs" id="r-prix"></div>
+      <h3>Quand un utilisateur n’a plus de crédits</h3>
+      <div class="admin-interrupteur" role="radiogroup" aria-label="Quand un utilisateur n’a plus de crédits">
+        <label class="admin-choix"><input type="radio" name="mode" value="compter"><span><strong>Compter sans bloquer</strong><br>Tout le monde peut continuer, même à zéro.</span></label>
+        <label class="admin-choix"><input type="radio" name="mode" value="bloquer"><span><strong>Bloquer à zéro</strong><br>La génération est refusée jusqu’au 1er du mois ou jusqu’à un ajout. Vous n’êtes jamais bloqué.</span></label>
+      </div>
+      <p><button type="submit" class="btn">Enregistrer</button> <span id="reglages-etat" role="status" aria-live="polite"></span></p>
+      <p class="note">Un nouveau prix vaut pour les générations suivantes : le passé n’est pas recalculé.</p>
+    </form>
+  </section>
+
+  <section class="budget-section" aria-labelledby="t-ajuster">
+    <h2 id="t-ajuster">Ajouter ou retirer des crédits gratuits</h2>
+    <p class="note">Les crédits ajoutés n’ont pas de date limite et servent après ceux du mois. Un retrait prend d’abord les crédits ajoutés, puis ceux du mois en cours, sans descendre sous zéro.</p>
+    <form id="form-ajuster" class="ne-form">
+      <div class="ligne-champs">
+        <div class="ne-form__field"><label for="a-email">Utilisateur</label><select id="a-email" required></select></div>
+        <div class="ne-form__field"><label for="a-sens">Action</label><select id="a-sens"><option value="1">Ajouter</option><option value="-1">Retirer</option></select></div>
+        <div class="ne-form__field"><label for="a-quantite">Nombre de crédits</label><input id="a-quantite" type="number" min="1" max="10000" step="1" required></div>
+        <div class="ne-form__field"><label for="a-note">Raison (facultatif)</label><input id="a-note" type="text" maxlength="200" autocomplete="off"></div>
+      </div>
+      <p><button type="submit" class="btn" id="a-valider">Valider</button> <span id="ajuster-etat" role="status" aria-live="polite"></span></p>
+    </form>
+  </section>
+
+  <section class="budget-section" aria-labelledby="t-comptes">
+    <h2 id="t-comptes">Utilisateurs <span id="comptes-nombre" class="h-compte"></span></h2>
+    <p class="note">Seules les générations faites en étant connecté sont comptées. Le coût est calculé avec les prix du tableau Budget ; une génération ratée rend les crédits, mais son coût reste compté. Les photos lues pour FluxEduc n’y sont pas.</p>
+    <div class="admin-outils"><div class="ne-form__field"><label for="c-recherche">Rechercher</label> <input id="c-recherche" type="search" placeholder="Nom ou adresse" autocomplete="off"></div></div>
+    <div class="tableau-defile"><table class="table-simple admin-table">
+      <thead>
+        <tr><th scope="col" rowspan="2">Utilisateur</th><th scope="colgroup" colspan="3" id="h-mois">Ce mois-ci</th><th scope="colgroup" colspan="2">Crédits restants</th><th scope="colgroup" colspan="2">12 derniers mois</th><th scope="col" rowspan="2"><span class="visually-hidden">Actions</span></th></tr>
+        <tr><th scope="col">Générations</th><th scope="col">Crédits utilisés</th><th scope="col">Coût</th><th scope="col">Du mois</th><th scope="col">Ajoutés</th><th scope="col">Générations</th><th scope="col">Coût</th></tr>
+      </thead>
+      <tbody id="comptes-liste"></tbody>
+    </table></div>
+    <div id="historique" class="panneau" hidden>
+      <h3 id="historique-titre" tabindex="-1"></h3>
+      <div class="tableau-defile"><table class="table-simple admin-table">
+        <thead><tr><th scope="col">Date</th><th scope="col">Mouvement</th><th scope="col">Crédits</th><th scope="col">Détail</th></tr></thead>
+        <tbody id="historique-liste"></tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <section class="budget-section" aria-labelledby="t-ajustements">
+    <h2 id="t-ajustements">Derniers ajouts et retraits</h2>
+    <div class="tableau-defile"><table class="table-simple admin-table">
+      <thead><tr><th scope="col">Date</th><th scope="col">Utilisateur</th><th scope="col">Crédits</th><th scope="col">Raison</th></tr></thead>
+      <tbody id="ajustements-liste"></tbody>
+    </table></div>
+  </section>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <p>Espace privé NumEduc, non référencé.</p>
+    <nav aria-label="Administration"><ul><li><a href="/admin">Administration</a></li></ul></nav>
+  </div>
+</footer>
+</body>
+</html>

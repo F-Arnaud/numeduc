@@ -10,6 +10,7 @@ import { handleTesteur } from "./testeurs.js";
 import { handleCompte } from "./comptes.js";
 import { handleBibliothequeExo } from "./exoeduc/bibliotheque.ts";
 import { handleBudget, synchroniserGoogle } from "./budget.js";
+import { handleCreditsAdmin, purgerCredits } from "./credits-admin.js";
 import { compterPhoto } from "./compteur-budget.js";
 import { handleGenerations } from "./generations.js";
 import { adminConnecte, verifierAcces } from "./acces-testeurs.js";
@@ -86,6 +87,7 @@ export default {
   // (seulement si le secret GCP_BILLING_SA_JSON est posé sur ce Worker).
   async scheduled(controller, env, ctx) {
     if (env.BUDGET && env.GCP_BILLING_SA_JSON) ctx.waitUntil(synchroniserGoogle(env));
+    if (env.BUDGET) ctx.waitUntil(purgerCredits(env.BUDGET));
   },
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -139,6 +141,10 @@ export default {
     // Tableau de bord Budget (privé) : API de l'interface et point d'entrée de la routine automatique.
     if (pathname === "/api/admin/budget" || pathname.startsWith("/api/admin/budget/")) {
       return handleBudget(request, env, url);
+    }
+    // Crédits par compte (privé) : réglages, soldes, ajouts et retraits (page /admin/credits).
+    if (pathname === "/api/admin/credits" || pathname.startsWith("/api/admin/credits/")) {
+      return handleCreditsAdmin(request, env, url);
     }
     // Espace admin privé (/admin/budget et ses fichiers) : rien n'est servi sans la session
     // administrateur ; sinon retour à la page de connexion /admin.

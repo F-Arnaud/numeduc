@@ -57,6 +57,18 @@
     }).catch(function () { /* le formulaire reste utilisable */ });
   }
 
+  function afficherCredits(c) {
+    var nom = function (n) { return n + " " + c.nom[n > 1 ? 1 : 0]; };
+    var applis = { texteduc: "TextEduc", pictoeduc: "PictoEduc", exoeduc: "ExoEduc", fluxeduc: "FluxEduc" };
+    $("credits-titre").textContent = "Mes " + c.nom[1];
+    $("credits-usage").textContent = "Ce mois-ci : " + nom(c.utilises) + " pour " + c.generations + (c.generations > 1 ? " générations" : " génération") + ". Il vous reste " + nom(c.reste) + ".";
+    $("credits-detail").textContent = "Vous recevez " + nom(c.par_mois) + " gratuitement le 1er de chaque mois." +
+      (c.offerts ? " S’y ajoutent " + nom(c.offerts) + " en cadeau, sans date limite." : "") +
+      (c.bloque ? "" : " Pour l’instant, c’est un simple compteur : vous pouvez continuer même à zéro.");
+    $("credits-prix").textContent = "Une génération coûte : " + Object.keys(applis).map(function (a) { return applis[a] + " " + c.prix[a]; }).join(", ") + ". Une génération qui échoue ne coûte rien.";
+    $("compte-credits").hidden = false;
+  }
+
   function monCompte() {
     function absent() { $("compte-detail").hidden = true; $("compte-absent").hidden = false; }
     api("").then(function (c) {
@@ -64,6 +76,7 @@
       $("compte-nom").textContent = (c.prenom + " " + c.nom).trim();
       $("compte-email").textContent = c.email;
       $("compte-acces").textContent = c.testeur ? "Toutes les applications, y compris celles en développement (testeur)" : "Applications ouvertes";
+      if (c.credits) afficherCredits(c.credits);
       $("compte-detail").hidden = false;
     }).catch(function () { dire("unavailable", "Votre compte n’a pas pu être affiché. Rechargez la page."); });
     $("compte-deconnexion").addEventListener("click", function () {

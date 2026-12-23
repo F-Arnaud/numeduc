@@ -11,6 +11,7 @@
 import { checkFormToken } from "./contact.js";
 import { compteReconnu, COOKIE_TESTEUR, fabriquerCookie, testeurReconnu } from "./acces-testeurs.js";
 import { cookieLocal, emailValide, envoyerMail, jeton, json, memeOrigine, nettoie, retourValide, tropDeDemandes } from "./testeurs.js";
+import { creditsDuCompte, effacerCredits } from "./credits.js";
 
 const HEURE = 3600;
 const DUREE_COMPTE = 2 * 365 * 24 * HEURE;
@@ -134,7 +135,7 @@ export async function handleCompte(request, env, url) {
     if (!email) return json({ connecte: false });
     const testeur = !!(await testeurReconnu(request, env.TESTEURS));
     const fiche = (await env.TESTEURS.get("utilisateur:" + email, { type: "json" })) || (await ficheTesteur(env, email)) || {};
-    return json({ connecte: true, email, prenom: fiche.prenom || "", nom: fiche.nom || "", inscrit: fiche.inscrit || "", testeur });
+    return json({ connecte: true, email, prenom: fiche.prenom || "", nom: fiche.nom || "", inscrit: fiche.inscrit || "", testeur, credits: await creditsDuCompte(env, email) });
   }
   if (request.method !== "POST") return new Response("Method Not Allowed", { status: 405, headers: { Allow: "POST" } });
   if (!memeOrigine(request)) return new Response("Forbidden", { status: 403 });
@@ -145,7 +146,8 @@ export async function handleCompte(request, env, url) {
   if (action === "/supprimer") {
     const email = await compteReconnu(request, env.TESTEURS);
     if (!email) return json({ erreur: "non_connecte" }, 401);
-    // Suppression complète : le compte et, s'il y en a une, la fiche testeur.
+    // Suppression complète : les crédits et leur historique, le compte et, s'il y en a une, la fiche testeur.
+    await effacerCredits(env, email);
     await Promise.all([env.TESTEURS.delete("utilisateur:" + email), env.TESTEURS.delete("testeur:" + email)]);
     return deconnecter(env, { supprime: true });
   }
