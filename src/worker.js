@@ -14,6 +14,7 @@ import { handleCreditsAdmin, purgerCredits } from "./credits-admin.js";
 import { compterGeneration, compterPhoto } from "./compteur-budget.js";
 import { handleGenerations } from "./generations.js";
 import { adminConnecte, verifierAcces } from "./acces-testeurs.js";
+import { estScan, verifierScan } from "./scan-acces.js";
 import { FLUXEDUC_HEADERS, handleFluxeduc, verifierPageFluxeduc } from "./fluxeduc/index.js";
 
 // En-têtes de sécurité (identiques à public/_headers) : comme le Worker passe en premier
@@ -158,6 +159,11 @@ export default {
       out.headers.set("Cache-Control", "no-store");
       out.headers.set("X-Robots-Tag", "noindex, nofollow");
       return out;
+    }
+    // Scan Manuscrit web : compte NumEduc demandé, selon l'interrupteur de /admin (src/scan-acces.js).
+    if (estScan(pathname)) {
+      const refus = await verifierScan(request, env, url);
+      if (refus) return refus;
     }
     if (pathname === "/api/scan/relais" || pathname.startsWith("/api/scan/relais/")) {
       return handleRelais(request, env, url);
