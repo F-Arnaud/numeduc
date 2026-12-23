@@ -10,7 +10,10 @@
     // FluxEduc : ce qu'il consomme lui-même et ce qui passe par ExoEduc, TextEduc ou Scan (compté une seule fois).
     { nom: "FluxEduc", couleur: "#7a4a1e", web: ["fluxeduc-web", "fluxeduc-via-exoeduc", "fluxeduc-via-texteduc", "fluxeduc-via-scan"], app: null,
       note: "Pas encore de version app. Une fiche = une génération ; photos comptées depuis le 22/12." },
-    { nom: "Scan Manuscrit", couleur: "#4338ca", web: null, app: null, note: "Pas compté tant que l’appli est gelée (test Play Store)." }
+    // Scan Manuscrit web : 1 page lue = 1 génération depuis le 23/12 (les photos de FluxEduc vont à FluxEduc, jamais aux deux).
+    // Ses appels à Mistral ne sont pas mesurés (appli gelée) : coût affiché 0 €. L'appli Android n'écrit pas dans la table.
+    { nom: "Scan Manuscrit", couleur: "#4338ca", web: ["scanmanuscrit-web"], app: null,
+      note: "Pages lues sur le site comptées depuis le 23/12. Coût Mistral non mesuré (appli gelée). Appli Android pas comptée ici." }
   ];
   var ESTIME = "estimation-cloudflare";
   var fmtNb = new Intl.NumberFormat("fr-FR");

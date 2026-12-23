@@ -9,7 +9,7 @@
   --st-info: #3e1f63; --st-info-bg: #f3ecfa;
   /* Familles du coût par mois : palette catégorielle validée (daltonisme), ordre fixe. */
   /* Couleurs des applis (charte NumEduc). */
-  --a-exoeduc: #1b4f9c; --a-texteduc: #0e6e64; --a-pictoeduc: #b0175b; --a-fluxeduc: #7a4a1e;
+  --a-exoeduc: #1b4f9c; --a-texteduc: #0e6e64; --a-pictoeduc: #b0175b; --a-fluxeduc: #7a4a1e; --a-scan: #4338ca;
   --f-creation: #257de0; --f-abos: #f47230; --f-ponct: #00b894; --f-google: #f2a600;
 }
 html[data-contrast="high"] .budget { --s-mistral: #000; --s-gemini: #00008b; --s-autre: #555; }

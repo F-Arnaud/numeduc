@@ -31,6 +31,8 @@ export async function compterMistral(env, modeleDemande, reponse) {
   if (!reponse || typeof reponse !== "object") return;
   const usage = reponse.usage || {};
   const pages = reponse.usage_info ? reponse.usage_info.pages_processed || 0 : 0;
+  // Génération en cours d'un compte (src/credits.js) : même consommation, notée aussi pour son coût par compte.
+  if (env && env.GENERATION) env.GENERATION.noter("mistral", modeleDemande || reponse.model || "inconnu", usage.prompt_tokens, usage.completion_tokens, pages);
   await ecrire(env, String(modeleDemande || reponse.model || "inconnu"), 0, usage.prompt_tokens, usage.completion_tokens, pages);
 }
 

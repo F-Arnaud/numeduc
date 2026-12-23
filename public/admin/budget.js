@@ -36,7 +36,8 @@
     { cle: "exoeduc", nom: "ExoEduc", couleur: "var(--a-exoeduc)", web: "exoeduc-web", app: "exoeduc-app" },
     { cle: "texteduc", nom: "TextEduc", couleur: "var(--a-texteduc)", web: "numadapt-web", app: "numadapt-app" },
     { cle: "pictoeduc", nom: "PictoEduc", couleur: "var(--a-pictoeduc)", web: "pictoeduc-web", app: "pictoeduc-app" },
-    { cle: "fluxeduc", nom: "FluxEduc", couleur: "var(--a-fluxeduc)", web: "fluxeduc-web", app: "fluxeduc-app" }
+    { cle: "fluxeduc", nom: "FluxEduc", couleur: "var(--a-fluxeduc)", web: "fluxeduc-web", app: "fluxeduc-app" },
+    { cle: "scan", nom: "Scan Manuscrit", couleur: "var(--a-scan)", web: "scanmanuscrit-web", app: "scanmanuscrit-app" }
   ];
   var CATEGORIES_PONCT = [["recharge_api", "Recharge d’API"], ["achat", "Achat"], ["service", "Service"], ["autre", "Autre"]];
 
@@ -412,7 +413,9 @@
     { cle: "fluxeduc", nom: "FluxEduc", couleur: "#7a4a1e", adresse: "numeduc.fr/fluxeduc-app (testeurs) · une fiche = une génération",
       legende: ["Direct", "Via une autre appli"],
       cles: [{ k: "fluxeduc-web", lib: "Direct : fiches, leçon, suggestion" }, { k: "fluxeduc-via-exoeduc", lib: "Via ExoEduc : exercices des fiches", app: true },
-        { k: "fluxeduc-via-texteduc", lib: "Via TextEduc : mots-clés", app: true }, { k: "fluxeduc-via-scan", lib: "Via Scan Manuscrit : photos (1 page chacune)", app: true }] }
+        { k: "fluxeduc-via-texteduc", lib: "Via TextEduc : mots-clés", app: true }, { k: "fluxeduc-via-scan", lib: "Via Scan Manuscrit : photos (1 page chacune)", app: true }] },
+    { cle: "scan", nom: "Scan Manuscrit", couleur: "#4338ca", adresse: "numeduc.fr/scan-manuscrit-app · 1 page lue = 1 génération (depuis le 23/12) · coût Mistral non mesuré (gelée)",
+      cles: [{ k: "scanmanuscrit-web", lib: "Site web (pages lues, hors photos de FluxEduc)" }] }
   ];
   etat.appli = etat.appli || "exoeduc";
   function rendreApplis(c) {

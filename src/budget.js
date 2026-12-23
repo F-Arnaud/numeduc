@@ -196,7 +196,7 @@ async function mettreAJourPrix(db) {
   await db.batch(req);
 }
 
-async function preparer(db) {
+export async function preparer(db) {
   if (schemaPret) return;
   await db.batch(SCHEMA.map((s) => db.prepare(s)));
   // Bases créées avant le journal : colonnes et ligne ajoutées une fois.
@@ -229,7 +229,7 @@ async function preparer(db) {
   schemaPret = true;
 }
 
-async function lireReglages(db) {
+export async function lireReglages(db) {
   const { results } = await db.prepare("SELECT cle, valeur FROM reglages").all();
   const r = { ...REGLAGES_DEPART };
   for (const l of results) r[l.cle] = l.valeur;

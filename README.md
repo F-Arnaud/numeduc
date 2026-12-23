@@ -56,6 +56,12 @@ de signature dérivée de `CONTACT_TO`.
 - Préversion de test : `.github/workflows/preversion.yml` publie le Worker séparé `numeduc-preview` sur
   https://test.numeduc.fr (et son adresse workers.dev) ; numeduc.fr n'est pas touché, pages non indexées à chaque push sur une branche de préversion.
 
+## Comptes (/inscription, /mon-compte, /api/compte)
+- `src/comptes.js` : compte sans mot de passe, lien reçu par mail, toute adresse vérifiée. Suppression par la personne sur `/mon-compte`.
+- Interrupteur de `/admin` (`reglage:acces`) : « tous », « inscrits » (compte obligatoire) ou « testeurs ». Une appli dont
+  la copie de `src/acces-testeurs.js` ne connaît pas « inscrits » reste ouverte à tous : publier les applis avant de l'activer.
+- `src/acces-testeurs.js` est recopié tel quel dans ExoEduc, docadapt et numeduc-pictos.
+
 ## FluxEduc (/fluxeduc-app, /api/fluxeduc), en développement
 - Visible seulement dans la page Applications, avec les rubans « Réservé aux testeurs ! » et « En développement ». Pas indexé, absent du menu et de l'accueil.
 - `public/fluxeduc-app/`, `src/fluxeduc/moteur.js` et `src/fluxeduc/empreintes.js` viennent du dépôt `FluxEduc`

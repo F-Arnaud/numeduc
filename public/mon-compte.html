@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mon compte – NumEduc</title>
+<meta name="description" content="Votre compte NumEduc : informations, déconnexion et suppression.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://numeduc.fr/mon-compte">
+<meta name="theme-color" content="#582f87">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="NumEduc">
+<meta property="og:title" content="Mon compte – NumEduc">
+<meta property="og:description" content="Votre compte NumEduc : informations, déconnexion et suppression.">
+<meta property="og:url" content="https://numeduc.fr/mon-compte">
+<meta property="og:image" content="https://numeduc.fr/assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<script>
+(function (r) {
+  try {
+    var s = parseInt(localStorage.getItem("numeduc-text-size"), 10);
+    if (s >= -1 && s <= 3 && s !== 0) { r.setAttribute("data-text-size", String(s)); }
+    if (localStorage.getItem("numeduc-contrast") === "high") { r.setAttribute("data-contrast", "high"); }
+  } catch (e) { /* stockage indisponible */ }
+  r.classList.add("js");
+})(document.documentElement);
+</script>
+<link rel="stylesheet" href="/a11y.css">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/contact-form.css">
+<script src="/a11y.js" defer></script>
+<script src="/anim.js" defer></script>
+<script src="/nav.js" defer></script>
+<link rel="stylesheet" href="/testeur.css">
+<script src="/compte.js" defer></script>
+</head>
+<body class="warm">
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/"><img src="/assets/logo/numeduc-logo-icone.svg" alt="" width="48" height="48"><span><span class="brand-name">Num<span class="brand-educ">Educ</span></span><span class="brand-sub">Éducateur &amp; formateur numérique</span></span><span class="visually-hidden"> – accueil</span></a>
+    <nav class="main-nav" aria-label="Navigation principale"><ul><li><a href="/">Accueil</a></li><li><a href="/formations">Formation</a></li><li><a href="/references">Références</a></li><li><a href="/projet">À propos</a></li><li><a href="/contact">Contact</a></li></ul></nav>
+    <div class="a11y">
+      <button type="button" class="a11y-toggle" aria-expanded="false" aria-controls="a11y-options"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg> Affichage</button>
+      <div class="a11y-bar" id="a11y-options" role="group" aria-label="Options d’accessibilité">
+        <button type="button" data-a11y="smaller">A−<span class="visually-hidden"> : réduire le texte</span></button>
+        <button type="button" data-a11y="larger">A+<span class="visually-hidden"> : agrandir le texte</span></button>
+        <button type="button" data-a11y="contrast" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg> Contraste</button>
+        <button type="button" data-a11y="reset">Réinitialiser</button>
+        <span class="visually-hidden" role="status" aria-live="polite" data-a11y-status></span>
+      </div>
+    </div>
+  </div>
+  <nav class="app-nav" aria-label="Applications"><div class="container"><ul><li><a href="/creation-applications">Applications</a></li><li><a href="https://exoeduc.numeduc.fr" class="app-link app-exo"><span class="app-pre">Exo</span><span class="app-educ">Educ</span></a></li><li><a href="https://texteduc.numeduc.fr" class="app-link app-texte"><span class="app-pre">Text</span><span class="app-educ">Educ</span></a></li><li><a href="https://pictoeduc.numeduc.fr" class="app-link app-picto"><span class="app-pre">Picto</span><span class="app-educ">Educ</span></a></li><li><a href="/scan-manuscrit-app" class="app-link app-scan"><span class="app-pre">Scan</span> <span class="app-educ">Manuscrit</span></a></li></ul></div></nav>
+</header>
+<main id="contenu" tabindex="-1">
+<section class="page-hero">
+  <div class="container">
+    <p class="eyebrow">Applications NumEduc</p>
+    <h1>Mon compte</h1>
+    <p class="lead">Vos informations, votre connexion et la suppression de votre compte.</p>
+  </div>
+</section>
+<section class="section section--flush">
+  <div class="container">
+    <div id="compte-statut" class="ne-form__status testeur-statut" role="status" aria-live="polite" tabindex="-1"></div>
+
+    <div id="compte-absent" hidden>
+      <p>Vous n’êtes pas connecté sur cet appareil.</p>
+      <p><a class="btn" href="/inscription">Créer mon compte ou me connecter</a></p>
+    </div>
+    <div id="compte-detail" class="ne-form" hidden>
+      <h2>Mes informations</h2>
+      <dl class="compte-infos"><dt>Nom</dt><dd id="compte-nom"></dd><dt>Adresse</dt><dd id="compte-email"></dd><dt>Accès</dt><dd id="compte-acces"></dd></dl>
+      <p><button type="button" class="btn btn--ghost" id="compte-deconnexion">Me déconnecter de cet appareil</button></p>
+      <div id="compte-credits" hidden>
+        <h2 id="credits-titre"></h2>
+        <p><strong id="credits-usage"></strong></p>
+        <p id="credits-detail"></p>
+        <p id="credits-prix"></p>
+      </div>
+      <h2>Supprimer mon compte</h2>
+      <p>Votre fiche est effacée tout de suite et définitivement, y compris votre accès testeur si vous en avez un. Le travail enregistré dans votre navigateur n’est pas touché.</p>
+      <p><button type="button" class="admin-suppr" id="compte-supprimer">Supprimer mon compte</button></p>
+      <div id="compte-suppression" class="testeur-confirmer" hidden>
+        <p><strong>Supprimer définitivement votre compte ?</strong></p>
+        <p><button type="button" class="admin-suppr" id="compte-supprimer-oui">Oui, supprimer</button> <button type="button" class="btn btn--ghost" id="compte-supprimer-non">Annuler</button></p>
+      </div>
+    </div>
+    <h2>Sans accès à cet appareil</h2>
+    <p>Vous pouvez aussi demander la suppression de votre compte NumEduc et de ses données depuis le <a href="/contact">formulaire de contact</a>, avec l’adresse du compte.</p>
+  </div>
+</section>
+</main>
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <p>© 2026 NumEduc. Tous droits réservés.</p>
+    <nav aria-label="Informations légales"><ul>
+      <li><a href="/mentions-legales">Mentions légales</a></li>
+      <li><a href="/confidentialite">Confidentialité</a></li>
+      <li><a href="/mon-compte">Mon compte</a></li>
+      <li><a href="/contact">Contact</a></li>
+    </ul></nav>
+  </div>
+</footer>
+</body>
+</html>
