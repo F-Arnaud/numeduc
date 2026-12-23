@@ -68,7 +68,9 @@ html[data-contrast="high"] .testeur-bouton { --tb-couleur: #000; }
 .compte-infos dd { margin: 0; overflow-wrap: anywhere; }
 .testeur-statut .btn { color: #fff; margin-top: 0.75rem; }
 #compte-detail[hidden], #compte-formulaires[hidden] { display: none; }
-.compte-google { max-width: 42rem; margin: 0 0 2rem; }
+.compte-google { max-width: 42rem; margin: 0 0 2.5rem; padding: 1.5rem; border: 2px solid var(--c-primary); border-radius: var(--radius); background: var(--c-surface); }
+.compte-google h2 { margin-top: 0; }
+.compte-google p:last-child { margin-bottom: 0; }
 .compte-google[hidden] { display: none; }
 .bouton-google { display: inline-flex; align-items: center; gap: 0.75rem; min-height: 48px; padding: 0.6rem 1.5rem; border: 1px solid #747775; border-radius: 999px; background: #fff; color: #1f1f1f; font-weight: 700; text-decoration: none; }
 .bouton-google:hover { background: #f2f2f2; color: #1f1f1f; }
