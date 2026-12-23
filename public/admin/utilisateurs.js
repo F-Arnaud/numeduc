@@ -1,0 +1,286 @@
+// Page privée /admin/utilisateurs : une ligne par personne (générations par appli, crédits restants), sa fiche,
+// les réglages des crédits, l'ajout d'un testeur et l'accès aux applis.
+// API : /api/testeur/admin (src/testeurs.js) et /api/admin/credits (src/credits-admin.js).
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var APPLIS = [["exoeduc", "ExoEduc"], ["texteduc", "TextEduc"], ["pictoeduc", "PictoEduc"], ["fluxeduc", "FluxEduc"]];
+  var NOMS = {}; APPLIS.forEach(function (a) { NOMS[a[0]] = a[1]; });
+  var PROFILS = { apf: "APF", autre: "Autre" };
+  var fmtEur = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
+  var credits = null, acces = "", gens = [], choisi = "", demande = crypto.randomUUID();
+
+  // ------------------------------------------------------------------ Outils
+  function appel(chemin, corps) {
+    var o = { credentials: "same-origin", cache: "no-store" };
+    if (corps) { o.method = "POST"; o.headers = { "Content-Type": "application/json" }; o.body = JSON.stringify(corps); }
+    return fetch(chemin, o).then(function (r) {
+      if (r.status === 401) { location.href = "/admin?suite=/admin/utilisateurs"; throw new Error("session terminée"); }
+      return r.json().then(function (j) { if (!r.ok) throw new Error(j.erreur || r.status); return j; });
+    });
+  }
+  function apiCredits(chemin, corps) { return appel("/api/admin/credits" + chemin, corps); }
+  function apiPersonnes(chemin, corps) { return appel("/api/testeur/admin" + chemin, corps); }
+  function el(tag, classe, texte) { var e = document.createElement(tag); if (classe) e.className = classe; if (texte != null) e.textContent = texte; return e; }
+  function ligne(tbody, valeurs) { var tr = el("tr"); valeurs.forEach(function (v) { tr.appendChild(el("td", "", String(v))); }); tbody.appendChild(tr); }
+  function vide(tbody, colonnes, texte) { var td = el("td", "vide", texte); td.colSpan = colonnes; var tr = el("tr"); tr.appendChild(td); tbody.appendChild(tr); }
+  function quand(ts) { return new Date(ts).toLocaleString("fr-FR", { timeZone: "Europe/Paris", dateStyle: "short", timeStyle: "short" }); }
+  function jour(ts) { return ts ? new Date(ts).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris" }) : "–"; }
+  function signe(n) { return (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(n); }
+  function somme(liste, f) { return liste.reduce(function (s, x) { return s + f(x); }, 0); }
+  function carte(titre, valeur, detail) { var k = el("div", "kpi"); k.append(el("p", "kpi__titre", titre), el("span", "kpi__valeur", valeur), el("p", "kpi__detail", detail)); return k; }
+  function erreur(e) { $("budget-erreur").textContent = "Une erreur est survenue (" + e.message + "). Rechargez la page."; $("budget-erreur").hidden = false; }
+  function bouton(classe, texte, action) { var b = el("button", classe, texte); b.type = "button"; b.addEventListener("click", action); return b; }
+
+  // ------------------------------------------------------------------ Une personne = une ligne (compte, testeur et crédits réunis par adresse)
+  function reunir(p, c) {
+    var parEmail = {};
+    function personne(email) { return parEmail[email] || (parEmail[email] = { email: email, nom: "", prenom: "", testeur: null, compte: null, credits: null }); }
+    p.testeurs.forEach(function (f) { var x = personne(f.email); x.testeur = f; x.nom = f.nom || ""; x.prenom = f.prenom || ""; });
+    p.comptes.forEach(function (f) { var x = personne(f.email); x.compte = f; x.nom = f.nom || x.nom; x.prenom = f.prenom || x.prenom; });
+    c.comptes.forEach(function (f) { personne(f.email).credits = f; });
+    return Object.keys(parEmail).map(function (k) { return parEmail[k]; }).sort(function (a, b) {
+      return compter(b, "total") - compter(a, "total") || nomDe(a).localeCompare(nomDe(b), "fr");
+    });
+  }
+  function nomDe(x) { return (x.prenom + " " + x.nom).trim() || x.email; }
+  function compter(x, periode, appli) { var u = x.credits && x.credits[periode]; return !u ? 0 : appli ? u.applis[appli] || 0 : u.n; }
+  function cout(x, periode) { return x.credits ? x.credits[periode].cout : 0; }
+  function enAttente(x) { return !!x.testeur && x.testeur.statut !== "confirme"; }
+  function precisions(f) {
+    if (!f) return "";
+    var d = f.ajout === "manuel" ? ["Ajouté à la main", f.precision] : f.profil === "apf" ? [f.metier, f.structure, f.ville]
+      : [f.fonction, (f.matieres || []).join(", "), (f.classes || []).join(", "), f.departement ? "dép. " + f.departement : ""];
+    return d.filter(Boolean).join(" · ");
+  }
+
+  // ------------------------------------------------------------------ Tableau
+  function filtrer() {
+    var q = $("u-recherche").value.trim().toLowerCase(), f = $("u-filtre").value;
+    return gens.filter(function (x) {
+      if (f === "compte" && !x.compte || f === "testeur" && !x.testeur || f === "attente" && !enAttente(x)) return false;
+      if (f === "actif" && !compter(x, "total") || f === "zero" && !(x.credits && !x.credits.solde.reste)) return false;
+      return !q || [nomDe(x), x.email, precisions(x.testeur)].join(" ").toLowerCase().indexOf(q) >= 0;
+    });
+  }
+  function nombre(n, fort) { return el("td", "num" + (fort ? " u-fort" : n ? "" : " u-zero"), String(n)); }
+  function afficherTableau() {
+    var tbody = $("u-liste"), periode = $("u-periode").value, liste = filtrer(), nom = credits.reglages.nom[1];
+    $("u-nombre").textContent = "(" + (liste.length === gens.length ? gens.length : liste.length + " sur " + gens.length) + ")";
+    $("u-h-generations").textContent = periode === "mois" ? "Générations ce mois-ci" : "Générations au total";
+    $("u-h-credits").textContent = nom.charAt(0).toUpperCase() + nom.slice(1) + " restants";
+    tbody.textContent = ""; $("u-total").textContent = "";
+    if (!liste.length) { vide(tbody, 9, gens.length ? "Personne ne correspond à la recherche." : "Aucun utilisateur pour l’instant."); return; }
+    liste.forEach(function (x) {
+      var tr = el("tr", x.email === choisi ? "u-choisi" : ""), th = el("th"); th.scope = "row";
+      th.append(el("strong", "", nomDe(x)));
+      if (nomDe(x) !== x.email) th.append(el("br"), el("span", "u-email", x.email));
+      th.append(el("br"));
+      if (x.compte) th.append(el("span", "badge badge--confirme", "Compte"));
+      if (x.testeur) th.append(el("span", "badge badge--" + (enAttente(x) ? "en_attente" : "educnat"), enAttente(x) ? "Testeur en attente" : "Testeur"));
+      tr.appendChild(th);
+      APPLIS.forEach(function (a) { tr.appendChild(nombre(compter(x, periode, a[0]))); });
+      tr.append(nombre(compter(x, periode), true), el("td", "num", fmtEur.format(cout(x, periode))),
+        el("td", "num u-fort", x.credits ? String(x.credits.solde.reste) : "–"));
+      var td = el("td"), b = bouton("admin-lien-btn", "Gérer", function () { ouvrirFiche(x.email); });
+      b.setAttribute("aria-label", "Gérer " + nomDe(x)); td.appendChild(b); tr.appendChild(td); tbody.appendChild(tr);
+    });
+    var tot = el("tr"), t = el("th", "", "Total"); t.scope = "row"; tot.appendChild(t);
+    APPLIS.forEach(function (a) { tot.appendChild(el("td", "num", String(somme(liste, function (x) { return compter(x, periode, a[0]); })))); });
+    tot.append(el("td", "num", String(somme(liste, function (x) { return compter(x, periode); }))), el("td", "num", fmtEur.format(somme(liste, function (x) { return cout(x, periode); }))), el("td"), el("td"));
+    $("u-total").appendChild(tot);
+  }
+  function afficherResume() {
+    var z = $("u-kpis"), attente = gens.filter(enAttente).length, r = credits.reglages; z.textContent = "";
+    var testeurs = gens.filter(function (x) { return x.testeur; }).length;
+    var semaine = gens.filter(function (x) { var d = (x.compte || x.testeur || {}).inscrit; return d && Date.now() - new Date(d).getTime() < 7 * 86400000; }).length;
+    var zero = gens.filter(function (x) { return x.credits && !x.credits.solde.reste; }).length;
+    z.append(
+      carte("Utilisateurs", String(gens.length), gens.filter(function (x) { return x.compte; }).length + " avec un compte, " + testeurs + " testeurs" + (attente ? " (dont " + attente + " en attente)" : "") + "."),
+      carte("Nouveaux cette semaine", String(semaine), "Inscriptions des 7 derniers jours."),
+      carte("Actifs ce mois-ci", String(gens.filter(function (x) { return compter(x, "mois"); }).length), somme(gens, function (x) { return compter(x, "mois"); }) + " générations, " + fmtEur.format(somme(gens, function (x) { return cout(x, "mois"); })) + "."),
+      carte("Arrivés à zéro", String(zero), r.mode === "bloquer" ? "Leurs générations sont refusées." : "Rien n’est bloqué : simple comptage."));
+  }
+
+  // ------------------------------------------------------------------ Fiche d'une personne
+  function info(titre, valeur) { var d = el("div"); d.append(el("dt", "", titre), el("dd", "", valeur)); return d; }
+  function afficherFiche() {
+    var x = gens.filter(function (g) { return g.email === choisi; })[0];
+    if (!x) { fermerFiche(); return; }
+    var s = x.credits && x.credits.solde, t = x.testeur, z = $("u-fiche-infos"), a = $("u-fiche-actions");
+    $("u-fiche-nom").textContent = nomDe(x); z.textContent = ""; a.textContent = "";
+    z.append(info("Adresse", x.email));
+    if (x.compte) z.append(info("Compte créé le", jour(x.compte.inscrit)), info("Dernière connexion", jour(x.compte.connexion)));
+    if (t) {
+      z.append(info("Testeur depuis le", jour(t.inscrit) + (enAttente(x) ? " (en attente)" : "")), info("Profil", PROFILS[t.profil] || "Éducation nationale"));
+      if (precisions(t)) z.append(info("Détails", precisions(t)));
+    }
+    if (s) z.append(info("Crédits du mois restants", s.reste_mois + " sur " + s.par_mois), info("Crédits ajoutés", String(s.offerts)), info("Crédits utilisés ce mois-ci", String(x.credits.mois.credits)));
+    $("form-ajuster").hidden = !s; $("form-ajuster").previousElementSibling.hidden = !s;
+    if (t) a.append(
+      bouton("admin-lien-btn", "Lien d’accès testeur", function () {
+        apiPersonnes("/lien", { email: x.email }).then(function (j) { montrerLien($("u-lien"), x.email, nomDe(x), j.lien); }).catch(erreur);
+      }),
+      bouton("admin-suppr", "Retirer l’accès testeur", function () { supprimer("/supprimer", x, "Retirer l’accès testeur de " + x.email + " ?" + (x.compte ? "" : " Ses crédits et son historique seront effacés.")); }));
+    if (x.compte) a.append(bouton("admin-suppr", "Supprimer le compte", function () { supprimer("/compte/supprimer", x, "Supprimer le compte de " + x.email + " ?" + (t ? "" : " Ses crédits et son historique seront effacés.")); }));
+  }
+  function supprimer(chemin, x, question) {
+    if (!confirm(question)) return;
+    apiPersonnes(chemin, { email: x.email }).then(function () { return charger(true); }).catch(erreur);
+  }
+  function ouvrirFiche(email) {
+    choisi = email; demande = crypto.randomUUID(); $("form-ajuster").reset(); $("ajuster-etat").textContent = ""; $("u-lien").hidden = true;
+    $("historique-liste").textContent = "";
+    afficherTableau(); afficherFiche(); historique();
+    $("u-fiche").hidden = false; $("u-fiche").scrollIntoView({ block: "start" }); $("u-fiche-nom").focus({ preventScroll: true });
+  }
+  function fermerFiche() { choisi = ""; $("u-fiche").hidden = true; afficherTableau(); }
+  function historique() {
+    var email = choisi;
+    return apiCredits("/historique?email=" + encodeURIComponent(email)).then(function (h) {
+      if (email !== choisi) return; // une autre fiche a été ouverte entre-temps
+      var tbody = $("historique-liste"); tbody.textContent = "";
+      if (!h.mouvements.length) vide(tbody, 4, "Aucun mouvement.");
+      h.mouvements.forEach(function (m) {
+        var ajust = m.type === "ajustement", effet = m.d_mois + m.d_offerts + m.d_achetes;
+        var detail = ajust ? m.note : m.statut === "rendu" ? "Échec : rien n’est compté" : m.statut === "reserve" ? "En cours" : m.hors_credit ? "Dont " + m.hors_credit + " au-delà du solde" : "";
+        ligne(tbody, [quand(m.ts), ajust ? (effet >= 0 ? "Ajout" : "Retrait") : (NOMS[m.appli] || m.appli) + (/-app$/.test(m.cle) ? " (appli)" : ""), ajust ? signe(effet) : m.statut === "rendu" ? "0" : signe(-m.prix), detail]);
+      });
+    }).catch(erreur);
+  }
+  // Affiche un lien d'accès à copier et transmettre soi-même.
+  function montrerLien(cible, email, nom, lien) {
+    cible.textContent = "";
+    var champ = el("input", "admin-lien__champ"); champ.type = "text"; champ.readOnly = true; champ.value = lien; champ.setAttribute("aria-label", "Lien d’accès de " + nom);
+    var b = bouton("btn admin-lien__copier", "Copier le lien", function () {
+      champ.select();
+      (navigator.clipboard ? navigator.clipboard.writeText(lien) : Promise.reject()).catch(function () { document.execCommand("copy"); }).then(function () { b.textContent = "Copié ✓"; });
+    });
+    var mail = el("a", "admin-lien__mail", "Ouvrir un mail prêt à envoyer");
+    mail.href = "mailto:" + encodeURIComponent(email) + "?subject=" + encodeURIComponent("NumEduc – votre accès testeur") + "&body=" + encodeURIComponent("Bonjour,\n\nVoici votre lien d’accès testeur aux applications NumEduc (valable 48 heures) :\n" + lien + "\n\nNumEduc – https://numeduc.fr");
+    cible.append(el("p", "", "Lien d’accès de " + nom + " (valable 48 h, à lui envoyer vous-même) :"), champ, b, mail); cible.hidden = false;
+  }
+
+  // ------------------------------------------------------------------ Crédits : réglages et derniers ajustements
+  function afficherReglages(r) {
+    $("r-mois").value = r.par_mois; $("r-nom-un").value = r.nom[0]; $("r-nom-plusieurs").value = r.nom[1];
+    $("r-prix").textContent = "";
+    APPLIS.forEach(function (a) {
+      var d = el("div", "ne-form__field"), l = el("label", "", a[1]), i = el("input");
+      l.htmlFor = i.id = "r-prix-" + a[0]; i.type = "number"; i.min = 0; i.max = 1000; i.step = 1; i.required = true; i.value = r.prix[a[0]];
+      d.append(l, i); $("r-prix").appendChild(d);
+    });
+    document.querySelectorAll("input[name=mode]").forEach(function (i) { i.checked = i.value === r.mode; });
+  }
+  function afficherAjustements() {
+    var tbody = $("ajustements-liste"); tbody.textContent = "";
+    if (!credits.ajustements.length) vide(tbody, 4, "Aucun ajout ni retrait pour l’instant.");
+    credits.ajustements.forEach(function (a) { ligne(tbody, [quand(a.ts), a.compte, signe(a.quantite), a.note]); });
+  }
+
+  // ------------------------------------------------------------------ Accès aux applis
+  function afficherAcces(v) {
+    acces = v;
+    document.querySelectorAll("input[name=acces]").forEach(function (i) { i.checked = i.value === v; });
+    $("admin-acces-etat").textContent = v === "testeurs" ? "Actuellement : accès réservé aux testeurs." : v === "inscrits" ? "Actuellement : compte obligatoire." : "Actuellement : accès à tous.";
+  }
+
+  // Les réglages en cours de saisie ne sont pas écrasés par une actualisation.
+  function charger(garderReglages) {
+    return Promise.all([apiPersonnes(""), apiCredits("")]).then(function (r) {
+      credits = r[1]; gens = reunir(r[0], credits); $("budget-erreur").hidden = true;
+      if (!garderReglages) afficherReglages(credits.reglages);
+      afficherAcces(r[0].acces); afficherResume(); afficherTableau(); afficherAjustements();
+      if (choisi) { afficherFiche(); if (choisi) historique(); }
+      $("etat-actualise").textContent = "Données à jour à " + new Date().toLocaleTimeString("fr-FR", { timeZone: "Europe/Paris" }) + ".";
+    }).catch(erreur);
+  }
+
+  // ------------------------------------------------------------------ Actions
+  function changerVue() {
+    var v = location.hash.slice(1); if (!v || !$("vue-" + v)) v = "tableau";
+    document.querySelectorAll(".u-vue").forEach(function (z) { z.hidden = z.id !== "vue-" + v; });
+    document.querySelectorAll("#u-onglets a").forEach(function (a) { if (a.hash === "#" + v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  }
+  window.addEventListener("hashchange", changerVue);
+  APPLIS.forEach(function (a) { var th = el("th", "u-app", a[1]); th.scope = "col"; th.style.setProperty("--a-c", "var(--a-" + a[0] + ")"); $("u-h-applis").appendChild(th); });
+  (function () { var th = el("th", "", "Total"); th.scope = "col"; $("u-h-applis").appendChild(th); })();
+  ["u-recherche", "u-filtre", "u-periode"].forEach(function (id) { $(id).addEventListener("input", function () { if (credits) afficherTableau(); }); });
+  $("u-fermer").addEventListener("click", fermerFiche);
+  $("btn-actualiser").addEventListener("click", function () { charger(true); });
+
+  $("form-ajuster").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var email = choisi, voulu = Number($("a-quantite").value), sens = Number($("a-sens").value);
+    $("a-valider").disabled = true; $("ajuster-etat").textContent = "Enregistrement…";
+    apiCredits("/ajuster", { email: email, quantite: sens * voulu, note: $("a-note").value.trim(), demande: demande }).then(function (j) {
+      var n = Math.abs(j.applique);
+      if (email === choisi) {
+        demande = crypto.randomUUID(); $("a-quantite").value = ""; $("a-note").value = "";
+        $("ajuster-etat").textContent = n + (sens > 0 ? " ajouté(s)" : " retiré(s)") + (n < voulu ? " : il n’en restait pas plus." : ".");
+      }
+      return charger(true);
+    }).catch(function (x) { $("ajuster-etat").textContent = "Pas de confirmation (" + x.message + ") : cliquez encore, rien ne sera compté deux fois."; })
+      .then(function () { $("a-valider").disabled = false; });
+  });
+  // Une autre quantité = une autre demande.
+  ["a-sens", "a-quantite"].forEach(function (id) { $(id).addEventListener("change", function () { demande = crypto.randomUUID(); }); });
+
+  $("form-reglages").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var prix = {}, mode = document.querySelector("input[name=mode]:checked").value;
+    APPLIS.forEach(function (a) { prix[a[0]] = Number($("r-prix-" + a[0]).value); });
+    if (mode === "bloquer" && credits && credits.reglages.mode !== "bloquer" && !confirm("Bloquer les utilisateurs qui n’ont plus de crédits ? L’effet est immédiat.")) return;
+    $("reglages-etat").textContent = "Enregistrement…";
+    apiCredits("/reglages", { mode: mode, par_mois: Number($("r-mois").value), prix: prix, nom: [$("r-nom-un").value.trim(), $("r-nom-plusieurs").value.trim()] })
+      .then(function () { return charger(); }).then(function () { $("reglages-etat").textContent = "Enregistré."; })
+      .catch(function (x) { $("reglages-etat").textContent = "Rien n’est enregistré (" + x.message + ")."; });
+  });
+
+  $("admin-ajout").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var etat = $("admin-ajout-etat"), corps = {
+      email: $("ajout-email").value.trim(), nom: $("ajout-nom").value.trim(), prenom: $("ajout-prenom").value.trim(),
+      profil: $("ajout-profil").value, precision: $("ajout-precision").value.trim(), envoyer: $("ajout-envoyer").checked
+    };
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(corps.email)) { etat.textContent = "Adresse e-mail invalide."; $("ajout-email").focus(); return; }
+    if (!corps.nom || !corps.prenom) { etat.textContent = "Indiquez le nom et le prénom."; return; }
+    etat.textContent = "Ajout en cours…";
+    apiPersonnes("/ajouter", corps).then(function (j) {
+      var nom = corps.prenom + " " + corps.nom, zone = $("admin-ajout-lien");
+      etat.textContent = nom + " est ajouté(e) comme testeur." + (j.mail === "ok" ? " Son lien d’accès lui a été envoyé par mail." : j.mail === "non" ? "" : " Le mail n’a pas pu partir.");
+      zone.hidden = true; if (j.lien) montrerLien(zone, corps.email, nom, j.lien);
+      $("admin-ajout").reset();
+      return charger(true);
+    }).catch(function (x) {
+      etat.textContent = x.message === "existe" ? "Cette adresse est déjà un testeur confirmé." : x.message === "email" ? "Adresse e-mail invalide." : "Ajout impossible : " + x.message;
+    });
+  });
+
+  document.querySelectorAll("input[name=acces]").forEach(function (i) {
+    i.addEventListener("change", function () {
+      var avant = acces; $("admin-acces-etat").textContent = "Enregistrement…";
+      apiPersonnes("/acces", { acces: i.value })
+        .then(function (j) { afficherAcces(j.acces); $("admin-acces-etat").textContent += " (enregistré, effectif en une minute environ)"; })
+        .catch(function (x) { afficherAcces(avant); erreur(x); });
+    });
+  });
+
+  $("u-export").addEventListener("click", function () {
+    if (!credits) return;
+    var fiche = ["fonction", "matieres", "classes", "departement", "structure", "ville", "metier", "precision"];
+    var cols = ["nom", "prenom", "email", "compte_cree", "derniere_connexion", "testeur", "testeur_inscrit", "profil"].concat(fiche, APPLIS.map(function (a) { return "generations_" + a[0]; }), ["generations_total", "generations_mois", "cout_total_eur", "credits_restants"]);
+    var esc = function (v) { v = Array.isArray(v) ? v.join(", ") : v == null ? "" : String(v); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
+    var lignes = filtrer().map(function (x) {
+      var t = x.testeur || {}, c = x.compte || {};
+      return [x.nom, x.prenom, x.email, c.inscrit, c.connexion, t.statut, t.inscrit, t.profil].concat(fiche.map(function (k) { return t[k]; }), APPLIS.map(function (a) { return compter(x, "total", a[0]); }),
+        [compter(x, "total"), compter(x, "mois"), cout(x, "total").toFixed(2).replace(".", ","), x.credits ? x.credits.solde.reste : ""]).map(esc).join(";");
+    });
+    var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + [cols.join(";")].concat(lignes).join("\r\n")], { type: "text/csv;charset=utf-8" }));
+    a.download = "utilisateurs-numeduc-" + new Date().toISOString().slice(0, 10) + ".csv"; a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  });
+
+  changerVue();
+  charger();
+})();

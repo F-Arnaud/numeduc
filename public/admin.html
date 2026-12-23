@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Testeurs et accès (administration) – NumEduc</title>
+<title>Espace administrateur – NumEduc</title>
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="theme-color" content="#582f87">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
@@ -48,9 +48,9 @@
 <main id="contenu" tabindex="-1">
 <section class="page-hero budget-hero">
   <div class="container">
-    <nav class="admin-onglets" id="admin-onglets" aria-label="Espace administrateur" hidden><a href="/admin" aria-current="page">Testeurs et accès</a><a href="/admin/budget">Budget &amp; suivi</a><a href="/admin/credits">Crédits</a></nav>
+    <nav class="admin-onglets" id="admin-onglets" aria-label="Espace administrateur" hidden><a href="/admin" aria-current="page">Applications</a><a href="/admin/utilisateurs">Utilisateurs</a><a href="/admin/budget">Budget &amp; suivi</a></nav>
     <p class="eyebrow">Administration · privé</p>
-    <h1>Testeurs et accès aux applications</h1>
+    <h1>Applications</h1>
     <p class="budget-etat" id="admin-etat-ligne" hidden><span id="admin-etat" role="status" aria-live="polite"></span> <button type="button" class="btn btn--ghost btn--petit" id="admin-actualiser">Actualiser</button></p>
   </div>
 </section>
@@ -63,67 +63,12 @@
     <button type="submit" class="btn">Ouvrir l’espace admin</button>
   </form>
   <p id="admin-message" class="budget-erreur" role="alert" hidden></p>
-  <div id="admin-lien" class="admin-lien" hidden></div>
 
   <div id="admin-contenu" hidden>
     <section class="budget-section" aria-labelledby="t-synthese">
       <h2 id="t-synthese">Générations et coût par appli</h2>
       <p class="note">Site web et appli de chaque application dans le même encart, ce mois-ci et depuis le début. Détail dans <a href="/admin/budget#applis">Budget &amp; suivi</a>.</p>
       <div id="admin-synthese"><p class="note">Chargement…</p></div>
-    </section>
-    <section class="budget-section" aria-labelledby="t-resume">
-      <h2 id="t-resume" class="visually-hidden">En bref</h2>
-      <div class="kpis kpis--4" id="admin-kpis"></div>
-    </section>
-
-    <section class="budget-section" aria-labelledby="t-acces">
-      <h2 id="t-acces">Accès aux applications</h2>
-      <p class="note">TextEduc et PictoEduc. ExoEduc et FluxEduc, en développement, restent toujours réservés aux testeurs. Scan Manuscrit n’est pas concerné.</p>
-      <div class="admin-interrupteur" role="radiogroup" aria-label="Accès aux applications">
-        <label class="admin-choix"><input type="radio" name="acces" value="tous"><span><strong>Accès à tous</strong><br>Tout le monde peut utiliser les applications.</span></label>
-        <label class="admin-choix"><input type="radio" name="acces" value="inscrits"><span><strong>Compte obligatoire</strong><br>Il faut un compte NumEduc ; les autres sont envoyés vers l’inscription. Les testeurs entrent sans rien refaire.</span></label>
-        <label class="admin-choix"><input type="radio" name="acces" value="testeurs"><span><strong>Accès réservé aux testeurs</strong><br>Seuls les testeurs qui ont confirmé leur adresse entrent ; les autres sont envoyés vers l’inscription.</span></label>
-      </div>
-      <p id="admin-acces-etat" class="note" role="status" aria-live="polite"></p>
-    </section>
-
-    <section class="budget-section" aria-labelledby="t-ajout">
-      <h2 id="t-ajout">Ajouter un testeur</h2>
-      <p class="note">Pour une personne qui n’a pas d’adresse académique ou APF : toutes les adresses sont acceptées ici, et la personne est directement « confirmée ».</p>
-      <form id="admin-ajout" class="admin-outils admin-ajout" novalidate>
-        <div class="ne-form__field"><label for="ajout-email">Adresse e-mail</label><input id="ajout-email" type="email" required maxlength="254" autocomplete="off" spellcheck="false"></div>
-        <div class="ne-form__field"><label for="ajout-nom">Nom</label><input id="ajout-nom" type="text" required maxlength="100" autocomplete="off"></div>
-        <div class="ne-form__field"><label for="ajout-prenom">Prénom</label><input id="ajout-prenom" type="text" required maxlength="100" autocomplete="off"></div>
-        <div class="ne-form__field"><label for="ajout-profil">Profil</label><select id="ajout-profil"><option value="educ-nat">Éducation nationale</option><option value="apf">APF France handicap</option><option value="autre" selected>Autre</option></select></div>
-        <div class="ne-form__field"><label for="ajout-precision">Précision (facultatif)</label><input id="ajout-precision" type="text" maxlength="150" placeholder="Métier, structure, ville…" autocomplete="off"></div>
-        <label class="admin-ajout__mail"><input id="ajout-envoyer" type="checkbox" checked> Lui envoyer son lien d’accès par mail</label>
-        <button type="submit" class="btn">Ajouter</button>
-      </form>
-      <p id="admin-ajout-etat" class="note" role="status" aria-live="polite"></p>
-      <div id="admin-ajout-lien" class="admin-lien" hidden></div>
-    </section>
-
-    <section class="budget-section" aria-labelledby="t-liste">
-      <h2 id="t-liste">Testeurs inscrits <span id="admin-compte" class="h-compte"></span></h2>
-      <div class="admin-outils">
-        <div class="ne-form__field"><label for="admin-recherche">Rechercher</label><input id="admin-recherche" type="search" placeholder="Nom, adresse, ville…" autocomplete="off"></div>
-        <div class="ne-form__field"><label for="admin-filtre-profil">Profil</label><select id="admin-filtre-profil"><option value="">Tous</option><option value="educnat">Éducation nationale</option><option value="apf">APF France handicap</option><option value="autre">Autre</option><option value="manuel">Ajoutés à la main</option></select></div>
-        <div class="ne-form__field"><label for="admin-filtre-statut">Statut</label><select id="admin-filtre-statut"><option value="">Tous</option><option value="confirme">Confirmés</option><option value="en_attente">En attente</option></select></div>
-        <button type="button" class="btn btn--ghost" id="admin-export">Télécharger (CSV, Excel)</button>
-      </div>
-      <div class="tableau-defile"><table class="table-simple admin-table">
-        <thead><tr><th scope="col">Inscrit le</th><th scope="col">Profil</th><th scope="col">Nom</th><th scope="col">Prénom</th><th scope="col">Adresse</th><th scope="col">Détails</th><th scope="col">Statut</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
-        <tbody id="admin-liste"></tbody>
-      </table></div>
-    </section>
-
-    <section class="budget-section" aria-labelledby="t-comptes">
-      <h2 id="t-comptes">Comptes inscrits <span id="comptes-compte" class="h-compte"></span></h2>
-      <p class="note">Personnes inscrites pour utiliser les applications ouvertes. Un compte seul n’ouvre pas les applications en développement.</p>
-      <div class="tableau-defile"><table class="table-simple admin-table">
-        <thead><tr><th scope="col">Inscrit le</th><th scope="col">Dernière connexion</th><th scope="col">Nom</th><th scope="col">Prénom</th><th scope="col">Adresse</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
-        <tbody id="comptes-liste"></tbody>
-      </table></div>
     </section>
 
     <section class="budget-section" aria-labelledby="t-session">
@@ -139,7 +84,7 @@
 <footer class="site-footer">
   <div class="container footer-inner">
     <p>Espace privé NumEduc, non référencé.</p>
-    <nav aria-label="Administration"><ul><li><a href="/admin/budget">Budget &amp; suivi</a></li></ul></nav>
+    <nav aria-label="Administration"><ul><li><a href="/admin/utilisateurs">Utilisateurs</a></li><li><a href="/admin/budget">Budget &amp; suivi</a></li></ul></nav>
   </div>
 </footer>
 </body>
