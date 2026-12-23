@@ -34,16 +34,29 @@
     return new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit" }).format(iso ? new Date(iso) : new Date()).slice(0, 7);
   }
 
+  // Une génération = uniquement ce qu'un compteur d'appli a enregistré au moment où le document est créé
+  // (demande d'Arnaud du 23/12/2026 : aucun chiffre estimé, tout doit être sourcé) :
+  //   - lignes « …-generation » : 1 exercice ExoEduc, 1 document TextEduc, 1 fiche FluxEduc, 1 page Scan Manuscrit web ;
+  //   - PictoEduc : images rendues par Gemini (unites).
+  // Les appels à l'IA (requetes des lignes de modèle) ne sont jamais des générations. Les lignes « estimation-cloudflare »
+  // restent dans la base mais ne sont ni affichées ni comptées. Même règle que le compteur public (src/generations.js).
+  function generations(l) {
+    if (l.modele === ESTIME) return 0;
+    if (/-generation$/.test(l.modele || "")) return l.requetes || 0;
+    if (l.source === "gemini") return l.unites || 0;
+    return 0;
+  }
   /** Cumuls par clé : { cle: { mois: {g, ge, c}, total: {g, ge, c}, debut } } (g = générations, ge = dont estimées, c = coût €). */
   function cumuler(d, periode) {
     var r = d.reglages || {}, prix = { mistral: lire(r, "prix_mistral"), gemini: lire(r, "prix_gemini") };
     var taux = Number(r.taux_usd_eur) || 0.85, out = {};
     (d.conso || []).forEach(function (l) {
+      if (l.modele === ESTIME) return;
       var t = out[l.projet] || (out[l.projet] = { mois: { g: 0, ge: 0, c: 0 }, total: { g: 0, ge: 0, c: 0 }, debut: l.jour });
       var p = (prix[l.source] || {})[l.modele] || (prix[l.source] || {})["*"] || {};
       var cout = l.modele === ESTIME ? 0 : ((l.tokens_entree / 1e6) * (p.entree || 0) + (l.tokens_sortie / 1e6) * (p.sortie || 0) + (l.unites / 1000) * (p.pages || 0)) * taux;
-      var g = /ocr/i.test(l.modele || "") ? 0 : (l.source === "gemini" ? l.unites || 0 : l.requetes || 0);
-      var ge = l.modele === ESTIME ? g : 0;
+      var g = generations(l), ge = 0;
+      if (g && (!t.debutGen || l.jour < t.debutGen)) t.debutGen = l.jour;
       [t.total].concat(l.jour.slice(0, 7) === periode ? [t.mois] : []).forEach(function (x) { x.g += g; x.ge += ge; x.c += cout; });
       if (l.jour < t.debut) t.debut = l.jour;
     });
@@ -93,7 +106,7 @@
       carte.appendChild(t);
       if (a.note) carte.appendChild(el("p", "synthese__note", a.note));
       ["g", "ge", "c"].forEach(function (k) { grand.mois[k] += tm[k]; grand.total[k] += tt[k]; });
-      toutes.forEach(function (k) { if (cumuls[k] && (!premier || cumuls[k].debut < premier)) premier = cumuls[k].debut; });
+      toutes.forEach(function (k) { var dg = cumuls[k] && cumuls[k].debutGen; if (dg && (!premier || dg < premier)) premier = dg; });
       grille.appendChild(carte);
     });
     // Toutes applis confondues.
@@ -111,10 +124,95 @@
     });
     tot.appendChild(dl);
     tot.appendChild(el("p", "synthese__note", "Coût des API d’IA seulement, calculé avec les prix des réglages du Budget." +
-      (premier ? " Comptage depuis le " + new Date(premier + "T12:00:00Z").toLocaleDateString("fr-FR", { timeZone: "UTC" }) + "." : "") +
-      " « Estimées » : générations du 22/11 au 21/12 lues dans les statistiques Cloudflare (arrondies, sans coût)."));
+      " Générations : uniquement celles enregistrées une par une par le compteur de chaque appli, sans aucune estimation" +
+      (premier ? " (premier document compté le " + new Date(premier + "T12:00:00Z").toLocaleDateString("fr-FR", { timeZone: "UTC" }) + ")." : ".")));
     grille.appendChild(tot);
+    grille.appendChild(carteMois(d));
     zone.appendChild(grille);
+    comparerAccueil(tot, grand.total.g);
+  }
+
+  // ------------------------------------------------ Coût réel des API, mois par mois, depuis septembre 2026
+  // Uniquement des montants sourcés : relevés de la console Mistral (et son export d'usage), export de facturation
+  // Google (sinon relevé saisi). Ce que les compteurs des applis ont rattaché à une appli est retranché ; le reste va dans
+  // « Autre / utilisation inconnue ». Sans source : « inconnu », jamais une estimation. Les recharges Mistral sont des
+  // paiements (onglet Mois par mois), pas une consommation : elles ne sont pas comptées ici.
+  var DEBUT_SUIVI = "2026-09";
+  var NUMEDUC = /numeduc|pictoeduc|exoeduc|fluxeduc|texteduc|numadapt|scan[- ]?manuscrit|scanmanuscrit/i;
+  function moisDepuis(debut, fin) {
+    var out = [], y = +debut.slice(0, 4), m = +debut.slice(5, 7);
+    while (true) { var p = y + "-" + (m < 10 ? "0" : "") + m; out.push(p); if (p >= fin) break; m++; if (m > 12) { m = 1; y++; } }
+    return out;
+  }
+  function dernier(lignes) { return lignes.slice().sort(function (x, y) { return x.ts < y.ts ? 1 : -1; })[0]; }
+  function coutMistral(releves, periode) {
+    var l = dernier(releves.filter(function (r) { return r.source === "mistral" && !r.projet && r.periode === periode && r.cout_eur != null; }));
+    return l ? { v: Number(l.cout_eur), src: l.origine === "manuel" && /export/i.test(l.note || "") ? "export Mistral" : "console Mistral, relevé du " + new Date(l.ts).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris", day: "numeric", month: "numeric" }) } : null;
+  }
+  function coutGoogle(releves, periode) {
+    var lignes = releves.filter(function (r) { return (r.source === "gemini" || r.source === "google_cloud") && r.periode === periode && r.projet && NUMEDUC.test(r.projet) && r.cout_eur != null; });
+    var fact = lignes.filter(function (r) { return r.origine === "facturation"; }), base = fact.length ? fact : lignes;
+    if (!base.length) return null;
+    var parProjet = {};
+    base.forEach(function (r) { var k = r.source + "|" + r.projet; if (!parProjet[k] || r.ts > parProjet[k].ts) parProjet[k] = r; });
+    var v = 0; Object.keys(parProjet).forEach(function (k) { v += Number(parProjet[k].cout_eur) || 0; });
+    return { v: v, src: fact.length ? "facturation Google" : "relevé Google" };
+  }
+  function carteMois(d) {
+    var r = d.reglages || {}, prix = { mistral: lire(r, "prix_mistral"), gemini: lire(r, "prix_gemini") }, taux = Number(r.taux_usd_eur) || 0.85;
+    var releves = d.releves || [], fin = periodeParis(d.maintenant), compte = {}, gens = {}, premier = "";
+    (d.conso || []).forEach(function (l) {
+      if (l.modele === ESTIME) return;
+      var p = (prix[l.source] || {})[l.modele] || (prix[l.source] || {})["*"] || {}, m = l.jour.slice(0, 7);
+      compte[m] = (compte[m] || 0) + ((l.tokens_entree / 1e6) * (p.entree || 0) + (l.tokens_sortie / 1e6) * (p.sortie || 0) + (l.unites / 1000) * (p.pages || 0)) * taux;
+      var g = generations(l);
+      if (g) { gens[m] = (gens[m] || 0) + g; if (!premier || l.jour < premier) premier = l.jour; }
+    });
+    var carte = el("article", "synthese__carte synthese__carte--large");
+    carte.appendChild(el("h3", "synthese__titre", "Coût réel des API, mois par mois"));
+    var boite = el("div", "synthese__defile"), t = el("table", "synthese__table synthese__table--mois"), th = el("thead"), tr = el("tr");
+    ["Mois", "Mistral", "Google (Gemini)", "Total", "Rattaché à une appli", "Autre / utilisation inconnue", "Générations comptées"].forEach(function (h) {
+      var c = el("th", "", h); c.setAttribute("scope", "col"); tr.appendChild(c); });
+    th.appendChild(tr); t.appendChild(th);
+    var tb = el("tbody"), mPremier = premier.slice(0, 7);
+    moisDepuis(DEBUT_SUIVI, fin).forEach(function (m) {
+      var mi = coutMistral(releves, m), go = coutGoogle(releves, m), att = compte[m] || 0, ligne = el("tr");
+      var l0 = el("th", "", nomMois(m)); l0.setAttribute("scope", "row"); ligne.appendChild(l0);
+      [mi, go].forEach(function (x) {
+        var c = el("td", "num", x ? fmtEur.format(x.v) : "inconnu");
+        if (x) c.appendChild(el("span", "synthese__source", x.src));
+        ligne.appendChild(c);
+      });
+      var total = mi && go ? mi.v + go.v : null;
+      ligne.appendChild(el("td", "num", total != null ? fmtEur.format(total) : "inconnu"));
+      ligne.appendChild(el("td", "num", fmtEur.format(att)));
+      ligne.appendChild(el("td", "num", total != null ? fmtEur.format(Math.max(0, total - att)) : "inconnu"));
+      var g = el("td", "num", !mPremier || m < mPremier ? "inconnu" : fmtNb.format(gens[m] || 0));
+      if (m === mPremier) g.appendChild(el("span", "synthese__source", "depuis le " + new Date(premier + "T12:00:00Z").toLocaleDateString("fr-FR", { timeZone: "UTC" })));
+      ligne.appendChild(g);
+      tb.appendChild(ligne);
+    });
+    t.appendChild(tb); boite.appendChild(t); carte.appendChild(boite);
+    carte.appendChild(el("p", "synthese__note", "Montants des consoles et factures, sans estimation. « Rattaché à une appli » = coût calculé à partir des " +
+      "jetons, pages et images enregistrés par les compteurs des applis ; le reste du montant réel va dans « Autre / utilisation inconnue ». " +
+      "« inconnu » = aucune source pour ce mois. Les recharges Mistral sont des paiements, pas une consommation : elles sont dans l’onglet Mois par mois du Budget."));
+    return carte;
+  }
+
+  // Le compteur public (accueil, page Applications) lit les mêmes lignes avec la même règle (src/generations.js),
+  // plus les documents créés avant les compteurs, relevés à la source. On l'affiche ici pour que les deux concordent.
+  function comparerAccueil(carte, totalAdmin) {
+    fetch("/api/generations", { headers: { Accept: "application/json" } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (!j || typeof j.total !== "number") return;
+        var avant = j.total - totalAdmin, p = el("p", "synthese__note");
+        p.appendChild(el("strong", "", "Compteur de l’accueil : " + fmtNb.format(j.total) + " générations. "));
+        p.appendChild(document.createTextNode(avant >= 0
+          ? "= " + fmtNb.format(totalAdmin) + " comptées ici + " + fmtNb.format(avant) + " documents créés avant les compteurs (relevés un par un dans les bibliothèques et la base de Scan Manuscrit Android)."
+          : "Écart avec le total ci-dessus : à vérifier (le compteur public se met à jour toutes les 15 secondes)."));
+        carte.appendChild(p);
+      }).catch(function () {});
   }
 
   /** Pour /admin : charge les données du Budget puis affiche (rien si la session admin manque). */
