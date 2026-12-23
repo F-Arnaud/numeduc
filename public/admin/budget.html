@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="/contact-form.css">
 <link rel="stylesheet" href="/admin-style.css">
 <script src="/a11y.js" defer></script>
+<script src="/admin-synthese.js" defer></script>
 <script src="/admin/budget.js" defer></script>
 </head>
 <body class="warm budget">
@@ -68,6 +69,8 @@
   <!-- 1. Vue d'ensemble -->
   <section id="vue" data-onglet="vue" class="budget-section" aria-labelledby="t-vue">
     <h2 id="t-vue" class="visually-hidden">Vue d’ensemble</h2>
+    <h3>Générations et coût par appli</h3>
+    <div id="vue-synthese"></div>
     <div id="vue-principal"></div>
     <div class="kpis kpis--4" id="kpis"></div>
     <h3>À surveiller</h3>
@@ -100,7 +103,7 @@
   <!-- Générations App / Web -->
   <section id="generations" data-onglet="generations" class="budget-section" aria-labelledby="t-gen">
     <h2 id="t-gen">Générations de documents et de pictos : appli et site web</h2>
-    <p class="note">Comptées automatiquement par chaque appli, sans aucune saisie : un exercice ExoEduc, un document TextEduc ou une fiche FluxEduc (leçon et exercices comptés une fois ; lecture OCR exclue), un picto généré (PictoEduc). Chaque appli garde sa couleur ; en plein pour le site web, hachurée pour la version app (future appli Play Store). Scan Manuscrit n’est pas compté tant qu’il est gelé.</p>
+    <p class="note">Comptées automatiquement par chaque appli, sans aucune saisie : un exercice ExoEduc, un document TextEduc ou une fiche FluxEduc (leçon et exercices comptés une fois ; lecture OCR exclue), un picto généré (PictoEduc). Chaque appli garde sa couleur ; en plein pour le site web, hachurée pour la version app (future appli Play Store). Scan Manuscrit web compte une génération par page lue depuis le 23/12 (les photos de FluxEduc restent à FluxEduc) ; son appli Android n’est pas comptée ici.</p>
     <div class="kpis" id="gen-kpis"></div>
     <figure class="panneau graphe graphe--large">
       <figcaption><strong>Générations par jour, 30 derniers jours</strong> <span class="note">(plein : site web · hachuré : appli)</span></figcaption>

@@ -9,7 +9,7 @@
   --st-info: #3e1f63; --st-info-bg: #f3ecfa;
   /* Familles du coût par mois : palette catégorielle validée (daltonisme), ordre fixe. */
   /* Couleurs des applis (charte NumEduc). */
-  --a-exoeduc: #1b4f9c; --a-texteduc: #0e6e64; --a-pictoeduc: #b0175b; --a-fluxeduc: #7a4a1e;
+  --a-exoeduc: #1b4f9c; --a-texteduc: #0e6e64; --a-pictoeduc: #b0175b; --a-fluxeduc: #7a4a1e; --a-scan: #4338ca;
   --f-creation: #257de0; --f-abos: #f47230; --f-ponct: #00b894; --f-google: #f2a600;
 }
 html[data-contrast="high"] .budget { --s-mistral: #000; --s-gemini: #00008b; --s-autre: #555; }
@@ -309,3 +309,25 @@ html[data-contrast="high"] .budget { --s-mistral: #000; --s-gemini: #00008b; --s
 .admin-lien__mail { font-weight: 700; color: #582f87; }
 .admin-lien-btn { margin-right: .4rem; font: inherit; font-size: .9rem; padding: .3rem .7rem; border: 2px solid #582f87; color: #582f87; background: #fff; border-radius: 999px; cursor: pointer; }
 .admin-lien-btn:hover, .admin-lien-btn:focus-visible { background: #f1eafa; }
+
+/* Générations et coût par appli (admin-synthese.js) : un encart par appli, web et app ensemble */
+.synthese { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr)); margin: 1rem 0 1.5rem; }
+.synthese__carte { --a-c: #582f87; background: #fff; border: 1px solid color-mix(in srgb, var(--a-c) 30%, #e6e1ef); border-top: 8px solid var(--a-c);
+  border-radius: 14px; padding: .9rem 1rem 1rem; box-shadow: 0 6px 18px rgba(40, 20, 70, .06); }
+.synthese .synthese__carte .synthese__titre { margin: 0 0 .4rem; color: var(--a-c); font-size: 1.35rem; }
+.synthese__table { width: 100%; border-collapse: collapse; font-size: .9rem; table-layout: auto; }
+.synthese .synthese__table th, .synthese .synthese__table td { padding: .35rem .25rem; text-align: center; border-bottom: 1px solid #eee8f5; }
+.synthese .synthese__table thead th { font-size: .75rem; color: #5b5470; font-weight: 700; }
+.synthese .synthese__table tbody th { text-align: left; font-weight: 700; white-space: nowrap; }
+.synthese__app th::after { content: ""; display: inline-block; width: .8em; height: .8em; margin-left: .35em; vertical-align: -.05em; border-radius: 2px;
+  background: repeating-linear-gradient(45deg, var(--a-c) 0 2px, #fff 2px 4px); border: 1px solid var(--a-c); }
+.synthese .synthese__total th, .synthese .synthese__total td { font-weight: 800; color: var(--a-c); border-bottom: 0; background: color-mix(in srgb, var(--a-c) 7%, #fff); }
+.synthese__estime { display: block; font-size: .72rem; font-weight: 600; color: #8a6d1e; }
+.synthese__note { margin: .6rem 0 0; font-size: .82rem; color: #5b5470; }
+.synthese__carte--total { --a-c: #582f87; background: color-mix(in srgb, #582f87 5%, #fff); }
+.synthese__grand { display: grid; gap: .75rem; grid-template-columns: 1fr 1fr; margin: 0; }
+.synthese__grand dt { font-size: .85rem; color: #5b5470; font-weight: 700; }
+.synthese__grand dd { margin: .2rem 0 0; display: flex; flex-direction: column; gap: .1rem; }
+.synthese__grand strong { font-size: 1.35rem; color: #2a1846; }
+.synthese__grand span { font-size: 1.1rem; font-weight: 700; color: var(--a-c); }
+.synthese__grand .synthese__estime { font-size: .75rem; color: #8a6d1e; }

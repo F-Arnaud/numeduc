@@ -138,6 +138,7 @@
       if (/^\/admin\/[a-z0-9/-]+$/.test(suite)) { location.replace(suite); return; }
       message(""); $("admin-connexion").hidden = true; $("admin-contenu").hidden = false; $("admin-onglets").hidden = false;
       donnees = j.testeurs; etatAcces(j.acces); afficher(); afficherComptes(j.comptes || []);
+      if (window.NumEducSynthese) window.NumEducSynthese.charger($("admin-synthese"));
       $("admin-etat-ligne").hidden = false;
       $("admin-etat").textContent = "Données à jour à " + new Date().toLocaleTimeString("fr-FR", { timeZone: "Europe/Paris" }) + ".";
     }).catch(function (e) {
