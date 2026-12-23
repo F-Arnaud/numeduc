@@ -4,7 +4,8 @@
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
-  var APPLIS = [["exoeduc", "ExoEduc"], ["texteduc", "TextEduc"], ["pictoeduc", "PictoEduc"], ["fluxeduc", "FluxEduc"]];
+  var APPLIS = [["exoeduc", "ExoEduc"], ["texteduc", "TextEduc"], ["pictoeduc", "PictoEduc"], ["fluxeduc", "FluxEduc"], ["scan", "Scan Manuscrit"]];
+  var ADMIN = "admin"; // ligne des générations faites avec la session administrateur, sans compte connecté
   var NOMS = {}; APPLIS.forEach(function (a) { NOMS[a[0]] = a[1]; });
   var PROFILS = { apf: "APF", autre: "Autre" };
   var fmtEur = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
@@ -40,10 +41,13 @@
     p.comptes.forEach(function (f) { var x = personne(f.email); x.compte = f; x.nom = f.nom || x.nom; x.prenom = f.prenom || x.prenom; });
     c.comptes.forEach(function (f) { personne(f.email).credits = f; });
     return Object.keys(parEmail).map(function (k) { return parEmail[k]; }).sort(function (a, b) {
-      return compter(b, "total") - compter(a, "total") || nomDe(a).localeCompare(nomDe(b), "fr");
+      return estAdmin(b) - estAdmin(a) || compter(b, "total") - compter(a, "total") || nomDe(a).localeCompare(nomDe(b), "fr");
     });
   }
-  function nomDe(x) { return (x.prenom + " " + x.nom).trim() || x.email; }
+  // Scan Manuscrit ne mesure pas son coût : une personne qui n’a utilisé que lui a un coût inconnu, pas nul.
+  function coutInconnu(x, p) { var n = compter(x, p, "scan"); return n > 0 && n === compter(x, p); }
+  function estAdmin(x) { return x.email === ADMIN; }
+  function nomDe(x) { return estAdmin(x) ? "Admin" : (x.prenom + " " + x.nom).trim() || x.email; }
   function compter(x, periode, appli) { var u = x.credits && x.credits[periode]; return !u ? 0 : appli ? u.applis[appli] || 0 : u.n; }
   function cout(x, periode) { return x.credits ? x.credits[periode].cout : 0; }
   function enAttente(x) { return !!x.testeur && x.testeur.statut !== "confirme"; }
@@ -55,11 +59,12 @@
   }
 
   // ------------------------------------------------------------------ Tableau
+  function aZero(x) { return !estAdmin(x) && !!x.credits && !x.credits.solde.reste; }
   function filtrer() {
     var q = $("u-recherche").value.trim().toLowerCase(), f = $("u-filtre").value;
     return gens.filter(function (x) {
       if (f === "compte" && !x.compte || f === "testeur" && !x.testeur || f === "attente" && !enAttente(x)) return false;
-      if (f === "actif" && !compter(x, "total") || f === "zero" && !(x.credits && !x.credits.solde.reste)) return false;
+      if (f === "actif" && !compter(x, "total") || f === "zero" && !aZero(x)) return false;
       return !q || [nomDe(x), x.email, precisions(x.testeur)].join(" ").toLowerCase().indexOf(q) >= 0;
     });
   }
@@ -70,18 +75,19 @@
     $("u-h-generations").textContent = periode === "mois" ? "Générations ce mois-ci" : "Générations au total";
     $("u-h-credits").textContent = nom.charAt(0).toUpperCase() + nom.slice(1) + " restants";
     tbody.textContent = ""; $("u-total").textContent = "";
-    if (!liste.length) { vide(tbody, 9, gens.length ? "Personne ne correspond à la recherche." : "Aucun utilisateur pour l’instant."); return; }
+    if (!liste.length) { vide(tbody, APPLIS.length + 5, gens.length ? "Personne ne correspond à la recherche." : "Aucun utilisateur pour l’instant."); return; }
     liste.forEach(function (x) {
       var tr = el("tr", x.email === choisi ? "u-choisi" : ""), th = el("th"); th.scope = "row";
       th.append(el("strong", "", nomDe(x)));
-      if (nomDe(x) !== x.email) th.append(el("br"), el("span", "u-email", x.email));
+      if (estAdmin(x)) th.append(el("br"), el("span", "u-email", "Session administrateur, sans compte connecté"));
+      else if (nomDe(x) !== x.email) th.append(el("br"), el("span", "u-email", x.email));
       th.append(el("br"));
       if (x.compte) th.append(el("span", "badge badge--confirme", "Compte"));
       if (x.testeur) th.append(el("span", "badge badge--" + (enAttente(x) ? "en_attente" : "educnat"), enAttente(x) ? "Testeur en attente" : "Testeur"));
       tr.appendChild(th);
       APPLIS.forEach(function (a) { tr.appendChild(nombre(compter(x, periode, a[0]))); });
-      tr.append(nombre(compter(x, periode), true), el("td", "num", fmtEur.format(cout(x, periode))),
-        el("td", "num u-fort", x.credits ? String(x.credits.solde.reste) : "–"));
+      tr.append(nombre(compter(x, periode), true), el("td", "num", coutInconnu(x, periode) ? "inconnu" : fmtEur.format(cout(x, periode))),
+        el("td", "num u-fort", estAdmin(x) ? "Sans limite" : x.credits ? String(x.credits.solde.reste) : "–"));
       var td = el("td"), b = bouton("admin-lien-btn", "Gérer", function () { ouvrirFiche(x.email); });
       b.setAttribute("aria-label", "Gérer " + nomDe(x)); td.appendChild(b); tr.appendChild(td); tbody.appendChild(tr);
     });
@@ -91,14 +97,14 @@
     $("u-total").appendChild(tot);
   }
   function afficherResume() {
-    var z = $("u-kpis"), attente = gens.filter(enAttente).length, r = credits.reglages; z.textContent = "";
-    var testeurs = gens.filter(function (x) { return x.testeur; }).length;
-    var semaine = gens.filter(function (x) { var d = (x.compte || x.testeur || {}).inscrit; return d && Date.now() - new Date(d).getTime() < 7 * 86400000; }).length;
-    var zero = gens.filter(function (x) { return x.credits && !x.credits.solde.reste; }).length;
+    var z = $("u-kpis"), personnes = gens.filter(function (x) { return !estAdmin(x); }), attente = personnes.filter(enAttente).length, r = credits.reglages; z.textContent = "";
+    var testeurs = personnes.filter(function (x) { return x.testeur; }).length;
+    var semaine = personnes.filter(function (x) { var d = (x.compte || x.testeur || {}).inscrit; return d && Date.now() - new Date(d).getTime() < 7 * 86400000; }).length;
+    var zero = personnes.filter(aZero).length;
     z.append(
-      carte("Utilisateurs", String(gens.length), gens.filter(function (x) { return x.compte; }).length + " avec un compte, " + testeurs + " testeurs" + (attente ? " (dont " + attente + " en attente)" : "") + "."),
+      carte("Utilisateurs", String(personnes.length), personnes.filter(function (x) { return x.compte; }).length + " avec un compte, " + testeurs + " testeurs" + (attente ? " (dont " + attente + " en attente)" : "") + "."),
       carte("Nouveaux cette semaine", String(semaine), "Inscriptions des 7 derniers jours."),
-      carte("Actifs ce mois-ci", String(gens.filter(function (x) { return compter(x, "mois"); }).length), somme(gens, function (x) { return compter(x, "mois"); }) + " générations, " + fmtEur.format(somme(gens, function (x) { return cout(x, "mois"); })) + "."),
+      carte("Actifs ce mois-ci", String(personnes.filter(function (x) { return compter(x, "mois"); }).length), somme(gens, function (x) { return compter(x, "mois"); }) + " générations avec l’admin, " + fmtEur.format(somme(gens, function (x) { return cout(x, "mois"); })) + "."),
       carte("Arrivés à zéro", String(zero), r.mode === "bloquer" ? "Leurs générations sont refusées." : "Rien n’est bloqué : simple comptage."));
   }
 
@@ -109,14 +115,16 @@
     if (!x) { fermerFiche(); return; }
     var s = x.credits && x.credits.solde, t = x.testeur, z = $("u-fiche-infos"), a = $("u-fiche-actions");
     $("u-fiche-nom").textContent = nomDe(x); z.textContent = ""; a.textContent = "";
-    z.append(info("Adresse", x.email));
+    z.append(estAdmin(x) ? info("Compte", "Session administrateur, sans compte connecté") : info("Adresse", x.email));
     if (x.compte) z.append(info("Compte créé le", jour(x.compte.inscrit)), info("Dernière connexion", jour(x.compte.connexion)));
     if (t) {
       z.append(info("Testeur depuis le", jour(t.inscrit) + (enAttente(x) ? " (en attente)" : "")), info("Profil", PROFILS[t.profil] || "Éducation nationale"));
       if (precisions(t)) z.append(info("Détails", precisions(t)));
     }
-    if (s) z.append(info("Crédits du mois restants", s.reste_mois + " sur " + s.par_mois), info("Crédits ajoutés", String(s.offerts)), info("Crédits utilisés ce mois-ci", String(x.credits.mois.credits)));
-    $("form-ajuster").hidden = !s; $("form-ajuster").previousElementSibling.hidden = !s;
+    if (estAdmin(x)) z.append(info("Crédits restants", "Sans limite"), info("Crédits utilisés ce mois-ci", String(x.credits.mois.credits)));
+    else if (s) z.append(info("Crédits du mois restants", s.reste_mois + " sur " + s.par_mois), info("Crédits ajoutés", String(s.offerts)), info("Crédits utilisés ce mois-ci", String(x.credits.mois.credits)));
+    var ajustable = !!s && !estAdmin(x);
+    $("form-ajuster").hidden = !ajustable; $("form-ajuster").previousElementSibling.hidden = !ajustable;
     if (t) a.append(
       bouton("admin-lien-btn", "Lien d’accès testeur", function () {
         apiPersonnes("/lien", { email: x.email }).then(function (j) { montrerLien($("u-lien"), x.email, nomDe(x), j.lien); }).catch(erreur);
@@ -143,7 +151,7 @@
       if (!h.mouvements.length) vide(tbody, 4, "Aucun mouvement.");
       h.mouvements.forEach(function (m) {
         var ajust = m.type === "ajustement", effet = m.d_mois + m.d_offerts + m.d_achetes;
-        var detail = ajust ? m.note : m.statut === "rendu" ? "Échec : rien n’est compté" : m.statut === "reserve" ? "En cours" : m.hors_credit ? "Dont " + m.hors_credit + " au-delà du solde" : "";
+        var detail = ajust ? m.note : m.statut === "rendu" ? "Échec : rien n’est compté" : m.statut === "reserve" ? "En cours" : m.hors_credit && choisi !== ADMIN ? "Dont " + m.hors_credit + " au-delà du solde" : "";
         ligne(tbody, [quand(m.ts), ajust ? (effet >= 0 ? "Ajout" : "Retrait") : (NOMS[m.appli] || m.appli) + (/-app$/.test(m.cle) ? " (appli)" : ""), ajust ? signe(effet) : m.statut === "rendu" ? "0" : signe(-m.prix), detail]);
       });
     }).catch(erreur);
@@ -273,8 +281,8 @@
     var esc = function (v) { v = Array.isArray(v) ? v.join(", ") : v == null ? "" : String(v); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
     var lignes = filtrer().map(function (x) {
       var t = x.testeur || {}, c = x.compte || {};
-      return [x.nom, x.prenom, x.email, c.inscrit, c.connexion, t.statut, t.inscrit, t.profil].concat(fiche.map(function (k) { return t[k]; }), APPLIS.map(function (a) { return compter(x, "total", a[0]); }),
-        [compter(x, "total"), compter(x, "mois"), cout(x, "total").toFixed(2).replace(".", ","), x.credits ? x.credits.solde.reste : ""]).map(esc).join(";");
+      return [estAdmin(x) ? "Admin" : x.nom, x.prenom, estAdmin(x) ? "" : x.email, c.inscrit, c.connexion, t.statut, t.inscrit, t.profil].concat(fiche.map(function (k) { return t[k]; }), APPLIS.map(function (a) { return compter(x, "total", a[0]); }),
+        [compter(x, "total"), compter(x, "mois"), coutInconnu(x, "total") ? "inconnu" : cout(x, "total").toFixed(2).replace(".", ","), estAdmin(x) ? "sans limite" : x.credits ? x.credits.solde.reste : ""]).map(esc).join(";");
     });
     var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + [cols.join(";")].concat(lignes).join("\r\n")], { type: "text/csv;charset=utf-8" }));
     a.download = "utilisateurs-numeduc-" + new Date().toISOString().slice(0, 10) + ".csv"; a.click();

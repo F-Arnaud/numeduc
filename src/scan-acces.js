@@ -29,3 +29,8 @@ export async function verifierScan(request, env, url) {
   const { message } = await refus.json();
   return new Response(JSON.stringify({ error: { message }, erreur: message }), { status: refus.status, headers: refus.headers });
 }
+
+/** Plus assez de crédits : même forme de message que ci-dessus, affiché tel quel par Scan Manuscrit. */
+export function creditsInsuffisants(message) {
+  return new Response(JSON.stringify({ error: { message }, erreur: message }), { status: 429, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
+}

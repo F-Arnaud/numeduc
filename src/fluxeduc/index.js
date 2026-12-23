@@ -9,13 +9,13 @@
 //   npm run build:numeduc -- ../numeduc
 //
 // Protection des crédits Mistral (clé MISTRAL_API_KEY du site, la même qu'ExoEduc et Scan Manuscrit) :
-//   - FLUXEDUC_ACCES : "testeurs" (défaut) = testeurs confirmés, et administrateur connecté sur /admin et à son compte,
+//   - FLUXEDUC_ACCES : "testeurs" (défaut) = administrateur connecté sur /admin et testeurs confirmés,
 //     quel que soit l'interrupteur des autres applis ; "tous" = tout le monde ;
 //   - FLUXEDUC_PAR_JOUR fiches par jour et par connexion, FLUXEDUC_TOTAL_PAR_JOUR pour tout le site ;
 //   - EXERCICES_MAX exercices par fiche. Chaque exercice compte aussi dans EXOEDUC_PAR_JOUR.
 import { generateFiche, suggererNotion, outilAdapterTexte } from "./moteur.js";
 import { EMPREINTES } from "./empreintes.js";
-import { adminConnecte, compteReconnu, testeurReconnu } from "../acces-testeurs.js";
+import { adminConnecte, testeurReconnu } from "../acces-testeurs.js";
 import { compterGeneration, compterMistral } from "../compteur-budget.js";
 import { ENTETE_DEJA_COMPTE, laissezPasser, ouvrirGeneration } from "../credits.js";
 import { handleExoeduc } from "../exoeduc/index.ts";
@@ -65,17 +65,15 @@ export function reponseLongue(travail, delai = 15000) {
   return { fini, reponse: new Response(readable, { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } }) };
 }
 
-/** Testeur confirmé, ou administrateur connecté à son compte : chaque fiche est ainsi comptée pour quelqu'un. */
 async function accesPermis(request, env) {
   if (env.FLUXEDUC_ACCES === "tous") return true;
-  if (await testeurReconnu(request, env.TESTEURS)) return true;
-  return (await adminConnecte(request, env.TESTEURS)) && !!(await compteReconnu(request, env.TESTEURS));
+  return (await adminConnecte(request, env.TESTEURS)) || !!(await testeurReconnu(request, env.TESTEURS));
 }
 
 /** Page de l'application : null si l'accès est permis, sinon renvoi vers l'inscription des testeurs. */
 export async function verifierPageFluxeduc(request, env, url) {
   if (await accesPermis(request, env)) return null;
-  const cible = new URL((await adminConnecte(request, env.TESTEURS)) ? "/inscription" : "/testeur", url.origin);
+  const cible = new URL("/testeur", url.origin);
   cible.searchParams.set("retour", url.origin + "/fluxeduc-app");
   return new Response(null, { status: 302, headers: { Location: cible.toString(), "Cache-Control": "no-store" } });
 }
