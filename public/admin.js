@@ -57,7 +57,7 @@
     z.appendChild(carte("Testeurs inscrits", String(donnees.length), "Éducation nationale " + (donnees.length - apf - autre) + " · APF " + apf + (autre ? " · Autre " + autre : "") + "."));
     z.appendChild(carte("Adresses confirmées", String(conf), (donnees.length - conf) + " en attente de confirmation.", donnees.length - conf ? "attention" : null));
     z.appendChild(carte("Nouveaux cette semaine", String(semaine), "Inscriptions des 7 derniers jours."));
-    z.appendChild(carte("Accès aux applis", acces === "testeurs" ? "Testeurs" : "Tous", acces === "testeurs" ? "Réservé aux testeurs confirmés." : "Ouvert à tout le monde.", acces === "testeurs" ? "fort" : null));
+    z.appendChild(carte("Accès aux applis", acces === "testeurs" ? "Testeurs" : acces === "inscrits" ? "Inscrits" : "Tous", acces === "testeurs" ? "Réservé aux testeurs confirmés." : acces === "inscrits" ? "Compte NumEduc obligatoire." : "Ouvert à tout le monde.", acces === "tous" ? null : "fort"));
   }
   function filtres() {
     var q = ($("admin-recherche").value || "").trim().toLowerCase(), p = $("admin-filtre-profil").value, st = $("admin-filtre-statut").value;
@@ -105,10 +105,30 @@
       tbody.appendChild(tr);
     });
   }
+  function afficherComptes(comptes) {
+    var tbody = $("comptes-liste"); tbody.textContent = "";
+    $("comptes-compte").textContent = "(" + comptes.length + ")";
+    if (!comptes.length) {
+      var vide = document.createElement("tr"); cellule(vide, "Aucun compte pour l’instant.", "vide").colSpan = 6; tbody.appendChild(vide);
+    }
+    comptes.forEach(function (f) {
+      var tr = document.createElement("tr");
+      cellule(tr, fmtDate(f.inscrit)); cellule(tr, fmtDate(f.connexion));
+      cellule(tr, f.nom, "gauche"); cellule(tr, f.prenom, "gauche"); cellule(tr, f.email, "gauche");
+      var b = document.createElement("button"); b.type = "button"; b.className = "admin-suppr"; b.textContent = "Supprimer";
+      b.setAttribute("aria-label", "Supprimer le compte de " + f.prenom + " " + f.nom);
+      b.addEventListener("click", function () {
+        if (!confirm("Supprimer le compte de " + f.email + " ?")) return;
+        api("/compte/supprimer", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: f.email }) }).then(charger).catch(function (e) { message("Suppression impossible : " + e.message); });
+      });
+      cellule(tr, "").appendChild(b);
+      tbody.appendChild(tr);
+    });
+  }
   function etatAcces(v) {
     acces = v;
     document.querySelectorAll("input[name=acces]").forEach(function (i) { i.checked = i.value === v; });
-    $("admin-acces-etat").textContent = v === "testeurs" ? "Actuellement : accès réservé aux testeurs." : "Actuellement : accès à tous.";
+    $("admin-acces-etat").textContent = v === "testeurs" ? "Actuellement : accès réservé aux testeurs." : v === "inscrits" ? "Actuellement : compte obligatoire." : "Actuellement : accès à tous.";
   }
   function charger() {
     return api("").then(function (j) {
@@ -117,7 +137,7 @@
       var suite = new URLSearchParams(location.search).get("suite") || "";
       if (/^\/admin\/[a-z0-9/-]+$/.test(suite)) { location.replace(suite); return; }
       message(""); $("admin-connexion").hidden = true; $("admin-contenu").hidden = false; $("admin-onglets").hidden = false;
-      donnees = j.testeurs; etatAcces(j.acces); afficher();
+      donnees = j.testeurs; etatAcces(j.acces); afficher(); afficherComptes(j.comptes || []);
       $("admin-etat-ligne").hidden = false;
       $("admin-etat").textContent = "Données à jour à " + new Date().toLocaleTimeString("fr-FR", { timeZone: "Europe/Paris" }) + ".";
     }).catch(function (e) {

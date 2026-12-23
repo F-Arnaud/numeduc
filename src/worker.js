@@ -7,6 +7,7 @@ import { handleRelais } from "./scan-manuscrit/relais.ts";
 export { RelaisPhoto } from "./scan-manuscrit/relais.ts";
 import { handleExoeduc } from "./exoeduc/index.ts";
 import { handleTesteur } from "./testeurs.js";
+import { handleCompte } from "./comptes.js";
 import { handleBibliothequeExo } from "./exoeduc/bibliotheque.ts";
 import { handleBudget, synchroniserGoogle } from "./budget.js";
 import { compterPhoto } from "./compteur-budget.js";
@@ -174,6 +175,10 @@ export default {
     if (pathname === "/api/testeur" || pathname.startsWith("/api/testeur/")) {
       return handleTesteur(request, env, url);
     }
+    // Comptes NumEduc (pages /inscription et /mon-compte).
+    if (pathname === "/api/compte" || pathname.startsWith("/api/compte/")) {
+      return handleCompte(request, env, url);
+    }
     if (pathname === "/api/contact") {
       return handleContact(request, env);
     }
@@ -192,7 +197,7 @@ export default {
         res.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
         if (pathname.startsWith("/admin/")) res.headers.set("Cache-Control", "private, no-store");
       }
-      if (["/contact", "/contact.html", "/testeur", "/testeur.html"].includes(pathname) && res.status === 200) {
+      if (["/contact", "/contact.html", "/testeur", "/testeur.html", "/inscription", "/inscription.html"].includes(pathname) && res.status === 200) {
         return addFormToken(res, env);
       }
       return res;

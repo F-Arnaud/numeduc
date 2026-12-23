@@ -12,7 +12,8 @@
 //   verif:<jeton>     lien de confirmation, valable 48 h
 //   envoi:<email>     anti-répétition : un mail toutes les 2 minutes au plus
 //   ip:<adresse IP>   anti-abus : 10 demandes par heure au plus
-//   reglage:acces     "tous" ou "testeurs" (interrupteur)
+//   utilisateur:<email>  compte NumEduc (voir comptes.js)
+//   reglage:acces     "tous", "inscrits" ou "testeurs" (interrupteur)
 //   reglage:secret    clé de signature du cookie (ne jamais l'afficher)
 
 import { sendMail, checkFormToken } from "./contact.js";
@@ -35,10 +36,10 @@ const STATUTS = { enseignant: "Enseignant", aesh: "AESH" };
 
 const HEURE = 3600;
 
-function nettoie(v, max) {
+export function nettoie(v, max) {
   return String(v == null ? "" : v).replace(/[\r\n\0<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
 }
-function emailValide(e) {
+export function emailValide(e) {
   return /^[a-z0-9._%+'-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(e) && e.length <= 254;
 }
 function domaineAccepte(email, liste) {
@@ -52,13 +53,13 @@ function domaineAccepte(email, liste) {
 function departementValide(d) {
   return /^(0[1-9]|[1-8]\d|9[0-5]|2A|2B|97[1-6]|98[6-8])$/.test(d);
 }
-function retourValide(r) {
+export function retourValide(r) {
   try {
     const u = new URL(r);
     return u.protocol === "https:" && (u.hostname === "numeduc.fr" || u.hostname.endsWith(".numeduc.fr")) ? u.origin + u.pathname : "";
   } catch { return ""; }
 }
-function jeton() {
+export function jeton() {
   const b = crypto.getRandomValues(new Uint8Array(24));
   return Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
 }
@@ -71,25 +72,25 @@ function vers(request, statut, profil, extra = {}) {
     headers: { Location: url.pathname + url.search + (profil ? "#" + profil : ""), "Cache-Control": "no-store" },
   });
 }
-function memeOrigine(request) {
+export function memeOrigine(request) {
   const o = request.headers.get("Origin");
   if (!o) return true;
   try { return new URL(o).host === new URL(request.url).host; } catch { return false; }
 }
-function json(data, status = 200) {
+export function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
     headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
   });
 }
 
-async function tropDeDemandes(env, request) {
+export async function tropDeDemandes(env, request, genre = "testeur", max = 10) {
   const ip = request.headers.get("CF-Connecting-IP") || "inconnue";
   // Empreinte non réversible de l'adresse IP (l'adresse elle-même n'est jamais enregistrée).
-  const emp = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("testeur|" + ip));
+  const emp = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(genre + "|" + ip));
   const cle = "ip:" + Array.from(new Uint8Array(emp).slice(0, 12), (x) => x.toString(16).padStart(2, "0")).join("");
   const n = Number(await env.TESTEURS.get(cle)) || 0;
-  if (n >= 10) return true;
+  if (n >= max) return true;
   await env.TESTEURS.put(cle, String(n + 1), { expirationTtl: HEURE });
   return false;
 }
@@ -97,7 +98,7 @@ async function tropDeDemandes(env, request) {
 // Envoi des mails testeurs. Si le secret BREVO_API_KEY existe, passe par Brevo (envoi vers
 // toutes les adresses) ; sinon par Cloudflare Email Sending (offre gratuite : adresses vérifiées
 // du compte seulement). En cas d'échec, l'admin garde le bouton « Lien d'accès ».
-async function envoyerMailTesteur(env, message) {
+export async function envoyerMail(env, message) {
   if (!env.BREVO_API_KEY) return sendMail(env, message);
   const res = await fetch("https://api.brevo.com/v3/smtp/email", {
     method: "POST",
@@ -147,7 +148,7 @@ async function envoyerLien(env, request, email, prenom, retour, reconnexion) {
     "NumEduc – https://numeduc.fr",
   ].join("\n");
   try {
-    await envoyerMailTesteur(env, {
+    await envoyerMail(env, {
       to: email,
       from: { email: env.CONTACT_FROM || "contact@numeduc.fr", name: "NumEduc" },
       subject: reconnexion === "ajout" ? "NumEduc – votre accès testeur" : reconnexion ? "NumEduc – votre lien d'accès testeur" : "NumEduc – confirmez votre inscription de testeur",
@@ -247,7 +248,7 @@ async function confirmer(request, env) {
   }
   await env.TESTEURS.delete("verif:" + t);
   const res = vers(request, "confirme", "", { retour: v.retour });
-  res.headers.append("Set-Cookie", await fabriquerCookie(env.TESTEURS, v.email));
+  res.headers.append("Set-Cookie", cookieLocal(env, await fabriquerCookie(env.TESTEURS, v.email)));
   return res;
 }
 
@@ -270,11 +271,11 @@ async function cleEssaisAdmin(request) {
   return "essais-admin:" + Array.from(new Uint8Array(emp).slice(0, 12), (x) => x.toString(16).padStart(2, "0")).join("");
 }
 
-async function listeTesteurs(kv) {
+async function listeFiches(kv, prefixe) {
   const cles = [];
   let curseur;
   do {
-    const page = await kv.list({ prefix: "testeur:", cursor: curseur });
+    const page = await kv.list({ prefix: prefixe, cursor: curseur });
     cles.push(...page.keys.map((k) => k.name));
     curseur = page.list_complete ? undefined : page.cursor;
   } while (curseur);
@@ -286,9 +287,9 @@ async function listeTesteurs(kv) {
   return fiches.sort((a, b) => String(b.inscrit).localeCompare(String(a.inscrit)));
 }
 
-// Préversion (test.numeduc.fr) : session admin limitée à son adresse, pour ne pas écraser
+// Préversion (test.numeduc.fr) : session (admin ou compte) limitée à son adresse, pour ne pas écraser
 // celle de numeduc.fr (même nom de cookie, signé avec une autre clé).
-function cookieLocal(env, cookie) {
+export function cookieLocal(env, cookie) {
   return env.APERCU === "oui" ? cookie.replace("Domain=numeduc.fr; ", "") : cookie;
 }
 
@@ -314,7 +315,7 @@ async function admin(request, env, url) {
   }
   if (!parCode && !(await adminConnecte(request, env.TESTEURS))) return json({ erreur: "code" }, 401);
   if (action === "" && request.method === "GET") {
-    const res = json({ acces: await modeAcces(env.TESTEURS), testeurs: await listeTesteurs(env.TESTEURS) });
+    const res = json({ acces: await modeAcces(env.TESTEURS), testeurs: await listeFiches(env.TESTEURS, "testeur:"), comptes: await listeFiches(env.TESTEURS, "utilisateur:") });
     if (parCode) res.headers.append("Set-Cookie", cookieLocal(env, await fabriquerCookieAdmin(env.TESTEURS)));
     return res;
   }
@@ -322,7 +323,7 @@ async function admin(request, env, url) {
   let corps;
   try { corps = await request.json(); } catch { return json({ erreur: "json" }, 400); }
   if (action === "/acces") {
-    if (corps.acces !== "tous" && corps.acces !== "testeurs") return json({ erreur: "valeur" }, 400);
+    if (!["tous", "inscrits", "testeurs"].includes(corps.acces)) return json({ erreur: "valeur" }, 400);
     await env.TESTEURS.put("reglage:acces", corps.acces);
     return json({ acces: corps.acces });
   }
@@ -365,6 +366,12 @@ async function admin(request, env, url) {
       await env.TESTEURS.put("testeur:" + email, JSON.stringify(fiche));
     }
     return json({ lien: await creerLienAcces(env, request, email) });
+  }
+  if (action === "/compte/supprimer") {
+    const email = nettoie(corps.email, 254).toLowerCase();
+    if (!emailValide(email)) return json({ erreur: "email" }, 400);
+    await env.TESTEURS.delete("utilisateur:" + email);
+    return json({ supprime: email });
   }
   if (action === "/supprimer") {
     const email = nettoie(corps.email, 254).toLowerCase();
