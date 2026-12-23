@@ -9,8 +9,7 @@
  * DELETE /fiche/:id    administrateur (en-tête X-PictoEduc-Admin, même code que PictoEduc : secret
  *                      PICTOEDUC_ADMIN) ou auteur (en-tête X-ExoEduc-Jeton).
  * POST   /admin        vérifie le code administrateur.
- * Rien de personnel n'est stocké : la fiche (exercices, réglages d'affichage), et une empreinte de
- * l'adresse IP pour la limite d'envois du jour, effacée après 2 jours.
+ * Rien de personnel n'est stocké : la fiche (exercices, réglages d'affichage).
  */
 // @ts-ignore : module JavaScript du Worker
 import { estAdmin } from "../gemini.js";
@@ -24,7 +23,6 @@ interface Env {
 type Objet = Record<string, unknown>;
 const MAX_FICHE = 300 * 1024;
 const PAR_PAGE = 200;
-const ENVOIS_PAR_JOUR = 80;
 
 const json = (status: number, data: unknown) =>
   new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
@@ -87,15 +85,6 @@ function resume(f: Objet): Objet {
   return meta;
 }
 
-async function quotaDepasse(request: Request, env: Env): Promise<boolean> {
-  const jour = new Date().toISOString().slice(0, 10);
-  const cle = `exobiblio:${jour}:${(await sha256(jour + (request.headers.get("CF-Connecting-IP") || "?"))).slice(0, 24)}`;
-  const n = Number(await env.BIBLIO!.get(cle)) || 0;
-  if (n >= ENVOIS_PAR_JOUR) return true;
-  await env.BIBLIO!.put(cle, String(n + 1), { expirationTtl: 2 * 24 * 3600 });
-  return false;
-}
-
 const ID = /^[0-9]{13}-[0-9a-f]{8}$/;
 
 export async function handleBibliothequeExo(request: Request, env: Env, url: URL): Promise<Response> {
@@ -119,7 +108,6 @@ export async function handleBibliothequeExo(request: Request, env: Env, url: URL
     }
     const pb = verifierFiche(f);
     if (pb) return erreur(400, `Fiche refusée : ${pb}.`);
-    if (await quotaDepasse(request, env)) return erreur(429, "Limite du jour atteinte pour cette connexion.");
     const id = `${String(1e13 - Date.now()).padStart(13, "0")}-${crypto.randomUUID().slice(0, 8)}`;
     const jeton = crypto.randomUUID();
     const fiche = { ...(f as Objet), id, partageLe: new Date().toISOString() };

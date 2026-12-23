@@ -1,4 +1,4 @@
-// FluxEduc en ligne (numeduc.fr/fluxeduc-app), en développement : accès, limites et API.
+// FluxEduc en ligne (numeduc.fr/fluxeduc-app), en développement : accès et API.
 //
 //   /fluxeduc-app/…                l'interface (public/fluxeduc-app)
 //   POST /api/fluxeduc/generate    prépare une fiche (leçon et exercices)
@@ -11,8 +11,8 @@
 // Protection des crédits Mistral (clé MISTRAL_API_KEY du site, la même qu'ExoEduc et Scan Manuscrit) :
 //   - FLUXEDUC_ACCES : "testeurs" (défaut) = administrateur connecté sur /admin et testeurs confirmés,
 //     quel que soit l'interrupteur des autres applis ; "tous" = tout le monde ;
-//   - FLUXEDUC_PAR_JOUR fiches par jour et par connexion, FLUXEDUC_TOTAL_PAR_JOUR pour tout le site ;
-//   - EXERCICES_MAX exercices par fiche. Chaque exercice compte aussi dans EXOEDUC_PAR_JOUR.
+//   - les crédits du compte sont la seule limite d'utilisation (décision d'Arnaud, 23/12/2026) ;
+//   - EXERCICES_MAX exercices par fiche.
 import { generateFiche, suggererNotion, outilAdapterTexte } from "./moteur.js";
 import { EMPREINTES } from "./empreintes.js";
 import { adminConnecte, testeurReconnu } from "../acces-testeurs.js";
@@ -76,30 +76,6 @@ export async function verifierPageFluxeduc(request, env, url) {
   const cible = new URL("/testeur", url.origin);
   cible.searchParams.set("retour", url.origin + "/fluxeduc-app");
   return new Response(null, { status: 302, headers: { Location: cible.toString(), "Cache-Control": "no-store" } });
-}
-
-async function empreinte(texte) {
-  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(texte));
-  return [...new Uint8Array(h)].slice(0, 12).map((b) => b.toString(16).padStart(2, "0")).join("");
-}
-
-const entier = (v, defaut) => (Number(v) > 0 ? Number(v) : defaut);
-
-/** Compte une demande ; renvoie un message si une limite du jour est atteinte. */
-async function limiteAtteinte(request, env, genre) {
-  if (!env.BIBLIO) return "FluxEduc n'est pas encore configuré.";
-  const parJour = entier(env.FLUXEDUC_PAR_JOUR, 10);
-  const total = entier(env.FLUXEDUC_TOTAL_PAR_JOUR, 40);
-  const jour = new Date().toISOString().slice(0, 10);
-  const ip = request.headers.get("CF-Connecting-IP") || "inconnue";
-  const cles = [
-    [`fluxeduc:${genre}:${jour}:${await empreinte(jour + ip)}`, parJour, "Limite du jour atteinte pour cette connexion. Réessaie demain."],
-    [`fluxeduc:${genre}:${jour}:total`, total, "Limite du jour de FluxEduc atteinte. Réessaie demain."],
-  ];
-  const nombres = await Promise.all(cles.map(([cle]) => env.BIBLIO.get(cle)));
-  for (let i = 0; i < cles.length; i++) if ((Number(nombres[i]) || 0) >= cles[i][1]) return cles[i][2];
-  await Promise.all(cles.map(([cle], i) => env.BIBLIO.put(cle, String((Number(nombres[i]) || 0) + 1), { expirationTtl: 2 * 24 * 3600 })));
-  return "";
 }
 
 /** Appels du moteur : ExoEduc directement dans ce Worker, Mistral avec compteur Budget, TextEduc avec l'accès testeur. */
@@ -190,9 +166,6 @@ export async function handleFluxeduc(request, env, url) {
     if (typeof demande === "string") return erreur(400, demande);
   } else if (!corps || typeof corps !== "object") return erreur(400, "Demande illisible.");
   else if (action === "trous" && (typeof corps.texte !== "string" || !corps.texte.trim())) return erreur(400, "Texte manquant.");
-
-  const limite = await limiteAtteinte(request, env, action === "generate" ? "fiche" : "aide");
-  if (limite) return erreur(429, limite);
 
   // Crédits du compte : une fiche = une génération, quel que soit le nombre d'exercices. Les petites aides sont gratuites.
   const credits = await ouvrirGeneration(request, { ...env, COMPTEUR_CLE: "fluxeduc-web" }, "fluxeduc", { aide: action !== "generate" });

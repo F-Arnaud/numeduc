@@ -27,20 +27,15 @@
     "CONTACT_FROM": "contact@numeduc.fr",
     // Clé du compteur des générations ExoEduc servies ici (tableau de bord Budget).
     "COMPTEUR_CLE": "exoeduc-web",
-    // Scan Manuscrit : pages lues par jour et par connexion ; indices lexicaux ("oui" demande l'offre Workers payante).
-    "SCAN_PAR_JOUR": "30",
+    // Scan Manuscrit : indices lexicaux ("oui" demande l'offre Workers payante).
     "SCAN_LEXIQUE": "non",
-    // ExoEduc (/api/exoeduc) : exercices générés par jour et par connexion ; modèles Mistral (rédaction, relecture).
-    "EXOEDUC_PAR_JOUR": "40",
+    // ExoEduc (/api/exoeduc) : modèles Mistral (rédaction, relecture).
     "EXOEDUC_MODELE": "mistral-medium-latest",
     "EXOEDUC_RELECTEUR": "mistral-large-latest",
     // ExoEduc réservé aux testeurs confirmés et à l'administrateur ("tous" : suit l'interrupteur de /admin).
     "EXOEDUC_ACCES": "testeurs",
-    // FluxEduc (/fluxeduc-app, en développement) : "testeurs" (administrateur et testeurs confirmés) ou "tous" ;
-    // fiches par jour, par connexion puis pour tout le site.
+    // FluxEduc (/fluxeduc-app, en développement) : "testeurs" (administrateur et testeurs confirmés) ou "tous".
     "FLUXEDUC_ACCES": "testeurs",
-    "FLUXEDUC_PAR_JOUR": "10",
-    "FLUXEDUC_TOTAL_PAR_JOUR": "40",
     // "oui" : /exoeduc-app et /pictoeduc-app renvoient vers exoeduc.numeduc.fr et pictoeduc.numeduc.fr.
     // Activée le 19/12/2026 (nouveaux Workers complets, clés IA comprises). "non" pour revenir en arrière.
     "REDIRECTION_APPS": "oui"
@@ -79,14 +74,10 @@
       "workers_dev": true,
       "vars": {
         "CONTACT_FROM": "contact@numeduc.fr",
-        "SCAN_PAR_JOUR": "30",
         "SCAN_LEXIQUE": "non",
-        "EXOEDUC_PAR_JOUR": "500", // essais : limite haute sur la préversion seulement
         "EXOEDUC_MODELE": "mistral-medium-latest",
         "EXOEDUC_RELECTEUR": "mistral-large-latest",
         "FLUXEDUC_ACCES": "testeurs",
-        "FLUXEDUC_PAR_JOUR": "10",
-        "FLUXEDUC_TOTAL_PAR_JOUR": "40",
         "APERCU": "oui",
         "REDIRECTION_APPS": "oui", // essai de la bascule sur test.numeduc.fr seulement
         "COMPTEUR_CLE": "exoeduc-web"
