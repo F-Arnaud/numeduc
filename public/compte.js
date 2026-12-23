@@ -58,14 +58,8 @@
   }
 
   function afficherCredits(c) {
-    var nom = function (n) { return n + " " + c.nom[n > 1 ? 1 : 0]; };
-    var applis = { texteduc: "TextEduc", pictoeduc: "PictoEduc", exoeduc: "ExoEduc", fluxeduc: "FluxEduc" };
     $("credits-titre").textContent = "Mes " + c.nom[1];
-    $("credits-usage").textContent = "Ce mois-ci : " + nom(c.utilises) + " pour " + c.generations + (c.generations > 1 ? " générations" : " génération") + ". Il vous reste " + nom(c.reste) + ".";
-    $("credits-detail").textContent = "Vous recevez " + nom(c.par_mois) + " gratuitement le 1er de chaque mois." +
-      (c.offerts ? " S’y ajoutent " + nom(c.offerts) + " en cadeau, sans date limite." : "") +
-      (c.bloque ? "" : " Pour l’instant, c’est un simple compteur : vous pouvez continuer même à zéro.");
-    $("credits-prix").textContent = "Une génération coûte : " + Object.keys(applis).map(function (a) { return applis[a] + " " + c.prix[a]; }).join(", ") + ". Une génération qui échoue ne coûte rien.";
+    $("credits-total").textContent = c.reste + " " + c.nom[c.reste > 1 ? 1 : 0];
     $("compte-credits").hidden = false;
   }
 

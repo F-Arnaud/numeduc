@@ -127,6 +127,12 @@ function deconnecter(env, corps) {
   return res;
 }
 
+/** La personne ne voit que son total de crédits : le nombre de générations et l'usage du mois restent dans l'admin. */
+async function creditsVisibles(env, email) {
+  const credits = await creditsDuCompte(env, email);
+  return credits && { nom: credits.nom, reste: credits.reste };
+}
+
 export async function handleCompte(request, env, url) {
   if (!env.TESTEURS) return json({ erreur: "base_absente" }, 503);
   const action = url.pathname.slice("/api/compte".length);
@@ -135,7 +141,7 @@ export async function handleCompte(request, env, url) {
     if (!email) return json({ connecte: false });
     const testeur = !!(await testeurReconnu(request, env.TESTEURS));
     const fiche = (await env.TESTEURS.get("utilisateur:" + email, { type: "json" })) || (await ficheTesteur(env, email)) || {};
-    return json({ connecte: true, email, prenom: fiche.prenom || "", nom: fiche.nom || "", inscrit: fiche.inscrit || "", testeur, credits: await creditsDuCompte(env, email) });
+    return json({ connecte: true, email, prenom: fiche.prenom || "", nom: fiche.nom || "", inscrit: fiche.inscrit || "", testeur, credits: await creditsVisibles(env, email) });
   }
   if (request.method !== "POST") return new Response("Method Not Allowed", { status: 405, headers: { Allow: "POST" } });
   if (!memeOrigine(request)) return new Response("Forbidden", { status: 403 });
