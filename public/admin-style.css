@@ -353,3 +353,8 @@ html[data-contrast="high"] .budget { --s-mistral: #000; --s-gemini: #00008b; --s
   .synthese .synthese__table col.synthese__col-libelle { width: 4.3rem; }
   .synthese .synthese__table thead th { font-size: .68rem; }
 }
+.synthese__carte--large { grid-column: 1 / -1; }
+.synthese__defile { overflow-x: auto; }
+.synthese .synthese__table--mois { table-layout: auto; min-width: 44rem; }
+.synthese .synthese__table--mois tbody th { white-space: nowrap; }
+.synthese__source { display: block; font-size: .68rem; color: #5b5470; font-weight: 600; }

@@ -344,14 +344,21 @@
   // ---------------------------------------------------------------- Générations App / Web
   // Une génération = un document (exercice ExoEduc, fiche FluxEduc, texte TextEduc ; lecture OCR exclue)
   // ou un picto (image Gemini). Les appels internes (relecture…) n'ajoutent que des jetons (requetes = 0).
-  function estGeneration(l) { return !/ocr/i.test(l.modele || ""); }
+  // Règle sourcée (Arnaud, 23/12/2026) : seules les lignes « …-generation » des compteurs et les images Gemini comptent ;
+  // jamais les appels à l'IA ni les estimations. Même règle que admin-synthese.js et le compteur public (src/generations.js).
+  function nbGenerations(l) {
+    if (/-generation$/.test(l.modele || "")) return l.requetes || 0;
+    if (l.source === "gemini") return l.unites || 0;
+    return 0;
+  }
+  function estGeneration(l) { return nbGenerations(l) > 0; }
   function generationsParJour() {
     var parJour = {};
     (etat.d.conso || []).forEach(function (l) {
       if (!estGeneration(l)) return;
       var j = parJour[l.jour] = parJour[l.jour] || {};
       // PictoEduc : un picto = une image générée ; ExoEduc, FluxEduc, TextEduc : un document réussi.
-      j[l.projet] = (j[l.projet] || 0) + (l.source === "gemini" ? (l.unites || 0) : (l.requetes || 0));
+      j[l.projet] = (j[l.projet] || 0) + nbGenerations(l);
     });
     return parJour;
   }
@@ -433,7 +440,7 @@
     z.style.setProperty("--a-c", a.couleur);
     z.appendChild(el("div", { classe: "appli-bandeau" }, [el("h3", { texte: a.nom }), el("p", { texte: a.adresse })]));
     // Cumuls par clé : mois choisi, aujourd'hui, 30 jours.
-    var gen = function (l) { return !/ocr/i.test(l.modele || "") ? (l.source === "gemini" ? l.unites || 0 : l.requetes || 0) : 0; };
+    var gen = nbGenerations;
     var parCle = {}, parJour = {};
     a.cles.forEach(function (k) { parCle[k.k] = { gm: 0, gj: 0, cm: 0, cj: 0, te: 0, ts: 0, pages: 0, images: 0 }; });
     lignes.forEach(function (l) {
@@ -1238,6 +1245,8 @@
     return api("/donnees").then(function (d) {
       var premier = !etat.d;
       d.relevesBruts = d.releves.filter(estNumEduc);
+      // Les estimations (statistiques Cloudflare) ne sont plus affichées nulle part : demande d'Arnaud du 23/12/2026.
+      d.conso = (d.conso || []).filter(function (l) { return l.modele !== "estimation-cloudflare"; });
       etat.d = d;
       d.releves = d.relevesBruts.concat(relevesCompteur(d)).sort(function (a, b) { return a.ts < b.ts ? 1 : a.ts > b.ts ? -1 : 0; });
       if (premier) lireSimu();
