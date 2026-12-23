@@ -86,8 +86,7 @@
       else if (nomDe(x) !== x.email) th.append(el("br"), el("span", "u-email", x.email));
       th.append(el("br"));
       if (x.compte) th.append(el("span", "badge badge--confirme", "Inscrit"));
-      if (x.testeur) th.append(el("span", "badge badge--" + (enAttente(x) ? "en_attente" : "educnat"), enAttente(x) ? "Testeur en attente" : "Testeur depuis le " + jour(depuis(x.testeur))));
-      if (nouveauTesteur(x)) th.append(el("span", "badge badge--nouveau", "Nouveau testeur"));
+      if (x.testeur) th.append(el("span", "badge badge--" + (enAttente(x) ? "en_attente" : "educnat"), enAttente(x) ? "Testeur en attente" : "Testeur"));
       tr.appendChild(th);
       APPLIS.forEach(function (a) { tr.appendChild(nombre(compter(x, periode, a[0]))); });
       tr.append(nombre(compter(x, periode), true), el("td", "num", coutInconnu(x, periode) ? "inconnu" : fmtEur.format(cout(x, periode))),
