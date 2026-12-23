@@ -11,7 +11,7 @@ import { handleCompte } from "./comptes.js";
 import { handleBibliothequeExo } from "./exoeduc/bibliotheque.ts";
 import { handleBudget, synchroniserGoogle } from "./budget.js";
 import { handleCreditsAdmin, purgerCredits } from "./credits-admin.js";
-import { compterPhoto } from "./compteur-budget.js";
+import { compterGeneration, compterPhoto } from "./compteur-budget.js";
 import { handleGenerations } from "./generations.js";
 import { adminConnecte, verifierAcces } from "./acces-testeurs.js";
 import { FLUXEDUC_HEADERS, handleFluxeduc, verifierPageFluxeduc } from "./fluxeduc/index.js";
@@ -161,9 +161,12 @@ export default {
     if (pathname === "/api/scan") {
       const res = await handleScan(request, env, url);
       // Tableau Budget : une photo lue pour FluxEduc compte une page d'OCR à sa clé (Scan Manuscrit lui-même n'est pas modifié).
-      // Quand Scan Manuscrit sera compté (après le gel), ne pas compter aussi ces photos à sa clé : pas de doublon.
+      // Toute autre page lue avec succès compte un document Scan Manuscrit pour le compteur de l'accueil (src/generations.js) :
+      // jamais les deux, pour ne pas compter deux fois une photo de FluxEduc.
       if (res.ok && /\/fluxeduc-app/.test(request.headers.get("Referer") || "")) {
         await compterPhoto({ CONSO: env.CONSO, COMPTEUR_CLE: "fluxeduc-via-scan" });
+      } else if (res.ok) {
+        await compterGeneration({ CONSO: env.CONSO, COMPTEUR_CLE: "scanmanuscrit-web" }, "scanmanuscrit-generation");
       }
       return res;
     }

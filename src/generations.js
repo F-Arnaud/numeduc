@@ -6,8 +6,9 @@
 //   - ExoEduc : ligne « exoeduc-generation », une par exercice réussi (depuis le 21/12/2026 au soir) ;
 //   - FluxEduc : ligne « fluxeduc-generation », une par fiche réussie (depuis le 22/12/2026) ;
 //   - PictoEduc : images rendues par Gemini (depuis le 21/12/2026).
-// Absents : TextEduc, qui enregistre des appels et non des documents (un QCM en fait deux, la grammaire plusieurs),
-// et Scan Manuscrit sur le web, qui n'enregistre rien (l'appli Android est dans AVANT_COMPTEUR). À ajouter ici quand leur compteur notera une ligne par document.
+//   - TextEduc : ligne « texteduc-generation », une par document créé (depuis le 23/12/2026) ; ses appels à l'API ne comptent pas ;
+//   - Scan Manuscrit sur le web : ligne « scanmanuscrit-generation », une par page lue (depuis le 23/12/2026).
+// L'appli Android Scan Manuscrit n'écrit pas dans cette table : ses scans sont dans AVANT_COMPTEUR.
 // Seuls ce nombre et la date de début sont publics : ni détail par appli, ni jetons, ni coût.
 
 // Documents créés avant le compteur, relevés dans les bibliothèques et la base des applis
@@ -23,6 +24,8 @@ const SQL = `SELECT SUM(n) AS total FROM (
     SELECT jour, requetes AS n FROM conso
       WHERE (modele = 'exoeduc-generation' AND projet IN ('exoeduc-web', 'exoeduc-app'))
          OR (modele = 'fluxeduc-generation' AND projet = 'fluxeduc-web')
+         OR (modele = 'texteduc-generation' AND projet IN ('numadapt-web', 'numadapt-app'))
+         OR (modele = 'scanmanuscrit-generation' AND projet = 'scanmanuscrit-web')
     UNION ALL
     SELECT jour, unites AS n FROM conso
       WHERE source = 'gemini' AND projet IN ('pictoeduc-web', 'pictoeduc-app') AND modele NOT LIKE 'estimation%'
