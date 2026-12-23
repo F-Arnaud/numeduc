@@ -128,7 +128,9 @@ async function confirmer(request, env) {
 // ---------------------------------------------------------------- Continuer avec Google
 const COOKIE_GOOGLE = "numeduc_google";
 const CHEMIN_GOOGLE = "/api/compte/google";
-const googleActif = (env) => Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
+// Coupé tant que GOOGLE_CONNEXION ne vaut pas "oui" : l'écran de Google affiche l'adresse d'assistance de
+// l'application, qui ne doit pas être une adresse personnelle.
+const googleActif = (env) => env.GOOGLE_CONNEXION === "oui" && Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
 const cookieGoogle = (valeur, duree) => `${COOKIE_GOOGLE}=${valeur}; Path=${CHEMIN_GOOGLE}; Max-Age=${duree}; Secure; HttpOnly; SameSite=Lax`;
 
 function partirChezGoogle(env, url) {

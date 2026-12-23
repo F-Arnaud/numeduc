@@ -19,7 +19,7 @@ const appel = (env, chemin, cookie = "") => {
 };
 
 async function connexion(infos = {}, { etat } = {}) {
-  const env = { TESTEURS: kv(), GOOGLE_CLIENT_ID: "id-client", GOOGLE_CLIENT_SECRET: "secret" };
+  const env = { TESTEURS: kv(), GOOGLE_CLIENT_ID: "id-client", GOOGLE_CLIENT_SECRET: "secret", GOOGLE_CONNEXION: "oui" };
   const depart = await appel(env, "/api/compte/google?retour=" + encodeURIComponent("https://texteduc.numeduc.fr/"));
   const cible = new URL(depart.headers.get("Location"));
   assert.equal(cible.searchParams.get("redirect_uri"), "https://numeduc.fr/api/compte/google/retour");
@@ -54,6 +54,12 @@ test("adresse que Google ne garantit pas : passe par le lien envoyé par mail", 
 });
 test("sans clés Google, le bouton est caché et rien ne part", async () => {
   const env = { TESTEURS: kv() };
+  assert.equal((await (await appel(env, "/api/compte")).json()).google, false);
+  assert.match((await appel(env, "/api/compte/google")).headers.get("Location"), /statut=google/);
+});
+
+test("connexion Google coupée : ni bouton, ni départ vers Google, même avec les clés", async () => {
+  const env = { TESTEURS: kv(), GOOGLE_CLIENT_ID: "id-client", GOOGLE_CLIENT_SECRET: "secret", GOOGLE_CONNEXION: "non" };
   assert.equal((await (await appel(env, "/api/compte")).json()).google, false);
   assert.match((await appel(env, "/api/compte/google")).headers.get("Location"), /statut=google/);
 });
