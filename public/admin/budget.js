@@ -171,7 +171,11 @@
   }
   // Solde Mistral estimé : dernier solde saisi, moins les dépenses comptées par les applis depuis,
   // plus la recharge automatique (+ montant réglé) chaque fois que le solde passe sous le seuil.
+  // Désactivé le 23/12/2026 (Arnaud : sans information, « inconnu » ou 0, jamais un chiffre supposé) : on affiche
+  // le dernier solde réellement relevé dans la console Mistral, avec sa date.
   function soldeEstime(cr) {
+    return null;
+    /* eslint-disable no-unreachable */
     if (!cr) return null;
     var r = etat.d.reglages, prix = prixMistral(), depuis = jourParis(cr.ts), parJour = {};
     (etat.d.conso || []).forEach(function (l) { if (l.source === "mistral" && l.jour > depuis) parJour[l.jour] = (parJour[l.jour] || 0) + coutConso(l, prix); });
@@ -584,6 +588,7 @@
     var cr = c.credit, est = soldeEstime(cr), solde = cr ? (est ? est.valeur : cr.credits_restants) : null;
     z.appendChild(kpi("Crédits Mistral" + (est ? " (estimés)" : ""), cr ? eur(solde) : "–",
       cr ? (est ? "Relevé " + eur(cr.credits_restants) + " − " + eur(est.depense) + " consommés" + (est.recharges ? " + " + est.recharges + " recharge(s)" : "") + ". " : "") +
+        "Dernier relevé de la console Mistral : " + dateHeure(cr.ts) + ". " +
         (r.recharge_auto === "non" ? "Recharge auto désactivée." : "Recharge auto de " + eur(nombre(r.recharge_montant) || 10) + " sous " + eur(seuil) + ".")
          : "Aucun solde relevé.",
       cr && solde < seuil ? "critique" : cr && solde < seuil * 2 ? "attention" : null));

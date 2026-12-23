@@ -12,7 +12,7 @@
       note: "Pas encore de version app. Une fiche = une génération ; photos comptées depuis le 22/12." },
     // Scan Manuscrit web : 1 page lue = 1 génération depuis le 23/12 (les photos de FluxEduc vont à FluxEduc, jamais aux deux).
     // Ses appels à Mistral ne sont pas mesurés (appli gelée) : coût affiché 0 €. L'appli Android n'écrit pas dans la table.
-    { nom: "Scan Manuscrit", couleur: "#4338ca", web: ["scanmanuscrit-web"], app: null,
+    { nom: "Scan Manuscrit", couleur: "#4338ca", web: ["scanmanuscrit-web"], app: null, coutInconnu: true,
       note: "Pages lues sur le site comptées depuis le 23/12. Coût Mistral non mesuré (appli gelée). Appli Android pas comptée ici." }
   ];
   var ESTIME = "estimation-cloudflare";
@@ -67,11 +67,11 @@
     (cles || []).forEach(function (k) { var t = cumuls[k]; if (t) { s.g += t[champ].g; s.ge += t[champ].ge; s.c += t[champ].c; } });
     return s;
   }
-  function cellules(tr, s, actif) {
+  function cellules(tr, s, actif, coutInconnu) {
     var gen = el("td", "num", actif ? fmtNb.format(s.g) : "–");
     if (actif && s.ge) { gen.appendChild(el("span", "synthese__estime", " dont ~" + fmtNb.format(s.ge) + " estimées")); }
     tr.appendChild(gen);
-    tr.appendChild(el("td", "num", actif ? fmtEur.format(s.c) : "–"));
+    tr.appendChild(el("td", "num", !actif ? "–" : coutInconnu ? "inconnu" : fmtEur.format(s.c)));
   }
 
   function rendre(zone, d, periode) {
@@ -95,13 +95,13 @@
       var lignes = [["Site web", a.web], ["Appli", a.app]];
       lignes.forEach(function (l) {
         var tr = el("tr", l[0] === "Appli" ? "synthese__app" : ""), th = el("th", "", l[0]); th.setAttribute("scope", "row"); tr.appendChild(th);
-        cellules(tr, somme(cumuls, l[1], "mois"), !!l[1]); cellules(tr, somme(cumuls, l[1], "total"), !!l[1]);
+        cellules(tr, somme(cumuls, l[1], "mois"), !!l[1], a.coutInconnu); cellules(tr, somme(cumuls, l[1], "total"), !!l[1], a.coutInconnu);
         tb.appendChild(tr);
       });
       var toutes = (a.web || []).concat(a.app || []);
       var tm = somme(cumuls, toutes, "mois"), tt = somme(cumuls, toutes, "total");
       var trT = el("tr", "synthese__total"), thT = el("th", "", "Total"); thT.setAttribute("scope", "row"); trT.appendChild(thT);
-      cellules(trT, tm, toutes.length > 0); cellules(trT, tt, toutes.length > 0);
+      cellules(trT, tm, toutes.length > 0, a.coutInconnu); cellules(trT, tt, toutes.length > 0, a.coutInconnu);
       tb.appendChild(trT); t.appendChild(tb);
       carte.appendChild(t);
       if (a.note) carte.appendChild(el("p", "synthese__note", a.note));
