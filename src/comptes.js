@@ -1,5 +1,4 @@
-// Comptes NumEduc (pages /inscription et /mon-compte) : sans mot de passe, un lien reçu par mail,
-// ou « Continuer avec Google » (adresses Gmail et Google Workspace).
+// Comptes NumEduc (pages /inscription et /mon-compte) : sans mot de passe, un lien reçu par mail.
 //
 // Un compte ouvre les applications quand l'interrupteur de /admin est sur « inscrits »
 // (acces-testeurs.js). Les applications en développement restent réservées aux testeurs.
@@ -9,10 +8,6 @@
 //                          donc rien n'est gardé d'une adresse jamais confirmée
 //   utilisateur:<email>    fiche du compte, effacée d'elle-même après 2 ans sans connexion
 //                          (le cookie dure 1 an : une personne active la renouvelle forcément)
-//
-// Google : actif seulement si GOOGLE_CLIENT_ID et GOOGLE_CLIENT_SECRET sont posés sur le Worker (secrets
-// Cloudflare) ; sinon le bouton reste caché. Client OAuth « Application Web », adresse de retour :
-// https://numeduc.fr/api/compte/google/retour (et https://test.numeduc.fr/... pour la préversion).
 import { checkFormToken } from "./contact.js";
 import { compteReconnu, COOKIE_TESTEUR, fabriquerCookie, testeurReconnu } from "./acces-testeurs.js";
 import { cookieLocal, emailValide, envoyerMail, jeton, json, memeOrigine, nettoie, retourValide, tropDeDemandes } from "./testeurs.js";
@@ -125,94 +120,6 @@ async function confirmer(request, env) {
   return res;
 }
 
-// ---------------------------------------------------------------- Continuer avec Google
-const COOKIE_GOOGLE = "numeduc_google";
-const CHEMIN_GOOGLE = "/api/compte/google";
-// Coupé tant que GOOGLE_CONNEXION ne vaut pas "oui" : l'écran de Google affiche l'adresse d'assistance de
-// l'application, qui ne doit pas être une adresse personnelle.
-const googleActif = (env) => env.GOOGLE_CONNEXION === "oui" && Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
-const cookieGoogle = (valeur, duree) => `${COOKIE_GOOGLE}=${valeur}; Path=${CHEMIN_GOOGLE}; Max-Age=${duree}; Secure; HttpOnly; SameSite=Lax`;
-
-function partirChezGoogle(env, url) {
-  const etat = jeton(), nonce = jeton();
-  const cible = new URL("https://accounts.google.com/o/oauth2/v2/auth");
-  cible.search = new URLSearchParams({
-    client_id: env.GOOGLE_CLIENT_ID,
-    redirect_uri: url.origin + CHEMIN_GOOGLE + "/retour",
-    response_type: "code",
-    scope: "openid email profile",
-    state: etat,
-    nonce,
-    prompt: "select_account",
-  }).toString();
-  // État gardé dans le navigateur qui part : une réponse demandée par quelqu'un d'autre est refusée.
-  const retour = encodeURIComponent(retourValide(url.searchParams.get("retour") || ""));
-  return new Response(null, {
-    status: 302,
-    headers: { Location: cible.toString(), "Cache-Control": "no-store", "Set-Cookie": cookieGoogle([etat, nonce, retour].join("|"), 600) },
-  });
-}
-
-function lireJetonGoogle(idToken) {
-  const partie = String(idToken || "").split(".")[1] || "";
-  const bin = atob(partie.replace(/-/g, "+").replace(/_/g, "/"));
-  return JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0))));
-}
-
-async function revenirDeGoogle(request, env, url) {
-  const fin = (statut, extra) => {
-    const res = vers(request, statut, extra);
-    res.headers.append("Set-Cookie", cookieGoogle("", 0));
-    return res;
-  };
-  const brut = (request.headers.get("Cookie") || "").split(/;\s*/).find((c) => c.startsWith(COOKIE_GOOGLE + "=")) || "";
-  const [etat, nonce, r] = brut.slice(COOKIE_GOOGLE.length + 1).split("|");
-  let retour = "";
-  try { retour = retourValide(decodeURIComponent(r || "")); } catch { /* cookie abîmé : pas d'adresse de retour */ }
-  if (!etat || etat !== url.searchParams.get("state")) return fin("google", { retour });
-  const code = url.searchParams.get("code");
-  if (!code) return fin("google", { retour }); // la personne a annulé
-  let infos;
-  try {
-    const res = await fetch("https://oauth2.googleapis.com/token", {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({
-        code,
-        client_id: env.GOOGLE_CLIENT_ID,
-        client_secret: env.GOOGLE_CLIENT_SECRET,
-        redirect_uri: url.origin + CHEMIN_GOOGLE + "/retour",
-        grant_type: "authorization_code",
-      }),
-    });
-    if (!res.ok) throw new Error("HTTP " + res.status);
-    // Jeton reçu directement de Google en HTTPS : sa signature n'a pas besoin d'être revérifiée.
-    infos = lireJetonGoogle((await res.json()).id_token);
-  } catch (e) {
-    console.error("compte: Google indisponible", e && e.message);
-    return fin("google", { retour });
-  }
-  const emetteur = infos.iss === "https://accounts.google.com" || infos.iss === "accounts.google.com";
-  if (!emetteur || infos.aud !== env.GOOGLE_CLIENT_ID || infos.nonce !== nonce || !(infos.exp * 1000 > Date.now())) return fin("google", { retour });
-  const email = nettoie(infos.email, 254).toLowerCase();
-  // Google ne garantit l'adresse que pour Gmail et les domaines Google Workspace (hd). Un compte Google
-  // créé avec une adresse académique, par exemple, passe par le lien envoyé à cette adresse.
-  if (!emailValide(email) || infos.email_verified !== true || !(email.endsWith("@gmail.com") || infos.hd)) return fin("google_autre", { retour });
-
-  const maintenant = new Date().toISOString();
-  const fiche = (await env.TESTEURS.get("utilisateur:" + email, { type: "json" })) || {
-    email,
-    prenom: nettoie(infos.given_name || infos.name, 100),
-    nom: nettoie(infos.family_name, 100),
-    inscrit: maintenant,
-  };
-  fiche.connexion = maintenant;
-  await env.TESTEURS.put("utilisateur:" + email, JSON.stringify(fiche), { expirationTtl: DUREE_COMPTE });
-  const res = fin("confirme", { retour });
-  res.headers.append("Set-Cookie", cookieLocal(env, await fabriquerCookie(env.TESTEURS, email)));
-  return res;
-}
-
 function deconnecter(env, corps) {
   const res = json(corps);
   res.headers.append("Set-Cookie", cookieLocal(env, `${COOKIE_TESTEUR}=; Domain=numeduc.fr; Path=/; Max-Age=0; Secure; HttpOnly; SameSite=Lax`));
@@ -224,15 +131,10 @@ export async function handleCompte(request, env, url) {
   const action = url.pathname.slice("/api/compte".length);
   if (action === "" && request.method === "GET") {
     const email = await compteReconnu(request, env.TESTEURS);
-    if (!email) return json({ connecte: false, google: googleActif(env) });
+    if (!email) return json({ connecte: false });
     const testeur = !!(await testeurReconnu(request, env.TESTEURS));
     const fiche = (await env.TESTEURS.get("utilisateur:" + email, { type: "json" })) || (await ficheTesteur(env, email)) || {};
     return json({ connecte: true, email, prenom: fiche.prenom || "", nom: fiche.nom || "", inscrit: fiche.inscrit || "", testeur });
-  }
-  if (action.startsWith("/google") && request.method === "GET") {
-    if (!googleActif(env)) return vers(request, "google");
-    if (action === "/google") return partirChezGoogle(env, url);
-    if (action === "/google/retour") return revenirDeGoogle(request, env, url);
   }
   if (request.method !== "POST") return new Response("Method Not Allowed", { status: 405, headers: { Allow: "POST" } });
   if (!memeOrigine(request)) return new Response("Forbidden", { status: 403 });

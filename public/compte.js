@@ -33,8 +33,6 @@
       expire: ["unavailable", "La page était ouverte depuis trop longtemps. Renvoyez le formulaire."],
       trop: ["unavailable", "Trop de demandes depuis cette connexion. Réessayez dans une heure."],
       lien: ["error", "Ce lien n’est plus valable (il dure 48 heures et ne sert qu’une fois). Demandez-en un nouveau ci-dessous."],
-      google: ["unavailable", "La connexion avec Google n’a pas abouti. Réessayez ou utilisez le formulaire ci-dessous."],
-      google_autre: ["unavailable", "Ce compte Google n’utilise pas une adresse Gmail. Indiquez votre adresse dans le formulaire ci-dessous : vous recevrez un lien par mail."],
       indisponible: ["unavailable", "L’envoi du mail a échoué. Réessayez un peu plus tard ou écrivez-nous depuis la page Contact."]
     };
     if (t) {
@@ -52,10 +50,7 @@
       dire("unavailable", "Il faut un compte NumEduc gratuit pour utiliser cette application. Créez-le ci-dessous ou, si vous en avez déjà un, demandez un lien de connexion.");
     }
     api("").then(function (c) {
-      if (!c.connecte) {
-        if (c.google) { $("lien-google").href = "/api/compte/google" + (retourOk ? "?retour=" + encodeURIComponent(retour) : ""); $("compte-google").hidden = false; $("compte-autre").className = "compte-autre"; $("titre-formulaire").textContent = "Avec une autre adresse"; }
-        return;
-      }
+      if (!c.connecte) return;
       dire("success", "Vous êtes déjà connecté avec " + c.email + ".");
       $("compte-formulaires").hidden = true;
       ouvrirApplis();
