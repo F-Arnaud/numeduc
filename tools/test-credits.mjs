@@ -159,3 +159,12 @@ test("suppression du compte et purge : plus rien dans la base", async () => {
   await purgerCredits(env.BUDGET);
   assert.equal(n(), 0);
 });
+test("Mon compte ne reçoit que le total de crédits, jamais le nombre de générations", async () => {
+  const { env, cookie, requete } = await decor();
+  await (await ouvrirGeneration(requete(), env, "fluxeduc")).fin(true);
+  const url = new URL("https://numeduc.fr/api/compte");
+  const r = await handleCompte(new Request(url, { headers: { Cookie: cookie } }), env, url);
+  const { credits } = await r.json();
+  assert.deepEqual(Object.keys(credits).sort(), ["nom", "reste"]);
+  assert.equal(credits.reste, 27);
+});
