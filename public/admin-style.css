@@ -358,3 +358,4 @@ html[data-contrast="high"] .budget { --s-mistral: #000; --s-gemini: #00008b; --s
 .synthese .synthese__table--mois { table-layout: auto; min-width: 44rem; }
 .synthese .synthese__table--mois tbody th { white-space: nowrap; }
 .synthese__source { display: block; font-size: .68rem; color: #5b5470; font-weight: 600; }
+.synthese__avant { margin: .2rem 0 0; padding-left: 1.1rem; font-size: .8rem; color: #5b5470; }
