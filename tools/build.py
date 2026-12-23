@@ -644,11 +644,6 @@ PAGE_2 = r"""<section class="pro-hero pro-hero--besoins">
       <a class="testeur-bouton testeur-bouton--educnat" href="/testeur#educ-nat"><span class="testeur-bouton__titre">Devenir testeur Éducation nationale</span><span class="testeur-bouton__sous">Enseignants et AESH</span></a>
       <a class="testeur-bouton testeur-bouton--apf" href="/testeur#apf"><span class="testeur-bouton__titre">Devenir testeur APF France handicap</span><span class="testeur-bouton__sous">Éducateurs et professionnels</span></a>
     </div>
-    <div class="pro-cta pro-cta--creation">
-      <h3>Besoin d’une création adaptée à votre activité ?</h3>
-      <p>Je conçois des solutions personnalisées, simples à utiliser au quotidien.</p>
-      <div class="btn-row"><a class="btn btn--light" href="/contact?sujet=application">Demander une création</a></div>
-    </div>
   </div>
 </section>
 
@@ -756,6 +751,11 @@ PAGE_2 = r"""<section class="pro-hero pro-hero--besoins">
           <li><h3>Mettre en ligne et faire évoluer</h3></li>
         </ol>
       </div>
+    </div>
+    <div class="pro-cta pro-cta--creation">
+      <h3>Besoin d’une création adaptée à votre activité ?</h3>
+      <p>Je conçois des solutions personnalisées, simples à utiliser au quotidien.</p>
+      <div class="btn-row"><a class="btn btn--light" href="/contact?sujet=application">Demander une création</a></div>
     </div>
   </div>
 </section>"""
