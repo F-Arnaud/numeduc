@@ -138,11 +138,15 @@ export default {
     if (pathname === "/testeur-admin" || pathname === "/testeur-admin.html") {
       return Response.redirect(url.origin + "/admin" + url.search, 301);
     }
+    // Les crédits sont maintenant dans l'onglet « Utilisateurs ».
+    if (pathname === "/admin/credits" || pathname === "/admin/credits.html") {
+      return Response.redirect(url.origin + "/admin/utilisateurs", 302);
+    }
     // Tableau de bord Budget (privé) : API de l'interface et point d'entrée de la routine automatique.
     if (pathname === "/api/admin/budget" || pathname.startsWith("/api/admin/budget/")) {
       return handleBudget(request, env, url);
     }
-    // Crédits par compte (privé) : réglages, soldes, ajouts et retraits (page /admin/credits).
+    // Crédits par compte (privé) : réglages, soldes, ajouts et retraits (page /admin/utilisateurs).
     if (pathname === "/api/admin/credits" || pathname.startsWith("/api/admin/credits/")) {
       return handleCreditsAdmin(request, env, url);
     }

@@ -331,3 +331,19 @@ html[data-contrast="high"] .budget { --s-mistral: #000; --s-gemini: #00008b; --s
 .synthese__grand strong { font-size: 1.35rem; color: #2a1846; }
 .synthese__grand span { font-size: 1.1rem; font-weight: 700; color: var(--a-c); }
 .synthese__grand .synthese__estime { font-size: .75rem; color: #8a6d1e; }
+
+/* Onglet Utilisateurs : un tableau, puis la fiche de la personne choisie */
+.u-table tbody th { min-width: 14rem; font-weight: 400; }
+.u-table .u-email { font-size: .85rem; color: var(--c-muted); overflow-wrap: anywhere; }
+.u-table .badge { margin: .2rem .3rem 0 0; font-size: .75rem; }
+.u-table .u-app { color: var(--a-c); border-top: 4px solid var(--a-c); }
+.u-table .u-zero { color: var(--c-muted); }
+.u-table .u-fort { font-weight: 800; }
+.u-table tr.u-choisi { background: var(--st-info-bg) !important; }
+.u-fiche { border-top: 6px solid var(--c-primary); scroll-margin-top: 5rem; }
+.u-fiche__tete { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem 1rem; margin-bottom: .75rem; }
+.u-fiche__tete h2 { margin: 0; color: var(--c-primary); }
+.u-fiche .chiffres dd { font-size: 1rem; font-weight: 700; overflow-wrap: anywhere; }
+.u-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.u-fiche h3 { margin: 1.75rem 0 .6rem; }
+.budget .u-vue .admin-table:not(.u-table) td:first-child { text-align: left; }

@@ -1,4 +1,4 @@
-// API de la page privée numeduc.fr/admin/credits (session administrateur obligatoire) :
+// API de la page privée numeduc.fr/admin/utilisateurs (session administrateur obligatoire) :
 //   GET  /api/admin/credits             réglages, comptes (solde, générations, coût) et derniers mouvements de l'administrateur
 //   POST /api/admin/credits/reglages    { mode, par_mois, prix, nom }
 //   POST /api/admin/credits/ajuster     { email, quantite, note, demande } : quantite > 0 ajoute, < 0 retire des crédits gratuits
