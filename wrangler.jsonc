@@ -25,6 +25,8 @@
   },
   "vars": {
     "CONTACT_FROM": "contact@numeduc.fr",
+    // « Continuer avec Google » : "oui" seulement quand l'adresse d'assistance chez Google n'est plus personnelle.
+    "GOOGLE_CONNEXION": "non",
     // Clé du compteur des générations ExoEduc servies ici (tableau de bord Budget).
     "COMPTEUR_CLE": "exoeduc-web",
     // Scan Manuscrit : pages lues par jour et par connexion ; indices lexicaux ("oui" demande l'offre Workers payante).
@@ -79,6 +81,7 @@
       "workers_dev": true,
       "vars": {
         "CONTACT_FROM": "contact@numeduc.fr",
+        "GOOGLE_CONNEXION": "non",
         "SCAN_PAR_JOUR": "30",
         "SCAN_LEXIQUE": "non",
         "EXOEDUC_PAR_JOUR": "500", // essais : limite haute sur la préversion seulement
