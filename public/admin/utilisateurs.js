@@ -1,5 +1,5 @@
 // Page privée /admin/utilisateurs : une ligne par personne (générations par appli, crédits restants), sa fiche,
-// les réglages des crédits, l'ajout d'un testeur et l'accès aux applis.
+// l'accès testeur, les réglages des crédits et l'accès aux applis.
 // API : /api/testeur/admin (src/testeurs.js) et /api/admin/credits (src/credits-admin.js).
 (function () {
   "use strict";
@@ -51,6 +51,9 @@
   function compter(x, periode, appli) { var u = x.credits && x.credits[periode]; return !u ? 0 : appli ? u.applis[appli] || 0 : u.n; }
   function cout(x, periode) { return x.credits ? x.credits[periode].cout : 0; }
   function enAttente(x) { return !!x.testeur && x.testeur.statut !== "confirme"; }
+  function depuis(f) { return f.confirme || f.inscrit; }
+  function nouveauTesteur(x) { return !!x.testeur && !enAttente(x) && recent(depuis(x.testeur)); }
+  function recent(d) { return !!d && Date.now() - new Date(d).getTime() < 7 * 86400000; }
   function precisions(f) {
     if (!f) return "";
     var d = f.ajout === "manuel" ? ["Ajouté à la main", f.precision] : f.profil === "apf" ? [f.metier, f.structure, f.ville]
@@ -63,7 +66,7 @@
   function filtrer() {
     var q = $("u-recherche").value.trim().toLowerCase(), f = $("u-filtre").value;
     return gens.filter(function (x) {
-      if (f === "compte" && !x.compte || f === "testeur" && !x.testeur || f === "attente" && !enAttente(x)) return false;
+      if (f === "compte" && !x.compte || f === "testeur" && !x.testeur || f === "attente" && !enAttente(x) || f === "nouveau" && !nouveauTesteur(x)) return false;
       if (f === "actif" && !compter(x, "total") || f === "zero" && !aZero(x)) return false;
       return !q || [nomDe(x), x.email, precisions(x.testeur)].join(" ").toLowerCase().indexOf(q) >= 0;
     });
@@ -82,8 +85,9 @@
       if (estAdmin(x)) th.append(el("br"), el("span", "u-email", "Session administrateur, sans compte connecté"));
       else if (nomDe(x) !== x.email) th.append(el("br"), el("span", "u-email", x.email));
       th.append(el("br"));
-      if (x.compte) th.append(el("span", "badge badge--confirme", "Compte"));
-      if (x.testeur) th.append(el("span", "badge badge--" + (enAttente(x) ? "en_attente" : "educnat"), enAttente(x) ? "Testeur en attente" : "Testeur"));
+      if (x.compte) th.append(el("span", "badge badge--confirme", "Inscrit"));
+      if (x.testeur) th.append(el("span", "badge badge--" + (enAttente(x) ? "en_attente" : "educnat"), enAttente(x) ? "Testeur en attente" : "Testeur depuis le " + jour(depuis(x.testeur))));
+      if (nouveauTesteur(x)) th.append(el("span", "badge badge--nouveau", "Nouveau testeur"));
       tr.appendChild(th);
       APPLIS.forEach(function (a) { tr.appendChild(nombre(compter(x, periode, a[0]))); });
       tr.append(nombre(compter(x, periode), true), el("td", "num", coutInconnu(x, periode) ? "inconnu" : fmtEur.format(cout(x, periode))),
@@ -99,11 +103,12 @@
   function afficherResume() {
     var z = $("u-kpis"), personnes = gens.filter(function (x) { return !estAdmin(x); }), attente = personnes.filter(enAttente).length, r = credits.reglages; z.textContent = "";
     var testeurs = personnes.filter(function (x) { return x.testeur; }).length;
-    var semaine = personnes.filter(function (x) { var d = (x.compte || x.testeur || {}).inscrit; return d && Date.now() - new Date(d).getTime() < 7 * 86400000; }).length;
+    var semaine = personnes.filter(function (x) { return recent((x.compte || x.testeur || {}).inscrit); }).length;
+    var nouveaux = personnes.filter(nouveauTesteur).length;
     var zero = personnes.filter(aZero).length;
     z.append(
       carte("Utilisateurs", String(personnes.length), personnes.filter(function (x) { return x.compte; }).length + " avec un compte, " + testeurs + " testeurs" + (attente ? " (dont " + attente + " en attente)" : "") + "."),
-      carte("Nouveaux cette semaine", String(semaine), "Inscriptions des 7 derniers jours."),
+      carte("Nouveaux cette semaine", String(semaine), "Inscriptions des 7 derniers jours. " + (nouveaux ? nouveaux + (nouveaux > 1 ? " personnes sont devenues testeurs." : " personne est devenue testeur.") : "Aucun nouveau testeur.")),
       carte("Actifs ce mois-ci", String(personnes.filter(function (x) { return compter(x, "mois"); }).length), somme(gens, function (x) { return compter(x, "mois"); }) + " générations avec l’admin, " + fmtEur.format(somme(gens, function (x) { return cout(x, "mois"); })) + "."),
       carte("Arrivés à zéro", String(zero), r.mode === "bloquer" ? "Leurs générations sont refusées." : "Rien n’est bloqué : simple comptage."));
   }
@@ -118,26 +123,28 @@
     z.append(estAdmin(x) ? info("Compte", "Session administrateur, sans compte connecté") : info("Adresse", x.email));
     if (x.compte) z.append(info("Compte créé le", jour(x.compte.inscrit)), info("Dernière connexion", jour(x.compte.connexion)));
     if (t) {
-      z.append(info("Testeur depuis le", jour(t.inscrit) + (enAttente(x) ? " (en attente)" : "")), info("Profil", PROFILS[t.profil] || "Éducation nationale"));
+      z.append(enAttente(x) ? info("Demande de testeur le", jour(t.inscrit) + " (adresse professionnelle pas encore confirmée)") : info("Testeur depuis le", jour(depuis(t))), info("Profil", PROFILS[t.profil] || "Éducation nationale"));
+      if (t.emailPro && t.emailPro !== x.email) z.append(info("Adresse professionnelle", t.emailPro));
       if (precisions(t)) z.append(info("Détails", precisions(t)));
     }
     if (estAdmin(x)) z.append(info("Crédits restants", "Sans limite"), info("Crédits utilisés ce mois-ci", String(x.credits.mois.credits)));
     else if (s) z.append(info("Crédits du mois restants", s.reste_mois + " sur " + s.par_mois), info("Crédits ajoutés", String(s.offerts)), info("Crédits utilisés ce mois-ci", String(x.credits.mois.credits)));
     var ajustable = !!s && !estAdmin(x);
     $("form-ajuster").hidden = !ajustable; $("form-ajuster").previousElementSibling.hidden = !ajustable;
+    $("form-testeur").hidden = !x.compte || !!t && !enAttente(x);
     if (t) a.append(
       bouton("admin-lien-btn", "Lien d’accès testeur", function () {
         apiPersonnes("/lien", { email: x.email }).then(function (j) { montrerLien($("u-lien"), x.email, nomDe(x), j.lien); }).catch(erreur);
       }),
       bouton("admin-suppr", "Retirer l’accès testeur", function () { supprimer("/supprimer", x, "Retirer l’accès testeur de " + x.email + " ?" + (x.compte ? "" : " Son historique sera effacé ; les crédits déjà pris ce mois-ci restent comptés si la personne revient.")); }));
-    if (x.compte) a.append(bouton("admin-suppr", "Supprimer le compte", function () { supprimer("/compte/supprimer", x, "Supprimer le compte de " + x.email + " ?" + (t ? "" : " Son historique sera effacé ; les crédits déjà pris ce mois-ci restent comptés si la personne revient.")); }));
+    if (x.compte) a.append(bouton("admin-suppr", "Supprimer le compte", function () { supprimer("/compte/supprimer", x, "Supprimer le compte de " + x.email + " ?" + (t ? " Son accès testeur sera retiré." : "") + " Son historique sera effacé ; les crédits déjà pris ce mois-ci restent comptés si la personne revient."); }));
   }
   function supprimer(chemin, x, question) {
     if (!confirm(question)) return;
     apiPersonnes(chemin, { email: x.email }).then(function () { return charger(true); }).catch(erreur);
   }
   function ouvrirFiche(email) {
-    choisi = email; demande = crypto.randomUUID(); $("form-ajuster").reset(); $("ajuster-etat").textContent = ""; $("u-lien").hidden = true;
+    choisi = email; demande = crypto.randomUUID(); $("form-ajuster").reset(); $("ajuster-etat").textContent = ""; $("form-testeur").reset(); $("testeur-etat").textContent = ""; $("u-lien").hidden = true;
     $("historique-liste").textContent = "";
     afficherTableau(); afficherFiche(); historique();
     $("u-fiche").hidden = false; $("u-fiche").scrollIntoView({ block: "start" }); $("u-fiche-nom").focus({ preventScroll: true });
@@ -245,23 +252,14 @@
       .catch(function (x) { $("reglages-etat").textContent = "Rien n’est enregistré (" + x.message + ")."; });
   });
 
-  $("admin-ajout").addEventListener("submit", function (e) {
+  $("form-testeur").addEventListener("submit", function (e) {
     e.preventDefault();
-    var etat = $("admin-ajout-etat"), corps = {
-      email: $("ajout-email").value.trim(), nom: $("ajout-nom").value.trim(), prenom: $("ajout-prenom").value.trim(),
-      profil: $("ajout-profil").value, precision: $("ajout-precision").value.trim(), envoyer: $("ajout-envoyer").checked
-    };
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(corps.email)) { etat.textContent = "Adresse e-mail invalide."; $("ajout-email").focus(); return; }
-    if (!corps.nom || !corps.prenom) { etat.textContent = "Indiquez le nom et le prénom."; return; }
-    etat.textContent = "Ajout en cours…";
-    apiPersonnes("/ajouter", corps).then(function (j) {
-      var nom = corps.prenom + " " + corps.nom, zone = $("admin-ajout-lien");
-      etat.textContent = nom + " est ajouté(e) comme testeur." + (j.mail === "ok" ? " Son lien d’accès lui a été envoyé par mail." : j.mail === "non" ? "" : " Le mail n’a pas pu partir.");
-      zone.hidden = true; if (j.lien) montrerLien(zone, corps.email, nom, j.lien);
-      $("admin-ajout").reset();
+    var email = choisi, etat = $("testeur-etat"); etat.textContent = "Enregistrement…";
+    apiPersonnes("/ajouter", { email: email, precision: $("t-precision").value.trim(), envoyer: $("t-prevenir").checked }).then(function (j) {
+      if (email === choisi) etat.textContent = "C’est fait : cette personne est testeur." + (j.mail === "ok" ? " Un mail la prévient." : j.mail === "echec" ? " Le mail n’a pas pu partir : prévenez-la vous-même." : "");
       return charger(true);
     }).catch(function (x) {
-      etat.textContent = x.message === "existe" ? "Cette adresse est déjà un testeur confirmé." : x.message === "email" ? "Adresse e-mail invalide." : "Ajout impossible : " + x.message;
+      if (email === choisi) etat.textContent = x.message === "sans_compte" ? "Cette personne n’a pas de compte : elle doit d’abord s’inscrire." : "Accès testeur non donné (" + x.message + ").";
     });
   });
 

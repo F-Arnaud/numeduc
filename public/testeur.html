@@ -94,7 +94,7 @@
   <div class="container">
     <p class="eyebrow">Applications NumEduc</p>
     <h1>Devenir testeur</h1>
-    <p class="lead">Testez <span class="app-nom app-texte"><span class="app-pre">Text</span><span class="app-educ">Educ</span></span>, <span class="app-nom app-picto"><span class="app-pre">Picto</span><span class="app-educ">Educ</span></span> et <span class="app-nom app-exo"><span class="app-pre">Exo</span><span class="app-educ">Educ</span></span> avant tout le monde et aidez à les améliorer. L’inscription est réservée aux adresses professionnelles de l’Éducation nationale et d’APF France handicap.</p>
+    <p class="lead">Testez <span class="app-nom app-texte"><span class="app-pre">Text</span><span class="app-educ">Educ</span></span>, <span class="app-nom app-picto"><span class="app-pre">Picto</span><span class="app-educ">Educ</span></span> et <span class="app-nom app-exo"><span class="app-pre">Exo</span><span class="app-educ">Educ</span></span> avant tout le monde et aidez à les améliorer. Il faut un compte NumEduc gratuit et une adresse professionnelle de l’Éducation nationale ou d’APF France handicap.</p>
   </div>
 </section>
 <section class="section section--flush">
@@ -105,6 +105,12 @@
       <h2>Confirmer votre adresse</h2>
       <p>Cliquez sur le bouton pour activer votre accès testeur sur cet appareil.</p>
       <form action="/api/testeur/confirmer" method="post"><input type="hidden" name="t" value=""><button type="submit" class="btn">Confirmer mon inscription</button></form>
+    </div>
+
+    <div id="testeur-compte" class="testeur-confirmer" hidden>
+      <h2>D’abord, votre compte NumEduc</h2>
+      <p>Pour devenir testeur, il faut être inscrit et connecté. C’est gratuit et sans mot de passe. Vous reviendrez ensuite sur cette page.</p>
+      <p><a class="btn" id="testeur-inscription" href="/inscription">Créer mon compte</a> <a class="btn btn--ghost" id="testeur-connexion" href="/inscription#connexion">J’ai déjà un compte</a></p>
     </div>
 
     <div class="testeur-choix" id="testeur-choix">
@@ -139,7 +145,7 @@
     <div class="ne-form__field">
       <label for="email-en">Adresse académique <span class="ne-form__req" aria-hidden="true">*</span></label>
       <input type="email" id="email-en" name="email" required maxlength="254" autocomplete="email" spellcheck="false" aria-describedby="email-en-hint" data-domaines="ac-*.fr,ac-*.pf,ac-*.nc,ac-*.wf,education.gouv.fr">
-      <p id="email-en-hint" class="ne-form__hint">Exemple : prenom.nom@ac-nancy-metz.fr. Un lien de confirmation vous sera envoyé à cette adresse.</p>
+      <p id="email-en-hint" class="ne-form__hint">Exemple : prenom.nom@ac-nancy-metz.fr. Si ce n’est pas l’adresse de votre compte, un lien de confirmation y sera envoyé.</p>
       <p class="ne-form__error" hidden></p>
     </div>
     <fieldset class="ne-form__fieldset" data-min-un>
@@ -317,7 +323,7 @@
     <div class="ne-form__field">
       <label for="email-apf">Adresse APF <span class="ne-form__req" aria-hidden="true">*</span></label>
       <input type="email" id="email-apf" name="email" required maxlength="254" autocomplete="email" spellcheck="false" aria-describedby="email-apf-hint" data-domaines="apf.asso.fr">
-      <p id="email-apf-hint" class="ne-form__hint">Exemple : prenom.nom@apf.asso.fr. Un lien de confirmation vous sera envoyé à cette adresse.</p>
+      <p id="email-apf-hint" class="ne-form__hint">Exemple : prenom.nom@apf.asso.fr. Si ce n’est pas l’adresse de votre compte, un lien de confirmation y sera envoyé.</p>
       <p class="ne-form__error" hidden></p>
     </div>
     <div class="ne-form__row">
@@ -341,16 +347,6 @@
   </form>
 </div>
 
-<div class="ne-form testeur-deja" id="deja">
-  <h2>Déjà inscrit ?</h2>
-  <p>Sur un autre appareil ou un autre navigateur, demandez un nouveau lien d’accès.</p>
-  <form class="ne-testeur-form testeur-deja__form" action="/api/testeur/lien" method="post" accept-charset="UTF-8">
-    <div class="ne-form__hp" aria-hidden="true"><label for="siteweb-deja">Ne pas remplir ce champ</label><input type="text" id="siteweb-deja" name="siteweb" value="" tabindex="-1" autocomplete="off"></div>
-    <input type="hidden" name="retour" value="">
-    <div class="ne-form__field"><label for="email-deja">Votre adresse</label><input type="email" id="email-deja" name="email" required maxlength="254" autocomplete="email" spellcheck="false"></div>
-    <button type="submit" class="btn btn--ghost">Recevoir un lien</button>
-  </form>
-</div>
   </div>
 </section>
 </main>

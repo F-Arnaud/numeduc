@@ -30,12 +30,11 @@
   var appli = null;
   try { var u = new URL(retour); appli = applis[u.hostname] || (u.pathname.indexOf("/fluxeduc-app") === 0 ? ["Flux", "app-flux"] : null); } catch (e) { /* pas d'adresse de retour */ }
   if (appli && !params.get("statut") && !params.get("confirmer")) {
-    var info = document.getElementById("testeur-statut"), nom = document.createElement("span"), lien = document.createElement("a");
+    var info = document.getElementById("testeur-statut"), nom = document.createElement("span");
     nom.className = "app-nom " + appli[1];
     nom.innerHTML = '<span class="app-pre">' + appli[0] + '</span><span class="app-educ">Educ</span>';
-    lien.href = "#deja"; lien.textContent = "demandez un lien d’accès";
     info.setAttribute("data-status", "unavailable");
-    info.append(nom, " est réservé aux testeurs NumEduc. Inscrivez-vous ci-dessous ou, si vous êtes déjà testeur, ", lien, ".");
+    info.append(nom, " est réservé aux testeurs NumEduc.");
   }
 
   // Lien du mail : bouton « Confirmer ».
@@ -47,15 +46,37 @@
     document.getElementById("testeur-choix").hidden = true;
   }
 
+  // Il faut un compte : sans connexion, la page propose l’inscription à la place des formulaires.
+  function demanderCompte() {
+    var suite = encodeURIComponent(location.origin + "/testeur");
+    document.getElementById("testeur-inscription").href = "/inscription?retour=" + suite;
+    document.getElementById("testeur-connexion").href = "/inscription?retour=" + suite + "#connexion";
+    document.getElementById("testeur-compte").hidden = false;
+    document.getElementById("testeur-choix").hidden = true;
+    formulaires.forEach(function (f) { f.hidden = true; });
+  }
+  function preremplir(c) {
+    document.querySelectorAll(".testeur-formulaire form").forEach(function (form) {
+      var email = form.querySelector("input[data-domaines]"), valeurs = { nom: c.nom, prenom: c.prenom, email: domaineOk(c.email, email.getAttribute("data-domaines")) ? c.email : "" };
+      Object.keys(valeurs).forEach(function (k) { var i = form.querySelector("[name=" + k + "]"); if (!i.value) i.value = valeurs[k]; });
+    });
+  }
+  if (!t && params.get("statut") !== "confirme") {
+    fetch("/api/compte", { credentials: "same-origin", cache: "no-store" }).then(function (r) { return r.json(); })
+      .then(function (c) { if (c.connecte) preremplir(c); else demanderCompte(); })
+      .catch(function () { /* le serveur vérifie de toute façon */ });
+  }
+
   // Message après envoi.
   var messages = {
     envoye: ["success", "C’est presque fini : un lien de confirmation vient d’être envoyé à " + (params.get("a") || "votre adresse") + ". Ouvrez-le pour activer votre accès (pensez à regarder dans les indésirables)."],
-    confirme: ["success", "Merci, votre adresse est confirmée : vous êtes testeur NumEduc. Vos accès aux applications sont actifs sur cet appareil."],
+    confirme: ["success", "Merci, votre adresse est confirmée : vous êtes testeur NumEduc. Votre accès est actif d’ici une minute, partout où vous êtes connecté à votre compte."],
+    compte: ["unavailable", "Il faut être connecté à votre compte NumEduc pour devenir testeur."],
     domaine: ["error", "Cette adresse n’est pas acceptée. Utilisez votre adresse académique (prenom.nom@ac-….fr) ou votre adresse APF (@apf.asso.fr)."],
     erreur: ["error", "Le formulaire est incomplet. Vérifiez les champs obligatoires et renvoyez-le."],
     expire: ["unavailable", "La page était ouverte depuis trop longtemps. Rechargez-la puis renvoyez le formulaire."],
     trop: ["unavailable", "Trop de demandes depuis cette connexion. Réessayez dans une heure."],
-    lien: ["error", "Ce lien n’est plus valable (il dure 48 heures et ne sert qu’une fois). Demandez-en un nouveau ci-dessous."],
+    lien: ["error", "Ce lien n’est plus valable (il dure 48 heures et ne sert qu’une fois). Renvoyez le formulaire ci-dessous."],
     indisponible: ["unavailable", "L’envoi du mail a échoué. Réessayez un peu plus tard ou écrivez-nous depuis la page Contact."]
   };
   var s = messages[params.get("statut")];

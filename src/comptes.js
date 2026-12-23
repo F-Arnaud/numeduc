@@ -116,11 +116,13 @@ async function confirmer(request, env) {
   const maintenant = new Date().toISOString();
   const email = await compteDeLaBoite(env, d.email); // compte ouvert avec une autre variante depuis l'envoi du lien
   const existant = await env.TESTEURS.get("utilisateur:" + email, { type: "json" });
-  if (existant || d.nom) {
-    const fiche = existant || { email, prenom: d.prenom, nom: d.nom, inscrit: maintenant };
+  const testeur = existant || d.nom ? null : await ficheTesteur(env, email); // fiche de compte expirée : on la recrée
+  if (existant || d.nom || testeur) {
+    const { prenom, nom } = testeur || d;
+    const fiche = existant || { email, prenom, nom, inscrit: maintenant };
     fiche.connexion = maintenant;
     await env.TESTEURS.put("utilisateur:" + email, JSON.stringify(fiche), { expirationTtl: DUREE_COMPTE });
-  } else if (!(await ficheTesteur(env, email))) {
+  } else {
     return vers(request, "lien"); // compte supprimé entre-temps
   }
   await env.TESTEURS.delete("verif-compte:" + t);

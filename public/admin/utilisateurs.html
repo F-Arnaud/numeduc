@@ -53,7 +53,7 @@
     <p id="budget-erreur" class="budget-erreur" role="alert" hidden></p>
   </div>
 </section>
-<nav class="budget-onglets" aria-label="Utilisateurs"><div class="container"><ul id="u-onglets"><li><a href="#tableau" aria-current="page">Tableau</a></li><li><a href="#credits">Crédits</a></li><li><a href="#ajout">Ajouter un testeur</a></li><li><a href="#acces">Accès aux applis</a></li></ul></div></nav>
+<nav class="budget-onglets" aria-label="Utilisateurs"><div class="container"><ul id="u-onglets"><li><a href="#tableau" aria-current="page">Tableau</a></li><li><a href="#credits">Crédits</a></li><li><a href="#acces">Accès aux applis</a></li></ul></div></nav>
 <div class="container budget-corps">
   <div id="vue-tableau" class="u-vue">
     <section class="budget-section" aria-labelledby="t-resume">
@@ -64,7 +64,7 @@
       <h2 id="t-tableau">Tous les utilisateurs <span id="u-nombre" class="h-compte"></span></h2>
       <div class="admin-outils">
         <div class="ne-form__field"><label for="u-recherche">Rechercher</label><input id="u-recherche" type="search" placeholder="Nom, adresse, ville…" autocomplete="off"></div>
-        <div class="ne-form__field"><label for="u-filtre">Afficher</label><select id="u-filtre"><option value="">Tout le monde</option><option value="compte">Comptes</option><option value="testeur">Testeurs</option><option value="attente">Testeurs en attente</option><option value="actif">Ont déjà généré</option><option value="zero">Crédits à zéro</option></select></div>
+        <div class="ne-form__field"><label for="u-filtre">Afficher</label><select id="u-filtre"><option value="">Tout le monde</option><option value="compte">Comptes</option><option value="testeur">Testeurs</option><option value="nouveau">Nouveaux testeurs (7 jours)</option><option value="attente">Testeurs en attente</option><option value="actif">Ont déjà généré</option><option value="zero">Crédits à zéro</option></select></div>
         <div class="ne-form__field"><label for="u-periode">Générations</label><select id="u-periode"><option value="total">Total</option><option value="mois">Ce mois-ci</option></select></div>
         <button type="button" class="btn btn--ghost" id="u-export">Télécharger (CSV, Excel)</button>
       </div>
@@ -76,6 +76,7 @@
         <tbody id="u-liste"></tbody>
         <tfoot id="u-total"></tfoot>
       </table></div>
+      <p class="note">Pour devenir testeur, il faut un compte. La personne remplit « Devenir testeur » sur le site, ou vous lui donnez l’accès avec « Gérer » ; son statut change alors dans ce tableau.</p>
       <p class="note">Une génération est comptée pour un utilisateur quand il est connecté, sur le web, depuis le 23/12/2026. Celles faites avec la session admin, sans compte, vont sur la ligne « Admin ». Le total porte sur les 12 derniers mois. Une génération ratée rend les crédits, mais son coût reste compté. Le coût ne comprend ni les photos lues pour FluxEduc, ni Scan Manuscrit, dont le coût n’est pas mesuré.</p>
     </section>
 
@@ -84,6 +85,13 @@
       <dl class="chiffres" id="u-fiche-infos"></dl>
       <div class="u-actions" id="u-fiche-actions"></div>
       <div id="u-lien" class="admin-lien" hidden></div>
+      <form id="form-testeur" class="ne-form" hidden>
+        <h3>Donner l’accès testeur</h3>
+        <div class="ligne-champs"><div class="ne-form__field"><label for="t-precision">Précision (facultatif)</label><input id="t-precision" type="text" maxlength="150" placeholder="Métier, structure, ville…" autocomplete="off"></div></div>
+        <div class="ne-form__field ne-form__check"><input id="t-prevenir" type="checkbox" checked><label for="t-prevenir">Prévenir la personne par mail</label></div>
+        <p><button type="submit" class="btn">Nommer testeur</button></p>
+      </form>
+      <p id="testeur-etat" class="note" role="status" aria-live="polite"></p>
       <h3>Ajouter ou retirer des crédits gratuits</h3>
       <form id="form-ajuster" class="ne-form">
         <div class="ligne-champs">
@@ -129,24 +137,6 @@
         <thead><tr><th scope="col">Date</th><th scope="col">Utilisateur</th><th scope="col">Crédits</th><th scope="col">Raison</th></tr></thead>
         <tbody id="ajustements-liste"></tbody>
       </table></div>
-    </section>
-  </div>
-
-  <div id="vue-ajout" class="u-vue" hidden>
-    <section class="budget-section" aria-labelledby="t-ajout">
-      <h2 id="t-ajout">Ajouter un testeur</h2>
-      <p class="note">Pour une personne qui n’a pas d’adresse académique ou APF : toutes les adresses sont acceptées ici, et la personne est directement « confirmée ».</p>
-      <form id="admin-ajout" class="admin-outils admin-ajout" novalidate>
-        <div class="ne-form__field"><label for="ajout-email">Adresse e-mail</label><input id="ajout-email" type="email" required maxlength="254" autocomplete="off" spellcheck="false"></div>
-        <div class="ne-form__field"><label for="ajout-nom">Nom</label><input id="ajout-nom" type="text" required maxlength="100" autocomplete="off"></div>
-        <div class="ne-form__field"><label for="ajout-prenom">Prénom</label><input id="ajout-prenom" type="text" required maxlength="100" autocomplete="off"></div>
-        <div class="ne-form__field"><label for="ajout-profil">Profil</label><select id="ajout-profil"><option value="educ-nat">Éducation nationale</option><option value="apf">APF France handicap</option><option value="autre" selected>Autre</option></select></div>
-        <div class="ne-form__field"><label for="ajout-precision">Précision (facultatif)</label><input id="ajout-precision" type="text" maxlength="150" placeholder="Métier, structure, ville…" autocomplete="off"></div>
-        <label class="admin-ajout__mail"><input id="ajout-envoyer" type="checkbox" checked> Lui envoyer son lien d’accès par mail</label>
-        <button type="submit" class="btn">Ajouter</button>
-      </form>
-      <p id="admin-ajout-etat" class="note" role="status" aria-live="polite"></p>
-      <div id="admin-ajout-lien" class="admin-lien" hidden></div>
     </section>
   </div>
 
