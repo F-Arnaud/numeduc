@@ -36,19 +36,34 @@
 <link rel="stylesheet" href="/contact-form.css">
 <script src="/a11y.js" defer></script>
 <script src="/anim.js" defer></script>
-<script src="/nav.js" defer></script>
 <link rel="stylesheet" href="/testeur.css">
 <script src="/compte.js" defer></script>
 </head>
 <body class="warm">
 <a class="skip-link" href="#contenu">Aller au contenu</a>
-<header class="site-header">
-  <div class="container header-inner">
+<header class="site-header bandeau">
+  <div class="bandeau-haut">
     <a class="brand" href="/"><img src="/assets/logo/numeduc-logo-icone.svg" alt="" width="48" height="48"><span><span class="brand-name">Num<span class="brand-educ">Educ</span></span><span class="brand-sub">Éducateur &amp; formateur numérique</span></span><span class="visually-hidden"> – accueil</span></a>
-    <nav class="main-nav" aria-label="Navigation principale"><ul><li><a href="/">Accueil</a></li><li><a href="/formations">Formation</a></li><li><a href="/references">Références</a></li><li><a href="/projet">À propos</a></li><li><a href="/contact">Contact</a></li></ul></nav>
-    <div class="a11y">
-      <button type="button" class="a11y-toggle" aria-expanded="false" aria-controls="a11y-options"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg> Affichage</button>
-      <div class="a11y-bar" id="a11y-options" role="group" aria-label="Options d’accessibilité">
+    <div class="bandeau-mobile">
+      <a class="bandeau-rond bandeau-rond--plein" href="/inscription#connexion" data-compte-raccourci><span data-compte-initiale><svg class="bandeau-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg></span><span class="visually-hidden" data-compte-libelle>Se connecter</span></a>
+      <button type="button" class="bandeau-rond" data-bandeau-menu aria-expanded="false" aria-controls="menu-principal menu-applis menu-compte menu-affichage"><svg class="bandeau-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><path class="menu-ouvrir" d="M4 6h16M4 12h16M4 18h16"/><path class="menu-fermer" d="M6 6l12 12M18 6L6 18"/></svg><span class="visually-hidden">Menu</span></button>
+    </div>
+    <nav class="bandeau-nav" id="menu-principal" aria-label="Navigation principale"><ul>
+      <li><a href="/">Accueil</a></li>
+      <li><a href="/formations">Formation</a></li>
+      <li><a href="/creation-applications">Applications</a></li>
+      <li class="bandeau-sous" data-deroulant>
+        <button type="button" class="bandeau-sous__bouton" aria-expanded="false" aria-controls="menu-apropos">À propos<svg class="bandeau-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button>
+        <ul class="bandeau-panneau" id="menu-apropos">
+          <li><a href="/projet"><span class="en-large">Le projet NumEduc</span><span class="en-compact">À propos</span></a></li>
+          <li class="bandeau-retrait"><a href="/references">Références</a></li>
+        </ul>
+      </li>
+      <li><a href="/contact">Contact</a></li>
+    </ul></nav>
+    <div class="a11y" id="menu-affichage" data-deroulant>
+      <button type="button" class="a11y-toggle" aria-expanded="false" aria-controls="a11y-options"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg> Affichage<svg class="bandeau-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div class="a11y-bar bandeau-panneau" id="a11y-options" role="group" aria-label="Options d’accessibilité">
         <button type="button" data-a11y="smaller">A−<span class="visually-hidden"> : réduire le texte</span></button>
         <button type="button" data-a11y="larger">A+<span class="visually-hidden"> : agrandir le texte</span></button>
         <button type="button" data-a11y="contrast" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg> Contraste</button>
@@ -56,9 +71,25 @@
         <span class="visually-hidden" role="status" aria-live="polite" data-a11y-status></span>
       </div>
     </div>
+    <div class="bandeau-compte" id="menu-compte">
+      <div class="bandeau-visiteur" data-compte-visiteur>
+        <a class="btn" href="/inscription#connexion"><svg class="bandeau-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg> Se connecter</a>
+        <a class="btn btn--ghost en-compact" href="/inscription#inscription">Créer un compte</a>
+      </div>
+      <div class="bandeau-connecte" data-compte-connecte data-deroulant hidden>
+        <button type="button" class="bandeau-profil" aria-expanded="false" aria-controls="menu-profil"><span class="bandeau-initiale" aria-hidden="true" data-compte-initiale-large></span><span class="visually-hidden">Mon compte : </span><span class="bandeau-prenom" data-compte-prenom></span><svg class="bandeau-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="bandeau-panneau" id="menu-profil">
+          <p class="bandeau-credits" data-compte-credits hidden><span data-credits-nom></span> <strong data-credits-reste></strong></p>
+          <a href="/mon-compte"><svg class="bandeau-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg> Mon compte</a>
+          <button type="button" data-compte-quitter><svg class="bandeau-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg> Me déconnecter</button>
+        </div>
+      </div>
+      <span class="visually-hidden" role="status" aria-live="polite" data-compte-annonce></span>
+    </div>
   </div>
-  <nav class="app-nav" aria-label="Applications"><div class="container"><ul><li><a href="/creation-applications">Applications</a></li><li><a href="https://exoeduc.numeduc.fr" class="app-link app-exo"><span class="app-pre">Exo</span><span class="app-educ">Educ</span></a></li><li><a href="https://texteduc.numeduc.fr" class="app-link app-texte"><span class="app-pre">Text</span><span class="app-educ">Educ</span></a></li><li><a href="https://pictoeduc.numeduc.fr" class="app-link app-picto"><span class="app-pre">Picto</span><span class="app-educ">Educ</span></a></li><li><a href="/scan-manuscrit-app" class="app-link app-scan"><span class="app-pre">Scan</span> <span class="app-educ">Manuscrit</span></a></li></ul></div></nav>
+  <nav class="bandeau-applis" id="menu-applis" aria-label="Nos applications"><ul><li><a href="https://exoeduc.numeduc.fr" class="app-exo"><span class="app-pre">Exo</span><span class="app-educ">Educ</span></a></li><li><a href="https://texteduc.numeduc.fr" class="app-texte"><span class="app-pre">Text</span><span class="app-educ">Educ</span></a></li><li><a href="https://pictoeduc.numeduc.fr" class="app-picto"><span class="app-pre">Picto</span><span class="app-educ">Educ</span></a></li><li><a href="/scan-manuscrit-app" class="app-scan"><span class="app-pre">Scan</span> <span class="app-educ">Manuscrit</span></a></li><li><a href="/fluxeduc-app" class="app-flux"><span class="app-pre">Flux</span><span class="app-educ">Educ</span></a></li></ul></nav>
 </header>
+<script src="/nav.js"></script>
 <main id="contenu" tabindex="-1">
 <section class="page-hero">
   <div class="container">

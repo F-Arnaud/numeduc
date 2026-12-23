@@ -1,20 +1,121 @@
-/* NumEduc : centre les liens du bandeau Applications sous ceux du menu principal */
+/* NumEduc : bandeau du site (menu, menus déroulants, compte).
+   Chargé juste après le bandeau, avant le premier affichage, pour que la mise en page ne saute pas. */
 (function () {
   "use strict";
-  var main = document.querySelector(".main-nav ul");
-  var sub = document.querySelector(".app-nav ul");
-  if (!main || !sub) { return; }
-  function align() {
-    sub.style.marginLeft = "0px";
-    var m = main.getBoundingClientRect();
-    var s = sub.getBoundingClientRect();
-    var offset = (m.left + m.width / 2) - (s.left + s.width / 2);
-    sub.style.marginLeft = offset > 0 ? offset + "px" : "0px";
+  var bandeau = document.querySelector(".bandeau");
+  if (!bandeau) { return; }
+  var $ = function (s) { return bandeau.querySelector(s); };
+  var haut = $(".bandeau-haut"), nav = $(".bandeau-nav"), applis = $(".bandeau-applis");
+  var affichage = $(".a11y"), compte = $(".bandeau-compte"), menu = $("[data-bandeau-menu]");
+
+  /* ---------- Mise en page : « large », « serre » ou « compact » (menu replié), selon la place réelle.
+     La taille du texte choisie par la personne compte donc autant que la largeur de l'écran. */
+  function disposer(mode) {
+    if (bandeau.getAttribute("data-mode") === mode) { return; }
+    bandeau.setAttribute("data-mode", mode);
+    // L'ordre dans la page suit l'ordre à l'écran (clavier et lecteurs d'écran).
+    var compact = mode === "compact";
+    var suite = compact ? [nav, applis, compte, affichage] : [nav, affichage, compte];
+    if (haut.lastElementChild !== suite[suite.length - 1]) { suite.forEach(function (e) { haut.appendChild(e); }); }
+    if (!compact && applis.parentNode !== bandeau) { bandeau.appendChild(applis); }
   }
-  align();
-  window.addEventListener("resize", align);
-  window.addEventListener("load", align);
-  if (window.MutationObserver) {
-    new MutationObserver(align).observe(document.documentElement, { attributes: true, attributeFilter: ["data-text-size"] });
+  function deborde() { return haut.scrollWidth > haut.clientWidth + 1; }
+  function ajuster() {
+    var focus = document.activeElement;
+    var avant = bandeau.getAttribute("data-mode");
+    disposer("large");
+    if (deborde()) { disposer("serre"); }
+    if (deborde()) { disposer("compact"); }
+    if (bandeau.getAttribute("data-mode") !== avant) {
+      fermerTout();
+      ouvrirMenu(false);
+    }
+    // Déplacer un bloc lui retire le focus : on le rend, s'il est encore visible.
+    if (focus && focus !== document.activeElement && bandeau.contains(focus)) { focus.focus({ preventScroll: true }); }
   }
+
+  /* ---------- Menu replié (téléphone) ---------- */
+  function ouvrirMenu(oui) {
+    menu.setAttribute("aria-expanded", oui ? "true" : "false");
+    bandeau.classList.toggle("est-ouvert", oui);
+  }
+  menu.addEventListener("click", function () { ouvrirMenu(menu.getAttribute("aria-expanded") !== "true"); });
+
+  /* ---------- Menus déroulants (le bouton « Affichage » est basculé par a11y.js) ---------- */
+  var deroulants = Array.prototype.slice.call(bandeau.querySelectorAll("[data-deroulant]"));
+  function bouton(d) { return d.querySelector("[aria-expanded]"); }
+  function fermerTout(sauf) {
+    deroulants.forEach(function (d) { if (d !== sauf) { bouton(d).setAttribute("aria-expanded", "false"); } });
+  }
+  document.addEventListener("click", function (ev) {
+    var d = ev.target.closest && ev.target.closest("[data-deroulant]");
+    fermerTout(d);
+    var b = d && ev.target.closest("[aria-expanded]");
+    if (b && !b.classList.contains("a11y-toggle")) {
+      b.setAttribute("aria-expanded", b.getAttribute("aria-expanded") === "true" ? "false" : "true");
+    }
+  });
+  bandeau.addEventListener("focusout", function (ev) {
+    if (!ev.relatedTarget) { return; }
+    fermerTout(ev.relatedTarget.closest("[data-deroulant]"));
+  });
+  bandeau.addEventListener("keydown", function (ev) {
+    if (ev.key !== "Escape") { return; }
+    var d = ev.target.closest("[data-deroulant]"), b = d && bouton(d);
+    if (b && bandeau.getAttribute("data-mode") !== "compact" && b.getAttribute("aria-expanded") === "true") {
+      b.setAttribute("aria-expanded", "false"); b.focus();
+    } else if (bandeau.classList.contains("est-ouvert")) { ouvrirMenu(false); menu.focus(); }
+  });
+
+  /* ---------- Compte ---------- */
+  var visiteur = $("[data-compte-visiteur]"), connecte = $("[data-compte-connecte]"), raccourci = $("[data-compte-raccourci]");
+  var icone = $("[data-compte-initiale]").innerHTML;
+  function afficherCompte(c) {
+    var oui = !!(c && c.connecte);
+    visiteur.hidden = oui;
+    connecte.hidden = !oui;
+    raccourci.setAttribute("href", oui ? "/mon-compte" : "/inscription#connexion");
+    $("[data-compte-libelle]").textContent = oui ? "Mon compte" : "Se connecter";
+    if (oui) {
+      var nom = (c.prenom || c.email || "Mon compte").trim();
+      var initiale = Array.from(nom)[0].toLocaleUpperCase("fr");
+      $("[data-compte-prenom]").textContent = c.prenom ? nom : nom.split("@")[0];
+      $("[data-compte-initiale-large]").textContent = initiale;
+      $("[data-compte-initiale]").textContent = initiale;
+      $("[data-compte-credits]").hidden = !c.credits;
+      if (c.credits) {
+        $("[data-credits-nom]").textContent = "Mes " + c.credits.nom[1];
+        $("[data-credits-reste]").textContent = c.credits.reste;
+      }
+    } else { $("[data-compte-initiale]").innerHTML = icone; }
+    bandeau.removeAttribute("data-compte");
+    ajuster();
+  }
+  function lireCompte() {
+    return fetch("/api/compte", { credentials: "same-origin", cache: "no-store" })
+      .then(function (r) { if (!r.ok) { throw new Error(String(r.status)); } return r.json(); })
+      .then(afficherCompte, function () { afficherCompte(null); });
+  }
+  $("[data-compte-quitter]").addEventListener("click", function () {
+    var annonce = $("[data-compte-annonce]");
+    fetch("/api/compte/deconnexion", { method: "POST", credentials: "same-origin", cache: "no-store" }).then(function (r) {
+      if (!r.ok) { throw new Error(String(r.status)); }
+      // Ces deux pages affichent l'état du compte : on les recharge.
+      if (/^\/(mon-compte|inscription)$/.test(location.pathname)) { location.replace(location.pathname); return; }
+      afficherCompte(null);
+      annonce.textContent = "Vous êtes déconnecté de cet appareil.";
+      (bandeau.getAttribute("data-mode") === "compact" ? menu : visiteur.querySelector("a")).focus();
+    }).catch(function () { annonce.textContent = "La déconnexion a échoué. Réessayez."; annonce.classList.remove("visually-hidden"); });
+  });
+  // Prévenu par compte.js quand la page « Mon compte » déconnecte ou supprime le compte.
+  document.addEventListener("numeduc:deconnecte", function () { afficherCompte(null); });
+
+  // Le bouton de compte reste discret le temps de la réponse, pour ne pas montrer « Se connecter » à une personne connectée.
+  bandeau.setAttribute("data-compte", "attente");
+  window.setTimeout(function () { bandeau.removeAttribute("data-compte"); }, 1500);
+  ajuster();
+  lireCompte();
+  window.addEventListener("resize", ajuster);
+  if (document.fonts && document.fonts.ready) { document.fonts.ready.then(ajuster); }
+  new MutationObserver(ajuster).observe(document.documentElement, { attributes: true, attributeFilter: ["data-text-size"] });
 })();
