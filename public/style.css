@@ -1795,8 +1795,8 @@ html[data-contrast="high"] .h-compteur :is(.h-compteur__nombre, .h-compteur__tex
   .outils-tete .h-compteur { position: absolute; top: -5.5rem; right: 5.5rem; bottom: auto; margin: 0; }
 }
 @media (min-width: 72rem) { .outils-tete .h-compteur { top: -6.5rem; } }
-/* Applications : l'encart « Demander une création » suit les boutons « Devenir testeur ». */
-.pro-cta--creation { margin-top: 2rem; }
+/* Applications : l'encart « Demander une création » ferme la page, sous la méthode, avec un espace. */
+.pro-cta--creation { margin-top: clamp(2rem, 1.5rem + 2vw, 3rem); }
 
 /* ==========================================================================
    Bandeau du site : logo, menu, affichage et compte ; dessous, les 5 applications.
