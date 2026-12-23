@@ -48,7 +48,7 @@ de signature dérivée de `CONTACT_TO`.
 - `src/exoeduc/` : `POST /api/exoeduc`. Reçoit une `DemandeGeneration` (ExoEduc, `shared/exercice.ts`), appelle Mistral
   (clé `MISTRAL_API_KEY`, la même que Scan Manuscrit ; modèle `EXOEDUC_MODELE`), vérifie l'exercice comme
   `shared/valider.ts` (un second essai si la forme est fausse) et répond `{ exercice }` ou `{ erreur }`.
-  Limite : `EXOEDUC_PAR_JOUR` générations par jour et par connexion (empreinte de l'IP dans le KV, 2 jours).
+  Limite d'utilisation : les crédits du compte (`src/credits.js`), et rien d'autre.
 - `src/exoeduc/programme.json` : copie du référentiel d'ExoEduc. À refaire quand il change :
   `npm i --no-save esbuild && node tools/exoeduc-programme.mjs ../ExoEduc`.
 - Accès réservé aux testeurs confirmés et à l'administrateur : `ACCES` dans le `wrangler.jsonc` du dépôt ExoEduc
@@ -66,9 +66,9 @@ de signature dérivée de `CONTACT_TO`.
 - Visible seulement dans la page Applications, avec les rubans « Réservé aux testeurs ! » et « En développement ». Pas indexé, absent du menu et de l'accueil.
 - `public/fluxeduc-app/`, `src/fluxeduc/moteur.js` et `src/fluxeduc/empreintes.js` viennent du dépôt `FluxEduc`
   (`npm run build:numeduc -- ../numeduc`) : ne pas les modifier ici.
-- `src/fluxeduc/index.js` : accès, limites et API. Utilise la clé `MISTRAL_API_KEY` du site.
+- `src/fluxeduc/index.js` : accès et API. Utilise la clé `MISTRAL_API_KEY` du site.
 - Crédits : `FLUXEDUC_ACCES` (« testeurs » : administrateur connecté sur /admin et testeurs confirmés ; « tous » : tout le monde),
-  `FLUXEDUC_PAR_JOUR` fiches par connexion, `FLUXEDUC_TOTAL_PAR_JOUR` pour tout le site. Compteur Budget : `fluxeduc-web`.
+  puis les crédits du compte, seule limite d'utilisation. Compteur Budget : `fluxeduc-web`.
 
 ## Scan Manuscrit : photo prise au téléphone depuis un ordinateur
 - Sur ordinateur, « Prendre une photo » affiche un QR code. Le téléphone ouvre `/scan-manuscrit-app?relais=CODE`,

@@ -12,8 +12,7 @@
  *   soit { erreur } avec un code HTTP adapté.
  *
  * Secret Cloudflare : MISTRAL_API_KEY (le même que Scan Manuscrit).
- * Limite : EXOEDUC_PAR_JOUR générations par jour et par connexion (empreinte de l'adresse IP
- * dans le KV BIBLIO, effacée après 2 jours). Rien d'autre n'est stocké.
+ * Limite d'utilisation : les crédits du compte, et rien d'autre (décision d'Arnaud, 23/12/2026).
  */
 import { MistralError, postMistral } from "../scan-manuscrit/mistral/client";
 import { logInfo, logWarn } from "../scan-manuscrit/util/log";
@@ -38,7 +37,6 @@ import { itemsJuges, messagesRelecture, problemes } from "./relecture";
 
 interface Env {
   MISTRAL_API_KEY?: string;
-  EXOEDUC_PAR_JOUR?: string;
   EXOEDUC_MODELE?: string;
   EXOEDUC_RELECTEUR?: string;
   /** "oui" sur la préversion : les messages d'erreur donnent le détail, pour les essais. */
@@ -54,7 +52,6 @@ interface Env {
 }
 
 const MAX_BODY = 16 * 1024;
-const PAR_JOUR_DEFAUT = 40;
 const MODELE_DEFAUT = "mistral-medium-latest";
 const RELECTEUR_DEFAUT = "mistral-large-latest";
 export const NB_ITEMS_MAX = 15;
@@ -84,23 +81,6 @@ function json(status: number, data: unknown): Response {
   });
 }
 const erreur = (status: number, message: string) => json(status, { erreur: message });
-
-async function empreinte(texte: string): Promise<string> {
-  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(texte));
-  return [...new Uint8Array(h)].slice(0, 12).map((b) => b.toString(16).padStart(2, "0")).join("");
-}
-
-async function quotaDepasse(request: Request, env: Env): Promise<boolean> {
-  if (!env.BIBLIO) return false;
-  const max = Number(env.EXOEDUC_PAR_JOUR) > 0 ? Number(env.EXOEDUC_PAR_JOUR) : PAR_JOUR_DEFAUT;
-  const jour = new Date().toISOString().slice(0, 10);
-  const ip = request.headers.get("CF-Connecting-IP") || "inconnue";
-  const cle = `exoeduc:${jour}:${await empreinte(jour + ip)}`;
-  const n = Number(await env.BIBLIO.get(cle)) || 0;
-  if (n >= max) return true;
-  await env.BIBLIO.put(cle, String(n + 1), { expirationTtl: 2 * 24 * 3600 });
-  return false;
-}
 
 const texteCourt = (v: unknown, max: number) =>
   estTexte(v) ? v.replace(/[\u0000-\u001f]/g, " ").trim().slice(0, max) : undefined;
@@ -538,10 +518,6 @@ export async function handleExoeduc(request: Request, env: Env, url: URL): Promi
   }
   const d = lireDemande(corps);
   if (typeof d === "string") return erreur(400, d);
-
-  if (await quotaDepasse(request, env)) {
-    return erreur(429, "Limite du jour atteinte pour cette connexion. Réessayez demain.");
-  }
 
   // Crédits du compte : réservés ici, rendus si la génération échoue. Une fiche FluxEduc est déjà comptée en entier.
   const credits = env.COMPTER_GENERATION === "non" ? null : await ouvrirGeneration(request, env, "exoeduc");
