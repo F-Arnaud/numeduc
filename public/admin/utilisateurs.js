@@ -129,8 +129,8 @@
       bouton("admin-lien-btn", "Lien d’accès testeur", function () {
         apiPersonnes("/lien", { email: x.email }).then(function (j) { montrerLien($("u-lien"), x.email, nomDe(x), j.lien); }).catch(erreur);
       }),
-      bouton("admin-suppr", "Retirer l’accès testeur", function () { supprimer("/supprimer", x, "Retirer l’accès testeur de " + x.email + " ?" + (x.compte ? "" : " Ses crédits et son historique seront effacés.")); }));
-    if (x.compte) a.append(bouton("admin-suppr", "Supprimer le compte", function () { supprimer("/compte/supprimer", x, "Supprimer le compte de " + x.email + " ?" + (t ? "" : " Ses crédits et son historique seront effacés.")); }));
+      bouton("admin-suppr", "Retirer l’accès testeur", function () { supprimer("/supprimer", x, "Retirer l’accès testeur de " + x.email + " ?" + (x.compte ? "" : " Son historique sera effacé ; les crédits déjà pris ce mois-ci restent comptés si la personne revient.")); }));
+    if (x.compte) a.append(bouton("admin-suppr", "Supprimer le compte", function () { supprimer("/compte/supprimer", x, "Supprimer le compte de " + x.email + " ?" + (t ? "" : " Son historique sera effacé ; les crédits déjà pris ce mois-ci restent comptés si la personne revient.")); }));
   }
   function supprimer(chemin, x, question) {
     if (!confirm(question)) return;

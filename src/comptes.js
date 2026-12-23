@@ -11,7 +11,8 @@
 import { checkFormToken } from "./contact.js";
 import { compteReconnu, COOKIE_TESTEUR, fabriquerCookie, testeurReconnu } from "./acces-testeurs.js";
 import { cookieLocal, emailValide, envoyerMail, jeton, json, memeOrigine, nettoie, retourValide, tropDeDemandes } from "./testeurs.js";
-import { creditsDuCompte, effacerCredits } from "./credits.js";
+import { accueillirCompte, compteDeLaBoite, oublierCompte } from "./compte-unique.js";
+import { creditsDuCompte } from "./credits.js";
 
 const HEURE = 3600;
 const DUREE_COMPTE = 2 * 365 * 24 * HEURE;
@@ -77,14 +78,16 @@ async function demander(request, env, connexion) {
   if (jt !== "ok") return vers(request, "expire");
   if (await tropDeDemandes(env, request, "compte", DEMANDES_PAR_HEURE)) return vers(request, "trop");
 
-  const email = nettoie(form.get("email"), 254).toLowerCase();
+  const saisie = nettoie(form.get("email"), 254).toLowerCase();
   const retour = retourValide(nettoie(form.get("retour"), 500));
-  if (!emailValide(email)) return vers(request, "erreur", { retour });
+  if (!emailValide(saisie)) return vers(request, "erreur", { retour });
+  // Variante Gmail d'un compte existant : même boîte mail, donc lien vers ce compte.
+  const email = await compteDeLaBoite(env, saisie);
   const connu = (await env.TESTEURS.get("utilisateur:" + email, { type: "json" })) || (await ficheTesteur(env, email));
 
   let demande;
   if (connexion) {
-    if (!connu) return vers(request, "envoye", { a: email, retour });
+    if (!connu) return vers(request, "envoye", { a: saisie, retour });
     demande = { email, retour, prenom: connu.prenom };
   } else {
     const nom = nettoie(form.get("nom"), 100);
@@ -94,7 +97,7 @@ async function demander(request, env, connexion) {
     demande = connu ? { email, retour, prenom: connu.prenom } : { email, retour, prenom, nom };
   }
   if (!(await envoyerLien(env, request, demande, !connu))) return vers(request, "indisponible", { retour });
-  return vers(request, "envoye", { a: email, retour });
+  return vers(request, "envoye", { a: saisie, retour });
 }
 
 // Le lien du mail ouvre une page avec un bouton ; c'est ce POST qui confirme (les antivirus des
@@ -107,17 +110,19 @@ async function confirmer(request, env) {
   const d = await env.TESTEURS.get("verif-compte:" + t, { type: "json" });
   if (!d) return vers(request, "lien");
   const maintenant = new Date().toISOString();
-  const existant = await env.TESTEURS.get("utilisateur:" + d.email, { type: "json" });
+  const email = await compteDeLaBoite(env, d.email); // compte ouvert avec une autre variante depuis l'envoi du lien
+  const existant = await env.TESTEURS.get("utilisateur:" + email, { type: "json" });
   if (existant || d.nom) {
-    const fiche = existant || { email: d.email, prenom: d.prenom, nom: d.nom, inscrit: maintenant };
+    const fiche = existant || { email, prenom: d.prenom, nom: d.nom, inscrit: maintenant };
     fiche.connexion = maintenant;
-    await env.TESTEURS.put("utilisateur:" + d.email, JSON.stringify(fiche), { expirationTtl: DUREE_COMPTE });
-  } else if (!(await ficheTesteur(env, d.email))) {
+    await env.TESTEURS.put("utilisateur:" + email, JSON.stringify(fiche), { expirationTtl: DUREE_COMPTE });
+  } else if (!(await ficheTesteur(env, email))) {
     return vers(request, "lien"); // compte supprimé entre-temps
   }
   await env.TESTEURS.delete("verif-compte:" + t);
+  await accueillirCompte(env, email);
   const res = vers(request, "confirme", { retour: d.retour });
-  res.headers.append("Set-Cookie", cookieLocal(env, await fabriquerCookie(env.TESTEURS, d.email)));
+  res.headers.append("Set-Cookie", cookieLocal(env, await fabriquerCookie(env.TESTEURS, email)));
   return res;
 }
 
@@ -153,7 +158,8 @@ export async function handleCompte(request, env, url) {
     const email = await compteReconnu(request, env.TESTEURS);
     if (!email) return json({ erreur: "non_connecte" }, 401);
     // Suppression complète : les crédits et leur historique, le compte et, s'il y en a une, la fiche testeur.
-    await effacerCredits(env, email);
+    // Seule reste, jusqu'à la fin du mois, l'empreinte des crédits déjà pris (compte-unique.js).
+    await oublierCompte(env, email);
     await Promise.all([env.TESTEURS.delete("utilisateur:" + email), env.TESTEURS.delete("testeur:" + email)]);
     return deconnecter(env, { supprime: true });
   }

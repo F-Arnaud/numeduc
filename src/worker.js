@@ -11,6 +11,7 @@ import { handleCompte } from "./comptes.js";
 import { handleBibliothequeExo } from "./exoeduc/bibliotheque.ts";
 import { handleBudget, synchroniserGoogle } from "./budget.js";
 import { handleCreditsAdmin, purgerCredits } from "./credits-admin.js";
+import { purgerEmpreintes } from "./compte-unique.js";
 import { ouvrirGeneration } from "./credits.js";
 import { compterGeneration, compterPhoto } from "./compteur-budget.js";
 import { handleGenerations } from "./generations.js";
@@ -89,7 +90,7 @@ export default {
   // (seulement si le secret GCP_BILLING_SA_JSON est posé sur ce Worker).
   async scheduled(controller, env, ctx) {
     if (env.BUDGET && env.GCP_BILLING_SA_JSON) ctx.waitUntil(synchroniserGoogle(env));
-    if (env.BUDGET) ctx.waitUntil(purgerCredits(env.BUDGET));
+    if (env.BUDGET) ctx.waitUntil(Promise.all([purgerCredits(env.BUDGET), purgerEmpreintes(env.BUDGET)]));
   },
   async fetch(request, env, ctx) {
     const url = new URL(request.url);

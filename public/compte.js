@@ -81,7 +81,7 @@
     $("compte-supprimer").addEventListener("click", function () { $("compte-suppression").hidden = false; $("compte-supprimer-non").focus(); });
     $("compte-supprimer-non").addEventListener("click", function () { $("compte-suppression").hidden = true; $("compte-supprimer").focus(); });
     $("compte-supprimer-oui").addEventListener("click", function () {
-      api("/supprimer", "POST").then(function () { partir(); dire("success", "Votre compte et ses données sont supprimés."); zone.focus(); })
+      api("/supprimer", "POST").then(function () { partir(); dire("success", "Votre compte est supprimé."); zone.focus(); })
         .catch(function () { dire("error", "La suppression a échoué. Réessayez ou écrivez-nous depuis la page Contact."); });
     });
   }

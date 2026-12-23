@@ -18,7 +18,7 @@
 
 import { sendMail, checkFormToken } from "./contact.js";
 import { fabriquerCookie, modeAcces, fabriquerCookieAdmin, effacerCookieAdmin, adminConnecte } from "./acces-testeurs.js";
-import { effacerCredits } from "./credits.js";
+import { accueillirCompte, oublierCompte } from "./compte-unique.js";
 
 // Domaines acceptés. Modifiables sans toucher au code avec les variables DOMAINES_EDUCNAT et
 // DOMAINES_APF (liste séparée par des virgules ; « ac-* » = toutes les académies).
@@ -248,6 +248,7 @@ async function confirmer(request, env) {
     await env.TESTEURS.put("testeur:" + v.email, JSON.stringify(fiche));
   }
   await env.TESTEURS.delete("verif:" + t);
+  await accueillirCompte(env, v.email);
   const res = vers(request, "confirme", "", { retour: v.retour });
   res.headers.append("Set-Cookie", cookieLocal(env, await fabriquerCookie(env.TESTEURS, v.email)));
   return res;
@@ -349,6 +350,7 @@ async function admin(request, env, url) {
     };
     if (precision) fiche.precision = precision;
     await env.TESTEURS.put("testeur:" + email, JSON.stringify(fiche));
+    await accueillirCompte(env, email);
     let mail = "non";
     if (corps.envoyer === true) {
       mail = await envoyerLien(env, request, email, prenom, "", "ajout");
@@ -373,14 +375,14 @@ async function admin(request, env, url) {
     if (!emailValide(email)) return json({ erreur: "email" }, 400);
     await env.TESTEURS.delete("utilisateur:" + email);
     // Les crédits suivent l'adresse : effacés quand il ne reste ni compte ni fiche testeur.
-    if (!(await env.TESTEURS.get("testeur:" + email))) await effacerCredits(env, email);
+    if (!(await env.TESTEURS.get("testeur:" + email))) await oublierCompte(env, email);
     return json({ supprime: email });
   }
   if (action === "/supprimer") {
     const email = nettoie(corps.email, 254).toLowerCase();
     if (!emailValide(email)) return json({ erreur: "email" }, 400);
     await env.TESTEURS.delete("testeur:" + email);
-    if (!(await env.TESTEURS.get("utilisateur:" + email))) await effacerCredits(env, email);
+    if (!(await env.TESTEURS.get("utilisateur:" + email))) await oublierCompte(env, email);
     return json({ supprime: email });
   }
   return json({ erreur: "inconnu" }, 404);
