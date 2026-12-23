@@ -11,6 +11,7 @@
 import { checkFormToken } from "./contact.js";
 import { compteReconnu, COOKIE_TESTEUR, fabriquerCookie, testeurReconnu } from "./acces-testeurs.js";
 import { cookieLocal, emailValide, envoyerMail, jeton, json, memeOrigine, nettoie, retourValide, tropDeDemandes } from "./testeurs.js";
+import { adresseJetable } from "./adresses-jetables.js";
 import { accueillirCompte, compteDeLaBoite, oublierCompte } from "./compte-unique.js";
 import { creditsDuCompte } from "./credits.js";
 
@@ -84,6 +85,9 @@ async function demander(request, env, connexion) {
   // Variante Gmail d'un compte existant : même boîte mail, donc lien vers ce compte.
   const email = await compteDeLaBoite(env, saisie);
   const connu = (await env.TESTEURS.get("utilisateur:" + email, { type: "json" })) || (await ficheTesteur(env, email));
+
+  // Seulement pour ouvrir un compte : une personne qui en a déjà un continue de se connecter.
+  if (!connexion && !connu && adresseJetable(email)) return vers(request, "jetable", { retour });
 
   let demande;
   if (connexion) {
