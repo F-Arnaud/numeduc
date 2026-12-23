@@ -76,6 +76,10 @@
       if (c.credits) afficherCredits(c.credits);
       $("compte-detail").hidden = false;
     }).catch(function () { dire("unavailable", "Votre compte n’a pas pu être affiché. Rechargez la page."); });
+    // Relecture régulière faite par nav.js : le solde suit celui du menu.
+    document.addEventListener("numeduc:compte", function (e) {
+      if (e.detail && e.detail.connecte && e.detail.credits) afficherCredits(e.detail.credits);
+    });
     $("compte-deconnexion").addEventListener("click", function () {
       api("/deconnexion", "POST").then(function () { partir(); dire("success", "Vous êtes déconnecté de cet appareil."); zone.focus(); })
         .catch(function () { dire("error", "La déconnexion a échoué. Réessayez."); });

@@ -6,7 +6,7 @@
 import { adminConnecte } from "./acces-testeurs.js";
 import { lireReglages, preparer } from "./budget.js";
 import { emailValide, json, listeFiches, memeOrigine, nettoie } from "./testeurs.js";
-import { COMPTE_ADMIN, lireReglagesCredits, moisParis, ouvrirCompte, preparerCredits, REGLAGES_CREDITS, reporter, solde } from "./credits.js";
+import { COMPTE_ADMIN, lireReglagesCredits, moisParis, ouvrirCompte, preparerCredits, REGLAGES_CREDITS, rendreAbandons, reporter, solde } from "./credits.js";
 
 const PREFIXE = "/api/admin/credits";
 
@@ -27,6 +27,7 @@ async function calculCout(db) {
 
 async function tableau(env) {
   const db = env.BUDGET, mois = moisParis();
+  await rendreAbandons(db);
   const [reglages, cout, soldes, usages, consos, ajustements, comptes, testeurs] = await Promise.all([
     lireReglagesCredits(db),
     calculCout(db),

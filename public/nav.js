@@ -69,8 +69,10 @@
 
   /* ---------- Compte ---------- */
   var visiteur = $("[data-compte-visiteur]"), connecte = $("[data-compte-connecte]"), raccourci = $("[data-compte-raccourci]");
-  var icone = $("[data-compte-initiale]").innerHTML;
+  var icone = $("[data-compte-initiale]").innerHTML, dernier = "";
   function afficherCompte(c) {
+    // « Mon compte » (compte.js) affiche le même solde que le menu.
+    document.dispatchEvent(new CustomEvent("numeduc:compte", { detail: c }));
     var oui = !!(c && c.connecte);
     visiteur.hidden = oui;
     connecte.hidden = !oui;
@@ -94,21 +96,31 @@
   function lireCompte() {
     return fetch("/api/compte", { credentials: "same-origin", cache: "no-store" })
       .then(function (r) { if (!r.ok) { throw new Error(String(r.status)); } return r.json(); })
-      .then(afficherCompte, function () { afficherCompte(null); });
+      .then(function (c) {
+        var lu = JSON.stringify(c);
+        if (lu !== dernier) { dernier = lu; afficherCompte(c); }
+      }, function () { if (!dernier) { afficherCompte(null); } }); // réseau coupé : on garde ce qui est affiché
   }
+  // Le solde change dans les applications, sur d'autres pages : on le relit au retour sur celle-ci, puis toutes les 30 s.
+  function relire() { if (!document.hidden) { lireCompte(); } }
+  window.addEventListener("focus", relire);
+  document.addEventListener("visibilitychange", relire);
+  window.addEventListener("pageshow", function (ev) { if (ev.persisted) { relire(); } });
+  window.setInterval(relire, 30000);
   $("[data-compte-quitter]").addEventListener("click", function () {
     var annonce = $("[data-compte-annonce]");
     fetch("/api/compte/deconnexion", { method: "POST", credentials: "same-origin", cache: "no-store" }).then(function (r) {
       if (!r.ok) { throw new Error(String(r.status)); }
       // Ces deux pages affichent l'état du compte : on les recharge.
       if (/^\/(mon-compte|inscription)$/.test(location.pathname)) { location.replace(location.pathname); return; }
+      dernier = "";
       afficherCompte(null);
       annonce.textContent = "Vous êtes déconnecté de cet appareil.";
       (bandeau.getAttribute("data-mode") === "compact" ? menu : visiteur.querySelector("a")).focus();
     }).catch(function () { annonce.textContent = "La déconnexion a échoué. Réessayez."; annonce.classList.remove("visually-hidden"); });
   });
   // Prévenu par compte.js quand la page « Mon compte » déconnecte ou supprime le compte.
-  document.addEventListener("numeduc:deconnecte", function () { afficherCompte(null); });
+  document.addEventListener("numeduc:deconnecte", function () { dernier = ""; afficherCompte(null); });
 
   // Le bouton de compte reste discret le temps de la réponse, pour ne pas montrer « Se connecter » à une personne connectée.
   bandeau.setAttribute("data-compte", "attente");
