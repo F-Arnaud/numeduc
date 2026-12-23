@@ -1219,7 +1219,8 @@
   }
   function rendreCalculs() {
     var c = calculs();
-    totaux(c); rendreParMois(c); rendreVue(c); rendreGenerations(c); rendreApplis(c); rendreDetailApi(c); rendreSimu(); rendreGraphes(c);
+    totaux(c); rendreParMois(c); rendreVue(c); rendreGenerations(c); rendreApplis(c);
+    if (window.NumEducSynthese) window.NumEducSynthese.rendre($("vue-synthese"), etat.d, c.periode); rendreDetailApi(c); rendreSimu(); rendreGraphes(c);
   }
   function rendreTout() {
     rendreFrais(); rendrePonctuels(); rendreServices(); rendreReleves(); rendreReglages(); rendreCalculs();

@@ -25,6 +25,7 @@
 <script src="/a11y.js" defer></script>
 <link rel="stylesheet" href="/testeur.css">
 <link rel="stylesheet" href="/admin-style.css">
+<script src="/admin-synthese.js" defer></script>
 <script src="/admin.js" defer></script>
 </head>
 <body class="warm budget admin-page">
@@ -65,6 +66,11 @@
   <div id="admin-lien" class="admin-lien" hidden></div>
 
   <div id="admin-contenu" hidden>
+    <section class="budget-section" aria-labelledby="t-synthese">
+      <h2 id="t-synthese">Générations et coût par appli</h2>
+      <p class="note">Site web et appli de chaque application dans le même encart, ce mois-ci et depuis le début. Détail dans <a href="/admin/budget#applis">Budget &amp; suivi</a>.</p>
+      <div id="admin-synthese"><p class="note">Chargement…</p></div>
+    </section>
     <section class="budget-section" aria-labelledby="t-resume">
       <h2 id="t-resume" class="visually-hidden">En bref</h2>
       <div class="kpis kpis--4" id="admin-kpis"></div>
