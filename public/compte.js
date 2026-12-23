@@ -5,12 +5,13 @@
   var params = new URLSearchParams(location.search);
   var retour = params.get("retour") || "";
   var retourOk = /^https:\/\/([a-z0-9-]+\.)?numeduc\.fr\//.test(retour);
+  var versTesteur = retourOk && new URL(retour).pathname === "/testeur";
   var zone = $("compte-statut");
   function dire(etat, texte) { zone.setAttribute("data-status", etat); zone.textContent = texte; }
   function bouton(adresse, texte) { var a = document.createElement("a"); a.className = "btn"; a.href = adresse; a.textContent = texte; return a; }
   function ouvrirApplis() {
     var p = document.createElement("p");
-    p.append(bouton(retourOk ? retour : "/creation-applications", retourOk ? "Revenir à l’application" : "Voir les applications"));
+    p.append(bouton(retourOk ? retour : "/creation-applications", versTesteur ? "Continuer mon inscription de testeur" : retourOk ? "Revenir à l’application" : "Voir les applications"));
     zone.appendChild(p);
   }
   function api(chemin, methode) {
@@ -48,7 +49,7 @@
       zone.focus();
       if (statut === "confirme" || statut === "envoye") return;
     } else if (retourOk) {
-      dire("unavailable", "Il faut un compte NumEduc gratuit pour utiliser cette application. Créez-le ci-dessous ou, si vous en avez déjà un, demandez un lien de connexion.");
+      dire("unavailable", "Il faut un compte NumEduc gratuit pour " + (versTesteur ? "devenir testeur" : "utiliser cette application") + ". Créez-le ci-dessous ou, si vous en avez déjà un, demandez un lien de connexion.");
     }
     api("").then(function (c) {
       if (!c.connecte) return;
