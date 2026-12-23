@@ -1859,13 +1859,14 @@ html[data-contrast="high"] .h-compteur :is(.h-compteur__nombre, .h-compteur__tex
 .bandeau-credits strong { color: var(--c-primary); font-weight: 900; }
 
 /* Les 5 applications : préfixe à la couleur de l'appli, fin du nom en orange */
-.bandeau-applis { background: #efe7f8; }
-.bandeau-applis ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem 0.75rem; width: min(100% - 2.5rem, 80rem); margin-inline: auto; padding-block: 0.5rem; }
+/* Fond un peu plus clair que #efe7f8 : l'orange des noms garde un contraste d'au moins 3:1. */
+.bandeau-applis { background: #f6f1fb; border-top: 1px solid #e6daf3; }
+.bandeau-applis ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem 1rem; width: min(100% - 2.5rem, 80rem); margin-inline: auto; padding-block: 0.25rem; }
 .bandeau-applis a {
-  display: inline-flex; align-items: center; justify-content: center; gap: 0; min-height: var(--a11y-target); padding: 0.3rem 1rem;
-  border: 1px solid #d9cbe9; border-radius: 999px; background: #fff; font-weight: 900; font-size: 1.19rem; text-decoration: none; white-space: pre;
+  display: inline-flex; align-items: center; justify-content: center; min-height: var(--a11y-target); padding: 0.3rem 0.8rem;
+  font-weight: 900; font-size: 1.25rem; text-decoration: none; white-space: pre;
 }
-.bandeau-applis a:hover { border-color: var(--app); box-shadow: 0 0 0 1px var(--app); }
+.bandeau-applis a:hover { box-shadow: inset 0 -0.2rem 0 var(--app); }
 .bandeau-applis .app-pre { color: var(--app); }
 .bandeau-applis .app-educ { color: #d96a00; }
 .bandeau-applis .app-scan .app-educ { margin-left: 0.25em; }
@@ -1901,6 +1902,7 @@ html[data-contrast="high"] .h-compteur :is(.h-compteur__nombre, .h-compteur__tex
 .bandeau[data-mode="compact"] .bandeau-applis { border-radius: 1rem; }
 .bandeau[data-mode="compact"] .bandeau-applis ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); gap: 0.5rem; width: 100%; padding: 0.75rem; }
 .bandeau[data-mode="compact"] .bandeau-applis a { display: flex; border: 2px solid var(--app); border-radius: 0.75rem; min-height: max(46px, 3.1rem); padding-inline: 0.4rem; font-size: min(1.19rem, 6vw); }
+.bandeau[data-mode="compact"] .bandeau-applis a:hover { box-shadow: inset 0 0 0 1px var(--app); }
 .bandeau[data-mode="compact"] .bandeau-applis li:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .bandeau[data-mode="compact"] .bandeau-visiteur { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); gap: 0.5rem; }
 .bandeau[data-mode="compact"] .bandeau-visiteur .btn { padding-inline: 0.6rem; }
@@ -1916,7 +1918,6 @@ html:not(.js) .bandeau-sous__bouton { display: none; }
 html[data-contrast="high"] .bandeau .bandeau-panneau, html[data-contrast="high"] .bandeau-applis a { border-color: #000; }
 html[data-contrast="high"] :is(.bandeau-sous__bouton, #menu-profil button) { border: 0; }
 html[data-contrast="high"] .bandeau-applis { background: #fff; border-top: 2px solid #000; }
-html[data-contrast="high"] .bandeau-applis a { border-width: 2px; }
 html[data-contrast="high"] .bandeau-applis :is(.app-pre, .app-educ) { color: #000; }
 html[data-contrast="high"] .bandeau-credits { background: #fff; border: 2px solid #000; }
 html[data-contrast="high"] .bandeau :is(a, button):not(.btn):not(.bandeau-rond--plein):not([aria-pressed="true"]):is(:hover, [aria-expanded="true"]) { background: #fff; outline: 2px solid #000; }
