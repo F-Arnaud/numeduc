@@ -1,4 +1,4 @@
-/* NumEduc : compteur de générations de l'accueil, mis à jour toutes les 30 secondes tant que la page est visible.
+/* NumEduc : compteur de générations de l'accueil. Il part de zéro et monte très vite jusqu'au total, puis est mis à jour toutes les 30 secondes tant que la page est visible.
    Reste caché si le nombre n'est pas disponible. */
 (function () {
   "use strict";
@@ -18,7 +18,7 @@
     if (reduit) { ecrire(cible); return; }
     (function pas(t) {
       if (debut === null && t) { debut = t; }
-      var p = debut === null ? 0 : Math.min((t - debut) / 1200, 1);
+      var p = debut === null ? 0 : Math.min((t - debut) / 700, 1);
       ecrire(Math.round(depart + (cible - depart) * (1 - Math.pow(1 - p, 3))));
       if (p < 1) { image = requestAnimationFrame(pas); }
     })(0);

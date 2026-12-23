@@ -271,10 +271,11 @@ PAGE_0 = r"""<section class="hero h-hero">
       <span class="h-compteur__feuille h-compteur__feuille--1" aria-hidden="true"></span>
       <span class="h-compteur__feuille h-compteur__feuille--2" aria-hidden="true"></span>
       <span class="h-compteur__feuille h-compteur__feuille--3" aria-hidden="true"></span>
+      <span class="h-compteur__feuille h-compteur__feuille--4" aria-hidden="true"></span>
+      <span class="h-compteur__feuille h-compteur__feuille--5" aria-hidden="true"></span>
       <p class="h-compteur__carte">
         <strong class="h-compteur__nombre" data-nombre>0</strong>
         <span class="h-compteur__texte">documents créés avec NumEduc</span>
-        <span class="h-compteur__direct">En direct</span>
       </p>
     </div>
     <div class="h-shots">
