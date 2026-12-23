@@ -8,7 +8,7 @@ for(const w of [390,1280]) for(const st of [{},{s:'3'},{c:'high'},{s:'3',c:'high
  for(const u of pages){u0=u;await p.goto('http://localhost:8088'+u);await p.waitForTimeout(250);
   const r=await new AxeBuilder({page:p}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa','best-practice']).analyze();
   const ov=await p.evaluate(()=>document.documentElement.scrollWidth-window.innerWidth);
-  const small=await p.evaluate(()=>[...document.querySelectorAll('a.btn,button,.main-nav a,input,select')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.height<43.5&&e.type!=='checkbox'&&!e.closest('.ne-form__hp')}).map(e=>e.outerHTML.slice(0,60)));
+  const small=await p.evaluate(()=>[...document.querySelectorAll('a.btn,button,.bandeau-nav a,input,select')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&r.height<43.5&&e.type!=='checkbox'&&!e.closest('.ne-form__hp')}).map(e=>e.outerHTML.slice(0,60)));
   if(r.violations.length||ov>0||small.length||errs.length){total++;console.log(w,JSON.stringify(st),u,'overflow',ov,r.violations.map(v=>v.id+':'+v.nodes.length+' '+v.nodes[0].target),small.slice(0,3),errs.splice(0))}}
  await ctx.close();}
 if(!total)console.log('ALL CLEAN');

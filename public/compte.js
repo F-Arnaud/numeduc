@@ -65,6 +65,7 @@
 
   function monCompte() {
     function absent() { $("compte-detail").hidden = true; $("compte-absent").hidden = false; }
+    function partir() { absent(); document.dispatchEvent(new Event("numeduc:deconnecte")); }
     api("").then(function (c) {
       if (!c.connecte) return absent();
       $("compte-nom").textContent = (c.prenom + " " + c.nom).trim();
@@ -74,13 +75,13 @@
       $("compte-detail").hidden = false;
     }).catch(function () { dire("unavailable", "Votre compte n’a pas pu être affiché. Rechargez la page."); });
     $("compte-deconnexion").addEventListener("click", function () {
-      api("/deconnexion", "POST").then(function () { absent(); dire("success", "Vous êtes déconnecté de cet appareil."); zone.focus(); })
+      api("/deconnexion", "POST").then(function () { partir(); dire("success", "Vous êtes déconnecté de cet appareil."); zone.focus(); })
         .catch(function () { dire("error", "La déconnexion a échoué. Réessayez."); });
     });
     $("compte-supprimer").addEventListener("click", function () { $("compte-suppression").hidden = false; $("compte-supprimer-non").focus(); });
     $("compte-supprimer-non").addEventListener("click", function () { $("compte-suppression").hidden = true; $("compte-supprimer").focus(); });
     $("compte-supprimer-oui").addEventListener("click", function () {
-      api("/supprimer", "POST").then(function () { absent(); dire("success", "Votre compte et ses données sont supprimés."); zone.focus(); })
+      api("/supprimer", "POST").then(function () { partir(); dire("success", "Votre compte et ses données sont supprimés."); zone.focus(); })
         .catch(function () { dire("error", "La suppression a échoué. Réessayez ou écrivez-nous depuis la page Contact."); });
     });
   }

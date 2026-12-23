@@ -100,14 +100,6 @@ a:hover { color: var(--c-primary-dark); text-decoration-thickness: 0.12em; }
 .brand-name { font-weight: 800; font-size: 1.35rem; letter-spacing: -0.01em; display: block; line-height: 1.1; }
 .brand-sub { font-size: 0.8rem; color: var(--c-muted); display: block; line-height: 1.3; }
 
-.main-nav ul { list-style: none; display: flex; flex-wrap: wrap; gap: 0.25rem; margin: 0; padding: 0; }
-.main-nav li + li { margin-top: 0; }
-.main-nav a {
-  display: inline-flex; align-items: center; min-height: var(--a11y-target); padding: 0.4rem 0.85rem;
-  border-radius: 999px; color: var(--c-text); text-decoration: none; font-weight: 600;
-}
-.main-nav a:hover { background: var(--c-surface-2); }
-.main-nav a[aria-current="page"] { background: var(--c-primary); color: var(--c-on-primary); }
 
 .a11y-bar { display: flex; gap: 0.35rem; align-items: center; }
 .a11y-bar button {
@@ -118,10 +110,6 @@ a:hover { color: var(--c-primary-dark); text-decoration-thickness: 0.12em; }
 .a11y-bar button:hover { background: var(--c-surface-2); }
 .a11y-bar button[aria-pressed="true"] { background: var(--c-primary); color: var(--c-on-primary); }
 
-@media (max-width: 52rem) {
-  .main-nav { order: 3; width: 100%; }
-  .main-nav ul { justify-content: flex-start; }
-}
 
 /* ---------- Boutons ---------- */
 .btn {
@@ -422,7 +410,7 @@ html[data-contrast="high"] .site-footer { background: #000; color: #fff; }
 .card .btn--ghost:hover { background: var(--c-surface-2); filter: none; }
 .card ul.cat-chips li { padding-left: 0; }
 .card ul.cat-chips li::before { content: none; }
-@media (min-width: 52.01rem) { .header-inner { flex-wrap: nowrap; } .brand { margin-right: 0; } .main-nav { margin-left: auto; } }
+@media (min-width: 52.01rem) { .header-inner { flex-wrap: nowrap; } .brand { margin-right: 0; } }
 @media (min-width: 52.01rem) and (max-width: 80rem) { .header-inner { flex-wrap: wrap; } .a11y { margin-left: auto; } }
 
 /* ==========================================================================
@@ -468,9 +456,6 @@ html[data-contrast="high"] .eyebrow { color: #000; }
 .site-header { border-bottom: 1px solid var(--c-border); }
 .brand svg rect { fill: var(--c-primary); }
 .brand-name { font-weight: 900; color: var(--c-primary); }
-.main-nav a { font-weight: 700; color: var(--c-primary); border-radius: 0.4rem; font-size: 0.98rem; }
-.main-nav a:hover { background: var(--c-tag); }
-.main-nav a[aria-current="page"] { background: transparent; color: var(--c-primary); box-shadow: inset 0 -0.2rem 0 var(--c-primary); border-radius: 0; }
 
 /* Boutons */
 .btn { border-radius: 999px; font-weight: 800; padding: 0.7rem 1.5rem; }
@@ -894,18 +879,6 @@ html[data-contrast="high"] .page-hero .ref-nav a { color: #000 !important; backg
 html[data-contrast="high"] .brand-educ { color: inherit; }
 
 /* Bandeau des applications, sous la barre principale */
-.app-nav { background: #efe7f8; border-top: 1px solid #e2d6f0; }
-.app-nav ul { list-style: none; display: flex; width: fit-content; max-width: 100%; flex-wrap: wrap; gap: 0.25rem; margin: 0; padding: 0.15rem 0; }
-.app-nav li + li { margin-top: 0; }
-.app-nav a {
-  display: inline-flex; align-items: center; min-height: var(--a11y-target); padding: 0.4rem 0.85rem;
-  color: var(--c-primary); text-decoration: none; font-weight: 700; font-size: 0.98rem; border-radius: 0.4rem;
-}
-.app-nav a:hover { background: #fff; }
-.app-nav a[aria-current="page"] { box-shadow: inset 0 -0.2rem 0 var(--c-primary); border-radius: 0; }
-html[data-contrast="high"] .app-nav { background: #fff; border-top: 2px solid #000; }
-html[data-contrast="high"] .app-nav a { color: #000; }
-@media print { .app-nav { display: none; } }
 
 /* ==========================================================================
    Accueil v6 : « L'ordinateur, un vrai appui pour apprendre »
@@ -1141,21 +1114,15 @@ html[data-contrast="high"] .warm :is(.card .tag, .senior-points li, .callout, .c
 
 /* ---------- En-tête centré : « Références » au milieu exact de la page ---------- */
 /* Les trois liens forment une grille 1fr auto 1fr : le lien du milieu est toujours centré. */
-.main-nav ul { display: grid; grid-template-columns: 1fr auto 1fr; justify-content: center; }
-.main-nav li:first-child { justify-self: end; }
-.main-nav li:last-child { justify-self: start; }
 /* Écran large : logo à gauche, menu au centre, réglages d'affichage à droite (colonnes latérales égales). */
 @media (min-width: 67rem) {
   .header-inner { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); flex-wrap: nowrap; }
   .brand { justify-self: start; margin-right: 0; }
-  .main-nav { justify-self: center; margin: 0; width: auto; order: 0; }
   .header-inner > .a11y { justify-self: end; margin-left: 0; }
 }
 /* Écran moyen ou petit : le menu passe sur sa propre ligne, centré. */
 @media (max-width: 66.99rem) {
   .header-inner { flex-wrap: wrap; }
-  .main-nav { order: 3; width: 100%; margin-left: 0; }
-  .main-nav ul { justify-content: center; }
 }
 
 /* ---------- Couleurs des applis (accueil, page Applications, bandeau) : préfixe couleur + « Educ » orange ---------- */
@@ -1177,11 +1144,6 @@ html[data-contrast="high"] .couleur-appli { border-top-color: #000; }
 html[data-contrast="high"] .couleur-appli .app-pre, html[data-contrast="high"] .couleur-appli .app-educ { color: #000; }
 html[data-contrast="high"] .couleur-appli .btn:not(.btn--ghost) { background: #000; border-color: #000; }
 /* Bandeau des applis : chaque nom écrit comme son logo (préfixe couleur de l'appli + « Educ » orange) */
-.app-nav .app-link { font-weight: 900; }
-.app-nav .app-pre { color: var(--app); }
-.app-nav .app-educ { color: #d96a00; }
-html[data-contrast="high"] .app-nav .app-pre, html[data-contrast="high"] .app-nav .app-educ { color: #000; }
-.app-nav .app-scan .app-educ { margin-left: 0.25em; }
 
 /* ==========================================================================
    Accueil v7 (maquette) : outils d'adaptation + formations
@@ -1590,9 +1552,6 @@ html[data-contrast="high"] .pro-cta.pro-cta--doux { background: #fff; border: 2p
 html[data-contrast="high"] .pro-cta.pro-cta--doux h2, html[data-contrast="high"] .pro-cta.pro-cta--doux h3, html[data-contrast="high"] .pro-cta.pro-cta--doux p { color: #000; }
 
 /* En-tête : 4 liens (Accueil, Références, À propos, Contact) sur une seule ligne */
-.main-nav ul { grid-template-columns: 1fr auto auto 1fr; }
-.main-nav a { white-space: nowrap; }
-@media (max-width: 30rem) { .main-nav a { padding-left: 0.5rem; padding-right: 0.5rem; font-size: 0.95rem; } }
 /* Formations : 6 points du programme, 3 par ligne */
 @media (min-width: 900px) { .f-programme { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } }
 
@@ -1623,16 +1582,13 @@ html[data-contrast="high"] .h-form2-facts strong { color: #000; }
 .f-jours > li:nth-child(4) { border-top-color: #4338ca; }
 .f-jours > li > h3 .app-nom { font-size: 1.35rem; }
 @media (min-width: 721px) and (max-width: 1099px) { .f-jours { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
-.main-nav ul { grid-template-columns: 1fr auto auto auto 1fr; }
 /* En-tête à 5 liens : tout tient sur une ligne en écran large */
 @media (min-width: 67rem) {
-  .main-nav a { padding-left: 0.6rem; padding-right: 0.6rem; }
   .a11y-bar { flex-wrap: nowrap; }
   .a11y-bar .btn, .a11y-bar button { white-space: nowrap; }
 }
 @media (min-width: 67rem) and (max-width: 80rem) {
   .a11y-bar button { padding-left: 0.6rem; padding-right: 0.6rem; }
-  .main-nav a { font-size: 0.95rem; padding-left: 0.45rem; padding-right: 0.45rem; }
 }
 /* Page Applications : vraies captures d'écran */
 .ac-visual--capture { background: #fff; }
@@ -1841,3 +1797,129 @@ html[data-contrast="high"] .h-compteur :is(.h-compteur__nombre, .h-compteur__tex
 @media (min-width: 72rem) { .outils-tete .h-compteur { top: -6.5rem; } }
 /* Applications : l'encart « Demander une création » suit les boutons « Devenir testeur ». */
 .pro-cta--creation { margin-top: 2rem; }
+
+/* ==========================================================================
+   Bandeau du site : logo, menu, affichage et compte ; dessous, les 5 applications.
+   data-mode (nav.js) : large, serre ou compact (menu replié), selon la place réelle.
+   ========================================================================== */
+.bandeau .en-compact { display: none; }
+.bandeau [hidden] { display: none !important; }
+.bandeau-ico { width: 1.3em; height: 1.3em; flex: none; }
+.bandeau-chevron { width: 1.05em; height: 1.05em; flex: none; transition: transform 0.15s ease; }
+.bandeau [aria-expanded="true"] > .bandeau-chevron { transform: rotate(180deg); }
+.bandeau-haut { width: min(100% - 2.5rem, 80rem); margin-inline: auto; display: flex; align-items: center; gap: 0.6rem; min-height: 5rem; padding-block: 0.6rem; }
+.bandeau .brand { flex: none; white-space: nowrap; margin-right: 0; }
+.bandeau-mobile { display: none; }
+
+.bandeau-nav { margin-inline: auto; flex: none; }
+.bandeau ul { list-style: none; margin: 0; padding: 0; }
+.bandeau li + li { margin-top: 0; }
+.bandeau-nav > ul { display: flex; align-items: center; gap: 0.15rem; }
+.bandeau-nav a, .bandeau-sous__bouton {
+  display: inline-flex; align-items: center; gap: 0.3rem; min-height: var(--a11y-target); padding: 0.4rem 0.75rem;
+  border: 0; border-radius: 0.6rem; background: transparent; color: var(--c-primary);
+  font: inherit; font-weight: 700; font-size: 1.05rem; text-decoration: none; white-space: nowrap; cursor: pointer;
+}
+.bandeau-nav a:hover, .bandeau-sous__bouton:hover, .bandeau-sous__bouton[aria-expanded="true"] { background: #efe7f8; }
+.bandeau-nav > ul > li > a[aria-current="page"], .bandeau-sous:has([aria-current="page"]) > .bandeau-sous__bouton { box-shadow: inset 0 -0.2rem 0 var(--c-primary); border-radius: 0; }
+
+/* Panneaux qui s'ouvrent sous leur bouton */
+.bandeau [data-deroulant] { position: relative; }
+.bandeau-panneau { z-index: 5; }
+.bandeau:not([data-mode="compact"]) .bandeau-panneau {
+  position: absolute; top: calc(100% + 0.5rem); right: 0; margin: 0; padding: 0.6rem; width: max-content; min-width: 14rem;
+  background: #fff; border: 1px solid #d9cbe9; border-radius: 1rem; box-shadow: 0 0.9rem 2.1rem rgb(42 29 69 / 20%);
+}
+.js .bandeau:not([data-mode="compact"]) [aria-expanded="false"] + .bandeau-panneau { display: none; }
+.bandeau:not([data-mode="compact"]) .bandeau-sous > .bandeau-panneau { right: auto; left: 0; }
+.bandeau-panneau a, .bandeau-panneau > button:not([data-a11y]) { display: flex; width: 100%; }
+
+.bandeau .a11y { flex: none; margin: 0; }
+.js .bandeau .a11y-toggle { display: inline-flex; background: #fff; white-space: nowrap; font-size: 1rem; }
+.js .bandeau .a11y-toggle[aria-expanded="true"] { background: #efe7f8; color: var(--c-primary); }
+.bandeau .a11y-bar { flex-wrap: nowrap; margin-top: 0; }
+.bandeau .a11y-bar button { flex: none; white-space: nowrap; padding-inline: 0.8rem; }
+
+.bandeau-compte { flex: none; }
+.bandeau[data-compte="attente"] :is(.bandeau-compte, [data-compte-raccourci]) { visibility: hidden; }
+.bandeau-visiteur .btn { white-space: nowrap; padding: 0.5rem 1.15rem 0.5rem 0.95rem; min-height: var(--a11y-target); font-size: 1rem; font-weight: 800; }
+.bandeau-profil {
+  display: inline-flex; align-items: center; gap: 0.55rem; min-height: var(--a11y-target); padding: 0.2rem 0.8rem 0.2rem 0.25rem;
+  border: 2px solid var(--c-primary); border-radius: 999px; background: #fff; color: var(--c-primary); font: inherit; font-size: 1rem; font-weight: 800; cursor: pointer;
+}
+.bandeau-profil:hover, .bandeau-profil[aria-expanded="true"] { background: #efe7f8; }
+.bandeau-initiale { display: grid; place-items: center; width: 2.15rem; height: 2.15rem; border-radius: 50%; background: var(--c-primary); color: #fff; font-weight: 900; }
+.bandeau-prenom { max-width: 8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#menu-profil a, #menu-profil button {
+  align-items: center; gap: 0.7rem; min-height: 3rem; padding: 0.4rem 0.8rem; border: 0; border-radius: 0.6rem; background: transparent;
+  color: var(--c-primary); font: inherit; font-size: 1.02rem; font-weight: 700; text-decoration: none; text-align: left; cursor: pointer;
+}
+#menu-profil a:hover, #menu-profil button:hover { background: #efe7f8; }
+.bandeau-credits { display: flex; justify-content: space-between; gap: 1rem; margin: 0 0 0.4rem; padding: 0.7rem 0.8rem; border-radius: 0.6rem; background: #efe7f8; color: var(--c-text); font-weight: 700; }
+.bandeau-credits strong { color: var(--c-primary); font-weight: 900; }
+
+/* Les 5 applications : préfixe à la couleur de l'appli, fin du nom en orange */
+/* Fond un peu plus clair que #efe7f8 : l'orange des noms garde un contraste d'au moins 3:1. */
+.bandeau-applis { background: #f6f1fb; border-top: 1px solid #e6daf3; }
+.bandeau-applis ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem 1rem; width: min(100% - 2.5rem, 80rem); margin-inline: auto; padding-block: 0.25rem; }
+.bandeau-applis a {
+  display: inline-flex; align-items: center; justify-content: center; min-height: var(--a11y-target); padding: 0.3rem 0.8rem;
+  font-weight: 900; font-size: 1.25rem; text-decoration: none; white-space: pre;
+}
+.bandeau-applis a:hover { box-shadow: inset 0 -0.2rem 0 var(--app); }
+.bandeau-applis .app-pre { color: var(--app); }
+.bandeau-applis .app-educ { color: #d96a00; }
+.bandeau-applis .app-scan .app-educ { margin-left: 0.25em; }
+
+/* Un peu moins de place : on retire la phrase sous le logo et on resserre */
+.bandeau[data-mode="serre"] .brand-sub { display: none; }
+.bandeau[data-mode="serre"] .bandeau-haut { gap: 0.4rem; width: min(100% - 2rem, 80rem); }
+.bandeau[data-mode="serre"] :is(.bandeau-nav a, .bandeau-sous__bouton) { padding-inline: 0.5rem; font-size: 1rem; }
+.bandeau[data-mode="serre"] .bandeau-nav > ul { gap: 0; }
+
+/* Téléphone, tablette ou texte très agrandi : tout se range derrière le bouton Menu */
+.warm .bandeau[data-mode="compact"] { position: static; background: #fff; }
+.bandeau[data-mode="compact"] .en-compact { display: inline-flex; }
+.bandeau[data-mode="compact"] .en-large, .bandeau[data-mode="compact"] .brand-sub { display: none; }
+.bandeau[data-mode="compact"] .bandeau-haut { flex-wrap: wrap; justify-content: space-between; gap: 0.6rem; width: min(100% - 2rem, 44rem); min-height: 4.4rem; }
+.bandeau[data-mode="compact"] .brand { gap: 0.5rem; }
+.bandeau[data-mode="compact"] .brand-name { font-size: min(1.35rem, 6.5vw); }
+.bandeau[data-mode="compact"] .brand img { width: min(3rem, 13vw); height: min(3rem, 13vw); }
+.bandeau[data-mode="compact"] .bandeau-mobile { display: flex; gap: 0.5rem; }
+.bandeau-rond { display: inline-grid; place-items: center; width: clamp(46px, 2.9rem, 14vw); height: clamp(46px, 2.9rem, 14vw); padding: 0; border: 2px solid var(--c-primary); border-radius: 50%; background: #fff; color: var(--c-primary); font: inherit; font-size: 1.1rem; font-weight: 900; text-decoration: none; cursor: pointer; }
+.bandeau-rond > span:not(.visually-hidden) { display: grid; }
+.bandeau-rond--plein, .bandeau-rond--plein:hover { background: var(--c-primary); color: #fff; }
+.bandeau-rond [class^="menu-"] { display: none; }
+.bandeau:not(.est-ouvert) .menu-ouvrir, .bandeau.est-ouvert .menu-fermer { display: inline; }
+.bandeau[data-mode="compact"] :is(.bandeau-nav, .bandeau-applis, .bandeau-compte, .a11y) { flex: 0 0 100%; margin: 0; }
+.bandeau[data-mode="compact"]:not(.est-ouvert) :is(.bandeau-nav, .bandeau-applis, .bandeau-compte, .a11y) { display: none; }
+.bandeau[data-mode="compact"] .bandeau-nav > ul { display: block; }
+.bandeau[data-mode="compact"] .bandeau-nav a { display: flex; }
+.bandeau[data-mode="compact"] .bandeau-nav a[aria-current="page"] { background: #efe7f8; box-shadow: none; border-radius: 0.6rem; }
+.bandeau[data-mode="compact"] .bandeau-nav .en-compact { display: inline; }
+.bandeau[data-mode="compact"] .bandeau-retrait { padding-left: 1.4rem; }
+.bandeau[data-mode="compact"] :is(.bandeau-sous__bouton, .a11y-toggle, .bandeau-profil) { display: none; }
+.bandeau[data-mode="compact"] .bandeau-applis { border-radius: 1rem; }
+.bandeau[data-mode="compact"] .bandeau-applis ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); gap: 0.5rem; width: 100%; padding: 0.75rem; }
+.bandeau[data-mode="compact"] .bandeau-applis a { display: flex; border: 2px solid var(--app); border-radius: 0.75rem; min-height: max(46px, 3.1rem); padding-inline: 0.4rem; font-size: min(1.19rem, 6vw); }
+.bandeau[data-mode="compact"] .bandeau-applis a:hover { box-shadow: inset 0 0 0 1px var(--app); }
+.bandeau[data-mode="compact"] .bandeau-applis li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.bandeau[data-mode="compact"] .bandeau-visiteur { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); gap: 0.5rem; }
+.bandeau[data-mode="compact"] .bandeau-visiteur .btn { padding-inline: 0.6rem; }
+.js .bandeau[data-mode="compact"] .a11y-bar { display: flex; flex-wrap: wrap; padding-bottom: 0.6rem; }
+.bandeau[data-mode="compact"] .a11y-bar button { padding-inline: 0.55rem; }
+
+/* Sans JavaScript : tout reste visible et passe à la ligne */
+html:not(.js) .bandeau-haut { flex-wrap: wrap; }
+html:not(.js) .bandeau-nav > ul { flex-wrap: wrap; }
+html:not(.js) .bandeau .bandeau-panneau { position: static; display: flex; padding: 0; min-width: 0; border: 0; box-shadow: none; background: none; }
+html:not(.js) .bandeau-sous__bouton { display: none; }
+
+html[data-contrast="high"] .bandeau .bandeau-panneau, html[data-contrast="high"] .bandeau-applis a { border-color: #000; }
+html[data-contrast="high"] :is(.bandeau-sous__bouton, #menu-profil button) { border: 0; }
+html[data-contrast="high"] .bandeau-applis { background: #fff; border-top: 2px solid #000; }
+html[data-contrast="high"] .bandeau-applis :is(.app-pre, .app-educ) { color: #000; }
+html[data-contrast="high"] .bandeau-credits { background: #fff; border: 2px solid #000; }
+html[data-contrast="high"] .bandeau :is(a, button):not(.btn):not(.bandeau-rond--plein):not([aria-pressed="true"]):is(:hover, [aria-expanded="true"]) { background: #fff; outline: 2px solid #000; }
+@media (prefers-reduced-motion: reduce) { .bandeau-chevron { transition: none; } }
+@media print { .bandeau-compte, .bandeau-mobile { display: none; } }
