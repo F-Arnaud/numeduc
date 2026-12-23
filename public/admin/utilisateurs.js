@@ -152,7 +152,7 @@
       h.mouvements.forEach(function (m) {
         var ajust = m.type === "ajustement", effet = m.d_mois + m.d_offerts + m.d_achetes;
         var detail = ajust ? m.note : m.statut === "rendu" ? "Échec : rien n’est compté" : m.statut === "reserve" ? "En cours" : m.hors_credit && choisi !== ADMIN ? "Dont " + m.hors_credit + " au-delà du solde" : "";
-        ligne(tbody, [quand(m.ts), ajust ? (effet >= 0 ? "Ajout" : "Retrait") : (NOMS[m.appli] || m.appli) + (/-app$/.test(m.cle) ? " (appli)" : ""), ajust ? signe(effet) : m.statut === "rendu" ? "0" : signe(-m.prix), detail]);
+        ligne(tbody, [quand(m.ts), ajust ? (effet >= 0 ? "Ajout" : "Retrait") : (NOMS[m.appli] || m.appli) + (m.type === "lecture" ? " : import" : "") + (/-app$/.test(m.cle) ? " (appli)" : ""), ajust ? signe(effet) : m.statut === "rendu" || !m.prix ? "0" : signe(-m.prix), detail]);
       });
     }).catch(erreur);
   }

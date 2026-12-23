@@ -138,10 +138,12 @@ test("admin : coût par utilisateur, aides gratuites mais chiffrées, réglages 
   await g.fin(true);
   const aide = await ouvrirGeneration(requete(), env, "fluxeduc", { aide: true });
   aide.noter("gemini", "gemini-nano-banana-3", 0, 0, 1000); await aide.fin(true);
+  // TextEduc : deux documents lus puis une création = 2 crédits et une seule génération.
+  for (const o of [{ lecture: "ia" }, { lecture: "local" }, { avecLectures: true }]) await (await ouvrirGeneration(requete(), env, "texteduc", o)).fin(true);
   const [c] = (await api("")).comptes;
-  assert.deepEqual([c.prenom, c.mois.n, c.mois.credits, c.solde.reste], ["Camille", 1, 1, 29]);
+  assert.deepEqual([c.prenom, c.mois.n, c.mois.credits, c.solde.reste], ["Camille", 2, 3, 27]);
   assert.ok(Math.abs(c.mois.cout - (2 * 1.5 + 39) * 0.85) < 1e-9);
-  assert.equal((await api("/historique?email=" + EMAIL)).mouvements.length, 1);
+  assert.equal((await api("/historique?email=" + EMAIL)).mouvements.length, 4);
   assert.equal((await api("/reglages", { par_mois: -1 })).statut, 400);
   assert.equal((await api("/reglages", { prix: { exoeduc: 1.5, texteduc: 1, pictoeduc: 1, fluxeduc: 3 } })).statut, 400);
   assert.equal((await api("", null, cookie)).statut, 401);
