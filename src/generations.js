@@ -10,7 +10,14 @@
 // et Scan Manuscrit, qui n'enregistre rien. À ajouter ici quand leur compteur notera une ligne par document.
 // Seuls ce nombre et la date de début sont publics : ni détail par appli, ni jetons, ni coût.
 
-const SQL = `SELECT SUM(n) AS total, MIN(jour) AS depuis FROM (
+// Documents créés avant le compteur, retrouvés un par un dans les bibliothèques des applis, avec leur date
+// (relevé du 23/12/2026, tous antérieurs aux premières lignes comptées ci-dessous, donc sans doublon) :
+//   - PictoEduc : 65 images gardées (14/12 : 39, 15/12 : 13, 17/12 : 11, 20/12 : 2) ;
+//   - ExoEduc : 20 exercices dans 6 fiches gardées (18/12 : 16, 21/12 au matin : 4).
+// N'ajouter ici que des nombres relevés à la source, jamais une estimation.
+const AVANT_COMPTEUR = { total: 65 + 20, depuis: "2026-12-14" };
+
+const SQL = `SELECT SUM(n) AS total FROM (
     SELECT jour, requetes AS n FROM conso
       WHERE (modele = 'exoeduc-generation' AND projet IN ('exoeduc-web', 'exoeduc-app'))
          OR (modele = 'fluxeduc-generation' AND projet = 'fluxeduc-web')
@@ -36,7 +43,7 @@ export async function handleGenerations(request, env) {
   if (memoire && Date.now() - memoire.ts < DUREE) return json(memoire.corps);
   try {
     const ligne = await env.CONSO.prepare(SQL).first();
-    memoire = { corps: { total: Number(ligne && ligne.total) || 0, depuis: (ligne && ligne.depuis) || null }, ts: Date.now() };
+    memoire = { corps: { total: AVANT_COMPTEUR.total + (Number(ligne && ligne.total) || 0), depuis: AVANT_COMPTEUR.depuis }, ts: Date.now() };
     return json(memoire.corps);
   } catch (e) {
     console.warn("generations", String(e));
