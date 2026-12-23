@@ -11,10 +11,11 @@ import { handleCompte } from "./comptes.js";
 import { handleBibliothequeExo } from "./exoeduc/bibliotheque.ts";
 import { handleBudget, synchroniserGoogle } from "./budget.js";
 import { handleCreditsAdmin, purgerCredits } from "./credits-admin.js";
+import { ouvrirGeneration } from "./credits.js";
 import { compterGeneration, compterPhoto } from "./compteur-budget.js";
 import { handleGenerations } from "./generations.js";
 import { adminConnecte, verifierAcces } from "./acces-testeurs.js";
-import { estScan, verifierScan } from "./scan-acces.js";
+import { creditsInsuffisants, estScan, verifierScan } from "./scan-acces.js";
 import { FLUXEDUC_HEADERS, handleFluxeduc, verifierPageFluxeduc } from "./fluxeduc/index.js";
 
 // En-têtes de sécurité (identiques à public/_headers) : comme le Worker passe en premier
@@ -169,11 +170,22 @@ export default {
       return handleRelais(request, env, url);
     }
     if (pathname === "/api/scan") {
-      const res = await handleScan(request, env, url);
+      const pourFluxeduc = /\/fluxeduc-app/.test(request.headers.get("Referer") || "");
+      // Crédits du compte : une page lue = une génération, rendue si la lecture échoue. Une photo de FluxEduc fait partie de sa fiche.
+      const credits = pourFluxeduc ? null : await ouvrirGeneration(request, { ...env, COMPTEUR_CLE: "scanmanuscrit-web" }, "scan");
+      if (credits && credits.refus) return creditsInsuffisants(credits.refus);
+      let res;
+      try {
+        res = await handleScan(request, env, url);
+      } catch (e) {
+        if (credits) await credits.fin(false);
+        throw e;
+      }
+      if (credits) await credits.fin(res.ok);
       // Tableau Budget : une photo lue pour FluxEduc compte une page d'OCR à sa clé (Scan Manuscrit lui-même n'est pas modifié).
       // Toute autre page lue avec succès compte un document Scan Manuscrit pour le compteur de l'accueil (src/generations.js) :
       // jamais les deux, pour ne pas compter deux fois une photo de FluxEduc.
-      if (res.ok && /\/fluxeduc-app/.test(request.headers.get("Referer") || "")) {
+      if (res.ok && pourFluxeduc) {
         await compterPhoto({ CONSO: env.CONSO, COMPTEUR_CLE: "fluxeduc-via-scan" });
       } else if (res.ok) {
         await compterGeneration({ CONSO: env.CONSO, COMPTEUR_CLE: "scanmanuscrit-web" }, "scanmanuscrit-generation");

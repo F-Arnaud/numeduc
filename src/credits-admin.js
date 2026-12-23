@@ -6,7 +6,7 @@
 import { adminConnecte } from "./acces-testeurs.js";
 import { lireReglages, preparer } from "./budget.js";
 import { emailValide, json, listeFiches, memeOrigine, nettoie } from "./testeurs.js";
-import { lireReglagesCredits, moisParis, ouvrirCompte, preparerCredits, REGLAGES_CREDITS, reporter, solde } from "./credits.js";
+import { COMPTE_ADMIN, lireReglagesCredits, moisParis, ouvrirCompte, preparerCredits, REGLAGES_CREDITS, reporter, solde } from "./credits.js";
 
 const PREFIXE = "/api/admin/credits";
 
@@ -47,6 +47,7 @@ async function tableau(env) {
     return lignes.get(email);
   };
   for (const f of [...testeurs.filter((t) => t.statut === "confirme"), ...comptes]) Object.assign(ligne(f.email), { nom: f.nom || "", prenom: f.prenom || "" });
+  ligne(COMPTE_ADMIN); // toujours présente, même sans génération
   const parCompte = new Map(soldes.results.map((s) => [s.compte, s]));
   for (const s of soldes.results) ligne(s.compte);
   const periodes = (l, courant) => (courant ? [l.mois, l.total] : [l.total]);
