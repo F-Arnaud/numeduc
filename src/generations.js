@@ -7,15 +7,17 @@
 //   - FluxEduc : ligne « fluxeduc-generation », une par fiche réussie (depuis le 22/12/2026) ;
 //   - PictoEduc : images rendues par Gemini (depuis le 21/12/2026).
 // Absents : TextEduc, qui enregistre des appels et non des documents (un QCM en fait deux, la grammaire plusieurs),
-// et Scan Manuscrit, qui n'enregistre rien. À ajouter ici quand leur compteur notera une ligne par document.
+// et Scan Manuscrit sur le web, qui n'enregistre rien (l'appli Android est dans AVANT_COMPTEUR). À ajouter ici quand leur compteur notera une ligne par document.
 // Seuls ce nombre et la date de début sont publics : ni détail par appli, ni jetons, ni coût.
 
-// Documents créés avant le compteur, retrouvés un par un dans les bibliothèques des applis, avec leur date
+// Documents créés avant le compteur, relevés dans les bibliothèques et la base des applis
 // (relevé du 23/12/2026, tous antérieurs aux premières lignes comptées ci-dessous, donc sans doublon) :
 //   - PictoEduc : 65 images gardées (14/12 : 39, 15/12 : 13, 17/12 : 11, 20/12 : 2) ;
 //   - ExoEduc : 20 exercices dans 6 fiches gardées (18/12 : 16, 21/12 au matin : 4).
+//   - Scan Manuscrit Android : 16 pages lues (somme de totalScansUsed dans Firestore, base créée le 04/11/2026),
+//     à relever de nouveau pour suivre les scans suivants.
 // N'ajouter ici que des nombres relevés à la source, jamais une estimation.
-const AVANT_COMPTEUR = { total: 65 + 20, depuis: "2026-12-14" };
+const AVANT_COMPTEUR = { total: 65 + 20 + 16, depuis: "2026-11-04" };
 
 const SQL = `SELECT SUM(n) AS total FROM (
     SELECT jour, requetes AS n FROM conso
