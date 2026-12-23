@@ -286,6 +286,22 @@
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
   });
 
+  // Mise à jour toute seule au retour sur la page, puis chaque minute. Le tableau est réécrit : on garde le bouton choisi.
+  var enCours = false;
+  function relire() {
+    var a = document.activeElement;
+    if (document.hidden || enCours || (a && a.closest("#u-fiche-actions"))) return;
+    var nom = a && a.closest("#u-liste") && a.getAttribute("aria-label");
+    enCours = true;
+    charger(true).then(function () {
+      enCours = false;
+      if (nom && document.activeElement === document.body) Array.from(document.querySelectorAll("#u-liste button")).some(function (b) { return b.getAttribute("aria-label") === nom && (b.focus({ preventScroll: true }), true); });
+    });
+  }
+  window.addEventListener("focus", relire);
+  document.addEventListener("visibilitychange", relire);
+  setInterval(relire, 60000);
+
   changerVue();
   charger();
 })();

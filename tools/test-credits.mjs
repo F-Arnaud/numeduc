@@ -4,13 +4,15 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { fabriquerCookie, fabriquerCookieAdmin } from "../src/acces-testeurs.js";
-import { creditsDuCompte, ENTETE_DEJA_COMPTE, laissezPasser, moisParis, ouvrirGeneration, preparerCredits } from "../src/credits.js";
+import { creditsDuCompte, ENTETE_DEJA_COMPTE, laissezPasser, moisParis, ouvrirGeneration, prixAppli, preparerCredits } from "../src/credits.js";
 import { handleCreditsAdmin, purgerCredits } from "../src/credits-admin.js";
 import { handleCompte } from "../src/comptes.js";
 
 const EMAIL = "camille@example.com";
 function d1() {
   const sql = new DatabaseSync(":memory:");
+  // Le tableau Budget ne crée cette table qu'une fois par démarrage, alors que chaque essai a sa base.
+  sql.exec("CREATE TABLE reglages (cle TEXT PRIMARY KEY, valeur TEXT NOT NULL)");
   const lancer = (s, v) => {
     const st = sql.prepare(s);
     if (st.columns().length) return { results: st.all(...v), meta: { changes: 0 } };
@@ -117,6 +119,29 @@ test("page fermée en cours de route : crédits rendus après 30 minutes", async
   await ouvrirGeneration(requete(), env, "fluxeduc");
   env.BUDGET.sql.exec("UPDATE credits_mouvements SET ts = '2026-01-01T00:00:00Z'");
   assert.equal((await solde()).reste, 30);
+});
+test("même solde partout (Mon compte, applications, administration), après un ajout ou une génération interrompue", async () => {
+  const { env, cookie, requete, api, ajuster } = await decor({ mode: "bloquer" });
+  const partout = async (ordre) => {
+    const url = new URL("https://numeduc.fr/api/compte");
+    const lire = {
+      compte: async () => (await (await handleCompte(new Request(url, { headers: { Cookie: cookie } }), env, url)).json()).credits.reste,
+      appli: async () => (await prixAppli(requete(), env, "texteduc")).reste,
+      admin: async () => (await api("")).comptes.find((c) => c.email === EMAIL).solde.reste,
+    };
+    const soldes = {};
+    for (const o of ordre) soldes[o] = await lire[o]();
+    return soldes;
+  };
+  await (await ouvrirGeneration(requete(), env, "fluxeduc")).fin(true);
+  await ajuster(2);
+  assert.deepEqual(await partout(["compte", "appli", "admin"]), { compte: 29, appli: 29, admin: 29 });
+  // Interrompue depuis plus de 30 minutes : rendue quel que soit le premier endroit consulté.
+  for (const ordre of [["admin", "appli", "compte"], ["appli", "admin", "compte"]]) {
+    await ouvrirGeneration(requete(), env, "fluxeduc");
+    env.BUDGET.sql.exec("UPDATE credits_mouvements SET ts = '2026-01-01T00:00:00Z' WHERE statut = 'reserve'");
+    assert.deepEqual(await partout(ordre), { admin: 29, appli: 29, compte: 29 });
+  }
 });
 test("sans compte ou base en panne : rien n'est noté ni bloqué", async () => {
   const { env, requete } = await decor({ mode: "bloquer", par_mois: 0 });
