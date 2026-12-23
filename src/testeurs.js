@@ -18,6 +18,7 @@
 
 import { sendMail, checkFormToken } from "./contact.js";
 import { fabriquerCookie, modeAcces, fabriquerCookieAdmin, effacerCookieAdmin, adminConnecte } from "./acces-testeurs.js";
+import { effacerCredits } from "./credits.js";
 
 // Domaines acceptés. Modifiables sans toucher au code avec les variables DOMAINES_EDUCNAT et
 // DOMAINES_APF (liste séparée par des virgules ; « ac-* » = toutes les académies).
@@ -271,7 +272,7 @@ async function cleEssaisAdmin(request) {
   return "essais-admin:" + Array.from(new Uint8Array(emp).slice(0, 12), (x) => x.toString(16).padStart(2, "0")).join("");
 }
 
-async function listeFiches(kv, prefixe) {
+export async function listeFiches(kv, prefixe) {
   const cles = [];
   let curseur;
   do {
@@ -371,12 +372,15 @@ async function admin(request, env, url) {
     const email = nettoie(corps.email, 254).toLowerCase();
     if (!emailValide(email)) return json({ erreur: "email" }, 400);
     await env.TESTEURS.delete("utilisateur:" + email);
+    // Les crédits suivent l'adresse : effacés quand il ne reste ni compte ni fiche testeur.
+    if (!(await env.TESTEURS.get("testeur:" + email))) await effacerCredits(env, email);
     return json({ supprime: email });
   }
   if (action === "/supprimer") {
     const email = nettoie(corps.email, 254).toLowerCase();
     if (!emailValide(email)) return json({ erreur: "email" }, 400);
     await env.TESTEURS.delete("testeur:" + email);
+    if (!(await env.TESTEURS.get("utilisateur:" + email))) await effacerCredits(env, email);
     return json({ supprime: email });
   }
   return json({ erreur: "inconnu" }, 404);

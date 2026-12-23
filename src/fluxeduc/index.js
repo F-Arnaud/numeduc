@@ -17,6 +17,7 @@ import { generateFiche, suggererNotion, outilAdapterTexte } from "./moteur.js";
 import { EMPREINTES } from "./empreintes.js";
 import { adminConnecte, testeurReconnu } from "../acces-testeurs.js";
 import { compterGeneration, compterMistral } from "../compteur-budget.js";
+import { ENTETE_DEJA_COMPTE, laissezPasser, ouvrirGeneration } from "../credits.js";
 import { handleExoeduc } from "../exoeduc/index.ts";
 
 const MAX_BODY = 1024 * 1024; // texte des documents seulement : les fichiers sont lus dans le navigateur
@@ -102,25 +103,25 @@ async function limiteAtteinte(request, env, genre) {
 }
 
 /** Appels du moteur : ExoEduc directement dans ce Worker, Mistral avec compteur Budget, TextEduc avec l'accès testeur. */
-function appelerPour(request, env, url) {
+function appelerPour(request, env, url, generation) {
   return async (adresse, options = {}) => {
     const cible = new URL(adresse);
     if (cible.pathname === "/api/exoeduc") {
       const headers = { "Content-Type": "application/json", "CF-Connecting-IP": request.headers.get("CF-Connecting-IP") || "" };
       // Tableau Budget : les exercices d'une fiche comptent pour FluxEduc « via ExoEduc » (jetons), la fiche entière une seule fois.
-      const envFiche = { ...env, COMPTEUR_CLE: "fluxeduc-via-exoeduc", COMPTER_GENERATION: "non" };
+      const envFiche = { ...env, COMPTEUR_CLE: "fluxeduc-via-exoeduc", COMPTER_GENERATION: "non", GENERATION: generation };
       return handleExoeduc(new Request(url.origin + "/api/exoeduc", { method: "POST", headers, body: options.body }), envFiche, url);
     }
     if (cible.hostname === "api.mistral.ai") {
       const res = await fetch(adresse, options);
-      if (res.ok) await compterMistral({ CONSO: env.CONSO, COMPTEUR_CLE: "fluxeduc-web" }, JSON.parse(options.body).model, await res.clone().json().catch(() => null));
+      if (res.ok) await compterMistral({ CONSO: env.CONSO, COMPTEUR_CLE: "fluxeduc-web", GENERATION: generation }, JSON.parse(options.body).model, await res.clone().json().catch(() => null));
       return res;
     }
     if (cible.hostname === "texteduc.numeduc.fr") {
       // Seul le cookie testeur est transmis (TextEduc peut être réservé aux testeurs), jamais la session administrateur.
       const testeur = (request.headers.get("Cookie") || "").split(/;\s*/).find((c) => c.startsWith("numeduc_testeur=")) || "";
       // Tableau Budget : TextEduc compte cet appel à la clé de FluxEduc, sans générer de doublon (docadapt).
-      return fetch(adresse, { ...options, headers: { ...options.headers, "X-NumEduc-Compteur": "fluxeduc-via-texteduc", ...(testeur ? { Cookie: testeur } : {}) } });
+      return fetch(adresse, { ...options, headers: { ...options.headers, "X-NumEduc-Compteur": "fluxeduc-via-texteduc", [ENTETE_DEJA_COMPTE]: await laissezPasser(env.TESTEURS), ...(testeur ? { Cookie: testeur } : {}) } });
     }
     throw new Error("adresse non prévue");
   };
@@ -161,6 +162,11 @@ export function lireDemande(c) {
   };
 }
 
+/** Le moteur rend une fiche même si tout a échoué : elle ne coûte des crédits que si elle contient la leçon ou un exercice. */
+export function ficheUtile(r) {
+  return !!r && !r.erreur && (r.blocs || []).some((b) => (b.type === "lecon" && b.contenu) || (b.type === "exercices" && b.resultats.some((x) => x.exercise)));
+}
+
 export async function handleFluxeduc(request, env, url) {
   const action = url.pathname.slice("/api/fluxeduc/".length);
   if (!["generate", "trous", "suggestion"].includes(action)) return erreur(404, "Adresse inconnue.");
@@ -188,22 +194,34 @@ export async function handleFluxeduc(request, env, url) {
   const limite = await limiteAtteinte(request, env, action === "generate" ? "fiche" : "aide");
   if (limite) return erreur(429, limite);
 
-  const appeler = appelerPour(request, env, url);
+  // Crédits du compte : une fiche = une génération, quel que soit le nombre d'exercices. Les petites aides sont gratuites.
+  const credits = await ouvrirGeneration(request, { ...env, COMPTEUR_CLE: "fluxeduc-web" }, "fluxeduc", { aide: action !== "generate" });
+  if (credits.refus) return erreur(429, credits.refus);
+
+  const appeler = appelerPour(request, env, url, credits);
   try {
     if (action === "generate") {
       const fiche = generateFiche(demande, { appeler }).then(async (r) => {
         if (r && !r.erreur) await compterGeneration({ CONSO: env.CONSO, COMPTEUR_CLE: "fluxeduc-web" }, "fluxeduc-generation");
+        await credits.fin(ficheUtile(r));
         return r;
+      }).catch(async (e) => {
+        await credits.fin(false);
+        throw e;
       });
       return reponseLongue(fiche).reponse;
     }
     if (action === "trous") {
       const n = Math.round(Number(corps.nbMots));
       const r = await outilAdapterTexte(corps.texte.slice(0, 20000), "trous", n >= 3 && n <= 40 ? { nbMots: n } : undefined, appeler);
+      await credits.fin(true);
       return json(200, { mots_cles: Array.isArray(r.mots_cles) ? r.mots_cles : [] });
     }
-    return json(200, { suggestion: await suggererNotion(corps, { appeler }).catch(() => null) });
+    const suggestion = await suggererNotion(corps, { appeler }).catch(() => null);
+    await credits.fin(true);
+    return json(200, { suggestion });
   } catch (e) {
+    await credits.fin(false);
     console.error("fluxeduc", action, e && e.message);
     return erreur(502, "La demande n'a pas abouti. Réessaie dans un moment.");
   }

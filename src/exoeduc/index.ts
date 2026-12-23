@@ -18,6 +18,7 @@
 import { MistralError, postMistral } from "../scan-manuscrit/mistral/client";
 import { logInfo, logWarn } from "../scan-manuscrit/util/log";
 import { compterGeneration, compterMistral } from "../compteur-budget.js";
+import { ouvrirGeneration } from "../credits.js";
 import {
   ADAPTATIONS_PAR_DEFAUT,
   EN_COUPLES,
@@ -48,6 +49,8 @@ interface Env {
   COMPTEUR_CLE?: string;
   /** "non" quand FluxEduc appelle ExoEduc : la fiche entière est comptée par FluxEduc. */
   COMPTER_GENERATION?: string;
+  /** Génération en cours, comptée dans les crédits du compte (src/credits.js) ; celle de la fiche pour FluxEduc. */
+  GENERATION?: { noter(source: string, modele: string, entree?: number, sortie?: number, unites?: number): void };
 }
 
 const MAX_BODY = 16 * 1024;
@@ -540,7 +543,16 @@ export async function handleExoeduc(request: Request, env: Env, url: URL): Promi
     return erreur(429, "Limite du jour atteinte pour cette connexion. Réessayez demain.");
   }
 
-  const adaptations = estObjet((corps as Objet).adaptations) ? ((corps as Objet).adaptations as Objet) : {};
+  // Crédits du compte : réservés ici, rendus si la génération échoue. Une fiche FluxEduc est déjà comptée en entier.
+  const credits = env.COMPTER_GENERATION === "non" ? null : await ouvrirGeneration(request, env, "exoeduc");
+  if (credits?.refus) return erreur(429, credits.refus);
+  const reponse = await genererReponse(d, corps as Objet, credits ? { ...env, GENERATION: credits } : env);
+  await credits?.fin(reponse.ok);
+  return reponse;
+}
+
+async function genererReponse(d: DemandeValide, corps: Objet, env: Env): Promise<Response> {
+  const adaptations = estObjet(corps.adaptations) ? corps.adaptations : {};
   const debut = Date.now();
   try {
     const r = await generer(d, adaptations, env);
