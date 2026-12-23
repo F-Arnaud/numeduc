@@ -266,6 +266,18 @@ PAGE_0 = r"""<section class="hero h-hero">
       </div>
     </div>
     <blockquote class="g-quote h-objectif"><p>Mon objectif pour NumEduc est simple : que numeduc.fr devienne un vrai appui pour adapter les supports, afin que ce travail ne repose plus uniquement sur les soirées des enseignants et sur leurs compétences en informatique.</p></blockquote>
+    <div class="h-visuel">
+    <div class="h-compteur" id="compteur-generations" hidden>
+      <span class="h-compteur__feuille h-compteur__feuille--1" aria-hidden="true"></span>
+      <span class="h-compteur__feuille h-compteur__feuille--2" aria-hidden="true"></span>
+      <span class="h-compteur__feuille h-compteur__feuille--3" aria-hidden="true"></span>
+      <span class="h-compteur__feuille h-compteur__feuille--4" aria-hidden="true"></span>
+      <span class="h-compteur__feuille h-compteur__feuille--5" aria-hidden="true"></span>
+      <p class="h-compteur__carte">
+        <strong class="h-compteur__nombre" data-nombre>0</strong>
+        <span class="h-compteur__texte">documents créés avec NumEduc</span>
+      </p>
+    </div>
     <div class="h-shots">
       <figure class="h-screen h-shot h-shot--back couleur-appli app-exo" aria-hidden="true">
         <span class="h-screen-bar"><i></i><i></i><i></i></span>
@@ -275,6 +287,7 @@ PAGE_0 = r"""<section class="hero h-hero">
         <span class="h-screen-bar" aria-hidden="true"><i></i><i></i><i></i></span>
         <img src="/assets/video/texteduc.webp" alt="Capture de TextEduc : la leçon « Le cycle de l’eau » transformée en texte à trous avec boîte à mots." width="960" height="600" loading="eager">
       </figure>
+    </div>
     </div>
   </div>
 </section>
@@ -430,7 +443,7 @@ PAGE_0 = r"""<section class="hero h-hero">
 </section>"""
 
 page('/', 'index.html', 'NumEduc – Outils pour adapter cours et exercices aux élèves DYS et à besoins particuliers', 'Des outils simples pour adapter cours, leçons et exercices aux élèves DYS et à besoins éducatifs particuliers (PAP, PPRE, PPS), et des formations de 2 à 10 personnes. Projet participatif à Verdun (Meuse).',
-     PAGE_0, active='Accueil', extra_head='<link rel="stylesheet" href="/testeur.css">\n', ld_html='<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "ProfessionalService", "@id": "https://numeduc.fr/#numeduc", "name": "NumEduc", "url": "https://numeduc.fr/", "logo": "https://numeduc.fr/assets/logo/numeduc-logo-google-720.png", "image": "https://numeduc.fr/assets/og-image.png", "description": "Projet numérique participatif à Verdun (Meuse) : formations au numérique pour élèves (dont troubles DYS), enseignants, parents, seniors et EHPAD, sécurité numérique, intelligence artificielle, et création de sites et d’applications.", "slogan": "Un petit clic. Un grand pas vers l’autonomie.", "taxID": "25869745821458", "address": {"@type": "PostalAddress", "addressLocality": "Verdun", "addressRegion": "Grand Est", "addressCountry": "FR"}, "areaServed": [{"@type": "City", "name": "Verdun", "containedInPlace": {"@type": "AdministrativeArea", "name": "Meuse"}}, {"@type": "AdministrativeArea", "name": "Meuse"}, {"@type": "AdministrativeArea", "name": "Grand Est"}], "knowsAbout": ["Inclusion numérique", "Troubles DYS", "Plan d’accompagnement personnalisé (PAP)", "Ordinateur en classe", "Sécurité numérique", "Intelligence artificielle", "Création d’applications"], "contactPoint": {"@type": "ContactPoint", "contactType": "customer service", "url": "https://numeduc.fr/contact", "availableLanguage": "fr"}}, {"@type": "WebSite", "@id": "https://numeduc.fr/#site", "url": "https://numeduc.fr/", "name": "NumEduc", "inLanguage": "fr-FR", "publisher": {"@id": "https://numeduc.fr/#numeduc"}}]}</script>')
+     PAGE_0, active='Accueil', extra_head='<link rel="stylesheet" href="/testeur.css">\n', extra_scripts='<script src="/compteur.js" defer></script>\n', ld_html='<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "ProfessionalService", "@id": "https://numeduc.fr/#numeduc", "name": "NumEduc", "url": "https://numeduc.fr/", "logo": "https://numeduc.fr/assets/logo/numeduc-logo-google-720.png", "image": "https://numeduc.fr/assets/og-image.png", "description": "Projet numérique participatif à Verdun (Meuse) : formations au numérique pour élèves (dont troubles DYS), enseignants, parents, seniors et EHPAD, sécurité numérique, intelligence artificielle, et création de sites et d’applications.", "slogan": "Un petit clic. Un grand pas vers l’autonomie.", "taxID": "25869745821458", "address": {"@type": "PostalAddress", "addressLocality": "Verdun", "addressRegion": "Grand Est", "addressCountry": "FR"}, "areaServed": [{"@type": "City", "name": "Verdun", "containedInPlace": {"@type": "AdministrativeArea", "name": "Meuse"}}, {"@type": "AdministrativeArea", "name": "Meuse"}, {"@type": "AdministrativeArea", "name": "Grand Est"}], "knowsAbout": ["Inclusion numérique", "Troubles DYS", "Plan d’accompagnement personnalisé (PAP)", "Ordinateur en classe", "Sécurité numérique", "Intelligence artificielle", "Création d’applications"], "contactPoint": {"@type": "ContactPoint", "contactType": "customer service", "url": "https://numeduc.fr/contact", "availableLanguage": "fr"}}, {"@type": "WebSite", "@id": "https://numeduc.fr/#site", "url": "https://numeduc.fr/", "name": "NumEduc", "inLanguage": "fr-FR", "publisher": {"@id": "https://numeduc.fr/#numeduc"}}]}</script>')
 
 PAGE_1 = r"""<section class="page-hero g-hero">
   <div class="container g-hero-grid">

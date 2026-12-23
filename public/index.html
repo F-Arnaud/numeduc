@@ -36,6 +36,7 @@
 <script src="/a11y.js" defer></script>
 <script src="/anim.js" defer></script>
 <script src="/nav.js" defer></script>
+<script src="/compteur.js" defer></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "ProfessionalService", "@id": "https://numeduc.fr/#numeduc", "name": "NumEduc", "url": "https://numeduc.fr/", "logo": "https://numeduc.fr/assets/logo/numeduc-logo-google-720.png", "image": "https://numeduc.fr/assets/og-image.png", "description": "Projet numérique participatif à Verdun (Meuse) : formations au numérique pour élèves (dont troubles DYS), enseignants, parents, seniors et EHPAD, sécurité numérique, intelligence artificielle, et création de sites et d’applications.", "slogan": "Un petit clic. Un grand pas vers l’autonomie.", "taxID": "25869745821458", "address": {"@type": "PostalAddress", "addressLocality": "Verdun", "addressRegion": "Grand Est", "addressCountry": "FR"}, "areaServed": [{"@type": "City", "name": "Verdun", "containedInPlace": {"@type": "AdministrativeArea", "name": "Meuse"}}, {"@type": "AdministrativeArea", "name": "Meuse"}, {"@type": "AdministrativeArea", "name": "Grand Est"}], "knowsAbout": ["Inclusion numérique", "Troubles DYS", "Plan d’accompagnement personnalisé (PAP)", "Ordinateur en classe", "Sécurité numérique", "Intelligence artificielle", "Création d’applications"], "contactPoint": {"@type": "ContactPoint", "contactType": "customer service", "url": "https://numeduc.fr/contact", "availableLanguage": "fr"}}, {"@type": "WebSite", "@id": "https://numeduc.fr/#site", "url": "https://numeduc.fr/", "name": "NumEduc", "inLanguage": "fr-FR", "publisher": {"@id": "https://numeduc.fr/#numeduc"}}]}</script>
 </head>
 <body class="warm">
@@ -70,6 +71,18 @@
         <a class="btn" href="/projet">En savoir plus sur NumEduc</a>
       </div>
     </div>
+    <div class="h-visuel">
+    <div class="h-compteur" id="compteur-generations" hidden>
+      <span class="h-compteur__feuille h-compteur__feuille--1" aria-hidden="true"></span>
+      <span class="h-compteur__feuille h-compteur__feuille--2" aria-hidden="true"></span>
+      <span class="h-compteur__feuille h-compteur__feuille--3" aria-hidden="true"></span>
+      <span class="h-compteur__feuille h-compteur__feuille--4" aria-hidden="true"></span>
+      <span class="h-compteur__feuille h-compteur__feuille--5" aria-hidden="true"></span>
+      <p class="h-compteur__carte">
+        <strong class="h-compteur__nombre" data-nombre>0</strong>
+        <span class="h-compteur__texte">documents créés avec NumEduc</span>
+      </p>
+    </div>
     <div class="h-shots">
       <figure class="h-screen h-shot h-shot--back couleur-appli app-exo" aria-hidden="true">
         <span class="h-screen-bar"><i></i><i></i><i></i></span>
@@ -79,6 +92,7 @@
         <span class="h-screen-bar" aria-hidden="true"><i></i><i></i><i></i></span>
         <img src="/assets/video/texteduc.webp" alt="Capture de TextEduc : la leçon « Le cycle de l’eau » transformée en texte à trous avec boîte à mots." width="960" height="600" loading="eager">
       </figure>
+    </div>
     </div>
   </div>
 </section>

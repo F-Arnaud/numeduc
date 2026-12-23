@@ -11,6 +11,7 @@ import { handleCompte } from "./comptes.js";
 import { handleBibliothequeExo } from "./exoeduc/bibliotheque.ts";
 import { handleBudget, synchroniserGoogle } from "./budget.js";
 import { compterPhoto } from "./compteur-budget.js";
+import { handleGenerations } from "./generations.js";
 import { adminConnecte, verifierAcces } from "./acces-testeurs.js";
 import { FLUXEDUC_HEADERS, handleFluxeduc, verifierPageFluxeduc } from "./fluxeduc/index.js";
 
@@ -174,6 +175,10 @@ export default {
     }
     if (pathname === "/api/testeur" || pathname.startsWith("/api/testeur/")) {
       return handleTesteur(request, env, url);
+    }
+    // Compteur de générations de la page d'accueil (un seul nombre, public).
+    if (pathname === "/api/generations") {
+      return handleGenerations(request, env);
     }
     // Comptes NumEduc (pages /inscription et /mon-compte).
     if (pathname === "/api/compte" || pathname.startsWith("/api/compte/")) {
