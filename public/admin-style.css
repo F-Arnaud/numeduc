@@ -297,7 +297,6 @@ html[data-contrast="high"] .budget { --s-mistral: #000; --s-gemini: #00008b; --s
 .appli-bandeau h3 { margin: 0; color: var(--a-c); font-size: 1.5rem; }
 .appli-bandeau p { margin: 0; color: #5b5470; font-size: .95rem; }
 .pastille--hachure { background-image: repeating-linear-gradient(45deg, transparent 0 2px, #fff 2px 4px) !important; }
-.badge--nouveau { background: var(--c-primary); color: #fff; }
 .badge--autre { background: #eef0f3; color: #2a1d45; }
 
 /* Onglet Utilisateurs : un tableau, puis la fiche de la personne choisie */
