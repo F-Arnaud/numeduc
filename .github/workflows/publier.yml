@@ -73,19 +73,21 @@ jobs:
           done
           [ "$loc" = "301 https://texteduc.numeduc.fr/aide?x=1" ]
           # TextEduc lui-même (Worker « texteduc », publié depuis le dépôt docadapt)
-          curl -s https://texteduc.numeduc.fr/ | head -c 400; echo
-          curl -s https://texteduc.numeduc.fr/ | grep -q "<title>TextEduc"
+          # (302 : compte obligatoire, voir l'interrupteur de /admin ; la page n'est alors pas lisible sans compte)
+          code=$(curl -s -o /dev/null -w "%{http_code}" -H "Accept: text/html" https://texteduc.numeduc.fr/); echo "texteduc.numeduc.fr -> $code"
+          [ "$code" = "200" ] || [ "$code" = "302" ]
+          if [ "$code" = "200" ]; then curl -s https://texteduc.numeduc.fr/ | grep -q "<title>TextEduc"; fi
           for a in $(curl -s https://texteduc.numeduc.fr/ | grep -oE '(src|href)="/[^"]+\.(js|css)"' | cut -d'"' -f2); do
             code=$(curl -s -o /dev/null -w "%{http_code}" "https://texteduc.numeduc.fr$a"); echo "$a -> $code"; [ "$code" = "200" ]
           done
-          for h in app-texteduc.numeduc.fr; do code=$(curl -s -o /dev/null -w "%{http_code}" https://$h/); echo "$h -> $code"; [ "$code" = "200" ]; done
+          for h in app-texteduc.numeduc.fr; do code=$(curl -s -o /dev/null -w "%{http_code}" -H "Accept: text/html" https://$h/); echo "$h -> $code"; [ "$code" = "200" ] || [ "$code" = "302" ]; done
           loc=$(curl -s -o /dev/null -w "%{http_code} %{redirect_url}" https://app-numadapt.numeduc.fr/); echo "app-numadapt.numeduc.fr -> $loc"
       - name: Vérifier le site en ligne
         if: steps.check.outputs.ok == 'true'
         run: |
           set -e
           sleep 10
-          for p in / /formations /references /creation-applications /contact /mentions-legales /confidentialite; do
+          for p in / /formations /references /creation-applications /contact /inscription /mon-compte /mentions-legales /confidentialite; do
             code=$(curl -s -o /dev/null -w "%{http_code}" "https://numeduc.fr$p"); echo "$p -> $code"; [ "$code" = "200" ]
           done
           loc=$(curl -s -o /dev/null -w "%{http_code} %{redirect_url}" "https://numeduc.fr/accompagnement"); echo "/accompagnement -> $loc"; [ "$loc" = "301 https://numeduc.fr/" ]
