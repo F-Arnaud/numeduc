@@ -71,6 +71,9 @@
       carte.style.setProperty("--a-c", a.couleur);
       carte.appendChild(el("h3", "synthese__titre", a.nom));
       var t = el("table", "synthese__table"), thead = el("thead"), tr0 = el("tr"), tr1 = el("tr");
+      var cg = el("colgroup"); cg.appendChild(el("col", "synthese__col-libelle"));
+      for (var k = 0; k < 4; k++) cg.appendChild(el("col"));
+      t.appendChild(cg);
       tr0.appendChild(el("th", "", "")); tr0.lastChild.setAttribute("rowspan", "2");
       [nomMois(periode), "Depuis le début"].forEach(function (h) { var th = el("th", "", h); th.setAttribute("colspan", "2"); th.setAttribute("scope", "colgroup"); tr0.appendChild(th); });
       ["Générations", "Coût", "Générations", "Coût"].forEach(function (h) { var th = el("th", "", h); th.setAttribute("scope", "col"); tr1.appendChild(th); });
