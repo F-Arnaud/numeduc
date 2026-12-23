@@ -264,12 +264,19 @@ PAGE_0 = r"""<section class="hero h-hero">
       <div class="btn-row">
         <a class="btn" href="/projet">En savoir plus sur NumEduc</a>
       </div>
-      <p class="h-compteur" id="compteur-generations" hidden>
-        <strong class="h-compteur__nombre" data-nombre>0</strong>
-        <span class="h-compteur__texte">générations avec les applications NumEduc <span class="h-compteur__direct">En direct</span></span>
-      </p>
     </div>
     <blockquote class="g-quote h-objectif"><p>Mon objectif pour NumEduc est simple : que numeduc.fr devienne un vrai appui pour adapter les supports, afin que ce travail ne repose plus uniquement sur les soirées des enseignants et sur leurs compétences en informatique.</p></blockquote>
+    <div class="h-visuel">
+    <div class="h-compteur" id="compteur-generations" hidden>
+      <span class="h-compteur__feuille h-compteur__feuille--1" aria-hidden="true"></span>
+      <span class="h-compteur__feuille h-compteur__feuille--2" aria-hidden="true"></span>
+      <span class="h-compteur__feuille h-compteur__feuille--3" aria-hidden="true"></span>
+      <p class="h-compteur__carte">
+        <strong class="h-compteur__nombre" data-nombre>0</strong>
+        <span class="h-compteur__texte">documents créés avec NumEduc</span>
+        <span class="h-compteur__direct">En direct</span>
+      </p>
+    </div>
     <div class="h-shots">
       <figure class="h-screen h-shot h-shot--back couleur-appli app-exo" aria-hidden="true">
         <span class="h-screen-bar"><i></i><i></i><i></i></span>
@@ -279,6 +286,7 @@ PAGE_0 = r"""<section class="hero h-hero">
         <span class="h-screen-bar" aria-hidden="true"><i></i><i></i><i></i></span>
         <img src="/assets/video/texteduc.webp" alt="Capture de TextEduc : la leçon « Le cycle de l’eau » transformée en texte à trous avec boîte à mots." width="960" height="600" loading="eager">
       </figure>
+    </div>
     </div>
   </div>
 </section>
