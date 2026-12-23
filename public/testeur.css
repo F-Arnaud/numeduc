@@ -75,3 +75,11 @@ html[data-contrast="high"] .testeur-bouton { --tb-couleur: #000; }
 .bouton-google { display: inline-flex; align-items: center; gap: 0.75rem; min-height: 48px; padding: 0.6rem 1.5rem; border: 1px solid #747775; border-radius: 999px; background: #fff; color: #1f1f1f; font-weight: 700; text-decoration: none; }
 .bouton-google:hover { background: #f2f2f2; color: #1f1f1f; }
 .bouton-google svg { width: 22px; height: 22px; flex: none; }
+/* Autre adresse que Gmail : discret, à peine plus foncé que la page, texte toujours lisible. */
+.compte-autre { max-width: 42rem; padding: 1.25rem 1.5rem; border-radius: var(--radius); background: #f5ede0; }
+.compte-autre h2 { font-size: 1.15rem; margin-top: 0; color: var(--c-text); }
+.compte-autre .testeur-formulaire { margin-bottom: 1.5rem; }
+.compte-autre .testeur-deja { margin-bottom: 0; }
+.compte-autre .ne-form__submit { background: transparent; color: var(--c-primary); }
+.compte-autre .ne-form__submit:hover { background: var(--c-primary); color: #fff; }
+html[data-contrast="high"] .compte-autre { background: #fff; border: 2px solid #000; }

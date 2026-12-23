@@ -53,7 +53,7 @@
     }
     api("").then(function (c) {
       if (!c.connecte) {
-        if (c.google) { $("lien-google").href = "/api/compte/google" + (retourOk ? "?retour=" + encodeURIComponent(retour) : ""); $("compte-google").hidden = false; $("titre-formulaire").textContent = "Avec une autre adresse"; }
+        if (c.google) { $("lien-google").href = "/api/compte/google" + (retourOk ? "?retour=" + encodeURIComponent(retour) : ""); $("compte-google").hidden = false; $("compte-autre").className = "compte-autre"; $("titre-formulaire").textContent = "Avec une autre adresse"; }
         return;
       }
       dire("success", "Vous êtes déjà connecté avec " + c.email + ".");
