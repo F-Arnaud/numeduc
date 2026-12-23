@@ -1,16 +1,23 @@
-// Compteur public de l'accueil : GET /api/generations -> { total }.
+// Compteur public de l'accueil : GET /api/generations -> { total, depuis }.
 //
-// Total des générations de toutes les applis depuis le début du comptage, lu dans la table « conso »
-// (base « numeduc-budget », binding CONSO). Mêmes règles que l'espace admin : une image pour Gemini,
-// une génération pour Mistral, les pages lues par OCR ne comptent pas ; Scan Manuscrit n'est pas compté.
-// Seul ce nombre est public : ni détail par appli, ni jetons, ni coût.
+// Uniquement des documents réellement enregistrés, un par un, dans la table « conso » (base « numeduc-budget »,
+// binding CONSO). Aucune estimation (demande d'Arnaud, 23/12/2026) : les lignes « estimation-cloudflare » de
+// l'espace admin sont écartées, et une appli n'entre dans le total que si son compteur donne un nombre exact :
+//   - ExoEduc : ligne « exoeduc-generation », une par exercice réussi (depuis le 21/12/2026 au soir) ;
+//   - FluxEduc : ligne « fluxeduc-generation », une par fiche réussie (depuis le 22/12/2026) ;
+//   - PictoEduc : images rendues par Gemini (depuis le 21/12/2026).
+// Absents : TextEduc, qui enregistre des appels et non des documents (un QCM en fait deux, la grammaire plusieurs),
+// et Scan Manuscrit, qui n'enregistre rien. À ajouter ici quand leur compteur notera une ligne par document.
+// Seuls ce nombre et la date de début sont publics : ni détail par appli, ni jetons, ni coût.
 
-const CLES = [
-  "exoeduc-web", "exoeduc-app", "numadapt-web", "numadapt-app", "pictoeduc-web", "pictoeduc-app",
-  "fluxeduc-web", "fluxeduc-via-exoeduc", "fluxeduc-via-texteduc", "fluxeduc-via-scan",
-];
-const SQL = `SELECT SUM(CASE WHEN source = 'gemini' THEN unites ELSE requetes END) AS total
-  FROM conso WHERE lower(modele) NOT LIKE '%ocr%' AND projet IN (${CLES.map(() => "?").join(", ")})`;
+const SQL = `SELECT SUM(n) AS total, MIN(jour) AS depuis FROM (
+    SELECT jour, requetes AS n FROM conso
+      WHERE (modele = 'exoeduc-generation' AND projet IN ('exoeduc-web', 'exoeduc-app'))
+         OR (modele = 'fluxeduc-generation' AND projet = 'fluxeduc-web')
+    UNION ALL
+    SELECT jour, unites AS n FROM conso
+      WHERE source = 'gemini' AND projet IN ('pictoeduc-web', 'pictoeduc-app') AND modele NOT LIKE 'estimation%'
+  ) WHERE n > 0`;
 
 // La base est lue au plus une fois toutes les 15 secondes par instance du Worker, quel que soit le nombre de visiteurs.
 const DUREE = 15000;
@@ -26,11 +33,11 @@ function json(data, status = 200) {
 export async function handleGenerations(request, env) {
   if (request.method !== "GET") return json({ erreur: "methode" }, 405);
   if (!env.CONSO) return json({ erreur: "indisponible" }, 503);
-  if (memoire && Date.now() - memoire.ts < DUREE) return json({ total: memoire.total });
+  if (memoire && Date.now() - memoire.ts < DUREE) return json(memoire.corps);
   try {
-    const ligne = await env.CONSO.prepare(SQL).bind(...CLES).first();
-    memoire = { total: Number(ligne && ligne.total) || 0, ts: Date.now() };
-    return json({ total: memoire.total });
+    const ligne = await env.CONSO.prepare(SQL).first();
+    memoire = { corps: { total: Number(ligne && ligne.total) || 0, depuis: (ligne && ligne.depuis) || null }, ts: Date.now() };
+    return json(memoire.corps);
   } catch (e) {
     console.warn("generations", String(e));
     return json({ erreur: "indisponible" }, 503);
