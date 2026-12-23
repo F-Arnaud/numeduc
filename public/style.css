@@ -1787,3 +1787,17 @@ html[data-contrast="high"] .icone-tel { color: #000; }
 @media (prefers-reduced-motion: reduce) { .besoin { transition: none; } .besoin:hover { transform: none; } }
 html[data-contrast="high"] .besoin { background: #fff; border-color: #000; color: #000; }
 @media (min-width: 60rem) { .pro .app-card[id] { scroll-margin-top: 2.5rem; } }
+
+/* Accueil : compteur de générations en direct (compteur.js) */
+.h-compteur { display: inline-flex; align-items: center; gap: 0.9rem; margin: 1.5rem 0 0; padding: 0.8rem 1.2rem; border-radius: 0.8rem; background: #fff7ee; border: 1px solid #f1d3b3; }
+.h-compteur[hidden] { display: none; }
+.h-compteur__nombre { font-size: 2rem; font-weight: 900; line-height: 1.1; color: #b85a00; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.h-compteur__texte { font-size: 1rem; line-height: 1.35; color: var(--w-sub, #4a3d5c); }
+.h-compteur__direct { display: flex; align-items: center; gap: 0.4rem; font-size: 0.9rem; font-weight: 700; color: #1d6b3a; }
+.h-compteur__direct::before { content: ""; width: 0.6rem; height: 0.6rem; border-radius: 50%; background: currentColor; }
+@media (prefers-reduced-motion: no-preference) {
+  .h-compteur__direct::before { animation: h-compteur-pouls 2s ease-in-out infinite; }
+  @keyframes h-compteur-pouls { 50% { opacity: 0.3; } }
+}
+html[data-contrast="high"] .h-compteur { background: #fff; border: 2px solid #000; }
+html[data-contrast="high"] .h-compteur :is(.h-compteur__nombre, .h-compteur__texte, .h-compteur__direct) { color: #000; }
