@@ -1809,10 +1809,16 @@ html[data-contrast="high"] .h-compteur :is(.h-compteur__nombre, .h-compteur__tex
 .bandeau [aria-expanded="true"] > .bandeau-chevron { transform: rotate(180deg); }
 .bandeau-haut { width: min(100% - 2.5rem, 80rem); margin-inline: auto; display: flex; align-items: center; gap: 0.6rem; min-height: 5rem; padding-block: 0.6rem; }
 .bandeau .brand { flex: none; white-space: nowrap; margin-right: 0; }
-/* Logo seul : le nom est dans le dessin, donc un peu plus grand pour rester lisible */
+/* Logo (le nom est dans le dessin) et phrase sur trois lignes */
+.bandeau .brand--logo { gap: 0.75rem; }
 .bandeau .brand--logo img { width: 4rem; height: 4rem; }
+.brand-phrase { font-size: 0.97rem; font-weight: 800; line-height: 1.25; color: var(--c-primary); }
+.brand-phrase > span { display: block; }
+.brand-phrase > span:last-child { color: var(--w-orange, #96440b); }
+html[data-contrast="high"] .brand--logo { text-decoration: none; }
+html[data-contrast="high"] .brand-phrase > span { color: #000; }
 /* Espace souple qui équilibre les boutons de droite : le menu reste centré, au-dessus des applications */
-.bandeau:not([data-mode="compact"]) .bandeau-haut:has(.brand--logo)::before { content: ""; order: -1; flex: 0 1 15.5rem; }
+.bandeau:not([data-mode="compact"]) .bandeau-haut:has(.brand--logo)::before { content: ""; order: -1; flex: 0 1 7.3rem; }
 .bandeau:not([data-mode="compact"]) .brand--logo { order: -2; }
 .bandeau-mobile { display: none; }
 
@@ -1877,7 +1883,7 @@ html[data-contrast="high"] .h-compteur :is(.h-compteur__nombre, .h-compteur__tex
 .bandeau-applis .app-scan .app-educ { margin-left: 0.25em; }
 
 /* Un peu moins de place : on retire la phrase sous le logo et on resserre */
-.bandeau[data-mode="serre"] .brand-sub { display: none; }
+.bandeau[data-mode="serre"] :is(.brand-sub, .brand-phrase) { display: none; }
 .bandeau[data-mode="serre"] .bandeau-haut { gap: 0.4rem; width: min(100% - 2rem, 80rem); }
 .bandeau[data-mode="serre"] :is(.bandeau-nav a, .bandeau-sous__bouton) { padding-inline: 0.5rem; font-size: 1rem; }
 .bandeau[data-mode="serre"] .bandeau-nav > ul { gap: 0; }
@@ -1891,6 +1897,9 @@ html[data-contrast="high"] .h-compteur :is(.h-compteur__nombre, .h-compteur__tex
 .bandeau[data-mode="compact"] .brand-name { font-size: min(1.35rem, 6.5vw); }
 .bandeau[data-mode="compact"] .brand img { width: min(3rem, 13vw); height: min(3rem, 13vw); }
 .bandeau[data-mode="compact"] .brand--logo img { width: min(3.5rem, 16vw); height: min(3.5rem, 16vw); }
+.bandeau[data-mode="compact"] .brand-phrase { font-size: min(0.97rem, 4vw); }
+/* Petit téléphone et texte très agrandi : les boutons restent sur la ligne du logo */
+@media (max-width: 23rem) { html:is([data-text-size="2"], [data-text-size="3"]) .bandeau[data-mode="compact"] .brand-phrase { display: none; } }
 .bandeau[data-mode="compact"] .bandeau-mobile { display: flex; gap: 0.5rem; }
 .bandeau-rond { display: inline-grid; place-items: center; width: clamp(46px, 2.9rem, 14vw); height: clamp(46px, 2.9rem, 14vw); padding: 0; border: 2px solid var(--c-primary); border-radius: 50%; background: #fff; color: var(--c-primary); font: inherit; font-size: 1.1rem; font-weight: 900; text-decoration: none; cursor: pointer; }
 .bandeau-rond > span:not(.visually-hidden) { display: grid; }
