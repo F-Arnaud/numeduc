@@ -1939,7 +1939,7 @@ html[data-contrast="high"] .bandeau :is(a, button):not(.btn):not(.bandeau-rond--
 @media (prefers-reduced-motion: reduce) { .bandeau-chevron { transition: none; } }
 @media print { .bandeau-compte, .bandeau-mobile { display: none; } }
 
-/* Pages de présentation des applications (/adapter-un-cours-dys, /exercices-adaptes-dys, /creer-pictogrammes, /numeriser-texte-manuscrit) */
+/* Pages de présentation des applications (/adapter-un-cours-dys, /exercices-adaptes-dys, /creer-pictogrammes, /creer-fiche-de-cours-adaptee, /numeriser-texte-manuscrit) */
 .app-apercu { max-width: 56rem; margin: 2.5rem auto 0; }
 .app-apercu img { display: block; width: 100%; height: auto; aspect-ratio: auto; object-fit: contain; }
 .app-questions { max-width: 46rem; }
@@ -1949,3 +1949,12 @@ html[data-contrast="high"] .bandeau :is(a, button):not(.btn):not(.bandeau-rond--
 .section ul.grid { list-style: none; padding: 0; }
 .section ul.grid > li { margin: 0; }
 .section ul.grid > li::before { content: none; }
+/* Accueil : cinquième carte (FluxEduc), image à gauche et texte à droite sur grand écran */
+@media (min-width: 60rem) {
+  .h-apps .h-demo--large { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr auto auto 1fr; column-gap: 1.5rem; align-items: start; }
+  .h-apps .h-demo--large .h-screen { grid-row: 1 / -1; margin: 0; }
+  .h-apps .h-demo--large > :not(.h-screen, .visually-hidden) { grid-column: 2; }
+  .h-apps .h-demo--large h3 { grid-row: 1; align-self: end; }
+}
+.h-demo--large .h-screen img { display: block; width: 100%; height: auto;
+}
