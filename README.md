@@ -39,8 +39,7 @@ de signature dérivée de `CONTACT_TO`.
 - `public/pictoeduc-app/` : l'application PictoEduc compilée. Code source : dépôt privé `numeduc-pictos`,
   dossier `generateur-ia/`. Pour la mettre à jour : `npm run build:numeduc` dans ce dossier, puis remplacer
   `public/pictoeduc-app/` par le contenu de `dist-numeduc/`.
-- `src/gemini.js` : relais `/api/gemini/...` vers l'API Gemini de Google. La clé est un secret Cloudflare
-  (`GEMINI_API_KEY`, Workers › numeduc › Paramètres › Variables et secrets), jamais dans ce dépôt.
+- L'API de PictoEduc (images et bibliothèque) est servie par pictoeduc.numeduc.fr (dépôt `numeduc-pictos`), plus par ce site.
 
 ## ExoEduc (/exoeduc-app, /api/exoeduc)
 - ExoEduc est en ligne sur numeduc.fr : carte d’accueil, fiche de la page Applications et onglet du bandeau, générés par `tools/build.py`, tous pointent vers `/exoeduc-app/`. L’adresse `/exoeduc` y renvoie.

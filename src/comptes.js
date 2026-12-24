@@ -10,7 +10,7 @@
 //                          (le cookie dure 1 an : une personne active la renouvelle forcément)
 import { checkFormToken } from "./contact.js";
 import { compteReconnu, COOKIE_TESTEUR, fabriquerCookie, testeurReconnu } from "./acces-testeurs.js";
-import { cookieLocal, emailValide, envoyerMail, jeton, json, memeOrigine, nettoie, retourValide, tropDeDemandes } from "./testeurs.js";
+import { bonjour, cookieLocal, emailValide, envoyerMail, jeton, json, memeOrigine, nettoie, retourValide, tropDeDemandes } from "./testeurs.js";
 import { adresseJetable } from "./adresses-jetables.js";
 import { accueillirCompte, compteDeLaBoite, oublierCompte } from "./compte-unique.js";
 import { creditsDuCompte } from "./credits.js";
@@ -19,6 +19,8 @@ const HEURE = 3600;
 const DUREE_COMPTE = 2 * 365 * 24 * HEURE;
 // Plus large que pour les testeurs : une salle de formation ou une école partage souvent une seule connexion.
 const DEMANDES_PAR_HEURE = 60;
+// Mails vers une même adresse sur 24 heures : personne ne peut remplir la boîte de quelqu'un d'autre.
+const MAILS_PAR_ADRESSE = 10;
 
 function vers(request, statut, extra = {}) {
   const url = new URL("/inscription", request.url);
@@ -36,6 +38,8 @@ const ficheTesteur = async (env, email) => {
 async function envoyerLien(env, request, demande, nouveau) {
   // Un mail toutes les 2 minutes au plus par adresse : le premier lien reste valable.
   if (await env.TESTEURS.get("envoi-compte:" + demande.email)) return true;
+  const recus = Number(await env.TESTEURS.get("envois-compte:" + demande.email)) || 0;
+  if (recus >= MAILS_PAR_ADRESSE) return true;
   const t = jeton();
   await env.TESTEURS.put("verif-compte:" + t, JSON.stringify(demande), { expirationTtl: 48 * HEURE });
   const lien = new URL("/inscription", request.url);
@@ -46,7 +50,7 @@ async function envoyerLien(env, request, demande, nouveau) {
       from: { email: env.CONTACT_FROM || "contact@numeduc.fr", name: "NumEduc" },
       subject: nouveau ? "NumEduc – confirmez votre compte" : "NumEduc – votre lien de connexion",
       text: [
-        `Bonjour${demande.prenom ? " " + demande.prenom : ""},`,
+        bonjour(demande.prenom),
         "",
         nouveau
           ? "Pour créer votre compte NumEduc et utiliser les applications, ouvrez ce lien :"
@@ -65,6 +69,7 @@ async function envoyerLien(env, request, demande, nouveau) {
     return false;
   }
   await env.TESTEURS.put("envoi-compte:" + demande.email, "1", { expirationTtl: 120 });
+  await env.TESTEURS.put("envois-compte:" + demande.email, String(recus + 1), { expirationTtl: 24 * HEURE });
   return true;
 }
 

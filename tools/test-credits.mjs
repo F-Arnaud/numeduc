@@ -195,3 +195,16 @@ test("Mon compte ne reçoit que le total de crédits, jamais le nombre de géné
   assert.deepEqual(Object.keys(credits).sort(), ["nom", "reste"]);
   assert.equal(credits.reste, 27);
 });
+test("services gratuits : plafond sur 24 heures par compte, sans toucher aux crédits ni aux autres services", async () => {
+  const { env, requete, solde, admin } = await decor();
+  const aide = (r = requete()) => ouvrirGeneration(r, env, "texteduc", { aide: true, aidesMax: 3 });
+  const dix = await Promise.all(Array.from({ length: 10 }, () => aide()));
+  assert.equal(dix.filter((c) => !c.refus).length, 3);
+  assert.match(dix.find((c) => c.refus).refus, /service gratuit/);
+  assert.equal((await solde()).reste, 30);
+  assert.equal((await ouvrirGeneration(requete(), env, "texteduc")).refus, "");
+  assert.equal((await ouvrirGeneration(requete(), { ...env, COMPTEUR_CLE: "autre" }, "texteduc", { aide: true, aidesMax: 3 })).refus, "");
+  assert.equal((await aide(new Request("https://numeduc.fr/", { headers: { Cookie: admin } }))).refus, "");
+  env.BUDGET.sql.exec("UPDATE credits_mouvements SET ts = '2026-01-01T00:00:00.000Z' WHERE type = 'aide'");
+  assert.equal((await aide()).refus, "");
+});

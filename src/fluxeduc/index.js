@@ -65,7 +65,7 @@ export function reponseLongue(travail, delai = 15000) {
   return { fini, reponse: new Response(readable, { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } }) };
 }
 
-async function accesPermis(request, env) {
+export async function accesPermis(request, env) {
   if (env.FLUXEDUC_ACCES === "tous") return true;
   return (await adminConnecte(request, env.TESTEURS)) || !!(await testeurReconnu(request, env.TESTEURS));
 }
@@ -175,7 +175,7 @@ export async function handleFluxeduc(request, env, url) {
   try {
     if (action === "generate") {
       const fiche = generateFiche(demande, { appeler }).then(async (r) => {
-        if (r && !r.erreur) await compterGeneration({ CONSO: env.CONSO, COMPTEUR_CLE: "fluxeduc-web" }, "fluxeduc-generation");
+        if (ficheUtile(r)) await compterGeneration({ CONSO: env.CONSO, COMPTEUR_CLE: "fluxeduc-web" }, "fluxeduc-generation");
         await credits.fin(ficheUtile(r));
         return r;
       }).catch(async (e) => {
