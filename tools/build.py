@@ -151,7 +151,7 @@ def page(path, filename, title, description, body, active=None, extra_head="", e
 <a class="skip-link" href="#contenu">Aller au contenu</a>
 <header class="site-header">
   <div class="container header-inner">
-    <a class="brand" href="/">{LOGO}<span><span class="brand-name">Num<span class="brand-educ">Educ</span></span><span class="brand-sub">Éducateur &amp; formateur numérique</span></span><span class="visually-hidden"> – accueil</span></a>
+    <a class="brand brand--logo" href="/">{LOGO}<span class="visually-hidden">NumEduc – accueil</span></a>
     <nav class="main-nav" aria-label="Navigation principale"><ul>{"".join(nav)}</ul></nav>
     <div class="a11y">
       <button type="button" class="a11y-toggle" aria-expanded="false" aria-controls="a11y-options"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg> Affichage</button>
