@@ -1938,3 +1938,14 @@ html[data-contrast="high"] .bandeau-credits { background: #fff; border: 2px soli
 html[data-contrast="high"] .bandeau :is(a, button):not(.btn):not(.bandeau-rond--plein):not([aria-pressed="true"]):is(:hover, [aria-expanded="true"]) { background: #fff; outline: 2px solid #000; }
 @media (prefers-reduced-motion: reduce) { .bandeau-chevron { transition: none; } }
 @media print { .bandeau-compte, .bandeau-mobile { display: none; } }
+
+/* Pages de présentation des applications (/adapter-un-cours-dys, /exercices-adaptes-dys, /creer-pictogrammes, /numeriser-texte-manuscrit) */
+.app-apercu { max-width: 56rem; margin: 2.5rem auto 0; }
+.app-apercu img { display: block; width: 100%; height: auto; aspect-ratio: auto; object-fit: contain; }
+.app-questions { max-width: 46rem; }
+.app-questions h3 { margin: 1.75rem 0 0.35rem; }
+.app-questions h3:first-child { margin-top: 0; }
+.app-questions p { margin: 0; }
+.section ul.grid { list-style: none; padding: 0; }
+.section ul.grid > li { margin: 0; }
+.section ul.grid > li::before { content: none; }

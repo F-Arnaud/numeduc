@@ -1,14 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://numeduc.fr/</loc><lastmod>2026-12-17</lastmod></url>
-  <url><loc>https://numeduc.fr/formations</loc><lastmod>2026-12-17</lastmod></url>
-  <url><loc>https://numeduc.fr/references</loc><lastmod>2026-12-17</lastmod></url>
-  <url><loc>https://numeduc.fr/creation-applications</loc><lastmod>2026-12-17</lastmod></url>
-  <url><loc>https://numeduc.fr/scan-manuscrit-app</loc><lastmod>2026-12-17</lastmod></url>
-  <url><loc>https://numeduc.fr/testeur</loc><lastmod>2026-12-20</lastmod></url>
-  <url><loc>https://numeduc.fr/inscription</loc><lastmod>2026-12-23</lastmod></url>
-  <url><loc>https://numeduc.fr/contact</loc><lastmod>2026-12-17</lastmod></url>
-  <url><loc>https://numeduc.fr/mentions-legales</loc><lastmod>2026-12-17</lastmod></url>
-  <url><loc>https://numeduc.fr/confidentialite</loc><lastmod>2026-12-17</lastmod></url>
-  <url><loc>https://numeduc.fr/projet</loc><lastmod>2026-12-20</lastmod></url>
+  <url><loc>https://numeduc.fr/</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://numeduc.fr/creation-applications</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://numeduc.fr/adapter-un-cours-dys</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://numeduc.fr/exercices-adaptes-dys</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://numeduc.fr/creer-pictogrammes</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://numeduc.fr/numeriser-texte-manuscrit</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://numeduc.fr/formations</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://numeduc.fr/projet</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://numeduc.fr/references</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://numeduc.fr/testeur</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://numeduc.fr/inscription</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://numeduc.fr/contact</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://numeduc.fr/mentions-legales</loc><lastmod>2026-12-24</lastmod></url>
+  <url><loc>https://numeduc.fr/confidentialite</loc><lastmod>2026-12-24</lastmod></url>
 </urlset>
