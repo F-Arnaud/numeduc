@@ -15,7 +15,7 @@
 //   - EXERCICES_MAX exercices par fiche.
 import { generateFiche, suggererNotion, outilAdapterTexte } from "./moteur.js";
 import { EMPREINTES } from "./empreintes.js";
-import { adminConnecte, testeurReconnu } from "../acces-testeurs.js";
+import { adminConnecte, participantReconnu, testeurReconnu } from "../acces-testeurs.js";
 import { compterGeneration, compterMistral } from "../compteur-budget.js";
 import { ENTETE_DEJA_COMPTE, laissezPasser, ouvrirGeneration } from "../credits.js";
 import { handleExoeduc } from "../exoeduc/index.ts";
@@ -67,7 +67,7 @@ export function reponseLongue(travail, delai = 15000) {
 
 export async function accesPermis(request, env) {
   if (env.FLUXEDUC_ACCES === "tous") return true;
-  return (await adminConnecte(request, env.TESTEURS)) || !!(await testeurReconnu(request, env.TESTEURS));
+  return (await adminConnecte(request, env.TESTEURS)) || !!(await testeurReconnu(request, env.TESTEURS)) || (await participantReconnu(request, env.TESTEURS));
 }
 
 /** Page de l'application : null si l'accès est permis, sinon renvoi vers l'inscription des testeurs. */
@@ -149,7 +149,7 @@ export async function handleFluxeduc(request, env, url) {
   if (request.method !== "POST") return erreur(405, "Méthode non autorisée.");
   const origin = request.headers.get("Origin");
   if (origin && origin !== url.origin) return erreur(403, "Origine non autorisée.");
-  if (!(await accesPermis(request, env))) return erreur(401, "FluxEduc est en développement, réservé aux testeurs NumEduc : recharge la page pour te connecter.");
+  if (!(await accesPermis(request, env))) return erreur(401, "FluxEduc est en développement, réservé aux testeurs et aux participants aux formations NumEduc : recharge la page pour te connecter.");
   if (!env.MISTRAL_API_KEY) return erreur(503, "FluxEduc n'est pas encore configuré.");
   const brut = await request.arrayBuffer();
   if (brut.byteLength > MAX_BODY) return erreur(413, "Documents trop longs : garde environ 30 pages de texte.");

@@ -208,3 +208,24 @@ test("services gratuits : plafond sur 24 heures par compte, sans toucher aux cr�
   env.BUDGET.sql.exec("UPDATE credits_mouvements SET ts = '2026-01-01T00:00:00.000Z' WHERE type = 'aide'");
   assert.equal((await aide()).refus, "");
 });
+test("participant à une formation : jamais bloqué, solde intact, générations comptées ; puis limité de nouveau à la fin", async () => {
+  const { env, cookie, requete, solde, api } = await decor({ par_mois: 1, mode: "bloquer" });
+  const formation = (f) => env.TESTEURS.put("utilisateur:" + EMAIL, JSON.stringify({ email: EMAIL, ...(f && { formation: f }) }));
+  await formation({ depuis: "2026-01-01", jusqu: "" });
+  for (let i = 0; i < 3; i++) {
+    const g = await ouvrirGeneration(requete(), env, "pictoeduc");
+    assert.equal(g.refus, ""); await g.fin(true);
+  }
+  const s = await solde();
+  assert.deepEqual([s.reste, s.generations, s.illimite, s.bloque], [1, 3, true, false]);
+  assert.equal((await prixAppli(requete(), env, "texteduc")).prix, 0);
+  const url = new URL("https://numeduc.fr/api/compte");
+  const vu = await (await handleCompte(new Request(url, { headers: { Cookie: cookie } }), env, url)).json();
+  assert.deepEqual([vu.credits.illimite, vu.formation], [true, { jusqu: "" }]);
+  assert.equal("generations" in vu.credits, false);
+  await formation({ depuis: "2026-01-01", jusqu: "2026-01-31" }); // terminée
+  await (await ouvrirGeneration(requete(), env, "pictoeduc")).fin(true);
+  assert.notEqual((await ouvrirGeneration(requete(), env, "pictoeduc")).refus, "");
+  assert.equal((await solde()).illimite, false);
+  assert.equal((await api("")).statut, 200);
+});

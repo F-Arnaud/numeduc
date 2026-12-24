@@ -64,7 +64,7 @@
       <h2 id="t-tableau">Tous les utilisateurs <span id="u-nombre" class="h-compte"></span></h2>
       <div class="admin-outils">
         <div class="ne-form__field"><label for="u-recherche">Rechercher</label><input id="u-recherche" type="search" placeholder="Nom, adresse, ville…" autocomplete="off"></div>
-        <div class="ne-form__field"><label for="u-filtre">Afficher</label><select id="u-filtre"><option value="">Tout le monde</option><option value="compte">Comptes</option><option value="testeur">Testeurs</option><option value="nouveau">Nouveaux testeurs (7 jours)</option><option value="attente">Testeurs en attente</option><option value="actif">Ont déjà généré</option><option value="zero">Crédits à zéro</option></select></div>
+        <div class="ne-form__field"><label for="u-filtre">Afficher</label><select id="u-filtre"><option value="">Tout le monde</option><option value="compte">Comptes</option><option value="testeur">Testeurs</option><option value="formation">Formation</option><option value="nouveau">Nouveaux testeurs (7 jours)</option><option value="attente">Testeurs en attente</option><option value="actif">Ont déjà généré</option><option value="zero">Crédits à zéro</option></select></div>
         <div class="ne-form__field"><label for="u-periode">Générations</label><select id="u-periode"><option value="total">Total</option><option value="mois">Ce mois-ci</option></select></div>
         <button type="button" class="btn btn--ghost" id="u-export">Télécharger (CSV, Excel)</button>
       </div>
@@ -92,6 +92,13 @@
         <p><button type="submit" class="btn">Nommer testeur</button></p>
       </form>
       <p id="testeur-etat" class="note" role="status" aria-live="polite"></p>
+      <form id="form-formation" class="ne-form" hidden>
+        <h3>Accès formation</h3>
+        <p class="note">Pour un participant à une formation : toutes les applications web, y compris ExoEduc et FluxEduc, avec des crédits illimités (∞). Ses générations restent comptées dans le tableau.</p>
+        <div class="ligne-champs"><div class="ne-form__field"><label for="f-jusqu">Jusqu’au (facultatif ; vide = jusqu’à ce que vous le retiriez)</label><input id="f-jusqu" type="date"></div></div>
+        <p><button type="submit" class="btn" id="f-valider"></button></p>
+      </form>
+      <p id="formation-etat" class="note" role="status" aria-live="polite"></p>
       <h3>Ajouter ou retirer des crédits gratuits</h3>
       <form id="form-ajuster" class="ne-form">
         <div class="ligne-champs">

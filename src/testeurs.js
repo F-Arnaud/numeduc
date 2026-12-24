@@ -17,7 +17,7 @@
 //   reglage:secret    clé de signature du cookie (ne jamais l'afficher)
 
 import { sendMail, checkFormToken } from "./contact.js";
-import { compteReconnu, fabriquerCookie, modeAcces, fabriquerCookieAdmin, effacerCookieAdmin, adminConnecte } from "./acces-testeurs.js";
+import { compteReconnu, fabriquerCookie, formationEnCours, modeAcces, fabriquerCookieAdmin, effacerCookieAdmin, adminConnecte } from "./acces-testeurs.js";
 import { accueillirCompte, oublierCompte } from "./compte-unique.js";
 
 // Domaines acceptés. Modifiables sans toucher au code avec les variables DOMAINES_EDUCNAT et
@@ -36,6 +36,7 @@ export const CLASSES = [
 const STATUTS = { enseignant: "Enseignant", aesh: "AESH" };
 
 const HEURE = 3600;
+export const DUREE_COMPTE = 2 * 365 * 24 * HEURE; // fiche utilisateur:<email>
 
 export function nettoie(v, max) {
   return String(v == null ? "" : v).replace(/[\r\n\0<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
@@ -361,6 +362,18 @@ async function admin(request, env, url) {
       "Connectez-vous avec votre compte pour les ouvrir : https://numeduc.fr/creation-applications",
     ])) ? "ok" : "echec";
     return json({ ajoute: email, mail });
+  }
+  // Participant à une formation : crédits sans limite et accès à ExoEduc, jusqu'à la date choisie ("" = sans fin).
+  if (action === "/formation") {
+    const email = nettoie(corps.email, 254).toLowerCase(), jusqu = String(corps.jusqu || "");
+    if (!emailValide(email)) return json({ erreur: "email" }, 400);
+    if (jusqu && !(/^\d{4}-\d{2}-\d{2}$/.test(jusqu) && formationEnCours({ formation: { jusqu } }))) return json({ erreur: "date" }, 400);
+    const compte = await env.TESTEURS.get("utilisateur:" + email, { type: "json" });
+    if (!compte) return json({ erreur: "sans_compte" }, 409);
+    if (corps.actif === true) compte.formation = { depuis: compte.formation?.depuis || new Date().toISOString(), jusqu };
+    else delete compte.formation;
+    await env.TESTEURS.put("utilisateur:" + email, JSON.stringify(compte), { expirationTtl: DUREE_COMPTE });
+    return json({ email, formation: compte.formation || null });
   }
   if (action === "/lien") {
     const email = nettoie(corps.email, 254).toLowerCase();
