@@ -1958,3 +1958,14 @@ html[data-contrast="high"] .bandeau :is(a, button):not(.btn):not(.bandeau-rond--
 }
 .h-demo--large .h-screen img { display: block; width: 100%; height: auto;
 }
+/* À propos : liens vers les pages de présentation des applications */
+.g-presentations { margin-top: 2rem; }
+.g-presentations h3 { margin-bottom: 0.9rem; }
+.g-presentations ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr)); }
+.g-presentations li { margin: 0; }
+.g-presentations li::before { content: none; }
+.g-presentations a { display: block; height: 100%; padding: 0.8rem 1rem; background: #fffdf9; border: 1px solid var(--w-line); border-top: 0.3rem solid var(--app); border-radius: 0.8rem; color: var(--w-sub); text-decoration: none; }
+.g-presentations a:hover .g-presentations__but, .g-presentations a:focus-visible .g-presentations__but { text-decoration: underline; }
+.g-presentations .app-nom { display: block; font-size: 1.1rem; }
+.g-presentations__but { font-size: 0.97rem; }
+html[data-contrast="high"] .g-presentations a { background: #fff; border-color: #000; color: #000; }
