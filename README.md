@@ -63,7 +63,7 @@ de signature dérivée de `CONTACT_TO`.
 - `src/acces-testeurs.js` est recopié tel quel dans ExoEduc, docadapt et numeduc-pictos.
 
 ## FluxEduc (/fluxeduc-app, /api/fluxeduc), en développement
-- Visible seulement dans la page Applications, avec les rubans « Réservé aux testeurs ! » et « En développement ». Pas indexé, absent du menu et de l'accueil.
+- Visible dans le menu, l'accueil et la page Applications, avec les rubans « Réservé aux testeurs ! » et « En développement ». Présentation publique : `/creer-fiche-de-cours-adaptee`. L'application elle-même n'est pas indexée.
 - `public/fluxeduc-app/`, `src/fluxeduc/moteur.js` et `src/fluxeduc/empreintes.js` viennent du dépôt `FluxEduc`
   (`npm run build:numeduc -- ../numeduc`) : ne pas les modifier ici.
 - `src/fluxeduc/index.js` : accès et API. Utilise la clé `MISTRAL_API_KEY` du site.

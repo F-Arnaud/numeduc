@@ -1,18 +1,26 @@
 # NumEduc
 
-> NumEduc : projet numérique participatif à Verdun (Meuse, Grand Est). Formations au numérique (élèves dont troubles DYS et PAP, enseignants, parents, seniors, EHPAD, sécurité numérique, intelligence artificielle), et création de sites internet et d’applications. Contact uniquement via le formulaire du site.
+> NumEduc conçoit des applications web, en français, pour adapter cours, leçons, exercices et consignes aux élèves DYS et à besoins éducatifs particuliers. Pour les enseignants, AESH, éducateurs et parents, du CP à la Terminale. Projet participatif et sans publicité. L’IA prépare une proposition, l’enseignant relit et garde la main.
 
-## Pages principales
+## Applications
 
-- [Accueil](https://numeduc.fr/) : présentation du projet NumEduc et de ses trois volets.
-- [Formations](https://numeduc.fr/formations) : formation de 2 jours en groupe de 2 à 10 participants (enseignants, éducateurs, AESH et parents), avec prise en main des outils NumEduc.
-- [Création de sites et d’applications](https://numeduc.fr/creation-applications) : réalisations (ExoEduc, TextEduc, PictoEduc, Pratilio, BabelTech, Mes RDV, Scan Manuscrit) et création sur mesure.
-- [ExoEduc](https://exoeduc.numeduc.fr) : générer un exercice scolaire adapté aux élèves DYS, du CP à la Terminale, à imprimer en A4 ou à enregistrer en Word.
-- [TextEduc](https://texteduc.numeduc.fr) : adapter un cours ou un exercice pour un élève à PAP.
-- [PictoEduc](https://pictoeduc.numeduc.fr) : créer des pictogrammes sur mesure, prêts à imprimer en 5, 7, 10 ou 15 cm.
-- [Scan Manuscrit](https://numeduc.fr/scan-manuscrit-app) : transformer une page écrite à la main en texte numérique.
-- [Références](https://numeduc.fr/references) : textes officiels, troubles DYS, outils numériques de l’école.
+- [TextEduc](https://numeduc.fr/adapter-un-cours-dys) : Adaptez un cours ou une leçon pour un élève DYS : texte à trous, questions, polices et espacements. À imprimer, en PDF ou en Word, avec un compte gratuit.
+- [ExoEduc](https://numeduc.fr/exercices-adaptes-dys) : Créez des exercices adaptés aux élèves DYS à partir des programmes, du CP à la Terminale : 10 types, corrigé, PDF et Word. Réservé aux testeurs NumEduc.
+- [PictoEduc](https://numeduc.fr/creer-pictogrammes) : Décrivez une situation, PictoEduc dessine le pictogramme avec le mot ou la phrase dessous. Six styles, à imprimer de 5 à 15 cm. Compte gratuit.
+- [FluxEduc](https://numeduc.fr/creer-fiche-de-cours-adaptee) : Leçon, exercices et corrigé sur une même fiche adaptée, à partir du programme ou de vos documents. PDF, Word, LibreOffice. Réservé aux testeurs NumEduc.
+- [Scan Manuscrit](https://numeduc.fr/numeriser-texte-manuscrit) : Photographiez une page écrite à la main, même en cursive : Scan Manuscrit la transforme en texte à corriger, copier ou télécharger. Compte gratuit.
+- [Toutes les applications](https://numeduc.fr/creation-applications) : les outils pour la classe, les outils d’évaluation EViC-Adapt et BCN, et les autres réalisations.
+
+## Accès
+
+- [Créer un compte](https://numeduc.fr/inscription) : gratuit, sans mot de passe, nécessaire pour utiliser TextEduc, PictoEduc et Scan Manuscrit. Il donne un nombre de crédits chaque mois.
+- [Devenir testeur](https://numeduc.fr/testeur) : pour ExoEduc et FluxEduc, en développement, réservés aux testeurs (Éducation nationale et APF France handicap).
+
+## Formation et projet
+
+- [Formation](https://numeduc.fr/formations) : 2 jours, de 2 à 10 personnes, pour apprendre à adapter ses supports, dans l’établissement ou à Verdun.
 - [À propos](https://numeduc.fr/projet) : l’origine de NumEduc, son fonctionnement et comment le soutenir.
+- [Références](https://numeduc.fr/references) : textes officiels, troubles DYS, outils numériques de l’école.
 - [Contact](https://numeduc.fr/contact) : formulaire de contact.
 
 ## Informations légales

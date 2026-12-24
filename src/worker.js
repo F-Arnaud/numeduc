@@ -110,6 +110,10 @@ export default {
     if (["/accompagnement", "/accompagnement/", "/accompagnement.html"].includes(pathname)) {
       return Response.redirect(url.origin + "/", 301);
     }
+    // Adresse d'un ancien site, encore demandée par Google (404 dans la Search Console).
+    if (pathname === "/index.php") {
+      return Response.redirect(url.origin + "/", 301);
+    }
     // PictoEduc s'ouvre en plein écran.
     if (pathname === "/pictoeduc" || pathname === "/pictoeduc/") {
       return Response.redirect(url.origin + "/pictoeduc-app" + url.search, 301);

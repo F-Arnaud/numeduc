@@ -87,7 +87,7 @@ jobs:
         run: |
           set -e
           sleep 10
-          for p in / /formations /references /creation-applications /contact /inscription /mon-compte /mentions-legales /confidentialite; do
+          for p in / /formations /references /creation-applications /adapter-un-cours-dys /exercices-adaptes-dys /creer-pictogrammes /creer-fiche-de-cours-adaptee /numeriser-texte-manuscrit /contact /inscription /mon-compte /mentions-legales /confidentialite; do
             code=$(curl -s -o /dev/null -w "%{http_code}" "https://numeduc.fr$p"); echo "$p -> $code"; [ "$code" = "200" ]
           done
           loc=$(curl -s -o /dev/null -w "%{http_code} %{redirect_url}" "https://numeduc.fr/accompagnement"); echo "/accompagnement -> $loc"; [ "$loc" = "301 https://numeduc.fr/" ]
@@ -109,6 +109,19 @@ jobs:
             if curl -s "https://numeduc.fr$p" | grep -qiE "Fourcade|Jeanne"; then echo "::error::Nom ou adresse affiché sur $p"; exit 1; fi
           done
           curl -s https://numeduc.fr/contact | grep -q 'name="jeton"' && echo "antibot : jeton présent"
+      # IndexNow : signale les pages du plan du site à Bing (et aux moteurs partenaires) après chaque publication.
+      # La clé est publique par principe (fichier public/43f0245c3474b5c38ac05c1a2a1f090e.txt). Un échec ne bloque pas la publication.
+      - name: Signaler les pages aux moteurs de recherche (IndexNow)
+        if: steps.check.outputs.ok == 'true'
+        continue-on-error: true
+        run: |
+          python3 - <<'PY' > indexnow.json
+          import json, re
+          urls = re.findall(r"<loc>(.*?)</loc>", open("public/sitemap.xml", encoding="utf-8").read())
+          cle = "43f0245c3474b5c38ac05c1a2a1f090e"
+          print(json.dumps({"host": "numeduc.fr", "key": cle, "keyLocation": f"https://numeduc.fr/{cle}.txt", "urlList": urls}))
+          PY
+          curl -sS -m 30 -o /dev/null -w "IndexNow -> %{http_code}\n" -H "Content-Type: application/json; charset=utf-8" --data @indexnow.json https://api.indexnow.org/indexnow
       - name: Vérifier le destinataire du formulaire
         if: steps.check.outputs.ok == 'true'
         env:
