@@ -62,11 +62,18 @@
   }
 
   // ------------------------------------------------------------------ Tableau
-  function aZero(x) { return !estAdmin(x) && !!x.credits && !x.credits.solde.reste; }
+  // Même règle que formationEnCours (src/acces-testeurs.js).
+  function jourParis(t) { return new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris" }).format(t); }
+  function enFormation(x) { var f = x.compte && x.compte.formation; return !!f && (!f.jusqu || f.jusqu >= jourParis(new Date())); }
+  function infini() {
+    var td = el("td", "num u-fort"), signe = el("span", "", "∞");
+    signe.setAttribute("role", "img"); signe.setAttribute("aria-label", "Illimités"); td.append(signe); return td;
+  }
+  function aZero(x) { return !estAdmin(x) && !enFormation(x) && !!x.credits && !x.credits.solde.reste; }
   function filtrer() {
     var q = $("u-recherche").value.trim().toLowerCase(), f = $("u-filtre").value;
     return gens.filter(function (x) {
-      if (f === "compte" && !x.compte || f === "testeur" && !x.testeur || f === "attente" && !enAttente(x) || f === "nouveau" && !nouveauTesteur(x)) return false;
+      if (f === "compte" && !x.compte || f === "testeur" && !x.testeur || f === "attente" && !enAttente(x) || f === "nouveau" && !nouveauTesteur(x) || f === "formation" && !enFormation(x)) return false;
       if (f === "actif" && !compter(x, "total") || f === "zero" && !aZero(x)) return false;
       return !q || [nomDe(x), x.email, precisions(x.testeur)].join(" ").toLowerCase().indexOf(q) >= 0;
     });
@@ -87,10 +94,11 @@
       th.append(el("br"));
       if (x.compte) th.append(el("span", "badge badge--confirme", "Inscrit"));
       if (x.testeur) th.append(el("span", "badge badge--" + (enAttente(x) ? "en_attente" : "educnat"), enAttente(x) ? "Testeur en attente" : "Testeur"));
+      if (enFormation(x)) th.append(el("span", "badge badge--apf", "Formation"));
       tr.appendChild(th);
       APPLIS.forEach(function (a) { tr.appendChild(nombre(compter(x, periode, a[0]))); });
       tr.append(nombre(compter(x, periode), true), el("td", "num", coutInconnu(x, periode) ? "inconnu" : fmtEur.format(cout(x, periode))),
-        el("td", "num u-fort", estAdmin(x) ? "Sans limite" : x.credits ? String(x.credits.solde.reste) : "–"));
+        enFormation(x) ? infini() : el("td", "num u-fort", estAdmin(x) ? "Sans limite" : x.credits ? String(x.credits.solde.reste) : "–"));
       var td = el("td"), b = bouton("admin-lien-btn", "Gérer", function () { ouvrirFiche(x.email); });
       b.setAttribute("aria-label", "Gérer " + nomDe(x)); td.appendChild(b); tr.appendChild(td); tbody.appendChild(tr);
     });
@@ -127,9 +135,17 @@
       if (precisions(t)) z.append(info("Détails", precisions(t)));
     }
     if (estAdmin(x)) z.append(info("Crédits restants", "Sans limite"), info("Crédits utilisés ce mois-ci", String(x.credits.mois.credits)));
+    else if (enFormation(x)) z.append(info("Crédits restants", "∞"));
     else if (s) z.append(info("Crédits du mois restants", s.reste_mois + " sur " + s.par_mois), info("Crédits ajoutés", String(s.offerts)), info("Crédits utilisés ce mois-ci", String(x.credits.mois.credits)));
     var ajustable = !!s && !estAdmin(x);
     $("form-ajuster").hidden = !ajustable; $("form-ajuster").previousElementSibling.hidden = !ajustable;
+    var f = x.compte && x.compte.formation;
+    if (f) z.append(info("Formation", "Depuis le " + jour(f.depuis) + (!f.jusqu ? "" : enFormation(x) ? ", jusqu’au " + jour(f.jusqu) : ", terminée le " + jour(f.jusqu))));
+    $("form-formation").hidden = !x.compte;
+    $("f-valider").textContent = enFormation(x) ? "Changer la date" : "Donner l’accès formation";
+    if (f) a.append(bouton("admin-suppr", "Retirer l’accès formation", function () {
+      if (confirm("Retirer l’accès formation de " + x.email + " ? Ses crédits seront de nouveau limités.")) regler(false, "");
+    }));
     $("form-testeur").hidden = !x.compte || !!t && !enAttente(x);
     if (t) a.append(
       bouton("admin-lien-btn", "Lien d’accès testeur", function () {
@@ -143,7 +159,9 @@
     apiPersonnes(chemin, { email: x.email }).then(function () { return charger(true); }).catch(erreur);
   }
   function ouvrirFiche(email) {
-    choisi = email; demande = crypto.randomUUID(); $("form-ajuster").reset(); $("ajuster-etat").textContent = ""; $("form-testeur").reset(); $("testeur-etat").textContent = ""; $("u-lien").hidden = true;
+    choisi = email; demande = crypto.randomUUID(); $("form-ajuster").reset(); $("ajuster-etat").textContent = ""; $("form-testeur").reset(); $("testeur-etat").textContent = ""; $("formation-etat").textContent = ""; $("u-lien").hidden = true;
+    var p = gens.filter(function (g) { return g.email === email; })[0];
+    $("f-jusqu").min = jourParis(new Date()); $("f-jusqu").value = p && enFormation(p) ? p.compte.formation.jusqu : "";
     $("historique-liste").textContent = "";
     afficherTableau(); afficherFiche(); historique();
     $("u-fiche").hidden = false; $("u-fiche").scrollIntoView({ block: "start" }); $("u-fiche-nom").focus({ preventScroll: true });
@@ -251,6 +269,15 @@
       .catch(function (x) { $("reglages-etat").textContent = "Rien n’est enregistré (" + x.message + ")."; });
   });
 
+  function regler(actif, jusqu) {
+    var email = choisi, etat = $("formation-etat"); etat.textContent = "Enregistrement…";
+    apiPersonnes("/formation", { email: email, actif: actif, jusqu: jusqu }).then(function () {
+      if (email === choisi) etat.textContent = actif ? "C’est fait : accès formation " + (jusqu ? "jusqu’au " + jour(jusqu) : "sans date de fin") + ". Effet en une minute environ." : "L’accès formation est retiré. Effet en une minute environ.";
+      return charger(true);
+    }).catch(function (x) { if (email === choisi) etat.textContent = x.message === "date" ? "Choisissez une date à venir." : "Rien n’est enregistré (" + x.message + ")."; });
+  }
+  $("form-formation").addEventListener("submit", function (e) { e.preventDefault(); regler(true, $("f-jusqu").value); });
+
   $("form-testeur").addEventListener("submit", function (e) {
     e.preventDefault();
     var email = choisi, etat = $("testeur-etat"); etat.textContent = "Enregistrement…";
@@ -274,12 +301,12 @@
   $("u-export").addEventListener("click", function () {
     if (!credits) return;
     var fiche = ["fonction", "matieres", "classes", "departement", "structure", "ville", "metier", "precision"];
-    var cols = ["nom", "prenom", "email", "compte_cree", "derniere_connexion", "testeur", "testeur_inscrit", "profil"].concat(fiche, APPLIS.map(function (a) { return "generations_" + a[0]; }), ["generations_total", "generations_mois", "cout_total_eur", "credits_restants"]);
+    var cols = ["nom", "prenom", "email", "compte_cree", "derniere_connexion", "testeur", "testeur_inscrit", "formation", "profil"].concat(fiche, APPLIS.map(function (a) { return "generations_" + a[0]; }), ["generations_total", "generations_mois", "cout_total_eur", "credits_restants"]);
     var esc = function (v) { v = Array.isArray(v) ? v.join(", ") : v == null ? "" : String(v); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
     var lignes = filtrer().map(function (x) {
       var t = x.testeur || {}, c = x.compte || {};
-      return [estAdmin(x) ? "Admin" : x.nom, x.prenom, estAdmin(x) ? "" : x.email, c.inscrit, c.connexion, t.statut, t.inscrit, t.profil].concat(fiche.map(function (k) { return t[k]; }), APPLIS.map(function (a) { return compter(x, "total", a[0]); }),
-        [compter(x, "total"), compter(x, "mois"), coutInconnu(x, "total") ? "inconnu" : cout(x, "total").toFixed(2).replace(".", ","), estAdmin(x) ? "sans limite" : x.credits ? x.credits.solde.reste : ""]).map(esc).join(";");
+      return [estAdmin(x) ? "Admin" : x.nom, x.prenom, estAdmin(x) ? "" : x.email, c.inscrit, c.connexion, t.statut, t.inscrit, enFormation(x) ? c.formation.jusqu || "sans fin" : "", t.profil].concat(fiche.map(function (k) { return t[k]; }), APPLIS.map(function (a) { return compter(x, "total", a[0]); }),
+        [compter(x, "total"), compter(x, "mois"), coutInconnu(x, "total") ? "inconnu" : cout(x, "total").toFixed(2).replace(".", ","), enFormation(x) ? "illimité" : estAdmin(x) ? "sans limite" : x.credits ? x.credits.solde.reste : ""]).map(esc).join(";");
     });
     var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + [cols.join(";")].concat(lignes).join("\r\n")], { type: "text/csv;charset=utf-8" }));
     a.download = "utilisateurs-numeduc-" + new Date().toISOString().slice(0, 10) + ".csv"; a.click();

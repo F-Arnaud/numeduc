@@ -87,7 +87,9 @@
       $("[data-compte-credits]").hidden = !c.credits;
       if (c.credits) {
         $("[data-credits-nom]").textContent = "Mes " + c.credits.nom[1];
-        $("[data-credits-reste]").textContent = c.credits.reste;
+        var reste = $("[data-credits-reste]");
+        if (c.credits.illimite) reste.innerHTML = '<span role="img" aria-label="illimités">∞</span>';
+        else reste.textContent = c.credits.reste;
       }
     } else { $("[data-compte-initiale]").innerHTML = icone; }
     bandeau.removeAttribute("data-compte");

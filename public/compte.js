@@ -61,7 +61,8 @@
 
   function afficherCredits(c) {
     $("credits-titre").textContent = "Mes " + c.nom[1];
-    $("credits-total").textContent = c.reste + " " + c.nom[c.reste > 1 ? 1 : 0];
+    if (c.illimite) { $("credits-total").innerHTML = '<span role="img" aria-label="Illimités">∞</span>'; $("credits-total").append(" " + c.nom[1]); }
+    else $("credits-total").textContent = c.reste + " " + c.nom[c.reste > 1 ? 1 : 0];
     $("compte-credits").hidden = false;
   }
 
@@ -72,7 +73,8 @@
       if (!c.connecte) return absent();
       $("compte-nom").textContent = (c.prenom + " " + c.nom).trim();
       $("compte-email").textContent = c.email;
-      $("compte-acces").textContent = c.testeur ? "Toutes les applications, y compris celles en développement (testeur)" : "Applications ouvertes";
+      $("compte-acces").textContent = c.testeur ? "Toutes les applications, y compris celles en développement (testeur)" : c.formation ? "Toutes les applications web" : "Applications ouvertes";
+      if (c.formation) $("compte-acces").textContent += ", crédits illimités" + (c.formation.jusqu ? " jusqu’au " + c.formation.jusqu.split("-").reverse().join("/") : "") + " (formation)";
       if (c.credits) afficherCredits(c.credits);
       $("compte-detail").hidden = false;
     }).catch(function () { dire("unavailable", "Votre compte n’a pas pu être affiché. Rechargez la page."); });

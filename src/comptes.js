@@ -9,14 +9,13 @@
 //   utilisateur:<email>    fiche du compte, effacée d'elle-même après 2 ans sans connexion
 //                          (le cookie dure 1 an : une personne active la renouvelle forcément)
 import { checkFormToken } from "./contact.js";
-import { compteReconnu, COOKIE_TESTEUR, fabriquerCookie, testeurReconnu } from "./acces-testeurs.js";
-import { bonjour, cookieLocal, emailValide, envoyerMail, jeton, json, memeOrigine, nettoie, retourValide, tropDeDemandes } from "./testeurs.js";
+import { compteReconnu, COOKIE_TESTEUR, fabriquerCookie, formationEnCours, testeurReconnu } from "./acces-testeurs.js";
+import { bonjour, cookieLocal, emailValide, envoyerMail, jeton, json, memeOrigine, nettoie, retourValide, tropDeDemandes, DUREE_COMPTE } from "./testeurs.js";
 import { adresseJetable } from "./adresses-jetables.js";
 import { accueillirCompte, compteDeLaBoite, oublierCompte } from "./compte-unique.js";
 import { creditsDuCompte } from "./credits.js";
 
 const HEURE = 3600;
-const DUREE_COMPTE = 2 * 365 * 24 * HEURE;
 // Plus large que pour les testeurs : une salle de formation ou une école partage souvent une seule connexion.
 const DEMANDES_PAR_HEURE = 60;
 // Mails vers une même adresse sur 24 heures : personne ne peut remplir la boîte de quelqu'un d'autre.
@@ -146,7 +145,7 @@ function deconnecter(env, corps) {
 /** La personne ne voit que son total de crédits : le nombre de générations et l'usage du mois restent dans l'admin. */
 async function creditsVisibles(env, email) {
   const credits = await creditsDuCompte(env, email);
-  return credits && { nom: credits.nom, reste: credits.reste };
+  return credits && { nom: credits.nom, reste: credits.reste, ...(credits.illimite && { illimite: true }) };
 }
 
 export async function handleCompte(request, env, url) {
@@ -157,7 +156,7 @@ export async function handleCompte(request, env, url) {
     if (!email) return json({ connecte: false });
     const testeur = !!(await testeurReconnu(request, env.TESTEURS));
     const fiche = (await env.TESTEURS.get("utilisateur:" + email, { type: "json" })) || (await ficheTesteur(env, email)) || {};
-    return json({ connecte: true, email, prenom: fiche.prenom || "", nom: fiche.nom || "", inscrit: fiche.inscrit || "", testeur, credits: await creditsVisibles(env, email) });
+    return json({ connecte: true, email, prenom: fiche.prenom || "", nom: fiche.nom || "", inscrit: fiche.inscrit || "", testeur, ...(formationEnCours(fiche) && { formation: { jusqu: fiche.formation.jusqu } }), credits: await creditsVisibles(env, email) });
   }
   if (request.method !== "POST") return new Response("Method Not Allowed", { status: 405, headers: { Allow: "POST" } });
   if (!memeOrigine(request)) return new Response("Forbidden", { status: 403 });

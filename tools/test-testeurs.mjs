@@ -1,7 +1,7 @@
 // Tests de l'accès testeur (src/testeurs.js), sans réseau : node --test tools/test-testeurs.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
-import { fabriquerCookie, fabriquerCookieAdmin, testeurReconnu } from "../src/acces-testeurs.js";
+import { fabriquerCookie, fabriquerCookieAdmin, participantReconnu, testeurReconnu, verifierAcces } from "../src/acces-testeurs.js";
 import { makeFormToken } from "../src/contact.js";
 import { handleTesteur } from "../src/testeurs.js";
 
@@ -92,4 +92,18 @@ test("admin : accès testeur donné à un inscrit seulement, retiré avec le com
   await w.admin("/compte/supprimer", { email: PERSO });
   assert.equal(await w.estTesteur(PERSO), false);
   assert.equal(w.fiche(PERSO), null);
+});
+test("admin : accès formation donné à un inscrit, ouvre les applications réservées, puis retiré", async () => {
+  const w = await monde([PERSO]);
+  const entree = async () => verifierAcces(new Request("https://exoeduc.numeduc.fr/", { headers: { Accept: "text/html", Cookie: await w.cookie(PERSO) } }), { ...w.env, ACCES: "testeurs" });
+  assert.equal((await entree()).status, 302);
+  assert.equal((await w.admin("/formation", { email: PRO, actif: true, jusqu: "" })).status, 409);
+  for (const jusqu of ["2020-01-01", "demain"]) assert.equal((await w.admin("/formation", { email: PERSO, actif: true, jusqu })).status, 400);
+  assert.equal((await w.admin("/formation", { email: PERSO, actif: true, jusqu: "2099-12-31" })).status, 200);
+  assert.equal(await entree(), null);
+  assert.equal(await w.estTesteur(PERSO), false);
+  assert.equal(await participantReconnu(new Request("https://numeduc.fr/fluxeduc-app", { headers: { Cookie: await w.cookie(PERSO) } }), w.env.TESTEURS), true);
+  assert.equal((await w.admin("/formation", { email: PERSO, actif: false })).status, 200);
+  assert.equal((await entree()).status, 302);
+  assert.equal(JSON.parse(w.m.get("utilisateur:" + PERSO)).prenom, "Camille");
 });
