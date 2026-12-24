@@ -74,7 +74,14 @@
     tr.appendChild(el("td", "num", !actif ? "–" : coutInconnu ? "inconnu" : fmtEur.format(s.c)));
   }
 
+  function jourCourt(jour) { return new Date(jour + "T12:00:00Z").toLocaleDateString("fr-FR", { timeZone: "UTC", day: "numeric", month: "numeric" }); }
+  /** Premier jour enregistré par un compteur d'appli : avant, ni génération ni coût par appli n'ont été mesurés. */
+  function debutCompteurs(d) {
+    return (d.conso || []).reduce(function (m, l) { return l.modele !== ESTIME && (!m || l.jour < m) ? l.jour : m; }, "");
+  }
+
   function rendre(zone, d, periode) {
+    var debut = debutCompteurs(d), depuis = debut ? "Depuis le " + jourCourt(debut) : "Depuis le début";
     periode = periode || periodeParis(d.maintenant);
     var cumuls = cumuler(d, periode), grand = { mois: { g: 0, ge: 0, c: 0 }, total: { g: 0, ge: 0, c: 0 } }, premier = "";
     zone.textContent = "";
@@ -88,7 +95,7 @@
       for (var k = 0; k < 4; k++) cg.appendChild(el("col"));
       t.appendChild(cg);
       tr0.appendChild(el("th", "", "")); tr0.lastChild.setAttribute("rowspan", "2");
-      [nomMois(periode), "Depuis le début"].forEach(function (h) { var th = el("th", "", h); th.setAttribute("colspan", "2"); th.setAttribute("scope", "colgroup"); tr0.appendChild(th); });
+      [nomMois(periode), depuis].forEach(function (h) { var th = el("th", "", h); th.setAttribute("colspan", "2"); th.setAttribute("scope", "colgroup"); tr0.appendChild(th); });
       ["Générations", "Coût", "Générations", "Coût"].forEach(function (h) { var th = el("th", "", h); th.setAttribute("scope", "col"); tr1.appendChild(th); });
       thead.appendChild(tr0); thead.appendChild(tr1); t.appendChild(thead);
       var tb = el("tbody");
@@ -120,7 +127,8 @@
       var officiel = p[1] === grand.total && d.generations && typeof d.generations.total === "number";
       dd.appendChild(el("strong", "", fmtNb.format(officiel ? d.generations.total : p[1].g) + " générations"));
       if (officiel) dd.appendChild(el("span", "synthese__source", "dont " + fmtNb.format(d.generations.avant) + " créations d’avant les compteurs"));
-      dd.appendChild(el("span", "", fmtEur.format(p[1].c)));
+      dd.appendChild(el("span", "", fmtEur.format(p[1].c) + (officiel && d.generations.avant ? " depuis le " + jourCourt(debut) : "")));
+      if (officiel && d.generations.avant) dd.appendChild(el("span", "synthese__source", "coût des " + fmtNb.format(d.generations.avant) + " créations d’avant : inconnu par appli"));
       if (p[1].ge) dd.appendChild(el("span", "synthese__estime", "dont ~" + fmtNb.format(p[1].ge) + " estimées"));
       bloc.appendChild(dd); dl.appendChild(bloc);
     });
@@ -163,7 +171,7 @@
   function dernier(lignes) { return lignes.slice().sort(function (x, y) { return x.ts < y.ts ? 1 : -1; })[0]; }
   function coutMistral(releves, periode) {
     var l = dernier(releves.filter(function (r) { return r.source === "mistral" && !r.projet && r.periode === periode && r.cout_eur != null; }));
-    return l ? { v: Number(l.cout_eur), src: l.origine === "manuel" && /export/i.test(l.note || "") ? "export Mistral" : "console Mistral, relevé du " + new Date(l.ts).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris", day: "numeric", month: "numeric" }) } : null;
+    return l ? { v: Number(l.cout_eur), jour: jourParis(l.ts), src: l.origine === "manuel" && /export/i.test(l.note || "") ? "export Mistral" : "console Mistral, relevé du " + new Date(l.ts).toLocaleDateString("fr-FR", { timeZone: "Europe/Paris", day: "numeric", month: "numeric" }) } : null;
   }
   function coutGoogle(releves, periode) {
     var lignes = releves.filter(function (r) { return (r.source === "gemini" || r.source === "google_cloud") && r.periode === periode && r.projet && NUMEDUC.test(r.projet) && r.cout_eur != null; });
@@ -172,15 +180,18 @@
     var parProjet = {};
     base.forEach(function (r) { var k = r.source + "|" + r.projet; if (!parProjet[k] || r.ts > parProjet[k].ts) parProjet[k] = r; });
     var v = 0; Object.keys(parProjet).forEach(function (k) { v += Number(parProjet[k].cout_eur) || 0; });
-    return { v: v, src: fact.length ? "facturation Google" : "relevé Google" };
+    return { v: v, jour: jourParis(dernier(base).ts), src: fact.length ? "facturation Google" : "relevé Google" };
   }
+  function jourParis(iso) { return new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(iso)); }
   function carteMois(d) {
     var r = d.reglages || {}, prix = { mistral: lire(r, "prix_mistral"), gemini: lire(r, "prix_gemini") }, taux = Number(r.taux_usd_eur) || 0.85;
-    var releves = d.releves || [], fin = periodeParis(d.maintenant), compte = {}, gens = {}, premier = "";
+    var releves = d.releves || [], fin = periodeParis(d.maintenant), compte = {}, lignesMois = {}, gens = {}, premier = "";
     (d.conso || []).forEach(function (l) {
       if (l.modele === ESTIME) return;
       var p = (prix[l.source] || {})[l.modele] || (prix[l.source] || {})["*"] || {}, m = l.jour.slice(0, 7);
-      compte[m] = (compte[m] || 0) + ((l.tokens_entree / 1e6) * (p.entree || 0) + (l.tokens_sortie / 1e6) * (p.sortie || 0) + (l.unites / 1000) * (p.pages || 0)) * taux;
+      var cout = ((l.tokens_entree / 1e6) * (p.entree || 0) + (l.tokens_sortie / 1e6) * (p.sortie || 0) + (l.unites / 1000) * (p.pages || 0)) * taux;
+      compte[m] = (compte[m] || 0) + cout;
+      (lignesMois[m] = lignesMois[m] || []).push({ source: l.source, jour: l.jour, cout: cout });
       var g = generations(l);
       if (g) { gens[m] = (gens[m] || 0) + g; if (!premier || l.jour < premier) premier = l.jour; }
     });
@@ -202,7 +213,13 @@
       var total = mi && go ? mi.v + go.v : null;
       ligne.appendChild(el("td", "num", total != null ? fmtEur.format(total) : "inconnu"));
       ligne.appendChild(el("td", "num", fmtEur.format(att)));
-      ligne.appendChild(el("td", "num", total != null ? fmtEur.format(Math.max(0, total - att)) : "inconnu"));
+      // Un relevé ne contient que les dépenses faites avant lui : ce que les applis ont compté le jour même ou après
+      // n'en est pas retranché, sinon le reste serait trop petit.
+      var dedans = 0;
+      if (total != null) (lignesMois[m] || []).forEach(function (x) { if (x.jour < (x.source === "mistral" ? mi : go).jour) dedans += x.cout; });
+      var reste = el("td", "num", total != null ? fmtEur.format(Math.max(0, total - dedans)) : "inconnu");
+      if (total != null && att - dedans >= 0.005) reste.appendChild(el("span", "synthese__source", fmtEur.format(att - dedans) + " comptés par les applis depuis les relevés, pas encore dans le total"));
+      ligne.appendChild(reste);
       var g = el("td", "num", !mPremier || m < mPremier ? "inconnu" : fmtNb.format(gens[m] || 0));
       if (m === mPremier) g.appendChild(el("span", "synthese__source", "depuis le " + new Date(premier + "T12:00:00Z").toLocaleDateString("fr-FR", { timeZone: "UTC" })));
       ligne.appendChild(g);

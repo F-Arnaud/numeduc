@@ -40,6 +40,10 @@ const HEURE = 3600;
 export function nettoie(v, max) {
   return String(v == null ? "" : v).replace(/[\r\n\0<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
 }
+/** « Bonjour Camille, » : seulement si le prénom ressemble à un prénom, pour ne jamais envoyer un lien ou une annonce à un tiers. */
+export function bonjour(prenom) {
+  return /^\p{L}[\p{L}\p{M}' ’.-]{0,29}$/u.test(prenom || "") && !/\.\p{L}/u.test(prenom) ? `Bonjour ${prenom},` : "Bonjour,";
+}
 export function emailValide(e) {
   return /^[a-z0-9._%+'-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(e) && e.length <= 254;
 }
@@ -96,6 +100,27 @@ export async function tropDeDemandes(env, request, genre = "testeur", max = 10) 
   return false;
 }
 
+// Brevo gratuit : 300 mails par jour. À MAILS_ALERTE, un message prévient l'administrateur (une fois par jour), pour réagir
+// avant que les inscriptions ne s'arrêtent. Compte approché (KV) ; ni adresse ni contenu n'y sont gardés.
+const MAILS_ALERTE = 200;
+export async function suivreMails(env) {
+  try {
+    const jour = new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+    const n = (Number(await env.TESTEURS.get("mails:" + jour)) || 0) + 1;
+    await env.TESTEURS.put("mails:" + jour, String(n), { expirationTtl: 3 * 24 * HEURE });
+    if (n < MAILS_ALERTE || !env.CONTACT_TO || (await env.TESTEURS.get("mails-alerte:" + jour))) return;
+    await env.TESTEURS.put("mails-alerte:" + jour, "1", { expirationTtl: 3 * 24 * HEURE });
+    await sendMail(env, {
+      to: env.CONTACT_TO,
+      from: { email: env.CONTACT_FROM || "contact@numeduc.fr", name: "NumEduc" },
+      subject: `NumEduc – ${n} mails envoyés aujourd'hui`,
+      text: `Le site a déjà envoyé ${n} mails de connexion ou d'inscription aujourd'hui. L'offre gratuite de Brevo s'arrête à 300 par jour : au-delà, plus personne ne reçoit son lien.\n\nSi ce n'est pas une journée de formation, vérifiez les inscriptions sur https://numeduc.fr/admin/utilisateurs`,
+    });
+  } catch (e) {
+    console.warn("mails", String(e));
+  }
+}
+
 // Envoi des mails testeurs. Si le secret BREVO_API_KEY existe, passe par Brevo (envoi vers
 // toutes les adresses) ; sinon par Cloudflare Email Sending (offre gratuite : adresses vérifiées
 // du compte seulement). En cas d'échec, l'admin garde le bouton « Lien d'accès ».
@@ -115,6 +140,7 @@ export async function envoyerMail(env, message) {
     const detail = await res.text().catch(() => "");
     throw Object.assign(new Error("Brevo HTTP " + res.status), { code: "BREVO_" + res.status + " " + detail.slice(0, 200) });
   }
+  await suivreMails(env);
 }
 
 // Lien d'accès à transmettre soi-même (quand le mail ne peut pas partir). Valable 48 h.
@@ -132,7 +158,7 @@ async function ecrire(env, to, prenom, subject, lignes) {
     await envoyerMail(env, {
       to, subject,
       from: { email: env.CONTACT_FROM || "contact@numeduc.fr", name: "NumEduc" },
-      text: [`Bonjour${prenom ? " " + prenom : ""},`, "", ...lignes, "", "NumEduc – https://numeduc.fr"].join("\n"),
+      text: [bonjour(prenom), "", ...lignes, "", "NumEduc – https://numeduc.fr"].join("\n"),
     });
     return true;
   } catch (e) {

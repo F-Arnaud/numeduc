@@ -12,12 +12,12 @@
  * Rien de personnel n'est stocké : la fiche (exercices, réglages d'affichage).
  */
 // @ts-ignore : module JavaScript du Worker
-import { estAdmin } from "../gemini.js";
+import { adminConnecte } from "../acces-testeurs.js";
 import { MATIERES, TYPES_EXERCICE, estObjet, estTexte, verifItem, type TypeExercice } from "./format";
 
 interface Env {
   BIBLIO?: KVNamespace;
-  PICTOEDUC_ADMIN?: string;
+  TESTEURS?: unknown;
 }
 
 type Objet = Record<string, unknown>;
@@ -94,7 +94,7 @@ export async function handleBibliothequeExo(request: Request, env: Env, url: URL
   if (request.method !== "GET" && origin && origin !== url.origin) return erreur(403, "Origine non autorisée.");
 
   if (chemin === "/admin" && request.method === "POST") {
-    return (await estAdmin(request, env)) ? json(200, { ok: true }) : erreur(403, "Code incorrect.");
+    return (await adminConnecte(request, env.TESTEURS)) ? json(200, { ok: true }) : erreur(403, "Réservé à l'administrateur, connecté sur numeduc.fr/admin.");
   }
 
   if (chemin === "/fiche" && request.method === "POST") {
@@ -133,7 +133,7 @@ export async function handleBibliothequeExo(request: Request, env: Env, url: URL
     if (request.method === "PUT" || request.method === "DELETE") {
       const { value: actuelle, metadata } = await env.BIBLIO.getWithMetadata<{ j?: string }>(`exofiche:${m[1]}`);
       if (actuelle === null) return erreur(404, "Fiche introuvable.");
-      let permis = await estAdmin(request, env);
+      let permis = (await adminConnecte(request, env.TESTEURS)) === true;
       const jeton = request.headers.get("X-ExoEduc-Jeton");
       if (!permis && jeton) permis = !!metadata?.j && metadata.j === (await sha256(jeton));
       if (!permis) return erreur(403, "Réservé à l'administrateur ou à l'auteur de la fiche.");

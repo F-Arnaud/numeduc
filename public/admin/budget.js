@@ -240,11 +240,13 @@
     var ecoule = Math.max(1, (jourParisNum - 1) + heure / 24);
     var apiProjete = apiTotal / ecoule * joursMois;
     var projSource = { mistral: api.mistral / ecoule * joursMois, gemini: api.gemini / ecoule * joursMois };
-    var dernierTs = d.releves.length ? d.releves[0].ts : null;
+    // Relevés de la console et des factures seulement : les compteurs des applis, eux, bougent à chaque génération.
+    var saisis = d.releves.filter(function (r) { return r.origine !== "compteur"; }), dernierTs = saisis.length ? saisis[0].ts : null;
+    var consoleMistral = saisis.filter(function (r) { return r.source === "mistral" && !r.projet && r.periode === periode && r.cout_eur !== null; })[0];
     return {
       periode: periode, frais: frais, infra: infra, api: api, apiTotal: apiTotal, derniers: derniers,
       coutMois: apiTotal + infra, projMois: apiProjete + infra, projAn: (apiProjete + infra) * 12,
-      joursMois: joursMois, credit: dernierCredit(), dernierTs: dernierTs, projSource: projSource
+      joursMois: joursMois, credit: dernierCredit(), dernierTs: dernierTs, mistralTs: consoleMistral ? consoleMistral.ts : null, projSource: projSource
     };
   }
 
@@ -579,7 +581,7 @@
       el("div", { classe: "hero-cout__tete" }, [
         el("p", { classe: "hero-cout__titre", texte: "Ce que le projet me coûte en " + nomMois(c.periode) }),
         el("p", { classe: "hero-cout__valeur", texte: eur(pm.total) }),
-        el("p", { classe: "hero-cout__detail", texte: "Mistral consommé ce mois-ci : " + eur(pm.mistral) + ", déjà payé par les recharges. Dernier relevé : " + dateHeure(c.dernierTs) + "." })
+        el("p", { classe: "hero-cout__detail", texte: "Mistral consommé ce mois-ci : " + eur(pm.mistral) + ", déjà payé par les recharges. " + (c.mistralTs ? "Dernier relevé de la console Mistral : " + dateHeure(c.mistralTs) + "." : "Pas de relevé de la console Mistral ce mois-ci.") })
       ]),
       el("div", { classe: "hero-cout__repartition" }, [barre, leg])
     ]));

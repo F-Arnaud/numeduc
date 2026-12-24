@@ -1,5 +1,4 @@
 import { handleContact, makeFormToken } from "./contact.js";
-import { handleBibliotheque, handleGemini } from "./gemini.js";
 import { handleScan } from "./scan-manuscrit/index.ts";
 import { handleRelais } from "./scan-manuscrit/relais.ts";
 
@@ -17,7 +16,10 @@ import { compterGeneration, compterPhoto } from "./compteur-budget.js";
 import { handleGenerations } from "./generations.js";
 import { adminConnecte, verifierAcces } from "./acces-testeurs.js";
 import { creditsInsuffisants, estScan, verifierScan } from "./scan-acces.js";
-import { FLUXEDUC_HEADERS, handleFluxeduc, verifierPageFluxeduc } from "./fluxeduc/index.js";
+import { FLUXEDUC_HEADERS, accesPermis, handleFluxeduc, verifierPageFluxeduc } from "./fluxeduc/index.js";
+
+// Photos de FluxEduc lues par Scan Manuscrit, par compte sur 24 heures (une fiche accepte 20 documents).
+const PHOTOS_FLUXEDUC_PAR_JOUR = 200;
 
 // En-têtes de sécurité (identiques à public/_headers) : comme le Worker passe en premier
 // (run_worker_first), on les ajoute ici aux réponses des fichiers statiques.
@@ -175,18 +177,21 @@ export default {
       return handleRelais(request, env, url);
     }
     if (pathname === "/api/scan") {
-      const pourFluxeduc = /\/fluxeduc-app/.test(request.headers.get("Referer") || "");
-      // Crédits du compte : une page lue = une génération, rendue si la lecture échoue. Une photo de FluxEduc fait partie de sa fiche.
-      const credits = pourFluxeduc ? null : await ouvrirGeneration(request, { ...env, COMPTEUR_CLE: "scanmanuscrit-web" }, "scan");
-      if (credits && credits.refus) return creditsInsuffisants(credits.refus);
+      const pourFluxeduc = /\/fluxeduc-app/.test(request.headers.get("Referer") || "") && (await accesPermis(request, env));
+      // Crédits du compte : une page lue = une génération, rendue si la lecture échoue. Une photo de FluxEduc fait partie de
+      // sa fiche : gratuite pour qui a accès à FluxEduc, dans la limite de PHOTOS_FLUXEDUC_PAR_JOUR.
+      const credits = pourFluxeduc
+        ? await ouvrirGeneration(request, { ...env, COMPTEUR_CLE: "fluxeduc-via-scan" }, "fluxeduc", { aide: true, aidesMax: PHOTOS_FLUXEDUC_PAR_JOUR })
+        : await ouvrirGeneration(request, { ...env, COMPTEUR_CLE: "scanmanuscrit-web" }, "scan");
+      if (credits.refus) return creditsInsuffisants(credits.refus);
       let res;
       try {
         res = await handleScan(request, env, url);
       } catch (e) {
-        if (credits) await credits.fin(false);
+        await credits.fin(false);
         throw e;
       }
-      if (credits) await credits.fin(res.ok);
+      await credits.fin(res.ok);
       // Tableau Budget : une photo lue pour FluxEduc compte une page d'OCR à sa clé (Scan Manuscrit lui-même n'est pas modifié).
       // Toute autre page lue avec succès compte un document Scan Manuscrit pour le compteur de l'accueil (src/generations.js) :
       // jamais les deux, pour ne pas compter deux fois une photo de FluxEduc.
@@ -223,11 +228,10 @@ export default {
     if (pathname === "/api/contact") {
       return handleContact(request, env);
     }
-    if (pathname.startsWith("/api/gemini/")) {
-      return handleGemini(request, env, url, ctx);
-    }
-    if (pathname.startsWith("/api/bibliotheque/")) {
-      return handleBibliotheque(request, env, url);
+    // PictoEduc a sa propre adresse, avec son API (dépôt numeduc-pictos).
+    if (pathname.startsWith("/api/gemini/") || pathname.startsWith("/api/bibliotheque/")) {
+      const message = "PictoEduc a changé d'adresse : https://pictoeduc.numeduc.fr/";
+      return new Response(JSON.stringify({ error: { message } }), { status: 410, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
     }
     if (env.ASSETS) {
       const res = withHeaders(await env.ASSETS.fetch(request), pathname);
