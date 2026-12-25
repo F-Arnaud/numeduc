@@ -64,6 +64,7 @@ de signature dérivée de `CONTACT_TO`.
 ## FluxEduc (/fluxeduc-app, /api/fluxeduc), en développement
 - Visible dans le menu, l'accueil et la page Applications, avec les rubans « Réservé aux testeurs ! » et « En développement ». Présentation publique : `/creer-fiche-de-cours-adaptee`. L'application elle-même n'est pas indexée.
 - Les 5 pages de présentation (voir `public/sitemap.xml`) sont liées seulement depuis la page À propos (`/projet`), pas depuis l’accueil ni la page Applications (choix d’Arnaud, 24/12/2026).
+- Guide pratique `/adapter-cours-eleve-dyslexique` (et son mémo PDF dans `public/assets/guides/`) : lié depuis À propos et la page TextEduc seulement.
 - `public/fluxeduc-app/`, `src/fluxeduc/moteur.js` et `src/fluxeduc/empreintes.js` viennent du dépôt `FluxEduc`
   (`npm run build:numeduc -- ../numeduc`) : ne pas les modifier ici.
 - `src/fluxeduc/index.js` : accès et API. Utilise la clé `MISTRAL_API_KEY` du site.

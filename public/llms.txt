@@ -2,6 +2,10 @@
 
 > NumEduc conçoit des applications web, en français, pour adapter cours, leçons, exercices et consignes aux élèves DYS et à besoins éducatifs particuliers. Pour les enseignants, AESH, éducateurs et parents, du CP à la Terminale. Projet participatif et sans publicité. L’IA prépare une proposition, l’enseignant relit et garde la main.
 
+## Guide pratique
+
+- [Adapter un cours pour un élève dyslexique](https://numeduc.fr/adapter-cours-eleve-dyslexique) : police, taille, interligne, espacement, consignes et évaluation, avec un exemple avant et après, un mémo PDF à imprimer et les sources.
+
 ## Applications
 
 - [TextEduc](https://numeduc.fr/adapter-un-cours-dys) : Adaptez un cours ou une leçon pour un élève DYS : texte à trous, questions, polices et espacements. À imprimer, en PDF ou en Word, avec un compte gratuit.

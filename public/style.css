@@ -1964,8 +1964,44 @@ html[data-contrast="high"] .bandeau :is(a, button):not(.btn):not(.bandeau-rond--
 .g-presentations ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr)); }
 .g-presentations li { margin: 0; }
 .g-presentations li::before { content: none; }
-.g-presentations a { display: block; height: 100%; padding: 0.8rem 1rem; background: #fffdf9; border: 1px solid var(--w-line); border-top: 0.3rem solid var(--app); border-radius: 0.8rem; color: var(--w-sub); text-decoration: none; }
+.g-presentations li a { display: block; height: 100%; padding: 0.8rem 1rem; background: #fffdf9; border: 1px solid var(--w-line); border-top: 0.3rem solid var(--app); border-radius: 0.8rem; color: var(--w-sub); text-decoration: none; }
 .g-presentations a:hover .g-presentations__but, .g-presentations a:focus-visible .g-presentations__but { text-decoration: underline; }
 .g-presentations .app-nom { display: block; font-size: 1.1rem; }
 .g-presentations__but { font-size: 0.97rem; }
-html[data-contrast="high"] .g-presentations a { background: #fff; border-color: #000; color: #000; }
+html[data-contrast="high"] .g-presentations li a { background: #fff; border-color: #000; color: #000; }
+/* Guides pratiques (/adapter-cours-eleve-dyslexique) */
+.guide-texte, .guide-intro, .guide-sources { max-width: 46rem; }
+.guide-texte h3 { margin-top: 2rem; }
+.guide-date { margin: 1.25rem 0 0; font-size: 0.97rem; color: var(--w-sub); }
+.guide-tableau { overflow-x: auto; margin-bottom: 1.5rem; background: #fffdf9; border: 1px solid var(--w-line); border-radius: 1rem; }
+.guide-tableau table { width: 100%; border-collapse: collapse; text-align: left; }
+.guide-tableau th, .guide-tableau td { padding: 0.8rem 1.1rem; vertical-align: top; border-bottom: 1px solid var(--w-line); }
+.guide-tableau thead th { color: var(--c-primary); }
+.guide-tableau tbody tr:last-child > * { border-bottom: 0; }
+@media (max-width: 45rem) {
+  .guide-tableau thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .guide-tableau tr, .guide-tableau tbody th, .guide-tableau td { display: block; }
+  .guide-tableau tr { padding: 0.9rem 1.1rem; border-bottom: 1px solid var(--w-line); }
+  .guide-tableau tbody tr:last-child { border-bottom: 0; }
+  .guide-tableau tbody th, .guide-tableau td { padding: 0; border: 0; }
+  .guide-tableau td:last-child { margin-top: 0.25rem; color: var(--w-sub); }
+}
+.guide-compare { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); align-items: start; }
+.guide-feuille h3 { display: inline-block; margin: 0 0 0.75rem; padding: 0.25rem 0.9rem; border-radius: 999px; background: #fff; border: 2px solid currentColor; font-size: 1rem; }
+.guide-feuille--avant h3 { color: #a31f34; }
+.guide-feuille--apres h3 { color: #17663a; }
+.guide-page { padding: clamp(1.1rem, 4vw, 2rem); background: #fff; color: #1b1b1b; border: 1px solid var(--w-line); border-radius: 0.5rem; box-shadow: 0 0.5rem 1.5rem rgb(42 29 69 / 0.08); }
+.guide-page p { max-width: none; }
+.guide-page > :last-child { margin-bottom: 0; }
+.guide-feuille--avant .guide-page { font: 0.9rem/1.2 "Times New Roman", Times, serif; text-align: justify; }
+.guide-feuille--avant .guide-page p { line-height: 1.2; margin-bottom: 0.4rem; }
+.guide-feuille--apres .guide-page { font: 1.12rem/1.7 Verdana, Arial, sans-serif; letter-spacing: 0.04em; text-align: left; }
+.guide-page__titre { font-weight: 700; font-size: 1.25em; }
+.guide-page ol { padding-left: 1.6em; margin-bottom: 1.5rem; }
+.guide-page li { margin-bottom: 0.7rem; }
+.guide-boite { padding: 0.6rem 0.9rem; border: 2px solid #1b1b1b; border-radius: 0.5rem; }
+.guide-trou { display: inline-block; width: 8em; max-width: 60%; border-bottom: 2px solid #1b1b1b; }
+.guide-legende { margin-top: 0.75rem; font-size: 0.97rem; color: var(--w-sub); }
+html[data-contrast="high"] :is(.guide-tableau, .guide-page, .guide-feuille h3) { background: #fff; border-color: #000; color: #000; box-shadow: none; }
+.g-presentations__guide { margin: 1.25rem 0 0; }
+.guide-page p { overflow-wrap: break-word; }
