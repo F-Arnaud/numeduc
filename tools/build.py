@@ -1034,7 +1034,7 @@ PAGE_6 = r"""<section class="page-hero"><div class="container narrow"><p class="
 <h2>Éditeur du site</h2>
 <p>Le site numeduc.fr est édité par :</p>
 <ul>
-<li>Éditeur : Arnaud.F., pour NumEduc</li>
+<li>Éditeur : NumEduc</li>
 <li>Statut juridique : entrepreneur individuel (EI)</li>
 <li>SIRET : 258 697 458 21458</li>
 <li>SIREN : 258 697 458</li>
@@ -1042,7 +1042,7 @@ PAGE_6 = r"""<section class="page-hero"><div class="container narrow"><p class="
 <li>Contact : via le <a href="/contact">formulaire de contact</a></li>
 </ul>
 <h2>Directeur de la publication</h2>
-<p>Arnaud.F.</p>
+<p>NumEduc</p>
 <h2>Hébergement</h2>
 <p>Le site est hébergé par :</p>
 <address>Cloudflare, Inc.<br>101 Townsend St<br>San Francisco, CA 94107<br>États-Unis<br><a href="https://www.cloudflare.com/fr-fr/">www.cloudflare.com</a></address>
@@ -1061,7 +1061,7 @@ PAGE_7 = r"""<section class="page-hero"><div class="container narrow"><p class="
 <p class="lead">La présente politique décrit le traitement des données personnelles réalisé sur le site numeduc.fr, conformément au règlement général sur la protection des données (RGPD) et à la loi Informatique et Libertés.</p></div></section>
 <section class="section legal section--flush"><div class="container narrow">
 <h2>Responsable du traitement</h2>
-<p>NumEduc (Arnaud.F.), entrepreneur individuel (EI)<br>Contact : via le <a href="/contact">formulaire de contact</a></p>
+<p>NumEduc, entrepreneur individuel (EI)<br>Contact : via le <a href="/contact">formulaire de contact</a></p>
 <h2>Données collectées</h2>
 <p>Le site collecte uniquement les données que vous transmettez via le formulaire de contact :</p>
 <ul>
@@ -1081,7 +1081,7 @@ PAGE_7 = r"""<section class="page-hero"><div class="container narrow"><p class="
 </ul>
 <p>La base légale est votre consentement, recueilli par la case à cocher du formulaire. Vous pouvez le retirer à tout moment en écrivant via le formulaire de contact.</p>
 <h2>Destinataires</h2>
-<p>Les messages sont reçus par NumEduc (Arnaud.F.). Ils transitent par l’hébergeur du site et par le service d’envoi d’email du formulaire, tous deux fournis par Cloudflare, Inc. (États-Unis), qui agit en tant que sous-traitant technique. Les données ne sont pas vendues ni cédées à des tiers à des fins commerciales.</p>
+<p>Les messages sont reçus par NumEduc. Ils transitent par l’hébergeur du site et par le service d’envoi d’email du formulaire, tous deux fournis par Cloudflare, Inc. (États-Unis), qui agit en tant que sous-traitant technique. Les données ne sont pas vendues ni cédées à des tiers à des fins commerciales.</p>
 <h2>Durée de conservation</h2>
 <p>Les messages sont conservés le temps nécessaire au traitement de la demande, puis <strong>au plus 12 mois</strong>.</p>
 <h2>Vos droits</h2>
