@@ -87,7 +87,7 @@ jobs:
         run: |
           set -e
           sleep 10
-          for p in / /formations /references /creation-applications /adapter-un-cours-dys /exercices-adaptes-dys /creer-pictogrammes /creer-fiche-de-cours-adaptee /numeriser-texte-manuscrit /contact /inscription /mon-compte /mentions-legales /confidentialite; do
+          for p in / /formations /references /creation-applications /adapter-un-cours-dys /adapter-cours-eleve-dyslexique /assets/guides/memo-adapter-cours-eleve-dyslexique.pdf /exercices-adaptes-dys /creer-pictogrammes /creer-fiche-de-cours-adaptee /numeriser-texte-manuscrit /contact /inscription /mon-compte /mentions-legales /confidentialite; do
             code=$(curl -s -o /dev/null -w "%{http_code}" "https://numeduc.fr$p"); echo "$p -> $code"; [ "$code" = "200" ]
           done
           loc=$(curl -s -o /dev/null -w "%{http_code} %{redirect_url}" "https://numeduc.fr/accompagnement"); echo "/accompagnement -> $loc"; [ "$loc" = "301 https://numeduc.fr/" ]
