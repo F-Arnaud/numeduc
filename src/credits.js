@@ -105,7 +105,7 @@ export function reporter(db, id, compte) {
   ).bind(id, compte, new Date().toISOString());
 }
 
-async function reserver(db, { id, compte, mois, appli, cle, prix, parMois, bloquer, type, plafond = 0, note = "" }) {
+export async function reserver(db, { id, compte, mois, appli, cle, prix, parMois, bloquer, type, plafond = 0, note = "" }) {
   const r = await db.batch([
     ...ouvrirCompte(db, compte, mois),
     db.prepare(
@@ -130,7 +130,7 @@ const prendreDocuments = async (db, id, compte, appli) =>
 const libererDocuments = (db, id) => db.prepare("UPDATE credits_mouvements SET note = '' WHERE type = 'document' AND note = ?").bind(id);
 
 /** Rend les crédits d'une réservation, une seule fois. Ceux d'un mois terminé ne reviennent pas sur le mois courant. */
-async function rendre(db, id, conso = "{}") {
+export async function rendre(db, id, conso = "{}") {
   await db.batch([
     db.prepare(
       `UPDATE credits_comptes SET
