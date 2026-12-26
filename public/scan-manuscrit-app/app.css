@@ -1,10 +1,10 @@
-/* Scan Manuscrit (version web) – même charte que PictoEduc */
+/* Scan Manuscrit (version web) – charte commune NumEduc, couleur de l'appli : indigo #4338ca */
 @font-face { font-family: "Nunito"; font-style: normal; font-weight: 200 1000; font-display: swap; src: url("/scan-manuscrit-app/nunito-latin-wght-normal.woff2") format("woff2"); }
 
 :root {
-  --c-page: #fbf6ef; --c-surface: #fff; --c-surface-2: #f2eef8;
-  --c-text: #2a1d45; --c-muted: #50456a; --c-border: #e4ddef;
-  --c-primary: #582f87; --c-primary-dark: #3e1f63; --c-accent: #f0802d;
+  --c-page: #fbf6ef; --c-surface: #fff; --c-surface-2: #eef0fb;
+  --c-text: #2a1d45; --c-muted: #50456a; --c-border: #e0e2f4;
+  --c-primary: #4338ca; --c-primary-dark: #312e81; --c-accent: #f0802d; --c-educ: #d96a00;
   --c-focus: #c4195a; --c-error: #a31f34; --c-ok: #1c6a3a;
   --c-doute: #fde7d3; --c-doute-trait: #d0620f;
   --g-orange: linear-gradient(90deg, #f6a21e, #ef6a2c);
@@ -15,7 +15,7 @@
 html.contraste {
   --c-page: #fff; --c-surface: #fff; --c-surface-2: #fff;
   --c-text: #000; --c-muted: #1f1636; --c-border: #2a1d45;
-  --c-primary: #2d0a57; --c-primary-dark: #000; --c-doute: #ffd9b3; --c-doute-trait: #8a3a00;
+  --c-primary: #1e1b6b; --c-primary-dark: #000; --c-doute: #ffd9b3; --c-doute-trait: #8a3a00;
 }
 html { font-size: var(--taille); }
 * { box-sizing: border-box; }
@@ -39,7 +39,7 @@ html.contraste .entete { background: #fff; border-color: #000; }
 .marque { display: flex; align-items: center; gap: .6rem; text-decoration: none; color: var(--c-primary); }
 .marque img { border-radius: .7rem; }
 .marque strong { display: block; font-size: 1.45rem; line-height: 1.1; }
-.marque em { font-style: normal; color: var(--c-accent); }
+.marque em { font-style: normal; color: var(--c-educ); }
 html.contraste .marque em { color: var(--c-primary); }
 .marque small { display: block; color: var(--c-muted); font-size: .82rem; }
 .onglets { margin-left: auto; display: flex; gap: .25rem; }
@@ -53,7 +53,7 @@ html.contraste .marque em { color: var(--c-primary); }
 main { max-width: var(--maxw); margin: 0 auto; padding: 1.75rem 1.25rem 2.5rem; }
 main:focus { outline: none; }
 .etroite { max-width: 48rem; margin: 0 auto; }
-.surtitre { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; color: #1b4f9c; font-weight: 700; margin: 0; }
+.surtitre { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; color: var(--c-primary); font-weight: 700; margin: 0; }
 h1 { font-size: clamp(1.9rem, 4.5vw, 2.8rem); line-height: 1.15; margin: .2rem 0 .5rem; }
 .trait { display: block; width: 4.2rem; height: .3rem; border-radius: 1rem; background: var(--g-orange); margin-bottom: .9rem; }
 .intro { color: var(--c-muted); font-size: 1.08rem; margin: 0 0 1.2rem; }
@@ -90,14 +90,14 @@ label.bouton:focus-within { outline: 3px solid var(--c-focus); outline-offset: 2
 .case input { width: 1.15rem; height: 1.15rem; accent-color: var(--c-primary); }
 
 /* Étape 1 */
-.depot { border: 2px dashed #cfc3e2; border-radius: var(--radius); background: var(--c-surface-2); padding: 2.2rem 1rem; text-align: center; }
+.depot { border: 2px dashed #c3c6ea; border-radius: var(--radius); background: var(--c-surface-2); padding: 2.2rem 1rem; text-align: center; }
 .depot.survol { border-color: var(--c-accent); background: #fff4ea; }
 .depot-titre { font-weight: 700; font-size: 1.1rem; margin: 0 0 1rem; }
 .depot-boutons { display: flex; gap: .7rem; justify-content: center; flex-wrap: wrap; }
 .conseils { margin: 1rem 0 0; padding-left: 1.2rem; color: var(--c-muted); }
 
 /* Étape 2 */
-.zone-cadrage { background: #3a3346; border-radius: var(--radius-sm); display: grid; place-items: center; padding: .8rem; touch-action: none; }
+.zone-cadrage { background: #34334a; border-radius: var(--radius-sm); display: grid; place-items: center; padding: .8rem; touch-action: none; }
 #toile-cadrage { max-width: 100%; max-height: 65vh; display: block; cursor: crosshair; }
 
 /* Étape 3 */
@@ -105,7 +105,7 @@ label.bouton:focus-within { outline: 3px solid var(--c-focus); outline-offset: 2
 .grille-resultat .carte { margin: 0; }
 .carte-photo img { width: 100%; border-radius: var(--radius-sm); border: 1px solid var(--c-border); display: block; }
 .texte { min-height: 14rem; max-height: 60vh; overflow: auto; border: 2px solid var(--c-border); border-radius: var(--radius-sm); padding: .9rem 1rem; white-space: pre-wrap; font-size: 1.08rem; line-height: 1.75; background: #fff; }
-.texte:focus { border-color: var(--c-primary); outline: none; box-shadow: 0 0 0 3px #582f8733; }
+.texte:focus { border-color: var(--c-primary); outline: none; box-shadow: 0 0 0 3px #4338ca33; }
 mark.douteux { background: var(--c-doute); color: inherit; text-decoration: underline wavy var(--c-doute-trait); text-underline-offset: .22em; border-radius: .2rem; padding: 0 .1rem; cursor: pointer; }
 mark.douteux:focus-visible { outline: 3px solid var(--c-focus); }
 .a-verifier { margin: 0 0 .6rem; font-weight: 700; color: var(--c-doute-trait); }
@@ -124,7 +124,7 @@ mark.douteux:focus-visible { outline: 3px solid var(--c-focus); }
 .fenetre form { background: var(--c-surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 1.3rem 1.4rem; width: min(26rem, 100%); border: 2px solid var(--c-primary); }
 .fenetre-titre { font-weight: 800; font-size: 1.15rem; margin: 0 0 .5rem; color: var(--c-primary); }
 .fenetre input[type="text"], .ajout-mot input { width: 100%; font: inherit; font-size: 1.1rem; padding: .55rem .7rem; border: 2px solid var(--c-border); border-radius: var(--radius-sm); margin: .3rem 0 .8rem; }
-.fenetre input[type="text"]:focus, .ajout-mot input:focus { border-color: var(--c-primary); outline: none; box-shadow: 0 0 0 3px #582f8733; }
+.fenetre input[type="text"]:focus, .ajout-mot input:focus { border-color: var(--c-primary); outline: none; box-shadow: 0 0 0 3px #4338ca33; }
 
 /* Mes mots */
 .ajout-mot label { font-weight: 800; }
