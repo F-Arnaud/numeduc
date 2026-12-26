@@ -12,6 +12,7 @@ import { handleBudget, synchroniserGoogle } from "./budget.js";
 import { handleCreditsAdmin, purgerCredits } from "./credits-admin.js";
 import { purgerEmpreintes } from "./compte-unique.js";
 import { ouvrirGeneration } from "./credits.js";
+import { lirePhoto } from "./fluxeduc/photo.ts";
 import { compterGeneration, compterPhoto } from "./compteur-budget.js";
 import { handleGenerations } from "./generations.js";
 import { adminConnecte, verifierAcces } from "./acces-testeurs.js";
@@ -186,13 +187,14 @@ export default {
       if (credits.refus) return creditsInsuffisants(credits.refus);
       let res;
       try {
-        res = await handleScan(request, env, url);
+        // FluxEduc : lecture simple, moins chère (src/fluxeduc/photo.ts).
+        res = pourFluxeduc ? await lirePhoto(request, env, url) : await handleScan(request, env, url);
       } catch (e) {
         await credits.fin(false);
         throw e;
       }
       await credits.fin(res.ok);
-      // Tableau Budget : une photo lue pour FluxEduc compte une page d'OCR à sa clé (Scan Manuscrit lui-même n'est pas modifié).
+      // Tableau Budget : une photo lue pour FluxEduc compte une page d'OCR à sa clé, ce qui est exactement son coût.
       // Toute autre page lue avec succès compte un document Scan Manuscrit pour le compteur de l'accueil (src/generations.js) :
       // jamais les deux, pour ne pas compter deux fois une photo de FluxEduc.
       if (res.ok && pourFluxeduc) {

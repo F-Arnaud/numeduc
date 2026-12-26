@@ -5,6 +5,7 @@
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
   var APPLIS = [["exoeduc", "ExoEduc"], ["texteduc", "TextEduc"], ["pictoeduc", "PictoEduc"], ["fluxeduc", "FluxEduc"], ["scan", "Scan Manuscrit"]];
+  var PRIX = APPLIS.concat([["grammaire", "TextEduc : grammaire, par page de 500 mots"]]);
   var ADMIN = "admin"; // ligne des générations faites avec la session administrateur, sans compte connecté
   var NOMS = {}; APPLIS.forEach(function (a) { NOMS[a[0]] = a[1]; });
   var PROFILS = { apf: "APF", autre: "Autre" };
@@ -176,7 +177,7 @@
       h.mouvements.forEach(function (m) {
         var ajust = m.type === "ajustement", effet = m.d_mois + m.d_offerts + m.d_achetes;
         var detail = ajust ? m.note : m.statut === "rendu" ? "Échec : rien n’est compté" : m.statut === "reserve" ? "En cours" : m.appli === "texteduc" && m.type === "generation" && !m.prix ? "Comprise avec les documents" : m.hors_credit && choisi !== ADMIN ? "Dont " + m.hors_credit + " au-delà du solde" : "";
-        ligne(tbody, [quand(m.ts), ajust ? (effet >= 0 ? "Ajout" : "Retrait") : (NOMS[m.appli] || m.appli) + (m.type === "document" ? " : document" : "") + (/-app$/.test(m.cle) ? " (appli)" : ""), ajust ? signe(effet) : m.statut === "rendu" || !m.prix ? "0" : signe(-m.prix), detail]);
+        ligne(tbody, [quand(m.ts), ajust ? (effet >= 0 ? "Ajout" : "Retrait") : (NOMS[m.appli] || m.appli) + (m.type === "document" ? " : document" : m.type === "option" ? " : grammaire" : "") + (/-app$/.test(m.cle) ? " (appli)" : ""), ajust ? signe(effet) : m.statut === "rendu" || !m.prix ? "0" : signe(-m.prix), detail]);
       });
     }).catch(erreur);
   }
@@ -197,7 +198,7 @@
   function afficherReglages(r) {
     $("r-mois").value = r.par_mois; $("r-nom-un").value = r.nom[0]; $("r-nom-plusieurs").value = r.nom[1];
     $("r-prix").textContent = "";
-    APPLIS.forEach(function (a) {
+    PRIX.forEach(function (a) {
       var d = el("div", "ne-form__field"), l = el("label", "", a[1]), i = el("input");
       l.htmlFor = i.id = "r-prix-" + a[0]; i.type = "number"; i.min = 0; i.max = 1000; i.step = 1; i.required = true; i.value = r.prix[a[0]];
       d.append(l, i); $("r-prix").appendChild(d);
@@ -261,7 +262,7 @@
   $("form-reglages").addEventListener("submit", function (e) {
     e.preventDefault();
     var prix = {}, mode = document.querySelector("input[name=mode]:checked").value;
-    APPLIS.forEach(function (a) { prix[a[0]] = Number($("r-prix-" + a[0]).value); });
+    PRIX.forEach(function (a) { prix[a[0]] = Number($("r-prix-" + a[0]).value); });
     if (mode === "bloquer" && credits && credits.reglages.mode !== "bloquer" && !confirm("Bloquer les utilisateurs qui n’ont plus de crédits ? L’effet est immédiat.")) return;
     $("reglages-etat").textContent = "Enregistrement…";
     apiCredits("/reglages", { mode: mode, par_mois: Number($("r-mois").value), prix: prix, nom: [$("r-nom-un").value.trim(), $("r-nom-plusieurs").value.trim()] })

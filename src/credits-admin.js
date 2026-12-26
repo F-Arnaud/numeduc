@@ -33,7 +33,7 @@ async function tableau(env) {
     calculCout(db),
     db.prepare("SELECT * FROM credits_comptes").all(),
     db.prepare(`SELECT compte, appli, mois = ? AS courant, SUM(type = 'generation') AS n, SUM(prix) AS credits FROM credits_mouvements
-      WHERE type IN ('generation', 'document') AND statut <> 'rendu' GROUP BY compte, appli, courant`).bind(mois).all(),
+      WHERE type IN ('generation', 'document', 'option') AND statut <> 'rendu' GROUP BY compte, appli, courant`).bind(mois).all(),
     // Une génération ratée rend ses crédits mais a quand même coûté : son coût reste compté.
     db.prepare(`SELECT m.compte, m.mois = ? AS courant, j.key AS cle, SUM(json_extract(j.value, '$[0]')) AS entree,
       SUM(json_extract(j.value, '$[1]')) AS sortie, SUM(json_extract(j.value, '$[2]')) AS unites
