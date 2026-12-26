@@ -308,7 +308,7 @@ PAGE_0 = r"""<section class="hero h-hero">
     <p class="visually-hidden">Démonstration de TextEduc : un texte collé devient en un clic un texte à trous avec boîte à mots et première lettre ; un mot touché devient un trou ; le corrigé ; puis la fiche est adaptée (police OpenDyslexic, taille, interlignage).</p>
     <button type="button" class="h-play" aria-pressed="false" hidden>Pause</button>
   </figure>
-  <h3 class="app-logo"><span class="app-pre">Text</span><span class="app-educ">Educ</span></h3>
+  <h3 class="app-logo"><img class="app-icone" src="/assets/logo/applis/texteduc.svg" alt="" width="48" height="48"><span class="app-pre">Text</span><span class="app-educ">Educ</span></h3>
   <p>Adapter un cours, une leçon, un texte ou une fiche de lecture en quelques clics : texte à trous, QCM, police, taille et couleurs.</p>
   <div class="actions"><a class="btn" href="https://texteduc.numeduc.fr">Essayer TextEduc</a></div>
 </article>
@@ -321,7 +321,7 @@ PAGE_0 = r"""<section class="hero h-hero">
     <p class="visually-hidden">Démonstration de PictoEduc : la page de création, le choix parmi sept styles, le type de consigne, le texte sous l’image et la taille d’impression.</p>
     <button type="button" class="h-play" aria-pressed="false" hidden>Pause</button>
   </figure>
-  <h3 class="app-logo"><span class="app-pre">Picto</span><span class="app-educ">Educ</span></h3>
+  <h3 class="app-logo"><img class="app-icone" src="/assets/logo/applis/pictoeduc.svg" alt="" width="48" height="48"><span class="app-pre">Picto</span><span class="app-educ">Educ</span></h3>
   <p>Créer un pictogramme adapté, en décrivant la situation avec précision pour obtenir exactement ce que vous souhaitez. Le mot s’affiche dessous, prêt à imprimer, dans l’un des sept styles, du dessin simple au noir et blanc.</p>
   <div class="actions"><a class="btn" href="https://pictoeduc.numeduc.fr">Essayer PictoEduc</a></div>
 </article>
@@ -334,7 +334,7 @@ PAGE_0 = r"""<section class="hero h-hero">
     <p class="visually-hidden">Démonstration d’ExoEduc : le choix d’une compétence du programme de CE1, le réglage du type d’exercice, puis la fiche adaptée qui s’affiche avec les coups de pouce et le corrigé.</p>
     <button type="button" class="h-play" aria-pressed="false" hidden>Pause</button>
   </figure>
-  <h3 class="app-logo"><span class="app-pre">Exo</span><span class="app-educ">Educ</span></h3>
+  <h3 class="app-logo"><img class="app-icone" src="/assets/logo/applis/exoeduc.svg" alt="" width="48" height="48"><span class="app-pre">Exo</span><span class="app-educ">Educ</span></h3>
   <p>Générer et modifier des exercices scolaires adaptés aux élèves DYS, du CP à la Terminale : 12 types d’exercices, programmes officiels, mise en page aérée, polices DYS, export imprimable A4 et Word.</p>
   <div class="actions"><a class="btn" href="https://exoeduc.numeduc.fr">Essayer ExoEduc</a></div>
 </article>
@@ -347,7 +347,7 @@ PAGE_0 = r"""<section class="hero h-hero">
     <p class="visually-hidden">Démonstration de Scan Manuscrit : la photo d’une page écrite en cursive, prise au téléphone grâce à un QR code, est recadrée, puis lue en texte numérique, avec un mot douteux à vérifier.</p>
     <button type="button" class="h-play" aria-pressed="false" hidden>Pause</button>
   </figure>
-  <h3 class="app-logo"><span class="app-pre">Scan</span> <span class="app-educ">Manuscrit</span></h3>
+  <h3 class="app-logo"><img class="app-icone" src="/assets/logo/applis/scan-manuscrit.svg" alt="" width="48" height="48"><span class="app-pre">Scan</span> <span class="app-educ">Manuscrit</span></h3>
   <p>Transformer une page écrite à la main, même en cursive, en texte numérique à corriger, copier ou partager.</p>
   <div class="actions"><a class="btn" href="/scan-manuscrit-app">Essayer Scan Manuscrit</a></div>
 </article>
@@ -605,7 +605,7 @@ PAGE_2 = r"""<section class="pro-hero pro-hero--besoins">
 <article class="app-card couleur-appli app-texte" id="numadapt" aria-labelledby="numadapt-titre">
   <div class="ac-visual"><picture><source srcset="/assets/img/apps/numadapt.webp" type="image/webp"><img src="/assets/img/apps/numadapt.svg" alt="" width="1280" height="800" loading="lazy" decoding="async"></picture></div>
   <div class="ac-body">
-    <h3 id="numadapt-titre" class="app-logo"><span class="app-pre">Text</span><span class="app-educ">Educ</span></h3>
+    <h3 id="numadapt-titre" class="app-logo"><img class="app-icone" src="/assets/logo/applis/texteduc.svg" alt="" width="48" height="48"><span class="app-pre">Text</span><span class="app-educ">Educ</span></h3>
     <p class="ac-plat">Web</p>
     <p>Adapter un cours ou un exercice : texte à trous, QCM et lecture à voix haute.</p>
     <details class="ac-more"><summary>Voir le détail<span class="visually-hidden"> de TextEduc</span></summary><div class="ac-detail"><p>TextEduc adapte en quelques clics un document de cours ou un exercice pour un élève à besoins particuliers, notamment dans le cadre d’un PAP. On choisit l’adaptation, on envoie le document, et l’on obtient une version prête à imprimer ou à enregistrer.</p><div class="ac-col"><h4>Pour qui</h4><p>Les enseignants, AESH et parents qui préparent des supports pour des élèves DYS ou en difficulté de lecture et d’écriture.</p></div><div class="ac-col"><h4>Fonctionnalités principales</h4><ul><li><strong>Texte à trous</strong> sur les mots-clés, avec le corrigé.</li><li><strong>QCM et questions de compréhension</strong> à partir du texte.</li><li><strong>Écouter</strong> : le texte lu à voix haute, phrase par phrase, avec une vitesse réglable et une mise en page aérée.</li><li>Police, taille et interlignage adaptés pour chaque fiche.</li><li>Documents acceptés : Word, PDF, texte, ou une photo de la fiche papier.</li></ul></div><div class="ac-col ac-wide"><h4>Exemple</h4><p class="example">Une enseignante de 6e photographie sa leçon de sciences. TextEduc en tire le texte, prépare un texte à trous sur les mots-clés et son corrigé. Elle l’imprime pour l’élève qui a un PAP, et le reste de la classe garde la fiche habituelle.</p></div><div class="ac-col ac-wide"><h4>Vos données</h4><p>TextEduc ne conserve aucun document. N’importez pas de documents contenant des données personnelles d’élèves.</p></div></div></details>
@@ -614,7 +614,7 @@ PAGE_2 = r"""<section class="pro-hero pro-hero--besoins">
 </article><article class="app-card couleur-appli app-picto" id="pictoeduc" aria-labelledby="pictoeduc-titre">
   <div class="ac-visual"><picture><source srcset="/assets/img/apps/pictoeduc.webp" type="image/webp"><img src="/assets/img/apps/pictoeduc.svg" alt="" width="1280" height="800" loading="lazy" decoding="async"></picture></div>
   <div class="ac-body">
-    <h3 id="pictoeduc-titre" class="app-logo"><span class="app-pre">Picto</span><span class="app-educ">Educ</span></h3>
+    <h3 id="pictoeduc-titre" class="app-logo"><img class="app-icone" src="/assets/logo/applis/pictoeduc.svg" alt="" width="48" height="48"><span class="app-pre">Picto</span><span class="app-educ">Educ</span></h3>
     <p class="ac-plat">Web</p>
     <p>Créer un pictogramme sur mesure, avec le mot dessous, prêt à imprimer.</p>
     <details class="ac-more"><summary>Voir le détail<span class="visually-hidden"> de PictoEduc</span></summary><div class="ac-detail"><p>PictoEduc crée des pictogrammes sur mesure, prêts à imprimer. On décrit ce que l’image doit montrer, on choisit un style, et l’intelligence artificielle (Gemini, de Google) dessine le pictogramme. PictoEduc ajoute ensuite le mot ou la phrase en dessous, sans faute, au format carré de 5, 7, 10 ou 15 cm.</p><div class="ac-col"><h4>Pour qui</h4><p>Les éducateurs spécialisés, les enseignants et les professionnels du paramédical qui ont besoin d’un pictogramme introuvable dans les banques d’images : une consigne précise, une règle de vie, une situation du quotidien.</p></div><div class="ac-col"><h4>Fonctionnalités principales</h4><ul><li><strong>Quatre styles</strong> : semi-réaliste doux, dessin simple, réaliste, noir et blanc, et la possibilité de joindre des images d’exemple dont le style sera copié.</li><li><strong>Personnage</strong> (garçon, fille, enfant, adulte) et <strong>type de consigne</strong> : neutre, interdiction (cercle rouge barré) ou consigne positive.</li><li><strong>Texte sous l’image</strong> : un mot ou une phrase, avec une traduction au choix (anglais, arabe, turc, ukrainien…).</li><li><strong>Format d’impression</strong> : toujours carré, texte compris, en 5 × 5 cm ou 7 × 7 cm, et une planche A4 en un clic.</li><li><strong>Bibliothèque partagée</strong> : tous les pictogrammes déjà créés, à reprendre avec son propre texte, sans attendre ni les refaire.</li></ul></div><div class="ac-col ac-wide"><h4>Exemple</h4><p class="example">Un éducateur prépare une règle de vie pour un groupe : il écrit « un enfant qui tire les cheveux d’une camarade », choisit « Interdiction » et la phrase « Je ne tire pas les cheveux ». PictoEduc lui propose le pictogramme, qu’il imprime en 7 cm pour l’afficher, et en 5 cm pour le classeur de l’enfant.</p></div><div class="ac-col ac-wide"><h4>Vos données</h4><p>La description est envoyée à Google pour dessiner l’image. Chaque image créée rejoint la bibliothèque partagée, visible par tous les utilisateurs de PictoEduc. N’écrivez ni le nom ni des informations personnelles d’un enfant.</p></div></div></details>
@@ -623,7 +623,7 @@ PAGE_2 = r"""<section class="pro-hero pro-hero--besoins">
 </article><article class="app-card couleur-appli app-exo" id="exoeduc" aria-labelledby="exoeduc-titre">
   <div class="ac-visual"><picture><source srcset="/assets/img/apps/exoeduc.webp" type="image/webp"><img src="/assets/img/apps/exoeduc.svg" alt="" width="1280" height="800" loading="lazy" decoding="async"></picture></div>
   <div class="ac-body">
-    <h3 id="exoeduc-titre" class="app-logo"><span class="app-pre">Exo</span><span class="app-educ">Educ</span></h3>
+    <h3 id="exoeduc-titre" class="app-logo"><img class="app-icone" src="/assets/logo/applis/exoeduc.svg" alt="" width="48" height="48"><span class="app-pre">Exo</span><span class="app-educ">Educ</span></h3>
     <p class="ac-plat">Web</p>
     <p>Générer un exercice adapté, du CP à la 3e, prêt à imprimer ou à enregistrer.</p>
     <details class="ac-more"><summary>Voir le détail<span class="visually-hidden"> d’ExoEduc</span></summary><div class="ac-detail"><p>ExoEduc génère des exercices scolaires adaptés aux élèves DYS, du CP à la 3e. On choisit le niveau et une notion des programmes officiels : l’application prépare l’exercice, avec une mise en page aérée et des polices adaptées, prêt à imprimer en A4 ou à enregistrer au format Word (.docx).</p><div class="ac-col"><h4>Pour qui</h4><p>Les enseignants, AESH et parents qui préparent des exercices pour des élèves DYS, du CP à la 3e.</p></div><div class="ac-col"><h4>Fonctionnalités principales</h4><ul><li><strong>Programmes officiels</strong>, du CP à la 3e.</li><li><strong>Mise en page aérée</strong> et polices adaptées aux élèves DYS.</li><li><strong>Export</strong> imprimable au format A4, et fichier Word (.docx).</li></ul></div><div class="ac-col ac-wide"><h4>Exemple</h4><p class="example">Un enseignant de CE2 choisit une notion de français au programme. ExoEduc prépare l’exercice, aéré, en police adaptée. Il l’imprime en A4 pour la séance, ou l’enregistre en Word pour l’ajuster.</p></div><div class="ac-col ac-wide"><h4>Vos données</h4><p>ExoEduc ne conserve pas l’exercice produit. N’indiquez pas le nom d’un élève.</p></div></div></details>
@@ -632,7 +632,7 @@ PAGE_2 = r"""<section class="pro-hero pro-hero--besoins">
 </article><article class="app-card couleur-appli app-scan" id="scan-manuscrit" aria-labelledby="scan-manuscrit-titre">
   <div class="ac-visual"><picture><source srcset="/assets/img/apps/scan-manuscrit.webp" type="image/webp"><img src="/assets/img/apps/scan-manuscrit.svg" alt="" width="1280" height="800" loading="lazy" decoding="async"></picture></div>
   <div class="ac-body">
-    <h3 id="scan-manuscrit-titre" class="app-logo"><span class="app-pre">Scan</span> <span class="app-educ">Manuscrit</span></h3>
+    <h3 id="scan-manuscrit-titre" class="app-logo"><img class="app-icone" src="/assets/logo/applis/scan-manuscrit.svg" alt="" width="48" height="48"><span class="app-pre">Scan</span> <span class="app-educ">Manuscrit</span></h3>
     <p class="ac-plat">Web et Android</p>
     <p>Transformer une page écrite à la main en texte numérique, même en cursive.</p>
     <details class="ac-more"><summary>Voir le détail<span class="visually-hidden"> de Scan Manuscrit</span></summary><div class="ac-detail"><p>Scan Manuscrit transforme une page écrite à la main en texte numérique, y compris en écriture cursive. On photographie la feuille : l’application détecte et recadre la page, puis propose un texte propre en quelques secondes, prêt à copier ou à partager.</p><div class="ac-col"><h4>Pour qui</h4><p>Les enseignants, les étudiants et les professionnels qui prennent beaucoup de notes à la main, ainsi que toute personne qui souhaite retaper une lettre ou un carnet sans tout ressaisir.</p></div><div class="ac-col ac-wide"><h4>Exemple</h4><p class="example">Une enseignante photographie ses notes de conseil de classe. L’application en extrait le texte, souligne les mots douteux pour qu’elle les corrige d’un toucher, et retient les prénoms de ses élèves pour les proposer automatiquement la fois suivante. La photo est enregistrée dans sa galerie, puis supprimée des serveurs.</p></div><div class="ac-col ac-wide"><h4>Vos données</h4><p>La photo est transmise de façon chiffrée pour lire l’écriture, sans être enregistrée par numeduc.fr. Le texte et les mots retenus restent sur votre appareil.</p></div></div></details>
