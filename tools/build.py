@@ -341,10 +341,10 @@ PAGE_0 = r"""<section class="hero h-hero">
       <article class="card h-demo couleur-appli app-scan">
   <figure class="h-screen">
     <span class="h-screen-bar" aria-hidden="true"><i></i><i></i><i></i></span>
-    <video class="h-video" muted loop playsinline preload="none" width="960" height="600" poster="/assets/video/scan-manuscrit.webp">
-      <source src="/assets/video/scan-manuscrit.mp4" type="video/mp4">
+    <video class="h-video" muted loop playsinline preload="none" width="960" height="600" poster="/assets/video/scan-manuscrit.webp?v=2">
+      <source src="/assets/video/scan-manuscrit.mp4?v=2" type="video/mp4">
     </video>
-    <p class="visually-hidden">Démonstration de Scan Manuscrit : la photo d’une page écrite en cursive est recadrée, puis lue en texte numérique, avec un mot douteux à vérifier.</p>
+    <p class="visually-hidden">Démonstration de Scan Manuscrit : la photo d’une page écrite en cursive, prise au téléphone grâce à un QR code, est recadrée, puis lue en texte numérique, avec un mot douteux à vérifier.</p>
     <button type="button" class="h-play" aria-pressed="false" hidden>Pause</button>
   </figure>
   <h3 class="app-logo"><span class="app-pre">Scan</span> <span class="app-educ">Manuscrit</span></h3>
