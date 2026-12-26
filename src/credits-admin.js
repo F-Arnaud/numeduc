@@ -1,6 +1,6 @@
 // API de la page privée numeduc.fr/admin/utilisateurs (session administrateur obligatoire) :
 //   GET  /api/admin/credits             réglages, comptes (solde, générations, coût) et derniers mouvements de l'administrateur
-//   POST /api/admin/credits/reglages    { mode, par_mois, prix, nom }
+//   POST /api/admin/credits/reglages    { mode, inscription, prix, nom }
 //   POST /api/admin/credits/ajuster     { email, quantite, note, demande } : quantite > 0 ajoute, < 0 retire des crédits gratuits
 //   GET  /api/admin/credits/historique?email=…
 import { adminConnecte } from "./acces-testeurs.js";
@@ -58,7 +58,7 @@ async function tableau(env) {
   for (const c of consos.results) for (const p of periodes(ligne(c.compte), c.courant)) p.cout += cout(c.cle, c.entree, c.sortie, c.unites);
   return {
     mois, reglages,
-    comptes: [...lignes.values()].map((l) => ({ ...l, solde: solde(parCompte.get(l.email), reglages, mois) }))
+    comptes: [...lignes.values()].map((l) => ({ ...l, solde: solde(parCompte.get(l.email), reglages) }))
       .sort((a, b) => b.mois.credits - a.mois.credits || b.total.n - a.total.n || a.nom.localeCompare(b.nom, "fr")),
     ajustements: ajustements.results,
   };
@@ -69,7 +69,7 @@ function lireNouveauxReglages(c) {
   const entier = (v, max) => Number.isInteger(v) && v >= 0 && v <= max;
   const v = {};
   if ("mode" in c) { if (!["compter", "bloquer"].includes(c.mode)) return "mode"; v.mode = c.mode; }
-  if ("par_mois" in c) { if (!entier(c.par_mois, 100000)) return "par_mois"; v.par_mois = c.par_mois; }
+  if ("inscription" in c) { if (!entier(c.inscription, 100000)) return "inscription"; v.inscription = c.inscription; }
   if ("prix" in c) {
     v.prix = {};
     for (const a of Object.keys(REGLAGES_CREDITS.prix)) { if (!entier(c.prix && c.prix[a], 1000)) return "prix"; v.prix[a] = c.prix[a]; }
@@ -82,23 +82,22 @@ function lireNouveauxReglages(c) {
 }
 
 /**
- * Ajout : toujours dans les crédits offerts. Retrait : d'abord les crédits offerts, puis ceux du mois,
+ * Ajout : toujours dans les crédits offerts. Retrait : d'abord les crédits offerts, puis ceux de l'inscription,
  * sans descendre sous zéro et sans jamais toucher aux crédits achetés. Renvoie la quantité réellement appliquée.
  * id vient de la page : un double envoi du même formulaire n'est appliqué qu'une fois.
  */
 export async function ajuster(db, { id, compte, quantite, note = "" }) {
-  const mois = moisParis();
-  const { par_mois: parMois } = await lireReglagesCredits(db);
+  const { inscription } = await lireReglagesCredits(db);
   if (!(await db.prepare("SELECT 1 FROM credits_mouvements WHERE id = ?").bind(id).first())) {
     await db.batch([
-      ...ouvrirCompte(db, compte, mois),
+      ouvrirCompte(db, compte, inscription),
       db.prepare(
         `INSERT INTO credits_mouvements (id, compte, ts, mois, type, statut, d_offerts, d_mois, note)
          SELECT ?1, ?2, ?3, ?4, 'ajustement', 'fait',
            CASE WHEN ?5 > 0 THEN ?5 ELSE -MIN(-?5, offerts) END,
-           CASE WHEN ?5 > 0 THEN 0 ELSE -MIN(MAX(0, -?5 - offerts), MAX(0, ?6 - pris_mois)) END, ?7
+           CASE WHEN ?5 > 0 THEN 0 ELSE -MIN(MAX(0, -?5 - offerts), MAX(0, gratuits - pris_mois)) END, ?6
          FROM credits_comptes WHERE compte = ?2`,
-      ).bind(id, compte, new Date().toISOString(), mois, quantite, parMois, note),
+      ).bind(id, compte, new Date().toISOString(), moisParis(), quantite, note),
       reporter(db, id, compte),
     ]);
   }

@@ -168,7 +168,7 @@ export async function handleCompte(request, env, url) {
     const email = await compteReconnu(request, env.TESTEURS);
     if (!email) return json({ erreur: "non_connecte" }, 401);
     // Suppression complète : les crédits et leur historique, le compte et, s'il y en a une, la fiche testeur.
-    // Seule reste, jusqu'à la fin du mois, l'empreinte des crédits déjà pris (compte-unique.js).
+    // Seule reste, pendant 2 ans, l'empreinte des crédits gratuits déjà pris (compte-unique.js).
     await oublierCompte(env, email);
     await Promise.all([env.TESTEURS.delete("utilisateur:" + email), env.TESTEURS.delete("testeur:" + email)]);
     return deconnecter(env, { supprime: true });

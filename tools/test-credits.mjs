@@ -68,51 +68,63 @@ test("compte 1 pour ExoEduc et 3 pour FluxEduc ; un échec rend les crédits, un
   assert.deepEqual([s.reste, s.utilises, s.generations], [26, 4, 2]);
 });
 test("mode compter : jamais refusé, même à zéro", async () => {
-  const { env, requete, solde } = await decor({ par_mois: 2 });
+  const { env, requete, solde } = await decor({ inscription: 2 });
   const g = await ouvrirGeneration(requete(), env, "fluxeduc");
   assert.equal(g.refus, ""); await g.fin(true);
   assert.equal((await solde()).reste, 0);
   assert.equal((await ouvrirGeneration(requete(), env, "fluxeduc")).refus, "");
 });
 test("mode bloquer : dix clics simultanés ne dépassent pas la limite ; l'administrateur passe toujours", async () => {
-  const { env, requete, solde, cookie, admin } = await decor({ mode: "bloquer", par_mois: 4 });
+  const { env, requete, solde, cookie, admin } = await decor({ mode: "bloquer", inscription: 4 });
   const r = await Promise.all(Array.from({ length: 10 }, () => ouvrirGeneration(requete(), env, "exoeduc")));
   assert.equal(r.filter((g) => !g.refus).length, 4);
   assert.match(r.find((g) => g.refus).refus, /pas assez de crédits/);
   assert.equal((await solde()).reste, 0);
   assert.equal((await ouvrirGeneration(requete({ Cookie: cookie + "; " + admin }), env, "exoeduc")).refus, "");
 });
-test("ordre des réserves : mois, puis offerts, puis achetés ; l'échec rend chacune", async () => {
-  const { env, requete, solde, ajuster } = await decor({ mode: "bloquer", par_mois: 1 });
+test("ordre des réserves : inscription, puis offerts, puis achetés ; l'échec rend chacune", async () => {
+  const { env, requete, solde, ajuster } = await decor({ mode: "bloquer", inscription: 1 });
   await ajuster(1);
   env.BUDGET.sql.exec("UPDATE credits_comptes SET achetes = 5");
   const g = await ouvrirGeneration(requete(), env, "fluxeduc");
-  let s = await solde(); assert.deepEqual([s.reste_mois, s.offerts, s.achetes], [0, 0, 4]);
+  let s = await solde(); assert.deepEqual([s.reste_gratuits, s.offerts, s.achetes], [0, 0, 4]);
   await g.fin(false);
-  s = await solde(); assert.deepEqual([s.reste_mois, s.offerts, s.achetes], [1, 1, 5]);
+  s = await solde(); assert.deepEqual([s.reste_gratuits, s.offerts, s.achetes], [1, 1, 5]);
 });
 test("ajout et retrait : jamais sous zéro, achats intacts, double envoi sans effet", async () => {
-  const { env, solde, ajuster, api } = await decor({ par_mois: 10 });
+  const { env, solde, ajuster, api } = await decor({ inscription: 10 });
   const d = crypto.randomUUID();
   assert.equal((await ajuster(20, d)).applique, 20);
   assert.equal((await ajuster(20, d)).applique, 20);
   assert.equal((await solde()).reste, 30);
   env.BUDGET.sql.exec("UPDATE credits_comptes SET achetes = 7");
   assert.equal((await ajuster(-25)).applique, -25);
-  let s = await solde(); assert.deepEqual([s.reste_mois, s.offerts, s.achetes], [5, 0, 7]);
+  let s = await solde(); assert.deepEqual([s.reste_gratuits, s.offerts, s.achetes], [5, 0, 7]);
   assert.equal((await ajuster(-100)).applique, -5);
-  s = await solde(); assert.deepEqual([s.reste_mois, s.offerts, s.achetes], [0, 0, 7]);
+  s = await solde(); assert.deepEqual([s.reste_gratuits, s.offerts, s.achetes], [0, 0, 7]);
   assert.equal((await api("/ajuster", { email: "inconnu@example.com", quantite: 1, demande: crypto.randomUUID() })).statut, 404);
 });
-test("nouveau mois : crédits du mois remis à neuf, offerts gardés ; rendu tardif sans cadeau", async () => {
-  const { env, requete, solde, ajuster } = await decor({ par_mois: 5 });
+test("crédits gratuits donnés une seule fois : rien de neuf au mois suivant ; un échec les rend", async () => {
+  const { env, requete, solde, ajuster } = await decor({ mode: "bloquer", inscription: 5 });
   await ajuster(2);
   const g = await ouvrirGeneration(requete(), env, "fluxeduc");
   env.BUDGET.sql.exec("UPDATE credits_comptes SET mois = '2026-01'; UPDATE credits_mouvements SET mois = '2026-01'");
-  assert.deepEqual([(await solde()).reste_mois, (await solde()).offerts], [5, 2]);
+  assert.deepEqual([(await solde()).reste_gratuits, (await solde()).offerts], [2, 2]);
   await (await ouvrirGeneration(requete(), env, "exoeduc")).fin(true);
+  assert.equal((await solde()).reste_gratuits, 1);
   await g.fin(false);
-  assert.equal((await solde()).reste_mois, 4);
+  assert.equal((await solde()).reste_gratuits, 4);
+  for (let i = 0; i < 6; i++) await (await ouvrirGeneration(requete(), env, "exoeduc")).fin(true);
+  assert.match((await ouvrirGeneration(requete(), env, "exoeduc")).refus, /écrivez-nous/);
+});
+test("nombre de crédits à l'inscription : un changement ne touche pas les comptes déjà ouverts", async () => {
+  const { env, requete, solde, api } = await decor();
+  await (await ouvrirGeneration(requete(), env, "exoeduc")).fin(true);
+  for (const inscription of [10, 100]) {
+    assert.equal((await api("/reglages", { inscription })).statut, 200);
+    assert.deepEqual([(await solde()).reste, (await solde()).gratuits], [29, 30]);
+  }
+  assert.equal((await creditsDuCompte(env, "neuf@example.com")).reste, 100);
 });
 test("page fermée en cours de route : crédits rendus après 30 minutes", async () => {
   const { env, requete, solde } = await decor();
@@ -144,7 +156,7 @@ test("même solde partout (Mon compte, applications, administration), après un 
   }
 });
 test("sans compte ou base en panne : rien n'est noté ni bloqué", async () => {
-  const { env, requete } = await decor({ mode: "bloquer", par_mois: 0 });
+  const { env, requete } = await decor({ mode: "bloquer", inscription: 0 });
   assert.equal((await ouvrirGeneration(requete({ Cookie: "" }), env, "exoeduc")).refus, "");
   const panne = { ...env, BUDGET: { prepare() { throw new Error("panne"); } } };
   assert.equal((await ouvrirGeneration(requete(), panne, "exoeduc")).refus, "");
@@ -169,7 +181,7 @@ test("admin : coût par utilisateur, aides gratuites mais chiffrées, réglages 
   assert.deepEqual([c.prenom, c.mois.n, c.mois.credits, c.solde.reste], ["Camille", 2, 3, 27]);
   assert.ok(Math.abs(c.mois.cout - (2 * 1.5 + 39) * 0.85) < 1e-9);
   assert.equal((await api("/historique?email=" + EMAIL)).mouvements.length, 4);
-  assert.equal((await api("/reglages", { par_mois: -1 })).statut, 400);
+  assert.equal((await api("/reglages", { inscription: -1 })).statut, 400);
   assert.equal((await api("/reglages", { prix: { exoeduc: 1.5, texteduc: 1, pictoeduc: 1, fluxeduc: 3 } })).statut, 400);
   assert.equal((await api("", null, cookie)).statut, 401);
 });
@@ -209,7 +221,7 @@ test("services gratuits : plafond sur 24 heures par compte, sans toucher aux cr�
   assert.equal((await aide()).refus, "");
 });
 test("participant à une formation : jamais bloqué, solde intact, générations comptées ; puis limité de nouveau à la fin", async () => {
-  const { env, cookie, requete, solde, api } = await decor({ par_mois: 1, mode: "bloquer" });
+  const { env, cookie, requete, solde, api } = await decor({ inscription: 1, mode: "bloquer" });
   const formation = (f) => env.TESTEURS.put("utilisateur:" + EMAIL, JSON.stringify({ email: EMAIL, ...(f && { formation: f }) }));
   await formation({ depuis: "2026-01-01", jusqu: "" });
   for (let i = 0; i < 3; i++) {
