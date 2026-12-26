@@ -63,6 +63,7 @@
     $("credits-titre").textContent = "Mes " + c.nom[1];
     if (c.illimite) { $("credits-total").innerHTML = '<span role="img" aria-label="Illimités">∞</span>'; $("credits-total").append(" " + c.nom[1]); }
     else $("credits-total").textContent = c.reste + " " + c.nom[c.reste > 1 ? 1 : 0];
+    $("credits-plus").hidden = !!c.illimite;
     $("compte-credits").hidden = false;
   }
 

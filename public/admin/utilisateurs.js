@@ -137,7 +137,7 @@
     }
     if (estAdmin(x)) z.append(info("Crédits restants", "Sans limite"), info("Crédits utilisés ce mois-ci", String(x.credits.mois.credits)));
     else if (enFormation(x)) z.append(info("Crédits restants", "∞"));
-    else if (s) z.append(info("Crédits du mois restants", s.reste_mois + " sur " + s.par_mois), info("Crédits ajoutés", String(s.offerts)), info("Crédits utilisés ce mois-ci", String(x.credits.mois.credits)));
+    else if (s) z.append(info("Crédits d’inscription restants", s.reste_gratuits + " sur " + s.gratuits), info("Crédits ajoutés", String(s.offerts)), info("Crédits utilisés ce mois-ci", String(x.credits.mois.credits)));
     var ajustable = !!s && !estAdmin(x);
     $("form-ajuster").hidden = !ajustable; $("form-ajuster").previousElementSibling.hidden = !ajustable;
     var f = x.compte && x.compte.formation;
@@ -152,8 +152,8 @@
       bouton("admin-lien-btn", "Lien d’accès testeur", function () {
         apiPersonnes("/lien", { email: x.email }).then(function (j) { montrerLien($("u-lien"), x.email, nomDe(x), j.lien); }).catch(erreur);
       }),
-      bouton("admin-suppr", "Retirer l’accès testeur", function () { supprimer("/supprimer", x, "Retirer l’accès testeur de " + x.email + " ?" + (x.compte ? "" : " Son historique sera effacé ; les crédits déjà pris ce mois-ci restent comptés si la personne revient.")); }));
-    if (x.compte) a.append(bouton("admin-suppr", "Supprimer le compte", function () { supprimer("/compte/supprimer", x, "Supprimer le compte de " + x.email + " ?" + (t ? " Son accès testeur sera retiré." : "") + " Son historique sera effacé ; les crédits déjà pris ce mois-ci restent comptés si la personne revient."); }));
+      bouton("admin-suppr", "Retirer l’accès testeur", function () { supprimer("/supprimer", x, "Retirer l’accès testeur de " + x.email + " ?" + (x.compte ? "" : " Son historique sera effacé ; les crédits gratuits déjà pris restent comptés si la personne revient.")); }));
+    if (x.compte) a.append(bouton("admin-suppr", "Supprimer le compte", function () { supprimer("/compte/supprimer", x, "Supprimer le compte de " + x.email + " ?" + (t ? " Son accès testeur sera retiré." : "") + " Son historique sera effacé ; les crédits gratuits déjà pris restent comptés si la personne revient."); }));
   }
   function supprimer(chemin, x, question) {
     if (!confirm(question)) return;
@@ -196,7 +196,7 @@
 
   // ------------------------------------------------------------------ Crédits : réglages et derniers ajustements
   function afficherReglages(r) {
-    $("r-mois").value = r.par_mois; $("r-nom-un").value = r.nom[0]; $("r-nom-plusieurs").value = r.nom[1];
+    $("r-inscription").value = r.inscription; $("r-nom-un").value = r.nom[0]; $("r-nom-plusieurs").value = r.nom[1];
     $("r-prix").textContent = "";
     PRIX.forEach(function (a) {
       var d = el("div", "ne-form__field"), l = el("label", "", a[1]), i = el("input");
@@ -265,7 +265,7 @@
     PRIX.forEach(function (a) { prix[a[0]] = Number($("r-prix-" + a[0]).value); });
     if (mode === "bloquer" && credits && credits.reglages.mode !== "bloquer" && !confirm("Bloquer les utilisateurs qui n’ont plus de crédits ? L’effet est immédiat.")) return;
     $("reglages-etat").textContent = "Enregistrement…";
-    apiCredits("/reglages", { mode: mode, par_mois: Number($("r-mois").value), prix: prix, nom: [$("r-nom-un").value.trim(), $("r-nom-plusieurs").value.trim()] })
+    apiCredits("/reglages", { mode: mode, inscription: Number($("r-inscription").value), prix: prix, nom: [$("r-nom-un").value.trim(), $("r-nom-plusieurs").value.trim()] })
       .then(function () { return charger(); }).then(function () { $("reglages-etat").textContent = "Enregistré."; })
       .catch(function (x) { $("reglages-etat").textContent = "Rien n’est enregistré (" + x.message + ")."; });
   });
