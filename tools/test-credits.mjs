@@ -78,7 +78,7 @@ test("mode bloquer : dix clics simultanés ne dépassent pas la limite ; l'admin
   const { env, requete, solde, cookie, admin } = await decor({ mode: "bloquer", inscription: 4 });
   const r = await Promise.all(Array.from({ length: 10 }, () => ouvrirGeneration(requete(), env, "exoeduc")));
   assert.equal(r.filter((g) => !g.refus).length, 4);
-  assert.match(r.find((g) => g.refus).refus, /pas assez de crédits/);
+  assert.match(r.find((g) => g.refus).refus, /plus de crédits/);
   assert.equal((await solde()).reste, 0);
   assert.equal((await ouvrirGeneration(requete({ Cookie: cookie + "; " + admin }), env, "exoeduc")).refus, "");
 });
@@ -115,7 +115,7 @@ test("crédits gratuits donnés une seule fois : rien de neuf au mois suivant ; 
   await g.fin(false);
   assert.equal((await solde()).reste_gratuits, 4);
   for (let i = 0; i < 6; i++) await (await ouvrirGeneration(requete(), env, "exoeduc")).fin(true);
-  assert.match((await ouvrirGeneration(requete(), env, "exoeduc")).refus, /écrivez-nous/);
+  assert.match((await ouvrirGeneration(requete(), env, "exoeduc")).refus, /^Vous n’avez plus de crédits\. Votre solde/);
 });
 test("nombre de crédits à l'inscription : un changement ne touche pas les comptes déjà ouverts", async () => {
   const { env, requete, solde, api } = await decor();

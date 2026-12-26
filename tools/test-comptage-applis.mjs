@@ -49,7 +49,7 @@ test("Scan Manuscrit : 1 crédit par page, refusé à zéro avec un message lisi
   const { compte, generer, lignes } = await decor();
   assert.equal(await generer(compte, "scan"), "");
   const refus = await generer(compte, "scan");
-  assert.match(refus, /en demande 1 crédit/);
+  assert.match(refus, /plus de crédits/);
   const r = creditsInsuffisants(refus);
   assert.equal(r.status, 429);
   assert.equal((await r.json()).error.message, refus);
