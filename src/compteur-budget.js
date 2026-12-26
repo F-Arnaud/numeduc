@@ -21,8 +21,7 @@ export async function compterGeneration(env, modele = "exoeduc-generation") {
   await ecrire(env, modele, 1, 0, 0, 0);
 }
 
-// Photo lue par Scan Manuscrit pour une autre appli (FluxEduc) : une page d'OCR, sans jetons
-// (le service de lecture ne renvoie pas sa consommation).
+// Photo lue pour FluxEduc (lecture simple, src/fluxeduc/photo.ts) : une page d'OCR, sans jetons.
 export async function compterPhoto(env, modele = "mistral-ocr-4-1") {
   await ecrire(env, modele, 0, 0, 0, 1);
 }

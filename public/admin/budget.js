@@ -20,7 +20,7 @@
   // directement (leçon, suggestion) et par les services d'autres applis (exercices ExoEduc, mots-clés TextEduc, photos Scan).
   var LIBELLES_CLES = {
     "fluxeduc-web": "FluxEduc direct (leçon, suggestion)", "fluxeduc-via-exoeduc": "FluxEduc via ExoEduc (exercices des fiches)",
-    "fluxeduc-via-texteduc": "FluxEduc via TextEduc (mots-clés)", "fluxeduc-via-scan": "FluxEduc via Scan Manuscrit (photos, 1 page chacune)"
+    "fluxeduc-via-texteduc": "FluxEduc via TextEduc (mots-clés)", "fluxeduc-via-scan": "FluxEduc : photos lues (1 page chacune)"
   };
   var SOURCES = { mistral: "Mistral", gemini: "Gemini", cloudflare: "Cloudflare", firebase: "Firebase", google_cloud: "Google Cloud", autre: "Autre" };
   var COULEURS = { mistral: "var(--s-mistral)", gemini: "var(--s-gemini)", autre: "var(--s-autre)" };
@@ -426,7 +426,7 @@
     { cle: "fluxeduc", nom: "FluxEduc", couleur: "#7a4a1e", adresse: "numeduc.fr/fluxeduc-app (testeurs) · une fiche = une génération",
       legende: ["Direct", "Via une autre appli"],
       cles: [{ k: "fluxeduc-web", lib: "Direct : fiches, leçon, suggestion" }, { k: "fluxeduc-via-exoeduc", lib: "Via ExoEduc : exercices des fiches", app: true },
-        { k: "fluxeduc-via-texteduc", lib: "Via TextEduc : mots-clés", app: true }, { k: "fluxeduc-via-scan", lib: "Via Scan Manuscrit : photos (1 page chacune)", app: true }] },
+        { k: "fluxeduc-via-texteduc", lib: "Via TextEduc : mots-clés", app: true }, { k: "fluxeduc-via-scan", lib: "Photos lues (1 page chacune)", app: true }] },
     { cle: "scan", nom: "Scan Manuscrit", couleur: "#4338ca", adresse: "numeduc.fr/scan-manuscrit-app · 1 page lue = 1 génération (depuis le 23/12) · coût Mistral non mesuré (gelée)",
       cles: [{ k: "scanmanuscrit-web", lib: "Site web (pages lues, hors photos de FluxEduc)" }] }
   ];
