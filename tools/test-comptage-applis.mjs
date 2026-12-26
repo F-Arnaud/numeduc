@@ -28,7 +28,7 @@ async function decor() {
   const admin = (await fabriquerCookieAdmin(TESTEURS)).split(";")[0], compte = (await fabriquerCookie(TESTEURS, "a@b.fr")).split(";")[0];
   await preparerCredits(env.BUDGET);
   for (const t of ["mouvements", "comptes", "reglages"]) await env.BUDGET.prepare(`DELETE FROM credits_${t}`).run();
-  await env.BUDGET.prepare("INSERT INTO credits_reglages VALUES ('mode', '\"bloquer\"'), ('par_mois', '1')").run();
+  await env.BUDGET.prepare("INSERT INTO credits_reglages VALUES ('mode', '\"bloquer\"'), ('inscription', '1')").run();
   const generer = async (Cookie, appli) => { const g = await ouvrirGeneration(new Request("https://numeduc.fr/x", { headers: { Cookie } }), env, appli); if (!g.refus) await g.fin(true); return g.refus; };
   const lignes = async () => {
     const url = new URL("https://numeduc.fr/api/admin/credits");
@@ -49,7 +49,7 @@ test("Scan Manuscrit : 1 crédit par page, refusé à zéro avec un message lisi
   const { compte, generer, lignes } = await decor();
   assert.equal(await generer(compte, "scan"), "");
   const refus = await generer(compte, "scan");
-  assert.match(refus, /en demande 1 crédit/);
+  assert.match(refus, /plus de crédits/);
   const r = creditsInsuffisants(refus);
   assert.equal(r.status, 429);
   assert.equal((await r.json()).error.message, refus);
