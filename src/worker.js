@@ -7,6 +7,7 @@ export { RelaisPhoto } from "./scan-manuscrit/relais.ts";
 import { handleExoeduc } from "./exoeduc/index.ts";
 import { handleTesteur } from "./testeurs.js";
 import { handleCompte } from "./comptes.js";
+import { estPageConnexionApp, handleCompteApplication } from "./compte-application.js";
 import { handleBibliothequeExo } from "./exoeduc/bibliotheque.ts";
 import { handleBudget, synchroniserGoogle } from "./budget.js";
 import { handleCreditsAdmin, purgerCredits } from "./credits-admin.js";
@@ -223,6 +224,10 @@ export default {
     if (pathname === "/api/generations") {
       return handleGenerations(request, env);
     }
+    // Lien entre l'application Android Scan Manuscrit et un compte NumEduc (page /connexion-app/<défi>).
+    if (pathname === "/api/compte/application" || pathname.startsWith("/api/compte/application/")) {
+      return handleCompteApplication(request, env, url);
+    }
     // Comptes NumEduc (pages /inscription et /mon-compte).
     if (pathname === "/api/compte" || pathname.startsWith("/api/compte/")) {
       return handleCompte(request, env, url);
@@ -236,7 +241,9 @@ export default {
       return new Response(JSON.stringify({ error: { message } }), { status: 410, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
     }
     if (env.ASSETS) {
-      const res = withHeaders(await env.ASSETS.fetch(request), pathname);
+      // Le défi de l'application est dans l'adresse (il survit ainsi au passage par /inscription) : même page pour tous.
+      const fichier = estPageConnexionApp(pathname) ? new Request(url.origin + "/connexion-app", request) : request;
+      const res = withHeaders(await env.ASSETS.fetch(fichier), pathname);
       // Préversion de test (Worker numeduc-preview) : jamais indexée par les moteurs de recherche.
       if (env.APERCU === "oui") res.headers.set("X-Robots-Tag", "noindex, nofollow");
       // Page d'administration des testeurs : jamais indexée.
