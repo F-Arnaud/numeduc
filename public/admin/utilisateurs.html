@@ -121,7 +121,7 @@
       <h2 id="t-reglages">Réglages des crédits</h2>
       <form id="form-reglages" class="ne-form">
         <div class="ligne-champs">
-          <div class="ne-form__field"><label for="r-mois">Crédits gratuits par mois et par compte</label><input id="r-mois" type="number" min="0" max="100000" step="1" required></div>
+          <div class="ne-form__field"><label for="r-inscription">Crédits gratuits à l’inscription</label><input id="r-inscription" type="number" min="0" max="100000" step="1" required></div>
           <div class="ne-form__field"><label for="r-nom-un">Nom au singulier</label><input id="r-nom-un" type="text" maxlength="30" required></div>
           <div class="ne-form__field"><label for="r-nom-plusieurs">Nom au pluriel</label><input id="r-nom-plusieurs" type="text" maxlength="30" required></div>
         </div>
@@ -130,16 +130,16 @@
         <h3>Quand un utilisateur n’a plus de crédits</h3>
         <div class="admin-interrupteur" role="radiogroup" aria-label="Quand un utilisateur n’a plus de crédits">
           <label class="admin-choix"><input type="radio" name="mode" value="compter"><span><strong>Compter sans bloquer</strong><br>Tout le monde peut continuer, même à zéro.</span></label>
-          <label class="admin-choix"><input type="radio" name="mode" value="bloquer"><span><strong>Bloquer à zéro</strong><br>La génération est refusée jusqu’au 1er du mois ou jusqu’à un ajout. Vous n’êtes jamais bloqué.</span></label>
+          <label class="admin-choix"><input type="radio" name="mode" value="bloquer"><span><strong>Bloquer à zéro</strong><br>La génération est refusée jusqu’à un ajout de crédits. Vous n’êtes jamais bloqué.</span></label>
         </div>
         <p><button type="submit" class="btn">Enregistrer</button> <span id="reglages-etat" role="status" aria-live="polite"></span></p>
-        <p class="note">Un nouveau prix vaut pour les générations suivantes : le passé n’est pas recalculé.</p>
+        <p class="note">Un nouveau prix vaut pour les générations suivantes : le passé n’est pas recalculé. Un nouveau nombre de crédits à l’inscription vaut pour les prochains inscrits.</p>
       </form>
     </section>
 
     <section class="budget-section" aria-labelledby="t-ajustements">
       <h2 id="t-ajustements">Derniers ajouts et retraits</h2>
-      <p class="note">Les crédits ajoutés n’ont pas de date limite et servent après ceux du mois. Un retrait prend d’abord les crédits ajoutés, puis ceux du mois en cours, sans descendre sous zéro. Pour en ajouter ou en retirer, choisissez « Gérer » dans le tableau.</p>
+      <p class="note">Les crédits ajoutés n’ont pas de date limite et servent après ceux de l’inscription. Un retrait prend d’abord les crédits ajoutés, puis ceux de l’inscription, sans descendre sous zéro. Pour en ajouter ou en retirer, choisissez « Gérer » dans le tableau.</p>
       <div class="tableau-defile"><table class="table-simple admin-table">
         <thead><tr><th scope="col">Date</th><th scope="col">Utilisateur</th><th scope="col">Crédits</th><th scope="col">Raison</th></tr></thead>
         <tbody id="ajustements-liste"></tbody>

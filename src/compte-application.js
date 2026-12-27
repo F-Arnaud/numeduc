@@ -91,7 +91,7 @@ async function reserverScan(env, compte, scan) {
   const reglages = await lireReglagesCredits(db);
   const prix = (await compteEnFormation(env.TESTEURS, compte)) ? 0 : reglages.prix.scan;
   try {
-    return await reserver(db, { id, compte, mois: moisParis(), appli: "scan", cle: COMPTEUR_CLE, prix, parMois: reglages.par_mois, bloquer: true, type: "generation" });
+    return await reserver(db, { id, compte, mois: moisParis(), appli: "scan", cle: COMPTEUR_CLE, prix, gratuits: reglages.inscription, bloquer: true, type: "generation" });
   } catch (e) {
     if (await dejaPris()) return true; // deux demandes en même temps pour le même scan
     if (/UNIQUE|constraint/i.test(String(e))) return false; // scan déjà rendu : l'application en ouvre un nouveau

@@ -1,4 +1,4 @@
-// Supprimer puis recréer son compte ne rend pas les crédits du mois : node --test tools/test-compte-unique.mjs
+// Supprimer puis recréer son compte ne redonne pas les crédits de l'inscription : node --test tools/test-compte-unique.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
@@ -49,7 +49,7 @@ async function decor() {
 }
 const tables = (env) => JSON.stringify(["credits_comptes", "credits_mouvements", "credits_empreintes"].map((t) => env.BUDGET.sql.prepare(`SELECT * FROM ${t}`).all()));
 
-test("supprimer puis recréer, même plusieurs fois : 30 crédits au total dans le mois", async () => {
+test("supprimer puis recréer, même plusieurs fois : 30 crédits au total, même des mois après", async () => {
   const { env, ouvrir, reste, supprimer, generer } = await decor();
   let total = 0;
   for (const fois of [10, 15, 20]) {
@@ -57,6 +57,8 @@ test("supprimer puis recréer, même plusieurs fois : 30 crédits au total dans 
     assert.equal(await reste(cookie), 30 - total);
     total += await generer(cookie, fois);
     await supprimer(cookie);
+    env.BUDGET.sql.exec("UPDATE credits_empreintes SET mois = '2026-01'");
+    await purgerEmpreintes(env.BUDGET);
     assert.ok(!tables(env).includes("camille"), "aucune adresse ne reste en base");
   }
   assert.equal(total, 30);
@@ -78,7 +80,7 @@ test("adresse simplifiée : seulement chez Gmail", () => {
   assert.equal(adresseUnique("Jean.dupont+a+b@gmail.com".toLowerCase()), "jeandupont@gmail.com");
   for (const e of ["jean.dupont@ac-lyon.fr", "jean+a@outlook.com", "+x@gmail.com", "a@notgmail.com"]) assert.equal(adresseUnique(e), e);
 });
-test("mois terminé : l'empreinte est effacée", async () => {
+test("l'empreinte est effacée après 2 ans", async () => {
   const { env, ouvrir, supprimer, generer } = await decor();
   const c = await ouvrir("camille@example.com");
   await generer(c, 3);

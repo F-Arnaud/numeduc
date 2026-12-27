@@ -2005,3 +2005,10 @@ html[data-contrast="high"] .g-presentations li a { background: #fff; border-colo
 html[data-contrast="high"] :is(.guide-tableau, .guide-page, .guide-feuille h3) { background: #fff; border-color: #000; color: #000; box-shadow: none; }
 .g-presentations__guide { margin: 1.25rem 0 0; }
 .guide-page p { overflow-wrap: break-word; }
+
+/* Logo de chaque appli, à gauche de son nom (menu des applis, fiches) */
+.app-icone { flex: none; }
+.bandeau-applis .app-icone { width: 1.5em; height: 1.5em; margin-right: 0.4em; }
+.app-logo .app-icone { display: inline-block; width: 1.7em; height: 1.7em; margin-right: 0.4em; vertical-align: middle; }
+/* Page Applications, quatre fiches étroites : logo au-dessus du nom, pour garder « Scan Manuscrit » sur une ligne */
+@media (min-width: 48rem) { .app-grid--tools .app-logo .app-icone { display: block; margin: 0 0 0.3em; } }
