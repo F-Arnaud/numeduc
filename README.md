@@ -87,7 +87,7 @@ de signature dérivée de `CONTACT_TO`.
 - `src/fluxeduc/index.js` : accès et API. Utilise la clé `MISTRAL_API_KEY` du site.
 - `src/fluxeduc/photo.ts` : photos des documents (`/api/scan` appelé depuis `/fluxeduc-app`), lues par un OCR simple,
   sans la correction de Scan Manuscrit (choix d'Arnaud, 26/12/2026, pour le coût). Comprises dans le prix de la fiche.
-- Crédits : `FLUXEDUC_ACCES` (« testeurs » : administrateur connecté sur /admin et testeurs confirmés ; « tous » : tout le monde),
+- Crédits : `FLUXEDUC_ACCES` (« testeurs » : administrateur, testeurs, participants à une formation et comptes établissement ; « tous » : tout le monde),
   puis les crédits du compte, seule limite d'utilisation. Compteur Budget : `fluxeduc-web`.
 
 ## Scan Manuscrit : photo prise au téléphone depuis un ordinateur
