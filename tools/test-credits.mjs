@@ -6,7 +6,7 @@ import { DatabaseSync } from "node:sqlite";
 import { fabriquerCookie, fabriquerCookieAdmin } from "../src/acces-testeurs.js";
 import { creditsDuCompte, ENTETE_DEJA_COMPTE, laissezPasser, moisParis, ouvrirGeneration, prixAppli, preparerCredits } from "../src/credits.js";
 import { handleCreditsAdmin, purgerCredits } from "../src/credits-admin.js";
-import { handleCompte } from "../src/comptes.js";
+import { handleCompte, phraseCreditsOfferts } from "../src/comptes.js";
 
 const EMAIL = "camille@example.com";
 function d1() {
@@ -240,4 +240,17 @@ test("participant à une formation : jamais bloqué, solde intact, générations
   assert.notEqual((await ouvrirGeneration(requete(), env, "pictoeduc")).refus, "");
   assert.equal((await solde()).illimite, false);
   assert.equal((await api("")).statut, 200);
+});
+
+test("page d'inscription : la phrase suit le nombre de crédits réglé dans l'admin", async () => {
+  const { env } = await decor();
+  await preparerCredits(env.BUDGET);
+  const regler = (n) => env.BUDGET.sql.exec(`INSERT OR REPLACE INTO credits_reglages (cle, valeur) VALUES ('inscription', '${n}')`);
+  regler(15);
+  assert.equal(await phraseCreditsOfferts(env), "15 crédits vous sont offerts à l’ouverture de votre compte.");
+  regler(1);
+  assert.equal(await phraseCreditsOfferts(env), "1 crédit vous est offert à l’ouverture de votre compte.");
+  regler(0);
+  assert.equal(await phraseCreditsOfferts(env), "");
+  assert.equal(await phraseCreditsOfferts({ BUDGET: { prepare() { throw new Error("panne"); } } }), "");
 });

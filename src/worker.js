@@ -6,7 +6,7 @@ import { handleRelais } from "./scan-manuscrit/relais.ts";
 export { RelaisPhoto } from "./scan-manuscrit/relais.ts";
 import { handleExoeduc } from "./exoeduc/index.ts";
 import { handleTesteur } from "./testeurs.js";
-import { handleCompte } from "./comptes.js";
+import { handleCompte, phraseCreditsOfferts } from "./comptes.js";
 import { estPageConnexionApp, handleCompteApplication } from "./compte-application.js";
 import { handleBibliothequeExo } from "./exoeduc/bibliotheque.ts";
 import { handleBudget, synchroniserGoogle } from "./budget.js";
@@ -252,7 +252,11 @@ export default {
         if (pathname.startsWith("/admin/")) res.headers.set("Cache-Control", "private, no-store");
       }
       if (["/contact", "/contact.html", "/testeur", "/testeur.html", "/inscription", "/inscription.html"].includes(pathname) && res.status === 200) {
-        return addFormToken(res, env);
+        const avecJeton = await addFormToken(res, env);
+        if (!pathname.startsWith("/inscription")) return avecJeton;
+        const phrase = await phraseCreditsOfferts(env);
+        if (!phrase) return avecJeton;
+        return new HTMLRewriter().on("#credits-offerts", { element(el) { el.removeAttribute("hidden"); el.setInnerContent(phrase); } }).transform(avecJeton);
       }
       return res;
     }

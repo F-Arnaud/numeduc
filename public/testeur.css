@@ -68,3 +68,6 @@ html[data-contrast="high"] .testeur-bouton { --tb-couleur: #000; }
 .compte-infos dd { margin: 0; overflow-wrap: anywhere; }
 .testeur-statut .btn { color: #fff; margin-top: 0.75rem; }
 #compte-detail[hidden], #compte-formulaires[hidden] { display: none; }
+/* Page d'inscription : nombre de crédits offerts, écrit par le serveur d'après le réglage de l'admin. */
+.credits-offerts { margin: 0 0 1rem; padding: .7rem 1rem; border-radius: 10px; font-weight: 700; color: var(--ne-success, #1c6a3a); background: var(--ne-success-bg, #edf7f0); }
+.credits-offerts[hidden] { display: none; }
