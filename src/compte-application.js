@@ -15,9 +15,11 @@
 //
 // L'application Android NumEduc suit les étapes 1 à 3 avec la page /connexion-app/numeduc/<défi>. Elle garde elle-même son
 // secret et reçoit, au lieu du jeton, la session du compte (le cookie du site) : elle se sert ensuite des mêmes adresses que
-// le site. Un enseignant connecté avec le code de son établissement y reçoit de même sa session de poste, jamais celle du compte
-// de l'établissement ; Scan Manuscrit seul lui est refusé, son jeton ne sachant désigner qu'un compte. Le code porte le nom de l'application qui l'a demandé : celui de Scan Manuscrit ne donne jamais de session.
-import { clePoste, compteEnFormation, compteReconnu, fabriquerCookie, fabriquerCookiePoste, posteReconnu } from "./acces-testeurs.js";
+// le site. Le code porte le nom de l'application qui l'a demandé : celui de Scan Manuscrit ne donne jamais de session.
+//
+// Un enseignant connecté avec le code de son établissement relie les deux applications de la même façon : elles dépensent les
+// crédits de l'établissement, sans recevoir son adresse ni une session de son compte. Code retiré : le lien s'arrête.
+import { clePoste, compteEnFormation, compteReconnu, etatAbonnement, fabriquerCookie, fabriquerCookiePoste, posteReconnu } from "./acces-testeurs.js";
 import { creditsDuCompte, lireReglagesCredits, moisParis, preparerCredits, rendre, rendreAbandons, reserver } from "./credits.js";
 import { cookieLocal, json, memeOrigine, tropDeDemandes } from "./testeurs.js";
 
@@ -71,20 +73,29 @@ async function dateInscription(kv, email) {
   return testeur && testeur.statut === "confirme" ? testeur.inscrit || "-" : null;
 }
 
-/** Le code n'est rendu à l'application que si le compte, ou le code de l'enseignant, existe toujours. */
-const toujoursLa = async (kv, code) =>
-  (await dateInscription(kv, code.email)) === code.inscrit && (!code.poste || !!(await kv.get(clePoste(code.email, code.poste), { type: "json" })));
-
-async function compteActuel(env, email) {
-  const credits = await creditsDuCompte(env, email);
-  return { email, credits: credits && { reste: credits.reste, nom: credits.nom, prix: credits.illimite ? 0 : credits.prix.scan, illimite: !!credits.illimite } };
+/**
+ * Ce que désigne un code ou un jeton, s'il vaut toujours : { email, nom, arret }, sinon null. Pour un enseignant, il faut que son code et le
+ * compte établissement existent encore ; nom est le sien, et arret dit que l'abonnement est terminé.
+ */
+async function lireLien(kv, lien) {
+  if (!lien || (await dateInscription(kv, lien.email)) !== lien.inscrit) return null;
+  if (!lien.poste) return { email: lien.email, nom: lien.email, arret: false };
+  const [fiche, poste] = await Promise.all([kv.get("utilisateur:" + lien.email, { type: "json" }), kv.get(clePoste(lien.email, lien.poste), { type: "json" })]);
+  if (!fiche || !fiche.etablissement || !poste) return null;
+  const { nom } = fiche.etablissement;
+  return { email: lien.email, nom: poste.nom + (nom ? ` (${nom})` : ""), arret: etatAbonnement(fiche.etablissement) === "arret" };
 }
 
-/** Adresse du compte si la requête porte un jeton valable, sinon "". */
-async function compteDuJeton(request, kv) {
+/** L'application affiche « email » tel quel : un enseignant y voit son nom, pas l'adresse de l'établissement. */
+async function compteActuel(env, lien) {
+  const credits = await creditsDuCompte(env, lien.email);
+  return { email: lien.nom, credits: credits && { reste: credits.reste, nom: credits.nom, prix: credits.illimite ? 0 : credits.prix.scan, illimite: !!credits.illimite } };
+}
+
+/** Le compte, ou l'enseignant, si la requête porte un jeton valable, sinon null. */
+async function lienDuJeton(request, kv) {
   const m = /^Bearer (\S+)$/.exec(request.headers.get("Authorization") || "");
-  const jeton = m && (await ouvrir(kv, "jeton", m[1]));
-  return jeton && (await dateInscription(kv, jeton.email)) === jeton.inscrit ? jeton.email : "";
+  return m ? lireLien(kv, await ouvrir(kv, "jeton", m[1])) : null;
 }
 
 /** Prend le crédit d'un scan, une seule fois par scan : la même demande répétée donne la même réponse. */
@@ -121,8 +132,8 @@ export async function handleCompteApplication(request, env, url) {
   const action = url.pathname.slice("/api/compte/application".length);
 
   if (action === "" && request.method === "GET") {
-    const email = await compteDuJeton(request, kv);
-    return email ? json(await compteActuel(env, email)) : json({ erreur: "jeton_invalide" }, 401);
+    const lien = await lienDuJeton(request, kv);
+    return lien ? json(await compteActuel(env, lien)) : json({ erreur: "jeton_invalide" }, 401);
   }
   if (request.method !== "POST") return json({ erreur: "methode" }, 405);
   let corps;
@@ -135,7 +146,6 @@ export async function handleCompteApplication(request, env, url) {
     const application = corps.application === "numeduc" ? "numeduc" : "scanmanuscrit";
     const titulaire = await compteReconnu(request, kv);
     const poste = titulaire ? null : await posteReconnu(request, kv);
-    if (poste && application !== "numeduc") return json({ erreur: "code_etablissement", message: "Le code d’un établissement marche avec l’application NumEduc, pas avec Scan Manuscrit seul." }, 403);
     const email = titulaire || (poste ? poste.compte : "");
     const inscrit = email && (await dateInscription(kv, email));
     if (!inscrit) return json({ erreur: "non_connecte" }, 401);
@@ -146,24 +156,25 @@ export async function handleCompteApplication(request, env, url) {
     const code = await ouvrir(kv, "code", corps.code);
     const secret = String(corps.secret || "");
     // Seuls les échecs sont comptés : tous les échanges viennent du même serveur, donc des mêmes adresses IP.
-    const valable = code && SECRET.test(secret) && b64url(await crypto.subtle.digest("SHA-256", octets(secret))) === code.defi
-      && (await toujoursLa(kv, code));
+    const lien = await lireLien(kv, code);
+    const valable = lien && SECRET.test(secret) && b64url(await crypto.subtle.digest("SHA-256", octets(secret))) === code.defi;
     if (!valable) return json({ erreur: "code_invalide" }, (await tropDeDemandes(env, request, "application", ESSAIS_PAR_HEURE)) ? 429 : 400);
     if (code.application === "numeduc") {
       const res = json({ ok: true });
       res.headers.append("Set-Cookie", cookieLocal(env, await (code.poste ? fabriquerCookiePoste(kv, code.email, code.poste) : fabriquerCookie(kv, code.email))));
       return res;
     }
-    const jeton = await sceller(kv, "jeton", { email: code.email, inscrit: code.inscrit }, DUREE_JETON_S);
-    return json({ jeton, ...(await compteActuel(env, code.email)) });
+    const jeton = await sceller(kv, "jeton", { email: code.email, inscrit: code.inscrit, ...(code.poste && { poste: code.poste }) }, DUREE_JETON_S);
+    return json({ jeton, ...(await compteActuel(env, lien)) });
   }
   if (action === "/reserver" || action === "/terminer") {
-    const email = await compteDuJeton(request, kv);
-    if (!email) return json({ erreur: "jeton_invalide" }, 401);
+    const lien = await lienDuJeton(request, kv);
+    if (!lien) return json({ erreur: "jeton_invalide" }, 401);
     if (!SCAN.test(String(corps.scan || ""))) return json({ erreur: "demande" }, 400);
     if (!env.BUDGET) return json({ erreur: "base_absente" }, 503);
-    if (action === "/reserver") return (await reserverScan(env, email, corps.scan)) ? json({ ok: true }) : json({ erreur: "solde" }, 409);
-    await terminerScan(env, email, corps.scan, corps.reussi === true);
+    // Abonnement terminé : même réponse qu'un solde vide, l'application garde le lien et se sert de ses propres scans.
+    if (action === "/reserver") return !lien.arret && (await reserverScan(env, lien.email, corps.scan)) ? json({ ok: true }) : json({ erreur: "solde" }, 409);
+    await terminerScan(env, lien.email, corps.scan, corps.reussi === true);
     return json({ ok: true });
   }
   return json({ erreur: "inconnu" }, 404);

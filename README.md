@@ -67,7 +67,7 @@ de signature dérivée de `CONTACT_TO`.
   professionnelle. Le code est attaché à la première adresse donnée, dont seule l'empreinte est gardée
   (`POST /api/compte/activation`, `src/postes.js`). Il peut aussi le faire dans le logiciel, avec son code directeur.
 - Le même code et la même adresse marchent sur tous ses appareils : logiciel PC, applis web (`/inscription#etablissement`) et application
-  Android NumEduc (`/connexion-app/numeduc/…`, qui reçoit la session du poste, jamais celle du compte).
+  Android NumEduc et Scan Manuscrit (`/connexion-app/…`, reliées à la personne, jamais au compte de l'établissement).
 - Les fins d'adresse acceptées se règlent pour chaque établissement dans `/admin/utilisateurs` (`src/adresses-pro.js`).
 - Le directeur voit les crédits qui restent, jamais qui les utilise : ce n'est pas enregistré.
 - Un seul prix par an, crédits compris, et des recharges (`src/offres.js`). Les montants se changent dans `/admin/utilisateurs`,

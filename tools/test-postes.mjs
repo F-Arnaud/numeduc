@@ -331,12 +331,11 @@ test("fins d'adresse réglées par établissement : Éducation nationale, APF Fr
   // Un paiement ou un changement de date garde le réglage.
   assert.deepEqual((await declarer(true, ECOLE, "2099-07-30")).corps.etablissement.adresses, ["education"]);
 });
-test("application Android NumEduc : reçoit la session de l'enseignant, jamais celle du compte ; Scan Manuscrit seul refusé", async () => {
+test("application Android NumEduc : reçoit la session de l'enseignant, jamais celle du compte", async () => {
   const { env, directeur, compte, declarer, relier, appel, generer } = await decor();
   await declarer();
   const { cookie } = await relier("Anne"), secret = "s".repeat(43), defi = createHash("sha256").update(secret).digest("base64url");
   const app = (action, corps, c) => appel(handleCompteApplication, "/api/compte/application" + action, c, corps);
-  assert.equal((await app("/autoriser", { defi }, cookie)).statut, 403);
   const code = async () => new URL((await app("/autoriser", { defi, application: "numeduc" }, cookie)).corps.adresse).searchParams.get("code");
   const android = (await app("/echanger", { code: await code(), secret })).cookie;
   assert.deepEqual((await compte("", android)).corps.poste, { nom: "Anne", etablissement: "" });
@@ -349,4 +348,36 @@ test("application Android NumEduc : reçoit la session de l'enseignant, jamais c
   await compte("/postes/retirer", directeur, { id: (await compte("/postes", directeur)).corps.personnes[0].id });
   assert.equal((await app("/echanger", { code: tardif, secret })).statut, 400);
   assert.deepEqual((await compte("", android)).corps, { connecte: false });
+});
+test("application Android Scan Manuscrit : l'enseignant y dépense les crédits de l'établissement, sans voir son adresse", async () => {
+  const { env, directeur, compte, declarer, relier, appel } = await decor();
+  await declarer();
+  await compte("/postes/nom", directeur, { nom: "École Test" });
+  const { cookie } = await relier("Anne"), secret = "s".repeat(43), defi = createHash("sha256").update(secret).digest("base64url");
+  const { corps: accord } = await appel(handleCompteApplication, "/api/compte/application/autoriser", cookie, { defi });
+  const echange = await appel(handleCompteApplication, "/api/compte/application/echanger", "", { code: new URL(accord.adresse).searchParams.get("code"), secret });
+  assert.equal(echange.statut, 200);
+  assert.equal(echange.cookie || "", "");
+  assert.equal(echange.corps.email, "Anne (École Test)");
+  assert.ok(!JSON.stringify(echange.corps).includes(ECOLE));
+  const scan = async (action, corps) => {
+    const url = new URL("https://numeduc.fr/api/compte/application" + action);
+    const r = await handleCompteApplication(new Request(url, { method: corps ? "POST" : "GET", headers: { Authorization: "Bearer " + echange.corps.jeton }, body: corps && JSON.stringify(corps) }), env, url);
+    return { statut: r.status, corps: await r.json() };
+  };
+  const avant = (await creditsDuCompte(env, ECOLE)).reste, { prix } = (await scan("")).corps.credits;
+  assert.ok(prix > 0);
+  assert.equal((await scan("/reserver", { scan: "scan-0001" })).statut, 200);
+  assert.equal((await scan("/terminer", { scan: "scan-0001", reussi: true })).statut, 200);
+  assert.equal((await scan("/reserver", { scan: "scan-0002" })).statut, 200);
+  assert.equal((await scan("/terminer", { scan: "scan-0002", reussi: false })).statut, 200);
+  assert.equal((await creditsDuCompte(env, ECOLE)).reste, avant - prix);
+  // Abonnement terminé : refusé comme un solde vide, le lien reste. Code retiré : le lien s'arrête.
+  const cle = "utilisateur:" + ECOLE, fiche = await env.TESTEURS.get(cle, { type: "json" });
+  await env.TESTEURS.put(cle, JSON.stringify({ ...fiche, etablissement: { ...fiche.etablissement, jusqu: "2020-01-01" } }));
+  assert.equal((await scan("/reserver", { scan: "scan-0003" })).statut, 409);
+  assert.equal((await scan("")).statut, 200);
+  await env.TESTEURS.put(cle, JSON.stringify(fiche));
+  await compte("/postes/retirer", directeur, { id: (await compte("/postes", directeur)).corps.personnes[0].id });
+  assert.equal((await scan("/reserver", { scan: "scan-0004" })).statut, 401);
 });
