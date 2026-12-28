@@ -185,9 +185,9 @@ export default {
       return handleCreditsAdmin(request, env, url);
     }
     // Factures des achats par carte (privé), pour la comptabilité.
-    if (pathname === "/api/admin/factures") {
+    if (pathname === "/api/admin/factures" || pathname === "/api/admin/factures/debloquer") {
       if (!(await adminConnecte(request, env.TESTEURS))) return new Response("Forbidden", { status: 403 });
-      return handleFacturesAdmin(env, url);
+      return handleFacturesAdmin(request, env, url);
     }
     // Espace admin privé (/admin/budget et ses fichiers) : rien n'est servi sans la session
     // administrateur ; sinon retour à la page de connexion /admin.

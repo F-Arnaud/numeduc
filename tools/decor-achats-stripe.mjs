@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 import { fabriquerCookie } from "../src/acces-testeurs.js";
-import { handleAchatsStripe, handleWebhookStripe } from "../src/achats-stripe.js";
+import { handleAchatsStripe, handleFacturesAdmin, handleWebhookStripe } from "../src/achats-stripe.js";
 import { handleDevisEtablissement } from "../src/devis-etablissement.js";
 import { creditsDuCompte } from "../src/credits.js";
 
@@ -49,7 +49,7 @@ export function decor() {
       return Response.json({ id: "re_1" });
     }
     if (u.pathname === "/v1/customers") return Response.json({ id: "cus_" + ++clients });
-    if (u.pathname.startsWith("/v1/payment_intents/")) return Response.json({ next_action: { display_bank_transfer_instructions: { hosted_instructions_url: "https://payments.stripe.com/bank_transfers/instructions/x" } } });
+    if (u.pathname.startsWith("/v1/payment_intents/")) return Response.json({ next_action: { display_bank_transfer_instructions: { hosted_instructions_url: "https://payments.stripe.com/bank_transfers/instructions/x", reference: "ABCD1234", financial_addresses: [{ type: "iban", iban: { iban: "FR1420041010050500013M02606", bic: "ESSAIFRP", account_holder_name: "Essai" } }] } } });
     if (o.method === "POST") {
       const metadata = {};
       for (const [k, v] of o.body) { const c = /^metadata\[(\w+)\]$/.exec(k); if (c) metadata[c[1]] = v; }
@@ -69,6 +69,12 @@ export function decor() {
   const devis = async (corps, email = EMAIL) => {
     const url = new URL(ORIGINE + "/api/compte/devis"), Cookie = (await fabriquerCookie(env.TESTEURS, email)).split(";")[0];
     const r = await handleDevisEtablissement(new Request(url, { method: corps ? "POST" : "GET", headers: { Cookie, Origin: ORIGINE }, body: corps && JSON.stringify(corps) }), env, url);
+    return { statut: r.status, ...(await r.json()) };
+  };
+  /** Page d'administration : { id } débloque un virement, sans corps lit la liste. */
+  const admin = async (corps) => {
+    const url = new URL(ORIGINE + "/api/admin/factures" + (corps ? "/debloquer" : ""));
+    const r = await handleFacturesAdmin(new Request(url, corps && { method: "POST", headers: { Origin: ORIGINE }, body: JSON.stringify(corps) }), env, url);
     return { statut: r.status, ...(await r.json()) };
   };
   const fiche = (email = EMAIL) => JSON.parse(m.get("utilisateur:" + email));
@@ -93,5 +99,5 @@ export function decor() {
   const directeur = (email = EMAIL) => m.set("utilisateur:" + email, JSON.stringify({ email, etablissement: { jusqu: "" } }));
   /** Compte établissement demandé, pas encore payé. */
   const demande = (email = EMAIL) => m.set("utilisateur:" + email, JSON.stringify({ email, prenom: "X", demande_etablissement: { nom: "École", personnes: 10 } }));
-  return { env, m, directeur, demande, devis, fiche, demander, appel, evenement, payer, acheter, achetes, sessions, remboursements, mails, etat };
+  return { env, m, directeur, demande, devis, admin, fiche, demander, appel, evenement, payer, acheter, achetes, sessions, remboursements, mails, etat };
 }

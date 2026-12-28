@@ -309,8 +309,9 @@ test("année payée : le compte s'ouvre une seule fois, avec ses crédits et sa 
   assert.equal(factures(env).filter((f) => f.centimes < 0).length, 2);
 });
 
-test("virement : rien avant l'argent, IBAN retrouvé sur la page, un seul client Stripe ; réservé aux établissements", async () => {
-  const { demande, fiche, appel, evenement, sessions, achetes, env } = decor();
+test("virement : rien avant l'argent, puis facture, et compte fermé jusqu'au déblocage ; un seul mail au directeur", async () => {
+  const { demande, fiche, appel, evenement, sessions, achetes, env, admin, mails } = decor();
+  env.CONTACT_TO = "admin@example.com";
   assert.equal((await appel({ produit: "carte_3", acheteur: PARTICULIER, accord: true, moyen: "virement" })).statut, 400);
   demande();
   const ouvrir = async () => sessions[(await appel({ produit: "annee_10", acheteur: ECOLE, moyen: "virement" })).url.split("/").pop()];
@@ -323,10 +324,26 @@ test("virement : rien avant l'argent, IBAN retrouvé sur la page, un seul client
   assert.equal(fiche().etablissement, undefined);
   assert.equal(await achetes(), 0);
   const [v] = (await appel()).virements;
-  assert.deepEqual([v.centimes, v.url.startsWith("https://payments.stripe.com/")], [22900, true]);
+  assert.deepEqual([v.centimes, v.statut, v.reference, v.bic, v.facture, v.email], [22900, "attendu", "ABCD1234", "ESSAIFRP", "", undefined]);
+  assert.equal((await admin({ id: (await admin()).virements[0].id })).statut, 409); // argent pas encore reçu
   s.payment_status = "paid";
   await evenement("checkout.session.async_payment_succeeded", s);
   await evenement("checkout.session.completed", { ...s, payment_status: "unpaid" }); // événements dans le désordre
+  assert.equal(await evenement("checkout.session.async_payment_succeeded", s), 200);
+  const attente = await appel();
+  assert.deepEqual([attente.ouvert, attente.virements.length, attente.virements[0].statut, attente.virements[0].facture], [false, 1, "recu", factures(env)[0].numero]);
+  assert.equal((await appel({ produit: "annee_10", acheteur: ECOLE })).statut, 409);
+  assert.equal(fiche().etablissement, undefined);
+  assert.equal(await achetes(), 0);
+  assert.deepEqual(mails.map((m) => m.to), ["admin@example.com"]);
+  const { id } = (await admin()).virements[0];
+  assert.equal((await admin({ id })).statut, 200);
+  assert.equal((await admin({ id })).statut, 409);
+  assert.equal(await evenement("checkout.session.async_payment_succeeded", s), 200);
+  assert.equal(await achetes(), 400);
+  assert.equal(factures(env).length, 1);
+  assert.deepEqual(mails.map((m) => m.to), ["admin@example.com", EMAIL]);
+  assert.match(mails[1].text, /bien reçu votre virement de 229,00 €[\s\S]*ouvert jusqu'au/);
   assert.equal((await appel()).virements.length, 0);
   assert.equal(fiche().etablissement.jusqu, dans(0, 1));
   assert.match(texte(pdfFacture(factures(env)[0])), /par virement bancaire/);
@@ -347,4 +364,19 @@ test("devis payé : son prix est tenu, le bon de commande s'ajoute, il ne se pai
   assert.equal((await appel({ devis: numero, moyen: "carte" })).statut, 409);
   const pdf = texte(pdfFacture(factures(env)[0]));
   assert.ok(pdf.includes(numero) && pdf.includes("EJ-1"));
+});
+
+test("virement rendu avant le déblocage : un avoir, plus rien à débloquer ; recharge par virement d'un compte ouvert : automatique", async () => {
+  const { demande, directeur, appel, evenement, sessions, achetes, env, admin, fiche } = decor();
+  const virement = async (produit) => { const s = sessions[(await appel({ produit, acheteur: ECOLE, moyen: "virement" })).url.split("/").pop()]; await evenement("checkout.session.completed", s); s.payment_status = "paid"; await evenement("checkout.session.async_payment_succeeded", s); return s; };
+  demande();
+  const s = await virement("annee_10"), { id } = (await admin()).virements[0];
+  await evenement("charge.refunded", { refunded: true, payment_intent: s.payment_intent });
+  assert.deepEqual(factures(env).map((f) => f.centimes), [22900, -22900]);
+  assert.equal((await admin({ id })).statut, 409);
+  assert.equal(fiche().etablissement, undefined);
+  directeur();
+  await virement("recharge_10");
+  assert.equal(await achetes(), 400);
+  assert.equal((await admin()).virements.length, 0);
 });

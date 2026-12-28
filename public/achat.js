@@ -37,6 +37,7 @@
   if (retour === "annule") dire("unavailable", "Le paiement a été abandonné. Rien n’a été débité.");
   if (retour === "fait") {
     api("/achats/carte/retour", { session: session }).then(function (r) {
+      if (r.attente) return dire("success", "Votre virement est reçu et votre facture est prête, plus bas sur cette page. NumEduc ouvre votre compte très bientôt et vous prévient par mail.");
       if (!r.credits) return dire("unavailable", "Votre paiement est en cours de vérification. Vos crédits et votre facture arriveront ici dès qu’il sera confirmé.");
       dire("success", "Merci ! Votre paiement est accepté : " + (r.annee ? "votre compte établissement est ouvert pour un an, avec " + r.credits + " crédits." : r.credits + " crédits ont été ajoutés à votre compte."));
       if (r.facture) { var p = document.createElement("p"), a = lienFacture(r.facture, "Télécharger ma facture (PDF)"); a.className = "btn"; p.append(a); zone.append(p); }
@@ -89,10 +90,23 @@
     adapter();
     form.querySelectorAll("input[type=text]").forEach(function (i) { if (!i.disabled && a[i.name] && !i.value) i.value = a[i.name]; });
     form.querySelectorAll("input[name=genre]").forEach(function (i) { if (a.genre) i.checked = i.value === a.genre; });
+    $("achat-ouverture").textContent = d.actif ? "Vos " + d.nom[1] + " sont alors ajoutés tout seuls." : "NumEduc ouvre ensuite votre compte et vous prévient par mail. Par carte, il s’ouvre tout de suite.";
+    resumer(a);
     placer(d);
     montrerPrix();
     $("compte-achat").hidden = false;
   }
+  /** Coordonnées déjà données : une ligne à relire, et un bouton pour les changer. */
+  function resumer(a) {
+    if (!complet(a)) return;
+    var p = $("achat-resume"), b = document.createElement("button");
+    p.textContent = a.nom + ", SIRET " + a.siret + ", " + a.directeur + ", " + a.adresse + ", " + a.cp + " " + a.ville + " ";
+    b.type = "button"; b.className = "btn btn--ghost"; b.textContent = "Modifier";
+    b.addEventListener("click", function () { deplier(); $("achat-nom").focus(); });
+    p.append(b); p.hidden = false; $("achat-coordonnees").hidden = true;
+  }
+  function complet(a) { return ["genre", "nom", "siret", "directeur", "adresse", "cp", "ville"].every(function (c) { return a[c]; }) && etat.etablissement; }
+  function deplier() { $("achat-resume").hidden = true; $("achat-coordonnees").hidden = false; }
   /** Pour un établissement ouvert, tout se gère au même endroit : les recharges, puis les devis et les factures, sous la liste des collègues. */
   function placer(d) {
     var ancien = $("postes-recharges"), demande = $("etab-demande");
@@ -104,6 +118,8 @@
   function erreur(e) {
     var p = $("achat-erreur"), champ = e.champ === "accord" ? $("achat-accord") : e.champ === "genre" ? form.elements.genre[0] : Array.prototype.find.call(form.querySelectorAll("input[type=text]"), function (i) { return i.name === e.champ && !i.disabled; });
     p.textContent = e.message; p.hidden = false;
+    if (champ && $("achat-coordonnees").contains(champ)) deplier();
+    if (champ && champ.closest("details")) champ.closest("details").open = true;
     if (champ) { champ.setAttribute("aria-invalid", "true"); champ.focus(); }
   }
   form.addEventListener("change", function (e) {
@@ -136,16 +152,29 @@
     $(id).textContent = "";
     liste.forEach(function (x) {
       var li = document.createElement("li"), p = document.createElement("p"), actions = document.createElement("p");
-      actions.className = "achat-actions"; remplir(x, p, actions); li.append(p, actions); $(id).append(li);
+      actions.className = "achat-actions"; li.append(p, actions); remplir(x, p, actions); $(id).append(li);
     });
   }
   function afficherAchats(d) {
     $("achats").hidden = !d.achats.length && !d.virements.length && !(d.devis || []).length;
     $("achats-titre").textContent = d.etablissement ? "Mes devis et factures" : "Mes achats et factures";
     lister("virements-liste", d.virements, function (v, p, actions) {
-      p.textContent = "Virement attendu : " + v.designation + ", " + euros(v.centimes) + ", demandé le " + jour(v.ts);
+      if (v.statut === "recu") {
+        p.textContent = "Virement reçu le " + jour(v.recu) + " : " + v.designation + ", " + euros(v.centimes) + ". NumEduc ouvre votre compte très bientôt et vous prévient par mail.";
+        if (v.facture) actions.append(lienFacture(v.facture, "Facture " + v.facture + " (PDF)"));
+        return;
+      }
+      p.textContent = "Virement attendu : " + v.designation + ", " + euros(v.centimes) + ", demandé le " + jour(v.ts) + ".";
+      if (v.iban) {
+        var dl = document.createElement("dl"); dl.className = "compte-infos";
+        [["Titulaire", v.titulaire], ["IBAN", v.iban.replace(/(.{4})(?=.)/g, "$1 ")], ["BIC", v.bic], ["Référence à recopier", v.reference]].forEach(function (x) {
+          if (!x[1]) return;
+          var dt = document.createElement("dt"), dd = document.createElement("dd"); dt.textContent = x[0]; dd.textContent = x[1]; dl.append(dt, dd);
+        });
+        actions.before(dl);
+      }
       var a = document.createElement("a");
-      a.className = "btn btn--ghost"; a.href = v.url; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Voir l’IBAN et la référence (nouvel onglet)";
+      a.className = "btn btn--ghost"; a.href = v.url; a.target = "_blank"; a.rel = "noopener"; a.textContent = v.iban ? "Voir la page de Stripe (nouvel onglet)" : "Voir l’IBAN et la référence (nouvel onglet)";
       actions.append(a);
     });
     lister("devis-liste", d.devis || [], function (v, p, actions) {

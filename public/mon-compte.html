@@ -181,29 +181,35 @@
         <p id="achat-essai" hidden><strong>Site de test : aucun vrai paiement.</strong></p>
         <form id="achat-form" novalidate>
           <fieldset class="achat-packs"><legend>1. Je choisis</legend><div id="achat-produits"></div></fieldset>
-          <h3>2. Coordonnées de facturation</h3>
-          <div data-pour="etablissement" hidden>
-            <fieldset class="achat-genre"><legend>Type d’établissement <span class="ne-form__req" aria-hidden="true">*</span></legend>
-              <label><input type="radio" name="genre" value="scolaire"> Scolaire</label>
-              <label><input type="radio" name="genre" value="medicosocial"> Médico-social</label>
-            </fieldset>
-            <div class="ne-form__field"><label for="achat-nom">Nom de l’établissement <span class="ne-form__req" aria-hidden="true">*</span></label><input type="text" id="achat-nom" name="nom" maxlength="150" autocomplete="organization" data-requis aria-describedby="achat-nom-aide"><p id="achat-nom-aide" class="ne-form__hint">Le nom officiel, celui qui doit figurer sur la facture.</p></div>
-            <div class="ne-form__field"><label for="achat-siret">SIRET <span class="ne-form__req" aria-hidden="true">*</span></label><input type="text" id="achat-siret" name="siret" maxlength="20" autocomplete="off" data-requis aria-describedby="achat-siret-aide" inputmode="numeric"><p id="achat-siret-aide" class="ne-form__hint">14 chiffres. Le secrétariat ou la mairie le connaît ; pour une école publique, c’est souvent celui de la commune.</p></div>
-            <div class="ne-form__field"><label for="achat-directeur">Nom de la directrice ou du directeur <span class="ne-form__req" aria-hidden="true">*</span></label><input type="text" id="achat-directeur" name="directeur" maxlength="100" autocomplete="name" data-requis aria-describedby="achat-directeur-aide"><p id="achat-directeur-aide" class="ne-form__hint">Il figure sur le devis et la facture, avec l’adresse mail de ce compte.</p></div>
-            <div class="ne-form__field"><label for="achat-attention">À l’attention de (facultatif)</label><input type="text" id="achat-attention" name="attention" maxlength="100" autocomplete="off" aria-describedby="achat-attention-aide"><p id="achat-attention-aide" class="ne-form__hint">Une personne ou un service, par exemple « Service comptabilité ».</p></div>
-          </div>
           <div data-pour="particulier">
+            <h3>2. Coordonnées de facturation</h3>
             <div class="ne-form__field"><label for="achat-nom-perso">Prénom et nom <span class="ne-form__req" aria-hidden="true">*</span></label><input type="text" id="achat-nom-perso" name="nom" maxlength="100" autocomplete="name" data-requis></div>
             <p class="ne-form__hint">L’adresse est facultative pour un particulier. Remplissez-la si vous voulez la voir sur la facture.</p>
           </div>
-          <div class="ne-form__field"><label for="achat-adresse">Adresse <span data-etoile class="ne-form__req" aria-hidden="true">*</span></label><input type="text" id="achat-adresse" name="adresse" maxlength="150" autocomplete="address-line1" data-requis></div>
-          <div class="ne-form__field"><label for="achat-complement">Complément d’adresse (facultatif)</label><input type="text" id="achat-complement" name="complement" maxlength="150" autocomplete="address-line2"></div>
-          <div class="ne-form__row"><div class="ne-form__field"><label for="achat-cp">Code postal <span data-etoile class="ne-form__req" aria-hidden="true">*</span></label><input type="text" id="achat-cp" name="cp" maxlength="12" autocomplete="postal-code" data-requis></div><div class="ne-form__field"><label for="achat-ville">Ville <span data-etoile class="ne-form__req" aria-hidden="true">*</span></label><input type="text" id="achat-ville" name="ville" maxlength="100" autocomplete="address-level2" data-requis></div></div>
+          <div data-pour="etablissement" hidden><h3>2. Établissement à facturer</h3></div>
+          <p id="achat-resume" hidden></p>
+          <div id="achat-coordonnees">
+            <div data-pour="etablissement" hidden>
+              <fieldset class="achat-genre"><legend>Type d’établissement <span class="ne-form__req" aria-hidden="true">*</span></legend>
+                <label><input type="radio" name="genre" value="scolaire"> Scolaire</label>
+                <label><input type="radio" name="genre" value="medicosocial"> Médico-social</label>
+              </fieldset>
+              <div class="ne-form__row"><div class="ne-form__field"><label for="achat-nom">Nom officiel <span class="ne-form__req" aria-hidden="true">*</span></label><input type="text" id="achat-nom" name="nom" maxlength="150" autocomplete="organization" data-requis></div><div class="ne-form__field"><label for="achat-siret">SIRET <span class="ne-form__req" aria-hidden="true">*</span></label><input type="text" id="achat-siret" name="siret" maxlength="20" autocomplete="off" data-requis inputmode="numeric" aria-describedby="achat-siret-aide"><p id="achat-siret-aide" class="ne-form__hint">14 chiffres. Pour une école publique, c’est souvent celui de la commune.</p></div></div>
+              <div class="ne-form__field"><label for="achat-directeur">Nom de la directrice ou du directeur <span class="ne-form__req" aria-hidden="true">*</span></label><input type="text" id="achat-directeur" name="directeur" maxlength="100" autocomplete="name" data-requis aria-describedby="achat-directeur-aide"><p id="achat-directeur-aide" class="ne-form__hint">Il figure sur le devis et la facture, avec l’adresse mail de ce compte.</p></div>
+            </div>
+            <div class="ne-form__field"><label for="achat-adresse">Adresse <span data-etoile class="ne-form__req" aria-hidden="true">*</span></label><input type="text" id="achat-adresse" name="adresse" maxlength="150" autocomplete="address-line1" data-requis></div>
+            <div class="ne-form__field"><label for="achat-complement">Complément d’adresse (facultatif)</label><input type="text" id="achat-complement" name="complement" maxlength="150" autocomplete="address-line2"></div>
+            <div class="ne-form__row"><div class="ne-form__field"><label for="achat-cp">Code postal <span data-etoile class="ne-form__req" aria-hidden="true">*</span></label><input type="text" id="achat-cp" name="cp" maxlength="12" autocomplete="postal-code" data-requis></div><div class="ne-form__field"><label for="achat-ville">Ville <span data-etoile class="ne-form__req" aria-hidden="true">*</span></label><input type="text" id="achat-ville" name="ville" maxlength="100" autocomplete="address-level2" data-requis></div></div>
+          </div>
           <div data-pour="etablissement" hidden>
-            <p class="ne-form__hint">Établissement public (école, collège, lycée, rectorat…) : ces numéros sont sur votre bon de commande. Sans eux, la comptabilité peut refuser la facture. Le SIRET doit être celui du bon de commande.</p>
-            <div class="ne-form__field"><label for="achat-engagement">Numéro d’engagement ou de bon de commande (facultatif)</label><input type="text" id="achat-engagement" name="engagement" maxlength="50" autocomplete="off"></div>
-            <div class="ne-form__row"><div class="ne-form__field"><label for="achat-service">Code service Chorus Pro (facultatif)</label><input type="text" id="achat-service" name="service" maxlength="100" autocomplete="off"></div><div class="ne-form__field"><label for="achat-tva">Numéro de TVA (facultatif)</label><input type="text" id="achat-tva" name="tva" maxlength="20" autocomplete="off"></div></div>
-            <div class="ne-form__field"><label for="achat-reference">Votre référence (facultatif)</label><input type="text" id="achat-reference" name="reference" maxlength="50" autocomplete="off"></div>
+            <fieldset class="achat-chorus"><legend>3. Pour Chorus Pro <span class="achat-badge">Établissements publics seulement</span></legend>
+              <p class="ne-form__hint">Ces numéros sont sur votre bon de commande. S’il en porte et qu’ils manquent ici, la comptabilité peut refuser la facture. Sinon, laissez vide.</p>
+              <div class="ne-form__row"><div class="ne-form__field"><label for="achat-engagement">Numéro d’engagement ou de bon de commande (facultatif)</label><input type="text" id="achat-engagement" name="engagement" maxlength="50" autocomplete="off"></div><div class="ne-form__field"><label for="achat-service">Code service (facultatif)</label><input type="text" id="achat-service" name="service" maxlength="100" autocomplete="off"></div></div>
+            </fieldset>
+            <details class="achat-options"><summary>Autres informations facultatives</summary>
+              <div class="ne-form__field"><label for="achat-attention">À l’attention de (facultatif)</label><input type="text" id="achat-attention" name="attention" maxlength="100" autocomplete="off" aria-describedby="achat-attention-aide"><p id="achat-attention-aide" class="ne-form__hint">Une personne ou un service, par exemple « Service comptabilité ».</p></div>
+              <div class="ne-form__row"><div class="ne-form__field"><label for="achat-reference">Votre référence (facultatif)</label><input type="text" id="achat-reference" name="reference" maxlength="50" autocomplete="off"></div><div class="ne-form__field"><label for="achat-tva">Numéro de TVA (facultatif)</label><input type="text" id="achat-tva" name="tva" maxlength="20" autocomplete="off"></div></div>
+            </details>
           </div>
           <div class="ne-form__field ne-form__check" data-pour="particulier">
             <input type="checkbox" id="achat-accord" name="accord">
@@ -213,7 +219,7 @@
           <p>En payant, vous acceptez les <a href="/conditions-de-vente" target="_blank" rel="noopener">conditions de vente (nouvel onglet)</a>.</p>
           <p class="achat-actions"><button type="submit" class="ne-form__submit" id="achat-payer" value="carte"></button> <button type="submit" class="ne-form__submit" id="achat-virement" value="virement" data-pour="etablissement" hidden>Payer par virement</button> <button type="submit" class="btn btn--ghost" id="achat-devis" value="devis" data-pour="etablissement" hidden>Télécharger un devis</button></p>
           <p class="ne-form__hint" data-pour="particulier">Paiement en une fois, sans abonnement, par carte sur la page sécurisée de Stripe&nbsp;: NumEduc ne voit jamais votre numéro de carte.</p>
-          <p class="ne-form__hint" data-pour="etablissement" hidden>Paiement en une fois, sans renouvellement automatique, sur la page sécurisée de Stripe. Par virement, cette page vous donne l’IBAN et la référence à recopier&nbsp;: les crédits et la facture arrivent dès que l’argent est reçu, en général sous 1 à 3 jours ouvrés.</p>
+          <p class="ne-form__hint" data-pour="etablissement" hidden>Paiement en une fois, sans renouvellement automatique, sur la page sécurisée de Stripe. Par virement, cette page vous donne l’IBAN et la référence à recopier&nbsp;: comptez en général 1 à 3 jours ouvrés. La facture arrive avec l’argent. <span id="achat-ouverture"></span></p>
         </form>
       </div>
       <div id="achats" hidden>

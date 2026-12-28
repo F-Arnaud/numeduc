@@ -101,7 +101,7 @@ export function pdfFacture(f) {
   const notes = [
     "Catégorie de l’opération : prestation de services.",
     ...(d.devis && !avoir ? [`Devis n° ${d.devis}.`] : []),
-    ...(avoir ? [] : [`Crédits fournis le ${jourParis(d.reglement.ts)} sur le compte NumEduc ${a.email}.`]),
+    ...(avoir ? [] : [d.attente ? `Accès et crédits fournis à l’ouverture du compte NumEduc ${a.email}.` : `Crédits fournis le ${jourParis(d.reglement.ts)} sur le compte NumEduc ${a.email}.`]),
     ...(pro && !avoir ? [`Échéance : ${jourParis(d.reglement.ts)}. Escompte : néant. En cas de retard de paiement : intérêts au taux de la BCE majoré de 8 points et indemnité forfaitaire de 40 €.`] : []),
     ...(avoir || pro ? [] : ["Garantie légale de conformité : deux ans à compter de la fourniture du service numérique."]),
   ];
