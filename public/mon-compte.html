@@ -35,6 +35,7 @@
 <link rel="stylesheet" href="/style.css">
 <link rel="stylesheet" href="/contact-form.css">
 <script src="/a11y.js" defer></script>
+<script src="/ouverture.js" defer></script>
 <script src="/anim.js" defer></script>
 <link rel="stylesheet" href="/testeur.css">
 <link rel="stylesheet" href="/achat.css">
@@ -115,11 +116,34 @@
       <p><a href="/connexion-pro">Mon compte pro</a> ou <a href="/inscription">Créer un compte</a></p>
     </div>
     <div id="compte-detail" class="ne-form" hidden>
-      <div id="etab-demande" class="connexion-pro__carte" hidden>
-        <h2>Votre compte établissement</h2>
-        <p><strong id="etab-demande-nom"></strong><span id="etab-demande-personnes"></span></p>
-        <p>Votre demande est enregistrée. NumEduc vous écrit pour le paiement, et le compte s’ouvre dès qu’il est reçu. Vous pourrez alors ajouter vos collègues.</p>
-        <p><a class="btn btn--ghost" href="/compte-etablissement">Modifier ma demande</a></p>
+      <div id="etab-demande" class="ouv-colonne" hidden>
+        <div id="etab-simple" class="connexion-pro__carte" hidden>
+          <h2>Votre compte établissement</h2>
+          <p><strong data-ouv-nom></strong><span data-ouv-personnes></span></p>
+          <p>Votre demande est enregistrée. NumEduc vous écrit pour le devis et le paiement, et le compte s’ouvre dès qu’il est reçu. Vous pourrez alors ajouter vos collègues.</p>
+          <p><a class="btn btn--ghost" href="/compte-etablissement">Modifier ma demande</a></p>
+        </div>
+        <div id="etab-virements" hidden></div>
+        <div id="etab-paiement" hidden>
+          <ol class="ouv-pas" aria-label="Étapes"><li class="fait"><span aria-hidden="true">✓</span>Votre pack</li><li class="fait"><span aria-hidden="true">✓</span>Votre établissement</li><li class="fait"><span aria-hidden="true">✓</span>Facturation</li><li class="ici" aria-current="step"><span aria-hidden="true">4</span>Devis et paiement</li></ol>
+          <h2>Devis et paiement</h2>
+          <p id="ouv-essai" hidden><strong>Site de test : aucun vrai paiement.</strong></p>
+          <div class="ouv-recap"><div><span>Votre pack</span><strong>Jusqu’à <span id="ouv-personnes"></span> personnes, 1 an</strong><small id="ouv-credits"></small></div><strong class="ouv-prix" id="ouv-prix"></strong></div>
+          <p class="ouv-liens"><a href="/compte-etablissement">Changer de pack</a> <a href="/compte-etablissement#etablissement">Corriger mes informations</a></p>
+          <div class="ouv-bloc ouv-ligne"><div><h3>Votre devis</h3><p class="ouv-aide">Au nom de <span data-ouv-nom></span>. Valable 30 jours.</p></div><button type="button" class="btn btn--ghost" id="ouv-devis">Télécharger le devis (PDF)</button></div>
+          <form id="ouv-payer">
+            <details class="postes-reglages" id="ouv-commande"><summary>Numéro d’engagement ou référence (facultatif)</summary>
+              <div class="ne-form__field"><label for="ouv-engagement">Numéro d’engagement ou bon de commande <span class="ouv-puce ouv-puce--chorus">Chorus Pro</span></label><input type="text" id="ouv-engagement" name="engagement" maxlength="50" autocomplete="off"></div>
+              <div class="ne-form__field"><label for="ouv-reference">Votre référence</label><input type="text" id="ouv-reference" name="reference" maxlength="50" autocomplete="off"></div>
+            </details>
+            <fieldset class="ouv-groupe"><legend>Comment voulez-vous payer ?</legend>
+              <div class="ouv-deux"><label class="ouv-carte"><input type="radio" name="moyen" value="carte" checked><span><strong>Par carte</strong>Votre compte s’ouvre tout de suite.</span></label><label class="ouv-carte"><input type="radio" name="moyen" value="virement"><span><strong>Par virement</strong>Votre compte s’ouvre quand NumEduc a reçu le virement. Vous êtes prévenu par email.</span></label></div>
+            </fieldset>
+            <p id="ouv-erreur" class="connexion-pro__etat" role="alert"></p>
+            <p><button type="submit" class="btn" id="ouv-bouton"></button></p>
+            <p class="ouv-aide">Paiement en une fois, sur la page sécurisée de Stripe. En payant, vous acceptez les <a href="/conditions-de-vente" target="_blank" rel="noopener">conditions de vente (nouvel onglet)</a>. Votre facture arrive dès que le paiement est validé.</p>
+          </form>
+        </div>
       </div>
       <div id="etab-espace" hidden>
         <ul class="etab-chiffres" id="etab-chiffres"></ul>

@@ -167,5 +167,78 @@ html[data-contrast="high"] .etab-tuile { border: 2px solid #000; }
 html[data-contrast="high"] :is(.etab-suivi, .etab-outils small, .etab-chiffres strong, .etab-formule__n) { color: #000; }
 #postes h2 { margin-top: 2rem; }
 #postes .postes-reglages summary { padding-left: 1rem; }
+/* ---------- Ouverture d'un compte établissement, en étapes ---------- */
+.ouv-colonne, .ne-form.ouv-colonne { max-width: 44rem; margin-inline: auto; }
+.ouv-haut { padding: 2rem 0 0; }
+.ouv-haut h1 { margin: 0 0 0.4rem; font-size: clamp(1.7rem, 4.5vw, 2.4rem); }
+.ouv-haut p { margin: 0; font-size: 1.1rem; }
+.ouv-haut + .section { padding-top: 1.5rem; }
+.ouv-colonne h2 { margin: 0 0 1.25rem; font-size: 1.7rem; }
+.ouv-colonne h2:focus { outline: none; }
+.ouv-colonne h3 { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin: 0 0 0.9rem; font-size: 1.2rem; }
+.ouv-pas { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.5rem; padding: 0; margin: 0 0 2rem; font-weight: 700; font-size: 0.95rem; text-align: center; }
+.ouv-pas[hidden] { display: none; }
+.ouv-pas li { position: relative; display: grid; justify-items: center; align-content: start; gap: 0.35rem; margin: 0; line-height: 1.25; color: #5c5470; }
+.ouv-pas span { z-index: 1; display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border: 2px solid #8b7fa8; border-radius: 50%; background: var(--c-surface); font-weight: 900; }
+.ouv-pas li + li::before { content: ""; position: absolute; top: 1.05rem; right: 50%; width: 100%; height: 3px; background: #d9cfe9; }
+.ouv-pas :is(.fait, .ici) span { background: var(--c-primary); border-color: var(--c-primary); color: #fff; }
+.ouv-pas .ici { color: var(--c-primary); }
+.ouv-pas .fait + li::before { background: var(--c-primary); }
+.ouv-groupe { min-width: 0; margin: 0 0 1.5rem; padding: 0; border: 0; }
+.ouv-groupe legend { margin: 0 0 0.7rem; padding: 0; font-weight: 800; font-size: 1.2rem; color: var(--c-primary); }
+.ouv-deux { display: grid; gap: 0.9rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+.ne-form label.ouv-carte { display: flex; gap: 0.8rem; align-items: flex-start; margin: 0; padding: 1rem; border: 2px solid #8b7fa8; border-radius: 14px; background: var(--c-surface); font-weight: 400; cursor: pointer; }
+.ouv-carte strong { display: block; font-size: 1.1rem; }
+.ouv-carte input { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--c-primary); }
+.ne-form label.ouv-carte:has(:checked) { border-color: var(--c-primary); background: #f3ecfa; box-shadow: 0 0 0 1px var(--c-primary); }
+.ne-form label.ouv-carte:has(:focus-visible) { outline: 3px solid var(--c-primary); outline-offset: 3px; }
+.ouv-bloc { margin: 0 0 1.5rem; padding: 1.4rem; border: 1px solid #d9cbe9; border-radius: 1rem; background: var(--c-surface); }
+.ouv-bloc > :last-child { margin-bottom: 0; }
+.ouv-bloc--chorus { border: 2px solid #1f5fa8; background: #f3f8fe; }
+.ouv-colonne label small { margin-left: 0.3rem; font-weight: 400; font-size: 0.9em; color: #5c5470; }
+.ouv-aide { margin: 0 0 1rem; color: #4b4460; }
+.ouv-colonne details { margin: 0 0 1.5rem; }
+.ouv-puce { display: inline-block; padding: 0.15rem 0.6rem; border-radius: 99px; color: #fff; font-size: 0.8rem; font-weight: 800; vertical-align: middle; }
+.ouv-puce--chorus { background: #1f5fa8; }
+.ouv-puce--education { background: #8a3a00; }
+.ouv-erreur { margin: 0.4rem 0 0; color: #a31f34; font-weight: 700; }
+.ouv-erreur:empty { display: none; }
+.ouv-colonne [aria-invalid="true"] { border-color: #a31f34; }
+.ouv-lu { display: grid; margin: 0; overflow-wrap: anywhere; }
+.ouv-lu span { font-weight: 700; }
+.ouv-nav { display: flex; justify-content: space-between; gap: 1rem; margin: 0 0 1.5rem; }
+.ouv-nav > :only-child, .ouv-nav > [hidden] + * { margin-left: auto; }
+.ouv-suite { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; padding: 1.2rem 1.4rem; border: 2px solid var(--c-primary); border-radius: 1rem; background: var(--c-surface); }
+.ouv-suite[hidden] { display: none; }
+.ouv-suite p { margin: 0; }
+.ouv-recap { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin: 0 0 0.8rem; padding: 1.2rem 1.4rem; border-radius: 1rem; background: var(--c-primary); color: #fff; }
+.ouv-recap div { display: grid; }
+.ouv-recap div strong { font-size: 1.2rem; }
+.ouv-prix { font-size: 2rem; white-space: nowrap; }
+.ouv-liens { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; margin: 0 0 1.5rem; }
+.ouv-liens a { padding-block: 0.4rem; }
+.ouv-attente { margin: 0 0 1.5rem; padding: 1.4rem; border: 2px solid var(--c-primary); border-radius: 1rem; background: var(--c-surface); }
+.ouv-suivi { list-style: none; margin: 0; padding: 0; }
+.ouv-suivi li { position: relative; display: grid; margin: 0; padding: 0 0 1.2rem 2.6rem; }
+.ouv-suivi li:last-child { padding-bottom: 0; }
+.ouv-suivi li::before { content: ""; position: absolute; z-index: 1; left: 0; top: 0.1rem; display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border: 3px solid #8b7fa8; border-radius: 50%; background: var(--c-surface); font-weight: 900; box-sizing: border-box; }
+.ouv-suivi li:not(:last-child)::after { content: ""; position: absolute; left: 0.85rem; top: 1.6rem; bottom: -0.2rem; width: 3px; background: #d9cfe9; }
+.ouv-suivi .fait::before { content: "✓" / ""; background: #1c6a3a; border-color: #1c6a3a; color: #fff; }
+.ouv-suivi .ici::before { background: #ffe9d2; border-color: #c25700; }
+.ouv-rib { display: grid; grid-template-columns: auto 1fr; gap: 0.5rem 1.2rem; margin: 0 0 1.2rem; }
+.ouv-rib dt { font-weight: 700; }
+.ouv-rib dd { margin: 0; overflow-wrap: anywhere; }
 #etab-demande { margin-bottom: 2rem; }
-#etab-demande > :last-child, #etab-collegue > :last-child { margin-bottom: 0; }
+#etab-simple > :last-child, #etab-collegue > :last-child { margin-bottom: 0; }
+@media (min-width: 34rem) {
+  .ouv-cp { display: grid; grid-template-columns: 9rem 1fr; gap: 1rem; }
+  .ouv-ligne { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+  .ouv-ligne :is(h3, p) { margin-bottom: 0.2rem; }
+  .ouv-ligne .btn { flex: none; }
+}
+@media (max-width: 30rem) {
+  .ouv-pas { font-size: 0.8rem; }
+  .ouv-rib { grid-template-columns: 1fr; gap: 0; }
+  .ouv-rib dd { margin: 0 0 0.7rem; }
+  .ouv-nav .btn { padding-inline: 1.1rem; }
+}

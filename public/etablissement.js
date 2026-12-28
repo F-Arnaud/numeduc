@@ -1,4 +1,5 @@
-// Page « Créer un compte établissement » (/compte-etablissement) : l'offre selon le nombre de personnes, puis la demande.
+// Page « Créer un compte établissement » (/compte-etablissement) : l'offre selon le nombre de personnes, puis la demande en deux étapes.
+// Le devis et le paiement sont dans Mon compte (ouverture.js) : seul le directeur les voit.
 // Les formules, les crédits et les prix viennent du serveur (GET /api/offres) : aucun montant n'est écrit ici.
 (function () {
   "use strict";
@@ -11,7 +12,7 @@
     if (corps) { o.method = "POST"; o.headers = { "Content-Type": "application/json" }; o.body = JSON.stringify(corps); }
     return fetch(chemin, o).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) {
-        if (!r.ok) { var e = new Error(j.message || "Cela n’a pas fonctionné. Réessayez."); e.statut = r.status; e.code = j.erreur; throw e; }
+        if (!r.ok) { var e = new Error(j.message || "Cela n’a pas fonctionné. Réessayez."); e.statut = r.status; e.champ = j.champ; throw e; }
         return j;
       });
     });
@@ -19,16 +20,15 @@
   function el(nom, classe, texte) { var x = document.createElement(nom); if (classe) x.className = classe; if (texte) x.textContent = texte; return x; }
   function euros(v) { return v.toLocaleString("fr-FR", { minimumFractionDigits: v % 1 ? 2 : 0 }) + " €"; }
   function ecrire(attribut, texte) { document.querySelectorAll("[" + attribut + "]").forEach(function (x) { x.textContent = texte; }); }
-  function montrer(id) { ["etab-visiteur", "etab-form", "etab-actif"].forEach(function (i) { $(i).hidden = i !== id; }); }
+  function montrer(id) { ["etab-visiteur", "etab-suite", "etab-actif"].forEach(function (i) { $(i).hidden = i !== id; }); }
 
   function choisir(o) {
     choix = o;
     ecrire("data-personnes", n.format(o.personnes));
     ecrire("data-credits", n.format(o.credits));
-    $("etab-prix-ligne").hidden = !o.prix;
-    if (o.prix) $("etab-prix").textContent = euros(o.prix) + " par an";
     // Le choix est gardé quand la personne passe par la création de son compte.
     var retour = "?retour=" + encodeURIComponent("https://numeduc.fr/compte-etablissement?personnes=" + o.personnes);
+    if ($("etab-suite").hidden === false) history.replaceState(null, "", location.pathname + "?personnes=" + o.personnes);
     $("etab-inscription").href = "/inscription" + retour;
     $("etab-connexion").href = "/connexion" + retour;
   }
@@ -61,31 +61,119 @@
     choisir(o);
   }
 
-  function afficherDemande(d, vientDEnvoyer) {
-    var statut = $("etab-statut");
-    if (d.etat === "actif") return montrer("etab-actif");
-    montrer("etab-form");
-    if (d.etat !== "attente") return;
-    if (d.personnes && !voulu) retenir(d.personnes);
-    if (d.nom) $("etab-nom").value = d.nom;
-    $("etab-envoyer").textContent = "Modifier ma demande";
-    statut.setAttribute("data-status", "success");
-    statut.textContent = (vientDEnvoyer ? "Votre demande est enregistrée" : "Votre demande est en attente") + (d.nom ? " pour " + d.nom : "") + (d.personnes ? ", jusqu’à " + n.format(d.personnes) + " personnes" : "") +
-      ". Retrouvez-la dans « Mon compte », avec les informations sur le paiement.";
-    if (vientDEnvoyer) statut.focus();
+  /* ---------- Formulaire en étapes : /compte-etablissement#etablissement puis #facturation ---------- */
+  var form = $("etab-form"), ETAPES = ["etablissement", "facturation"], CLE = "numeduc-ouverture", actif = false, connecte = false;
+  // Propres à chaque commande : gardés dans l'onglet jusqu'au paiement (Mon compte), et non dans le compte.
+  var COMMANDE = ["engagement", "reference"];
+  function saisie(nom) { return form.elements[nom]; }
+  function noms() { return Array.from(form.querySelectorAll("input[type=text]")).map(function (i) { return i.name; }).concat("genre", "chorus"); }
+  function garder() {
+    var v = {};
+    noms().forEach(function (n) { v[n] = saisie(n).value; });
+    try { sessionStorage.setItem(CLE, JSON.stringify(v)); } catch (e) { /* stockage indisponible */ }
   }
-
-  $("etab-form").addEventListener("submit", function (e) {
-    e.preventDefault();
-    var bouton = $("etab-envoyer"), erreur = $("etab-erreur");
-    bouton.disabled = true; erreur.textContent = "";
-    var demande = { nom: $("etab-nom").value.trim(), personnes: choix.personnes };
-    lire("/api/compte/etablissement", demande).then(function (d) {
-      afficherDemande({ etat: d.etat || "attente", nom: d.nom || demande.nom, personnes: d.personnes || demande.personnes }, true);
-    }).catch(function (x) {
-      if (x.statut === 401) montrer("etab-visiteur"); else if (x.code === "deja_actif") montrer("etab-actif"); else erreur.textContent = x.message;
-    }).then(function () { bouton.disabled = false; });
+  function remplir(v) { noms().forEach(function (n) { if (v[n] && !saisie(n).value) saisie(n).value = v[n]; }); adapter(); }
+  function adapter() {
+    form.querySelectorAll("[data-genre]").forEach(function (z) { z.hidden = z.getAttribute("data-genre") !== saisie("genre").value; });
+    $("ouv-chorus").hidden = saisie("chorus").value !== "oui";
+  }
+  function signaler(nom, message) {
+    var zone = form.querySelector('[data-champ="' + nom + '"]');
+    if (!zone) return false;
+    var i = zone.matches("fieldset") ? zone.querySelector("input") : zone.querySelector("input") || zone;
+    aller(zone.closest("#ouv-facturation") ? "facturation" : "etablissement", true);
+    if (zone.closest("details")) zone.closest("details").open = true;
+    if (nom === "service" || nom === "engagement") { saisie("chorus").value = "oui"; adapter(); }
+    $("f-" + nom + "-erreur").textContent = message;
+    if (i.matches("input")) i.setAttribute("aria-invalid", "true");
+    i.focus();
+    return true;
+  }
+  function effacerErreurs() {
+    form.querySelectorAll(".ouv-erreur").forEach(function (p) { p.textContent = ""; });
+    form.querySelectorAll("[aria-invalid]").forEach(function (i) { i.removeAttribute("aria-invalid"); });
+    $("etab-erreur").textContent = "";
+  }
+  /** Premier champ à corriger de l'étape. Le serveur vérifie tout de nouveau. */
+  function verifier(etape) {
+    if (etape === "etablissement" && !saisie("genre").value) return signaler("genre", "Choisissez le type de votre établissement.");
+    var vide = Array.from($("ouv-" + etape).querySelectorAll("[data-requis]")).find(function (i) { return !i.value.trim(); });
+    if (vide) return signaler(vide.name, "Remplissez ce champ pour continuer.");
+    if (etape === "etablissement" && saisie("siret").value.replace(/[\s.]/g, "").length !== 14) return signaler("siret", "Le SIRET a 14 chiffres.");
+    if (etape === "facturation" && !saisie("chorus").value) return signaler("chorus", "Répondez par oui ou par non. En cas de doute, demandez à votre comptabilité.");
+    return false;
+  }
+  function aller(etape, sansFocus) {
+    var dansForm = connecte && ETAPES.indexOf(etape) >= 0;
+    if (dansForm && location.hash !== "#" + etape) history.pushState(null, "", "#" + etape);
+    $("etab-offre").hidden = $("ouv-offre-titre").hidden = dansForm;
+    form.hidden = $("ouv-titre").hidden = !dansForm;
+    if (!dansForm) return;
+    $("etab-statut").removeAttribute("data-status"); $("etab-statut").textContent = "";
+    ETAPES.forEach(function (e) { $("ouv-" + e).hidden = e !== etape; });
+    form.querySelector(".ouv-pas").hidden = actif;
+    form.querySelectorAll(".ouv-pas li").forEach(function (li, i) {
+      var ici = ETAPES.indexOf(etape) + 1;
+      li.className = i < ici ? "fait" : i === ici ? "ici" : "";
+      if (i === ici) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
+      li.firstChild.textContent = i < ici ? "✓" : i + 1;
+    });
+    if (!sansFocus) { scrollTo(0, 0); $("ouv-" + etape).querySelector("h2").focus({ preventScroll: true }); }
+  }
+  addEventListener("popstate", function () { aller(location.hash.slice(1)); });
+  form.addEventListener("input", function (e) {
+    var p = $("f-" + e.target.name + "-erreur");
+    if (p) p.textContent = "";
+    e.target.removeAttribute("aria-invalid");
+    adapter(); garder();
   });
+
+  function facturation() {
+    var f = {}, scolaire = saisie("genre").value === "scolaire";
+    noms().forEach(function (n) { var v = saisie(n).value.trim(); if (v && n !== "chorus" && COMMANDE.indexOf(n) < 0) f[n] = v; });
+    delete f[scolaire ? "finess" : "uai"];
+    if (saisie("chorus").value !== "oui") delete f.service;
+    return f;
+  }
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    effacerErreurs();
+    if ($("ouv-facturation").hidden) { if (!verifier("etablissement")) aller("facturation"); return; }
+    if (verifier("etablissement") || verifier("facturation")) return;
+    var bouton = $("etab-envoyer"), f = facturation();
+    if (saisie("chorus").value !== "oui") saisie("engagement").value = "";
+    garder();
+    bouton.disabled = true;
+    lire("/api/compte/etablissement", { nom: f.nom, personnes: choix.personnes, facturation: f }).then(function () { location.assign("/mon-compte"); }).catch(function (x) {
+      bouton.disabled = false;
+      if (x.statut === 401) { connecte = false; aller(""); montrer("etab-visiteur"); return; }
+      if (!x.champ || !signaler(x.champ, x.message)) $("etab-erreur").textContent = x.message;
+    });
+  });
+  // Retour en arrière : la page gardée en mémoire a encore son bouton bloqué.
+  addEventListener("pageshow", function (e) { if (e.persisted) $("etab-envoyer").disabled = false; });
+
+  function afficherDemande(d, c) {
+    connecte = true; actif = d.etat === "actif";
+    montrer(actif ? "etab-actif" : "etab-suite");
+    form.querySelectorAll("[data-hors-actif]").forEach(function (z) { z.hidden = actif; });
+    if (actif) $("etab-envoyer").textContent = "Enregistrer";
+    if (d.etat === "attente" && d.personnes && !voulu) retenir(d.personnes);
+    var brouillon = {};
+    try { brouillon = JSON.parse(sessionStorage.getItem(CLE)) || {}; } catch (e) { /* stockage indisponible */ }
+    remplir(brouillon);
+    remplir(d.facturation || {});
+    remplir({ nom: d.nom, directeur: ((c.prenom || "") + " " + (c.nom || "")).trim(), chorus: d.facturation && d.facturation.service ? "oui" : "" });
+    // De retour après la création du compte : le pack est déjà choisi.
+    var etape = location.hash.slice(1) || (voulu && d.etat === "aucun" ? "etablissement" : "");
+    if (ETAPES.indexOf(etape) >= 0) return aller(etape, true);
+    if (d.etat !== "attente") return;
+    var statut = $("etab-statut"), lien = document.createElement("a");
+    lien.href = "/mon-compte"; lien.textContent = "Voir où elle en est";
+    statut.setAttribute("data-status", "success");
+    statut.textContent = "Votre demande est en attente" + (d.nom ? " pour " + d.nom : "") + (d.personnes ? ", jusqu’à " + n.format(d.personnes) + " personnes" : "") + ". Vous pouvez encore la modifier ici. ";
+    statut.append(lien);
+  }
 
   // Un enseignant connecté avec le code de son établissement ne voit pas l'offre : elle s'adresse à son directeur.
   Promise.all([lire("/api/offres"), lire("/api/compte").catch(function () { return {}; })]).then(function (lus) {
@@ -96,6 +184,6 @@
     $("etab-offre").hidden = false;
     if (!c.connecte) return montrer("etab-visiteur");
     $("etab-adresse").textContent = c.email;
-    return lire("/api/compte/etablissement").then(function (d) { afficherDemande(d); }).catch(function () { montrer("etab-visiteur"); });
+    return lire("/api/compte/etablissement").then(function (d) { afficherDemande(d, c); }).catch(function () { montrer("etab-visiteur"); });
   }).catch(function () { $("etab-panne").hidden = false; });
 })();
