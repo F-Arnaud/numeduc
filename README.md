@@ -73,6 +73,11 @@ de signature dérivée de `CONTACT_TO`.
 - `src/credits.js` et `src/acces-testeurs.js` sont à recopier dans ExoEduc, docadapt et numeduc-pictos : avec une ancienne
   copie, une application ne reconnaît pas les ordinateurs reliés.
 
+## Devis (/admin/devis, privé)
+- `src/devis.js` : création, suivi (brouillon, envoyé, accepté, refusé) et PDF (`src/pdf.js`). Tables `devis` et `devis_reglages`, base BUDGET.
+- L'adresse et le téléphone se saisissent dans la page : jamais dans ce dépôt, qui est public.
+- Tests : `node --test tools/test-devis.mjs`.
+
 ## FluxEduc (/fluxeduc-app, /api/fluxeduc), en développement
 - Visible dans le menu, l'accueil et la page Applications, avec les rubans « Réservé aux testeurs ! » et « En développement ». Présentation publique : `/creer-fiche-de-cours-adaptee`. L'application elle-même n'est pas indexée.
 - Les 5 pages de présentation (voir `public/sitemap.xml`) sont liées seulement depuis la page À propos (`/projet`), pas depuis l’accueil ni la page Applications (choix d’Arnaud, 24/12/2026).

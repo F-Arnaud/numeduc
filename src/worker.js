@@ -11,6 +11,7 @@ import { estPageConnexionApp, handleCompteApplication } from "./compte-applicati
 import { handleBibliothequeExo } from "./exoeduc/bibliotheque.ts";
 import { handleBudget, synchroniserGoogle } from "./budget.js";
 import { handleCreditsAdmin, purgerCredits } from "./credits-admin.js";
+import { handleDevis } from "./devis.js";
 import { purgerEmpreintes } from "./compte-unique.js";
 import { ouvrirGeneration } from "./credits.js";
 import { lirePhoto } from "./fluxeduc/photo.ts";
@@ -160,6 +161,10 @@ export default {
     // Crédits par compte (privé) : réglages, soldes, ajouts et retraits (page /admin/utilisateurs).
     if (pathname === "/api/admin/credits" || pathname.startsWith("/api/admin/credits/")) {
       return handleCreditsAdmin(request, env, url);
+    }
+    // Devis (privé) : page /admin/devis.
+    if (pathname === "/api/admin/devis" || pathname.startsWith("/api/admin/devis/")) {
+      return handleDevis(request, env, url);
     }
     // Espace admin privé (/admin/budget et ses fichiers) : rien n'est servi sans la session
     // administrateur ; sinon retour à la page de connexion /admin.
