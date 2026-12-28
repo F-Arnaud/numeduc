@@ -106,8 +106,8 @@ jobs:
           done
           curl -s https://numeduc.fr/formations | grep -q "Chapitre sécurité" && echo "contenu v4 : ok"
           for p in / /mentions-legales /confidentialite /contact /llms.txt; do
-            # Le nom n'est admis que sur la ligne « Responsable du traitement » de /confidentialite.
-            if curl -s "https://numeduc.fr$p" | if [ "$p" = "/confidentialite" ]; then sed 's/<p>Arnaud Fourcade, entrepreneur individuel (EI)//'; else cat; fi | grep -qiE "Fourcade|Jeanne"; then echo "::error::Nom ou adresse affiché sur $p"; exit 1; fi
+            # Le nom n'est admis que dans « Responsable du traitement » (/confidentialite), « Éditeur » et « Directeur de la publication » (/mentions-legales).
+            if curl -s "https://numeduc.fr$p" | case "$p" in /confidentialite) sed 's/<p>Arnaud Fourcade, entrepreneur individuel (EI)//';; /mentions-legales) sed -e 's/<li>Éditeur : Arnaud Fourcade, pour NumEduc//' -e 's/<p>Arnaud Fourcade<//';; *) cat;; esac | grep -qiE "Fourcade|Jeanne"; then echo "::error::Nom ou adresse affiché sur $p"; exit 1; fi
           done
           curl -s https://numeduc.fr/contact | grep -q 'name="jeton"' && echo "antibot : jeton présent"
       # IndexNow : signale les pages du plan du site à Bing (et aux moteurs partenaires) après chaque publication.
