@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { clePoste, fabriquerCookiePoste, posteReconnu } from "../src/acces-testeurs.js";
-import { reprendreRetractations } from "../src/achats-stripe.js";
+import { purgerAchats, reprendreRetractations } from "../src/achats-stripe.js";
 import { lireAcheteur } from "../src/acheteur.js";
 import { euros, lireCoordonnees, pdfFacture } from "../src/factures.js";
 import { enregistrerPacks, lirePacks, PACKS_DEPART } from "../src/offres.js";
@@ -391,4 +391,25 @@ test("UAI et FINESS : facultatifs, vérifiés, gardés selon le type d'établiss
   const medico = lire({ genre: "medicosocial", uai: "0123456A", finess: "2A0000018" }).acheteur;
   assert.deepEqual([medico.uai, medico.finess], [undefined, "2A0000018"]);
   assert.equal(lire({ genre: "medicosocial", finess: "abc" }).champ, "finess");
+});
+
+test("factures, avoirs et achats effacés 10 ans après la fin de leur année, jamais avant", async () => {
+  const { env, appel } = decor(), sql = env.BUDGET.sql;
+  await appel(); // crée les tables
+  let rang = 0;
+  const achat = (id, ts, statut = "fait") => sql.prepare("INSERT INTO credits_achats (id, compte, ts, produit, credits, statut) VALUES (?, 'c', ?, 'p', 3, ?)").run(id, ts, statut);
+  const facture = (id, annee, serie = "F") => sql.prepare("INSERT INTO factures VALUES (?, ?, ?, ?, ?, 'c', ?, 99, '{}')").run(serie + ++rang, serie, annee, rang, id, annee + "-06-01T10:00:00.000Z");
+  achat("vieux", "2026-01-02T10:00:00.000Z"); facture("vieux", 2026);
+  achat("nouvel-an", "2026-12-31T23:30:00.000Z"); facture("nouvel-an", 2027); // déjà 2027 à Paris
+  achat("avoir-2027", "2026-12-20T10:00:00.000Z"); facture("avoir-2027", 2026); facture("avoir-2027", 2027, "A");
+  achat("en-cours", "2026-05-01T10:00:00.000Z", "retractation"); facture("en-cours", 2026);
+  achat("google", "2026-05-01T10:00:00.000Z");
+  const reste = () => [sql.prepare("SELECT id FROM credits_achats ORDER BY id").all().map((x) => x.id), sql.prepare("SELECT achat FROM factures ORDER BY achat").all().map((x) => x.achat)];
+  const tout = reste();
+  await purgerAchats(env.BUDGET, new Date("2036-12-31T22:30:00Z")); // 23 h 30 à Paris
+  assert.deepEqual(reste(), tout);
+  await purgerAchats(env.BUDGET, new Date("2036-12-31T23:30:00Z")); // 1er janvier 2037 à Paris
+  assert.deepEqual(reste(), [["avoir-2027", "en-cours", "nouvel-an"], ["avoir-2027", "avoir-2027", "en-cours", "nouvel-an"]]);
+  await purgerAchats(env.BUDGET, new Date("2038-01-02T10:00:00Z"));
+  assert.deepEqual(reste(), [["en-cours"], ["en-cours"]]);
 });

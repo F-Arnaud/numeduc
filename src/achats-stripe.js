@@ -308,6 +308,20 @@ export async function reprendreRetractations(env) {
   for (const a of results) await rembourserRetractation(env, a).catch((e) => console.error("rétractation à reprendre", a.id, String(e)));
 }
 
+/**
+ * Factures, avoirs et achats (carte, virement, Google Play) effacés après 10 ans (durée validée par Arnaud, 28/12/2026). Les 10 ans partent
+ * de la fin de l'année civile, clôture de l'exercice : une pièce de 2026 est gardée jusqu'au 31/12/2036. Une facture et son avoir
+ * partent ensemble, à la date du plus récent ; l'achat part après eux, jamais avec un remboursement en cours.
+ */
+export async function purgerAchats(db, maintenant = new Date()) {
+  await preparer(db);
+  const premiere = Number(jourIso(maintenant).slice(0, 4)) - 10; // première année encore gardée
+  await db.batch([
+    db.prepare("DELETE FROM factures WHERE achat NOT IN (SELECT achat FROM factures WHERE annee >= ?1) AND achat NOT IN (SELECT id FROM credits_achats WHERE statut = 'retractation')").bind(premiere),
+    db.prepare("DELETE FROM credits_achats WHERE ts < ?1 AND statut <> 'retractation' AND id NOT IN (SELECT achat FROM factures)").bind(`${premiere - 1}-12-31T22:00:00.000Z`),
+  ]);
+}
+
 /** Virement déjà reçu : pas de second paiement en attendant que l'administrateur ouvre le compte. */
 const aDebloquer = (fiche, { virements }) => estDirecteur(fiche) && !fiche.etablissement && virements.some((v) => v.statut === "recu");
 

@@ -10,7 +10,7 @@ import { handleCompte, phraseCreditsOfferts } from "./comptes.js";
 import { handleOffres } from "./etablissement.js";
 import { estPageConnexionApp, handleCompteApplication } from "./compte-application.js";
 import { handleAchatsGoogle, retirerAchatsAnnules } from "./achats-google.js";
-import { conditionsVisibles, handleAchatsStripe, handleFacturesAdmin, handleWebhookStripe, reprendreRetractations } from "./achats-stripe.js";
+import { conditionsVisibles, handleAchatsStripe, handleFacturesAdmin, handleWebhookStripe, reprendreRetractations, purgerAchats } from "./achats-stripe.js";
 import { completerConditions } from "./conditions.js";
 import { handleSignalement } from "./signalement.js";
 import { handleExamen } from "./examen.js";
@@ -106,6 +106,7 @@ export default {
   async scheduled(controller, env, ctx) {
     if (env.BUDGET && env.GCP_BILLING_SA_JSON) ctx.waitUntil(synchroniserGoogle(env));
     if (env.BUDGET) ctx.waitUntil(Promise.all([purgerCredits(env.BUDGET), purgerEmpreintes(env.BUDGET)]));
+    if (env.BUDGET) ctx.waitUntil(purgerAchats(env.BUDGET).catch((e) => console.error("effacement après 10 ans", String(e))));
     if (env.BUDGET && env.GOOGLE_PLAY_SA_JSON) ctx.waitUntil(retirerAchatsAnnules(env).catch((e) => console.error("achats annulés", String(e))));
     if (env.BUDGET && env.STRIPE_SECRET_KEY) ctx.waitUntil(reprendreRetractations(env).catch((e) => console.error("rétractations", String(e))));
   },
