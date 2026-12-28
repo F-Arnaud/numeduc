@@ -103,7 +103,7 @@
         : "Abonnement jusqu’à " + t.personnes_max + " personnes, payé jusqu’au " + fin + ".";
       $("postes-recharges").textContent = "";
       t.recharges.forEach(function (r) {
-        var li = document.createElement("li"); li.textContent = n.format(r.credits) + " " + nomCredits + " : " + n.format(r.prix) + " €"; $("postes-recharges").append(li);
+        var li = document.createElement("li"); li.textContent = n.format(r.credits) + " " + nomCredits + " : " + r.prix.toLocaleString("fr-FR", { minimumFractionDigits: r.prix % 1 ? 2 : 0 }) + " €"; $("postes-recharges").append(li);
       });
       $("postes-directeur-oubli").hidden = !t.directeur;
       if (document.activeElement !== $("postes-nom")) $("postes-nom").value = t.nom;

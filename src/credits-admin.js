@@ -4,11 +4,12 @@
 //   POST /api/admin/credits/ajuster     { email, quantite, note, demande } : quantite > 0 ajoute, < 0 retire des crédits gratuits
 //   GET  /api/admin/credits/historique?email=…
 //   POST /api/admin/credits/offres      { offres } : prix des comptes établissement (src/offres.js)
+//   POST /api/admin/credits/packs       { packs } : packs vendus par carte aux particuliers (src/offres.js)
 //   POST /api/admin/credits/paiement    { email, genre: "annee" ou "recharge", personnes, demande } : paiement reçu d'un établissement
 import { adminConnecte } from "./acces-testeurs.js";
 import { lireReglages, preparer } from "./budget.js";
 import { emailValide, json, listeFiches, memeOrigine, nettoie } from "./testeurs.js";
-import { enregistrerOffres, enregistrerPaiement, lireOffres } from "./offres.js";
+import { enregistrerOffres, enregistrerPacks, enregistrerPaiement, lireOffres, lirePacks } from "./offres.js";
 import { COMPTE_ADMIN, lireReglagesCredits, moisParis, ouvrirCompte, preparerCredits, REGLAGES_CREDITS, rendreAbandons, reporter, solde } from "./credits.js";
 
 const PREFIXE = "/api/admin/credits";
@@ -60,7 +61,7 @@ async function tableau(env) {
   }
   for (const c of consos.results) for (const p of periodes(ligne(c.compte), c.courant)) p.cout += cout(c.cle, c.entree, c.sortie, c.unites);
   return {
-    mois, reglages, offres: await lireOffres(db),
+    mois, reglages, offres: await lireOffres(db), packs: await lirePacks(db),
     comptes: [...lignes.values()].map((l) => ({ ...l, solde: solde(parCompte.get(l.email), reglages) }))
       .sort((a, b) => b.mois.credits - a.mois.credits || b.total.n - a.total.n || a.nom.localeCompare(b.nom, "fr")),
     ajustements: ajustements.results,
@@ -148,6 +149,10 @@ export async function handleCreditsAdmin(request, env, url) {
   if (action === "/offres") {
     const offres = await enregistrerOffres(db, corps.offres);
     return offres ? json({ offres }) : json({ erreur: "offres" }, 400);
+  }
+  if (action === "/packs") {
+    const packs = await enregistrerPacks(db, corps.packs);
+    return packs ? json({ packs }) : json({ erreur: "packs" }, 400);
   }
   if (action === "/paiement") {
     const email = nettoie(corps.email, 254).toLowerCase();

@@ -267,6 +267,18 @@ test("prix des établissements : modifiables dans l'admin, refusés s'ils sont i
   for (const faux of [[], [{ ...offre, prix: 0 }], [{ ...offre, credits: "500" }], [offre, offre]]) assert.equal((await credits("/offres", { offres: faux })).statut, 400);
   assert.equal((await credits("/offres", { offres: [offre] })).statut, 200);
   assert.deepEqual((await credits("")).corps.offres, [offre]);
+  assert.equal((await credits("/offres", { offres: [{ ...offre, prix: 249.9 }] })).statut, 200);
+  assert.equal((await credits("/offres", { offres: [{ ...offre, prix: 249.999 }] })).statut, 400);
   await declarer();
   assert.deepEqual((await compte("/postes", directeur)).corps.recharges, [{ credits: 500, prix: 60 }]);
+});
+test("packs des particuliers : modifiables dans l'admin, identifiants fixes, 50 centimes au minimum", async () => {
+  const { credits, directeur } = await decor();
+  const packs = (await credits("")).corps.packs;
+  assert.deepEqual(packs.map((p) => p.centimes), [99, 399, 999, 2499]);
+  const nouveaux = packs.map((p, i) => (i ? p : { ...p, credits: 5, centimes: 149 }));
+  for (const faux of [packs.slice(1), packs.map((p) => ({ ...p, centimes: 49 })), packs.map((p) => ({ ...p, id: "autre" }))]) assert.equal((await credits("/packs", { packs: faux })).statut, 400);
+  assert.equal((await credits("/packs", { packs: nouveaux }, directeur)).statut, 401);
+  assert.equal((await credits("/packs", { packs: nouveaux })).statut, 200);
+  assert.deepEqual((await credits("")).corps.packs, nouveaux);
 });

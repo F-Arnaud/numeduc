@@ -233,27 +233,35 @@
 
   // Les réglages en cours de saisie ne sont pas écrasés par une actualisation.
   function afficherOffres(offres) {
-    var n = new Intl.NumberFormat("fr-FR");
-    $("offres-liste").textContent = "";
-    [["e-annee", function (o) { return "Jusqu’à " + o.personnes + " personnes : " + n.format(o.prix) + " € par an, " + n.format(o.credits) + " crédits compris"; }],
-      ["e-recharge", function (o) { return n.format(o.credits) + " crédits : " + n.format(o.recharge) + " €"; }]].forEach(function (l) {
+    var n = new Intl.NumberFormat("fr-FR"), euros = function (v) { return v.toLocaleString("fr-FR", { minimumFractionDigits: v % 1 ? 2 : 0 }) + " €"; };
+    [["e-annee", function (o) { return "Jusqu’à " + o.personnes + " personnes : " + euros(o.prix) + " par an, " + n.format(o.credits) + " crédits compris"; }],
+      ["e-recharge", function (o) { return n.format(o.credits) + " crédits : " + euros(o.recharge); }]].forEach(function (l) {
       var garde = Math.max(0, $(l[0]).selectedIndex); $(l[0]).textContent = "";
       offres.forEach(function (o) { $(l[0]).append(el("option", "", l[1](o))); });
       $(l[0]).selectedIndex = Math.min(garde, offres.length - 1);
     });
-    offres.forEach(function (o) {
+  }
+  function afficherPrix(offres, packs) {
+    remplirTableau("offres-liste", offres, [["personnes", "Nombre de personnes", 1], ["prix", "Prix par an", 0.01], ["credits", "Crédits compris", 1], ["recharge", "Prix de la recharge", 0.01]],
+      function (o) { return "formule jusqu’à " + o.personnes; });
+    remplirTableau("packs-liste", packs.map(function (p) { return { credits: p.credits, prix: p.centimes / 100 }; }), [["credits", "Crédits", 1], ["prix", "Prix", 0.01, 0.5]],
+      function (p, i) { return "pack " + (i + 1); });
+  }
+  function remplirTableau(id, lignes, colonnes, quoi) {
+    $(id).textContent = "";
+    lignes.forEach(function (o, rang) {
       var tr = el("tr");
-      [["personnes", "Nombre de personnes"], ["prix", "Prix par an"], ["credits", "Crédits compris"], ["recharge", "Prix de la recharge"]].forEach(function (c) {
-        var i = el("input"), td = el("td"); i.type = "number"; i.min = 1; i.step = 1; i.required = true; i.name = c[0]; i.value = o[c[0]];
-        i.setAttribute("aria-label", c[1] + ", formule jusqu’à " + o.personnes); td.append(i); tr.append(td);
+      colonnes.forEach(function (c) {
+        var i = el("input"), td = el("td"); i.type = "number"; i.min = c[3] || 1; i.step = c[2]; i.required = true; i.name = c[0]; i.value = o[c[0]];
+        i.setAttribute("aria-label", c[1] + ", " + quoi(o, rang)); td.append(i); tr.append(td);
       });
-      $("offres-liste").append(tr);
+      $(id).append(tr);
     });
   }
   function charger(garderReglages) {
     return Promise.all([apiPersonnes(""), apiCredits("")]).then(function (r) {
       credits = r[1]; gens = reunir(r[0], credits); $("budget-erreur").hidden = true;
-      if (!garderReglages) afficherReglages(credits.reglages);
+      if (!garderReglages) { afficherReglages(credits.reglages); afficherPrix(credits.offres, credits.packs); }
       afficherOffres(credits.offres); afficherAcces(r[0].acces); afficherResume(); afficherTableau(); afficherAjustements();
       if (choisi) { afficherFiche(); if (choisi) historique(); }
       $("etat-actualise").textContent = "Données à jour à " + new Date().toLocaleTimeString("fr-FR", { timeZone: "Europe/Paris" }) + ".";
@@ -326,14 +334,22 @@
   }
   $("form-annee").addEventListener("submit", paiement("annee", "e-annee"));
   $("form-recharge").addEventListener("submit", paiement("recharge", "e-recharge"));
-  $("form-offres").addEventListener("submit", function (e) {
-    e.preventDefault();
-    var offres = Array.from($("offres-liste").rows).map(function (tr) {
+  function lireTableau(id) {
+    return Array.from($(id).rows).map(function (tr) {
       var o = {}; tr.querySelectorAll("input").forEach(function (i) { o[i.name] = Number(i.value); }); return o;
     });
-    $("offres-etat").textContent = "Enregistrement…";
-    apiCredits("/offres", { offres: offres }).then(function () { return charger(true); }).then(function () { $("offres-etat").textContent = "Enregistré."; })
-      .catch(function (x) { $("offres-etat").textContent = "Rien n’est enregistré (" + x.message + ")."; });
+  }
+  function enregistrerPrix(nom, corps) {
+    $("form-" + nom).addEventListener("submit", function (e) {
+      e.preventDefault();
+      $(nom + "-etat").textContent = "Enregistrement…";
+      apiCredits("/" + nom, corps()).then(function () { return charger(true); }).then(function () { $(nom + "-etat").textContent = "Enregistré."; })
+        .catch(function (x) { $(nom + "-etat").textContent = "Rien n’est enregistré (" + x.message + ")."; });
+    });
+  }
+  enregistrerPrix("offres", function () { return { offres: lireTableau("offres-liste") }; });
+  enregistrerPrix("packs", function () {
+    return { packs: lireTableau("packs-liste").map(function (p, i) { return { id: credits.packs[i].id, credits: p.credits, centimes: Math.round(p.prix * 100) }; }) };
   });
 
   function reglerEtablissement(actif, jusqu) {

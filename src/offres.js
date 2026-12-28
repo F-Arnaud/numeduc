@@ -1,7 +1,9 @@
 // Offres des comptes établissement (logiciel PC) : un seul prix par an, crédits compris, et des recharges à tout moment.
 //
+// Packs vendus aux particuliers par carte sur « Mon compte » : lirePacks(), à lire par la vente en ligne au moment du paiement.
+//
 // Montants validés par Arnaud le 28/12/2026. Ils se changent dans /admin/utilisateurs, onglet des
-// réglages, et sont alors gardés dans credits_reglages (clé « offres »).
+// réglages, et sont alors gardés dans credits_reglages (clés « offres » et « packs »).
 //   personnes   nombre de codes que permet la formule
 //   prix        euros par an, crédits compris
 //   credits     crédits compris dans l'année ; la recharge du même rang en donne autant
@@ -17,28 +19,53 @@ export const OFFRES_DEPART = [
   { personnes: 75, prix: 619, credits: 3000, recharge: 319 },
   { personnes: 200, prix: 1279, credits: 8000, recharge: 799 },
 ];
+/** centimes : prix du pack ; l'application Android a ses propres prix, réglés dans la Play Console. */
+export const PACKS_DEPART = [
+  { id: "carte_3", credits: 3, centimes: 99 },
+  { id: "carte_16", credits: 16, centimes: 399 },
+  { id: "carte_60", credits: 60, centimes: 999 },
+  { id: "carte_180", credits: 180, centimes: 2499 },
+];
 const LIMITES = { personnes: 300, prix: 100000, credits: 100000, recharge: 100000 };
+const EN_EUROS = ["prix", "recharge"]; // centimes admis
 
 /** Offres reçues ou enregistrées, triées par taille ; null si une valeur ne va pas. */
 export function validerOffres(liste) {
   if (!Array.isArray(liste) || !liste.length || liste.length > 10) return null;
   const offres = liste.map((o) => Object.fromEntries(Object.keys(LIMITES).map((c) => [c, o && o[c]])));
-  if (offres.some((o) => Object.entries(LIMITES).some(([c, max]) => !Number.isInteger(o[c]) || o[c] < 1 || o[c] > max))) return null;
+  const juste = (c, v) => (EN_EUROS.includes(c) ? Number.isFinite(v) && v === Math.round(v * 100) / 100 : Number.isInteger(v));
+  if (offres.some((o) => Object.entries(LIMITES).some(([c, max]) => !juste(c, o[c]) || o[c] < 1 || o[c] > max))) return null;
   if (new Set(offres.map((o) => o.personnes)).size < offres.length) return null;
   return offres.sort((a, b) => a.personnes - b.personnes);
 }
 
-export async function lireOffres(db) {
-  await preparerCredits(db);
-  const l = await db.prepare("SELECT valeur FROM credits_reglages WHERE cle = 'offres'").first();
-  try { return validerOffres(JSON.parse(l.valeur)) || OFFRES_DEPART; } catch { return OFFRES_DEPART; }
+/** Packs reçus ou enregistrés : toujours les mêmes identifiants, au moins 50 centimes (minimum de Stripe) ; null si une valeur ne va pas. */
+export function validerPacks(liste) {
+  if (!Array.isArray(liste) || liste.length !== PACKS_DEPART.length) return null;
+  const packs = PACKS_DEPART.map(({ id }) => {
+    const { credits, centimes } = liste.find((p) => p && p.id === id) || {};
+    return { id, credits, centimes };
+  });
+  const juste = (v, min) => Number.isInteger(v) && v >= min && v <= 100000;
+  return packs.every((p) => juste(p.credits, 1) && juste(p.centimes, 50)) ? packs : null;
 }
 
-export async function enregistrerOffres(db, liste) {
-  const offres = validerOffres(liste);
-  if (offres) await db.prepare("INSERT OR REPLACE INTO credits_reglages (cle, valeur) VALUES ('offres', ?)").bind(JSON.stringify(offres)).run();
-  return offres;
+async function lire(db, cle, valider, depart) {
+  await preparerCredits(db);
+  const l = await db.prepare("SELECT valeur FROM credits_reglages WHERE cle = ?").bind(cle).first();
+  try { return valider(JSON.parse(l.valeur)) || depart; } catch { return depart; }
 }
+async function enregistrer(db, cle, valeur) {
+  if (valeur) await db.prepare("INSERT OR REPLACE INTO credits_reglages (cle, valeur) VALUES (?, ?)").bind(cle, JSON.stringify(valeur)).run();
+  return valeur;
+}
+export const lireOffres = (db) => lire(db, "offres", validerOffres, OFFRES_DEPART);
+export const enregistrerOffres = (db, liste) => enregistrer(db, "offres", validerOffres(liste));
+export const lirePacks = (db) => lire(db, "packs", validerPacks, PACKS_DEPART);
+export const enregistrerPacks = (db, liste) => enregistrer(db, "packs", validerPacks(liste));
+
+/** « 229 € » ou « 229,50 € ». */
+const euros = (v) => (Number.isInteger(v) ? String(v) : v.toFixed(2).replace(".", ",")) + " €";
 
 /** Un an après la fin actuelle si l'abonnement court encore (ou vient de finir), sinon un an à partir d'aujourd'hui. */
 export function finSuivante(etablissement, aujourdhui = new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris" }).format(new Date())) {
@@ -65,6 +92,6 @@ export async function enregistrerPaiement(env, email, { genre, personnes, demand
     await env.TESTEURS.put(cle, JSON.stringify(compte), { expirationTtl: DUREE_COMPTE });
   }
   const { inscription } = await lireReglagesCredits(env.BUDGET);
-  await ajouterAchat(env.BUDGET, { id: demande, compte: email, credits: offre.credits, gratuits: inscription, note: genre === "annee" ? `Année, jusqu'à ${personnes} personnes, ${offre.prix} €` : `Recharge, ${offre.recharge} €` });
+  await ajouterAchat(env.BUDGET, { id: demande, compte: email, credits: offre.credits, gratuits: inscription, note: genre === "annee" ? `Année, jusqu'à ${personnes} personnes, ${euros(offre.prix)}` : `Recharge, ${euros(offre.recharge)}` });
   return { etablissement: compte.etablissement, credits: offre.credits };
 }
