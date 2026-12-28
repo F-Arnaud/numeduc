@@ -107,6 +107,40 @@
       <p><a class="btn" href="/inscription">Créer mon compte ou me connecter</a></p>
     </div>
     <div id="compte-detail" class="ne-form" hidden>
+      <div id="postes" hidden>
+        <h2>Les codes de mon établissement</h2>
+        <p id="postes-abonnement"></p>
+        <details class="postes-reglages"><summary>Recharger des crédits</summary>
+          <ul id="postes-recharges"></ul>
+          <p>Vous rechargez quand vous le souhaitez, et les crédits qui restent en fin d’année sont gardés. <a href="/contact">Écrivez-nous</a> en indiquant la recharge choisie : les crédits arrivent dès le paiement reçu.</p>
+        </details>
+        <form id="postes-ajouter">
+          <label for="postes-noms">Noms de vos collègues, un par ligne</label>
+          <textarea id="postes-noms" rows="3" required placeholder="Mme Martin&#10;M. Durand"></textarea>
+          <p><button type="submit" class="btn">Créer les codes</button></p>
+        </form>
+        <p id="postes-etat" role="status" aria-live="polite"></p>
+        <div id="postes-resultat" hidden>
+          <p>Donnez son code à chacun : il le tape une seule fois dans le logiciel NumEduc.</p>
+          <div class="postes-tableau" tabindex="0" role="region" aria-labelledby="postes-legende"><table>
+            <caption id="postes-legende"></caption>
+            <thead><tr><th scope="col">Nom</th><th scope="col">Code</th><th scope="col" id="postes-h-credits"></th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+            <tbody id="postes-liste"></tbody>
+          </table></div>
+          <p><button type="button" class="btn btn--ghost" id="postes-copier">Copier tous les codes</button></p>
+        </div>
+        <details class="postes-reglages"><summary>Réglages de l’établissement</summary>
+          <form id="postes-nom-form">
+            <label for="postes-nom">Nom de l’établissement, affiché en petit dans le logiciel</label>
+            <div class="postes-nom"><input id="postes-nom" type="text" maxlength="80" autocomplete="organization"><button type="submit" class="btn btn--ghost">Enregistrer</button></div>
+          </form>
+          <form id="postes-directeur-form">
+            <label for="postes-directeur">Code directeur, choisi par vous</label>
+            <p id="postes-directeur-aide">Il ouvre l’« Espace directeur » dans les paramètres du logiciel, pour gérer les codes sans passer par le site. Au moins 6 caractères. <span id="postes-directeur-oubli" hidden>Un code est déjà choisi. Oublié ? Choisissez-en un autre ici.</span></p>
+            <div class="postes-nom"><input id="postes-directeur" type="password" minlength="6" maxlength="100" required autocomplete="new-password" aria-describedby="postes-directeur-aide"><button type="submit" class="btn btn--ghost">Enregistrer</button></div>
+          </form>
+        </details>
+      </div>
       <h2>Mes informations</h2>
       <dl class="compte-infos"><dt>Nom</dt><dd id="compte-nom"></dd><dt>Adresse</dt><dd id="compte-email"></dd><dt>Accès</dt><dd id="compte-acces"></dd></dl>
       <p><button type="button" class="btn btn--ghost" id="compte-deconnexion">Me déconnecter de cet appareil</button></p>

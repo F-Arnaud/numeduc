@@ -61,6 +61,18 @@ de signature dérivée de `CONTACT_TO`.
   la copie de `src/acces-testeurs.js` ne connaît pas « inscrits » reste ouverte à tous : publier les applis avant de l'activer.
 - `src/acces-testeurs.js` est recopié tel quel dans ExoEduc, docadapt et numeduc-pictos.
 
+## Compte établissement (logiciel PC)
+- Une école, une institution ou une entreprise a un seul compte. `/admin/utilisateurs` > « Gérer » > « En faire un compte établissement ».
+- Le directeur crée sur `/mon-compte` un code par collègue, à son nom ; chacun le tape une fois dans le logiciel
+  (`POST /api/compte/activation`, `src/postes.js`). Il peut aussi le faire dans le logiciel, avec son code directeur.
+- Un seul prix par an, crédits compris, et des recharges (`src/offres.js`). Les montants se changent dans `/admin/utilisateurs`,
+  où l'administrateur enregistre aussi chaque paiement reçu. Quinze jours après la fin de l'année payée, les ordinateurs reliés
+  ne créent plus rien (`etatAbonnement`). Leurs créations sont aussi refusées à zéro crédit, même en mode « compter ».
+- Un ordinateur relié dépense les crédits du compte et ne peut rien gérer : `compteReconnu` l'ignore, seuls `payeurReconnu`
+  et `verifierAcces` l'acceptent. Ne jamais les employer pour une action de gestion (achat, suppression…).
+- `src/credits.js` et `src/acces-testeurs.js` sont à recopier dans ExoEduc, docadapt et numeduc-pictos : avec une ancienne
+  copie, une application ne reconnaît pas les ordinateurs reliés.
+
 ## FluxEduc (/fluxeduc-app, /api/fluxeduc), en développement
 - Visible dans le menu, l'accueil et la page Applications, avec les rubans « Réservé aux testeurs ! » et « En développement ». Présentation publique : `/creer-fiche-de-cours-adaptee`. L'application elle-même n'est pas indexée.
 - Les 5 pages de présentation (voir `public/sitemap.xml`) sont liées seulement depuis la page À propos (`/projet`), pas depuis l’accueil ni la page Applications (choix d’Arnaud, 24/12/2026).

@@ -20,6 +20,7 @@ async function decor() {
   const TESTEURS = {
     get: async (c, o) => { const v = m.get(c); return v === undefined ? null : o && o.type === "json" ? JSON.parse(v) : v; },
     put: async (c, v) => void m.set(c, v), delete: async (c) => void m.delete(c),
+    list: async ({ prefix }) => ({ keys: [...m.keys()].filter((k) => k.startsWith(prefix)).map((name) => ({ name })), list_complete: true }),
   };
   const env = { BUDGET: d1(), TESTEURS };
   await preparerCredits(env.BUDGET);

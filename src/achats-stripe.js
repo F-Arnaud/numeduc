@@ -18,17 +18,11 @@
 import { compteReconnu } from "./acces-testeurs.js";
 import { crediterAchat, empreinteCompte, preparerAchats, retirerAchat, signer } from "./achats.js";
 import { lireReglagesCredits, preparerCredits } from "./credits.js";
+import { lirePacks } from "./offres.js";
 import { json, memeOrigine, tropDeDemandes } from "./testeurs.js";
 
 const API = "https://api.stripe.com/v1";
 const VERSION = "2026-12-16.endive";
-/** Grille décidée par Arnaud le 28/12/2026 ; l'application Android a ses propres prix. */
-export const PACKS = {
-  carte_3: { credits: 3, centimes: 99 },
-  carte_16: { credits: 16, centimes: 399 },
-  carte_60: { credits: 60, centimes: 999 },
-  carte_180: { credits: 180, centimes: 2499 },
-};
 const SOURCE = "numeduc-credits"; // le compte Stripe peut servir à d'autres ventes : elles sont ignorées ici
 const SESSION = /^cs_[A-Za-z0-9_]{10,200}$/;
 const PAIEMENTS_PAR_HEURE = 60;
@@ -50,8 +44,7 @@ async function stripe(env, chemin, champs) {
   return d;
 }
 
-async function creerPaiement(env, email, id, origine) {
-  const pack = PACKS[id];
+async function creerPaiement(env, email, pack, origine) {
   const { nom } = await lireReglagesCredits(env.BUDGET);
   const session = await stripe(env, "/checkout/sessions", {
     mode: "payment",
@@ -67,7 +60,7 @@ async function creerPaiement(env, email, id, origine) {
     // L'adresse du compte, et non celle de la page de paiement, décide qui reçoit les crédits.
     "metadata[source]": SOURCE,
     "metadata[compte]": email,
-    "metadata[pack]": id,
+    "metadata[pack]": pack.id,
     "metadata[credits]": String(pack.credits),
     success_url: origine + "/mon-compte?achat=fait&session={CHECKOUT_SESSION_ID}",
     cancel_url: origine + "/mon-compte?achat=annule",
@@ -99,7 +92,7 @@ export async function handleAchatsStripe(request, env, url) {
     if (!venteOuverte(env)) return json({ ouvert: false });
     await preparerCredits(env.BUDGET);
     const { nom } = await lireReglagesCredits(env.BUDGET);
-    return json({ ouvert: true, essai: env.APERCU === "oui", nom, packs: Object.entries(PACKS).map(([id, p]) => ({ id, ...p })) });
+    return json({ ouvert: true, essai: env.APERCU === "oui", nom, packs: await lirePacks(env.BUDGET) });
   }
   if (!venteOuverte(env)) return json({ erreur: "ferme", message: "L’achat de crédits n’est pas ouvert." }, 503);
   if (await tropDeDemandes(env, request, "achat-carte", PAIEMENTS_PAR_HEURE)) return json({ erreur: "trop", message: "Trop de demandes. Réessayez dans une heure." }, 429);
@@ -111,9 +104,9 @@ export async function handleAchatsStripe(request, env, url) {
       if ((session.metadata || {}).compte !== email) return json({ erreur: "autre_compte" }, 409);
       return json({ credits: await crediterSession(env, session) });
     }
-    if (!Object.hasOwn(PACKS, String(corps.pack))) return json({ erreur: "pack" }, 400);
-    await preparerCredits(env.BUDGET);
-    return json({ url: await creerPaiement(env, email, corps.pack, url.origin) });
+    const pack = (await lirePacks(env.BUDGET)).find((p) => p.id === corps.pack);
+    if (!pack) return json({ erreur: "pack" }, 400);
+    return json({ url: await creerPaiement(env, email, pack, url.origin) });
   } catch (e) {
     console.error("achat Stripe", String(e));
     return json({ erreur: "indisponible", message: "Le service de paiement ne répond pas. Réessayez dans quelques minutes." }, 502);

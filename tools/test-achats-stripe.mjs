@@ -4,8 +4,9 @@ import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 import { fabriquerCookie } from "../src/acces-testeurs.js";
-import { handleAchatsStripe, handleWebhookStripe, PACKS } from "../src/achats-stripe.js";
+import { handleAchatsStripe, handleWebhookStripe } from "../src/achats-stripe.js";
 import { creditsDuCompte } from "../src/credits.js";
+import { enregistrerPacks, lirePacks, PACKS_DEPART } from "../src/offres.js";
 
 const EMAIL = "camille@example.com", AUTRE = "sacha@example.com", ORIGINE = "https://test.numeduc.fr";
 /** Même interface que D1, sur une base SQLite en mémoire. */
@@ -89,7 +90,7 @@ test("compte exigé, autre site et pack inconnu refusés", async () => {
 
 test("le prix et les crédits viennent du serveur", async () => {
   const { appel, sessions } = decor();
-  for (const [pack, { credits, centimes }] of Object.entries(PACKS)) {
+  for (const { id: pack, credits, centimes } of PACKS_DEPART) {
     const { url } = await appel({ pack, credits: 9999, centimes: 1 });
     const { demande } = sessions[url.split("/").pop()];
     assert.equal(demande["line_items[0][price_data][unit_amount]"], String(centimes));
@@ -158,4 +159,12 @@ test("remboursement total ou contestation perdue : crédits retirés une fois, s
   env.BUDGET.sql.exec(`UPDATE credits_comptes SET achetes = 5 WHERE compte = '${EMAIL}'`);
   await evenement("charge.dispute.closed", { payment_intent: b.payment_intent, status: "lost" });
   assert.equal(await achetes(), 0);
+});
+
+test("un prix changé dans l'admin vaut dès le paiement suivant", async () => {
+  const { env, appel, sessions } = decor();
+  await enregistrerPacks(env.BUDGET, (await lirePacks(env.BUDGET)).map((p) => (p.id === "carte_60" ? { ...p, credits: 70, centimes: 1099 } : p)));
+  assert.deepEqual((await appel()).packs[2], { id: "carte_60", credits: 70, centimes: 1099 });
+  const { demande } = sessions[(await appel({ pack: "carte_60" })).url.split("/").pop()];
+  assert.deepEqual([demande["line_items[0][price_data][unit_amount]"], demande["metadata[credits]"]], ["1099", "70"]);
 });
