@@ -38,8 +38,9 @@
   if (retour === "fait") {
     api("/achats/carte/retour", { session: session }).then(function (r) {
       if (!r.credits) return dire("unavailable", "Votre paiement est en cours de vérification. Vos crédits et votre facture arriveront ici dès qu’il sera confirmé.");
-      dire("success", "Merci ! Votre paiement est accepté : " + r.credits + " crédits ont été ajoutés à votre compte.");
+      dire("success", "Merci ! Votre paiement est accepté : " + (r.annee ? "votre compte établissement est ouvert pour un an, avec " + r.credits + " crédits." : r.credits + " crédits ont été ajoutés à votre compte."));
       if (r.facture) { var p = document.createElement("p"), a = lienFacture(r.facture, "Télécharger ma facture (PDF)"); a.className = "btn"; p.append(a); zone.append(p); }
+      if (r.annee) { var q = document.createElement("p"), suite = document.createElement("a"); suite.className = "btn"; suite.href = "/mon-compte"; suite.textContent = "Gérer mon établissement"; q.append(suite); zone.append(q); }
       return relire();
     }).catch(function () { dire("unavailable", "Si vous avez payé, vos crédits et votre facture arriveront dans quelques minutes. Rechargez la page pour les voir."); });
   }
@@ -60,30 +61,48 @@
   }
   function montrerPrix() {
     var p = etat.produits.find(function (x) { return x.id === form.elements.produit.value; });
-    $("achat-payer").textContent = p ? "Payer " + euros(p.centimes) : "Payer";
+    $("achat-payer").textContent = (p ? "Payer " + euros(p.centimes) : "Payer") + (etat.etablissement ? " par carte" : "");
   }
   function afficherVente(d) {
-    $("achat-titre").textContent = "Acheter des " + d.nom[1];
+    $("achat-titre").textContent = !d.etablissement ? "Acheter des " + d.nom[1] : d.actif ? "Recharger ou renouveler" : "Ouvrir mon compte établissement";
     $("achat-essai").hidden = !d.essai;
     $("achat-produits").textContent = "";
     d.produits.forEach(function (p, i) {
+      if (p.genre && (!i || d.produits[i - 1].genre !== p.genre)) {
+        var groupe = document.createElement("p");
+        groupe.className = "achat-groupe"; groupe.textContent = p.genre === "recharge" ? "Recharger des " + d.nom[1] : d.actif ? "Renouveler pour un an, ou changer de formule" : "Ouvrir le compte pour un an";
+        $("achat-produits").append(groupe);
+      }
       var label = document.createElement("label"), radio = document.createElement("input"), texte = document.createElement("span"), titre = document.createElement("strong"), detail = document.createElement("span");
       label.className = "achat-pack";
-      radio.type = "radio"; radio.name = "produit"; radio.value = p.id; radio.checked = i === 0;
+      radio.type = "radio"; radio.name = "produit"; radio.value = p.id; radio.checked = i === 0 || p.id === d.choix; // la formule déjà demandée
+      if (p.genre === "annee") {
+        titre.textContent = "Jusqu’à " + p.personnes + " personnes : " + euros(p.centimes);
+        detail.textContent = p.credits.toLocaleString("fr-FR") + " " + d.nom[1] + " compris";
+      } else {
       titre.textContent = p.credits.toLocaleString("fr-FR") + " " + d.nom[1] + " : " + euros(p.centimes);
       detail.textContent = "soit " + (p.centimes / p.credits).toLocaleString("fr-FR", { maximumFractionDigits: 0 }) + " centimes le " + d.nom[0];
+      }
       texte.append(titre, detail); label.append(radio, texte); $("achat-produits").append(label);
     });
     var a = d.acheteur.type === type() ? d.acheteur : {};
     adapter();
     form.querySelectorAll("input[type=text]").forEach(function (i) { if (!i.disabled && a[i.name] && !i.value) i.value = a[i.name]; });
-    var recharge = document.querySelector("#postes-recharges + p");
-    if (d.etablissement && recharge) recharge.textContent = "Vous rechargez quand vous le souhaitez, par carte, dans « Acheter des " + d.nom[1] + " » plus bas. Les crédits qui restent en fin d’année sont gardés.";
+    form.querySelectorAll("input[name=genre]").forEach(function (i) { if (a.genre) i.checked = i.value === a.genre; });
+    placer(d);
     montrerPrix();
     $("compte-achat").hidden = false;
   }
+  /** Pour un établissement ouvert, tout se gère au même endroit : les recharges, puis les devis et les factures, sous la liste des collègues. */
+  function placer(d) {
+    var ancien = $("postes-recharges"), demande = $("etab-demande");
+    if (d.actif && ancien) {
+      ancien = ancien.closest("details"); ancien.hidden = true;
+      ancien.before($("compte-achat"), $("achats"));
+    } else if (d.etablissement && demande) demande.after($("compte-achat"), $("achats"));
+  }
   function erreur(e) {
-    var p = $("achat-erreur"), champ = e.champ === "accord" ? $("achat-accord") : Array.prototype.find.call(form.querySelectorAll("input[type=text]"), function (i) { return i.name === e.champ && !i.disabled; });
+    var p = $("achat-erreur"), champ = e.champ === "accord" ? $("achat-accord") : e.champ === "genre" ? form.elements.genre[0] : Array.prototype.find.call(form.querySelectorAll("input[type=text]"), function (i) { return i.name === e.champ && !i.disabled; });
     p.textContent = e.message; p.hidden = false;
     if (champ) { champ.setAttribute("aria-invalid", "true"); champ.focus(); }
   }
@@ -92,24 +111,63 @@
   });
   form.addEventListener("submit", function (e) {
     e.preventDefault();
-    var acheteur = { type: type() }, bouton = $("achat-payer");
+    var acheteur = { type: type() }, bouton = e.submitter || $("achat-payer"), boutons = form.querySelectorAll("button"), produit = form.elements.produit.value;
     form.querySelectorAll("[aria-invalid]").forEach(function (i) { i.removeAttribute("aria-invalid"); });
     $("achat-erreur").hidden = true;
     form.querySelectorAll("input[type=text]").forEach(function (i) { if (!i.disabled) acheteur[i.name] = i.value; });
-    bouton.disabled = true;
-    api("/achats/carte", { produit: form.elements.produit.value, acheteur: acheteur, accord: $("achat-accord").checked })
+    if (etat.etablissement) acheteur.genre = form.elements.genre.value;
+    boutons.forEach(function (b) { b.disabled = true; });
+    if (bouton.value === "devis") {
+      api("/devis", { produit: produit, client: acheteur }).then(function (r) {
+        return charger().then(function () { telecharger("/api/compte/devis/pdf?numero=" + encodeURIComponent(r.numero)); dire("success", "Votre devis " + r.numero + " est téléchargé. Il est valable 30 jours, et vous pouvez le payer plus bas sur cette page."); });
+      }).catch(erreur).then(function () { boutons.forEach(function (b) { b.disabled = false; }); });
+      return;
+    }
+    api("/achats/carte", { produit: produit, moyen: bouton.value, acheteur: acheteur, accord: $("achat-accord").checked })
       .then(function (r) { location.assign(r.url); })
-      .catch(function (x) { bouton.disabled = false; erreur(x); });
+      .catch(function (x) { boutons.forEach(function (b) { b.disabled = false; }); erreur(x); });
   });
   // Retour en arrière depuis la page de paiement : la page gardée en mémoire a encore son bouton bloqué.
-  window.addEventListener("pageshow", function (e) { if (e.persisted) $("achat-payer").disabled = false; });
+  window.addEventListener("pageshow", function (e) { if (e.persisted) document.querySelectorAll("#compte-achat button, #achats button").forEach(function (b) { b.disabled = false; }); });
+  function telecharger(adresse) { var a = document.createElement("a"); a.href = adresse; a.download = ""; document.body.append(a); a.click(); a.remove(); }
 
   /* ---------- Achats, factures et rétractation ---------- */
+  function lister(id, liste, remplir) {
+    $(id).textContent = "";
+    liste.forEach(function (x) {
+      var li = document.createElement("li"), p = document.createElement("p"), actions = document.createElement("p");
+      actions.className = "achat-actions"; remplir(x, p, actions); li.append(p, actions); $(id).append(li);
+    });
+  }
   function afficherAchats(d) {
-    $("achats").hidden = !d.achats.length;
+    $("achats").hidden = !d.achats.length && !d.virements.length && !(d.devis || []).length;
+    $("achats-titre").textContent = d.etablissement ? "Mes devis et factures" : "Mes achats et factures";
+    lister("virements-liste", d.virements, function (v, p, actions) {
+      p.textContent = "Virement attendu : " + v.designation + ", " + euros(v.centimes) + ", demandé le " + jour(v.ts);
+      var a = document.createElement("a");
+      a.className = "btn btn--ghost"; a.href = v.url; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Voir l’IBAN et la référence (nouvel onglet)";
+      actions.append(a);
+    });
+    lister("devis-liste", d.devis || [], function (v, p, actions) {
+      var fini = { accepte: " (payé)", refuse: " (refusé)" }[v.statut] || (v.payable ? "" : " (à refaire)");
+      p.textContent = "Devis " + v.numero + " : " + v.objet + ", " + euros(v.centimes) + ", valable jusqu’au " + v.validite.split("-").reverse().join("/") + fini;
+      var a = document.createElement("a");
+      a.className = "btn btn--ghost"; a.href = "/api/compte/devis/pdf?numero=" + encodeURIComponent(v.numero); a.textContent = "Télécharger (PDF)"; a.setAttribute("aria-label", "Télécharger le devis " + v.numero + " (PDF)");
+      actions.append(a);
+      if (v.payable && d.ouvert) ["carte", "virement"].forEach(function (moyen) {
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "btn"; b.textContent = "Payer par " + moyen; b.setAttribute("aria-label", "Payer le devis " + v.numero + " par " + moyen);
+        b.addEventListener("click", function () {
+          b.disabled = true;
+          api("/achats/carte", { devis: v.numero, moyen: moyen, engagement: $("achat-engagement").value, reference: $("achat-reference").value })
+            .then(function (r) { location.assign(r.url); }).catch(function (x) { b.disabled = false; dire("error", x.message); });
+        });
+        actions.append(b);
+      });
+    });
     $("achats-liste").textContent = "";
     d.achats.forEach(function (a) {
-      var li = document.createElement("li"), p = document.createElement("p"), actions = document.createElement("p"), resume = a.credits + " " + d.nom[1] + ", " + euros(a.centimes) + ", le " + jour(a.ts);
+      var li = document.createElement("li"), p = document.createElement("p"), actions = document.createElement("p"), resume = (d.etablissement && a.designation || a.credits + " " + d.nom[1]) + ", " + euros(a.centimes) + ", le " + jour(a.ts);
       p.textContent = resume + (a.statut === "annule" ? " (annulé)" : a.statut === "retractation" ? " (remboursement en cours)" : "");
       actions.className = "achat-actions";
       if (a.facture) actions.append(lienFacture(a.facture, "Facture " + a.facture + " (PDF)"));
@@ -142,6 +200,8 @@
 
   function charger() {
     return api("/achats/carte").then(function (d) {
+      return d.etablissement ? api("/devis").then(function (x) { d.devis = x.devis; return d; }, function () { return d; }) : d;
+    }).then(function (d) {
       var premier = !etat;
       etat = d;
       afficherAchats(d);

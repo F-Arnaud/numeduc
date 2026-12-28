@@ -49,7 +49,7 @@ test("coordonnées de facturation : court pour un particulier, détaillé pour u
   assert.equal(lireAcheteur({ type: "particulier", nom: " " }).champ, "nom");
   assert.equal(lireAcheteur({ ...PARTICULIER, adresse: "1 rue X", cp: "00000" }).champ, "ville");
   assert.equal(lireAcheteur(ECOLE).acheteur.siret, "73282932000074");
-  for (const [change, champ] of [[{ adresse: "" }, "adresse"], [{ siret: "" }, "siret"], [{ siret: "73282932000075" }, "siret"], [{ siret: "123" }, "siret"], [{ tva: "xx" }, "tva"], [{ type: "toString" }, "type"]]) {
+  for (const [change, champ] of [[{ adresse: "" }, "adresse"], [{ siret: "" }, "siret"], [{ genre: "autre" }, "genre"], [{ directeur: "" }, "directeur"], [{ siret: "73282932000075" }, "siret"], [{ siret: "123" }, "siret"], [{ tva: "xx" }, "tva"], [{ type: "toString" }, "type"]]) {
     assert.equal(lireAcheteur({ ...ECOLE, ...change }).champ, champ);
   }
   assert.equal(lireAcheteur({ ...ECOLE, tva: "fr 44 732829320" }).acheteur.tva, "FR44732829320");
@@ -70,7 +70,7 @@ test("prix et crédits du serveur, réglés dans l'admin ; recharges pour un com
   directeur();
   const vente = await appel();
   assert.equal(vente.etablissement, true);
-  assert.deepEqual(vente.produits[0], { id: "recharge_10", credits: 400, centimes: 4900 });
+  assert.deepEqual(vente.produits[0], { id: "recharge_10", genre: "recharge", personnes: 10, credits: 400, centimes: 4900 });
   assert.equal((await payer("recharge_10", ECOLE)).demande["line_items[0][price_data][unit_amount]"], "4900");
 });
 
@@ -104,7 +104,7 @@ test("facture PDF : mentions, coordonnées de l'établissement, réservée à so
   assert.equal(r.headers.get("Content-Type"), "application/pdf");
   const pdf = texte(await r.arrayBuffer());
   assert.ok(pdf.startsWith("%PDF-1.4") && pdf.endsWith("%%EOF\n"));
-  for (const t of ["FACTURE", a.facture, "Arnaud Fourcade, entrepreneur individuel", "1 place du Test", "524 937 067 00030", "732 829 320 00074", "BC-2026-0142", "SCOLAIRE", "TVA non applicable, art. 293 B du CGI", "49,00 \x80", "PRESTATAIRE DE SERVICE", "Facture pay\xe9e en totalit\xe9"]) assert.ok(pdf.includes(t), t);
+  for (const t of ["FACTURE", a.facture, "Arnaud Fourcade, entrepreneur individuel", "1 place du Test", "524 937 067 00030", "732 829 320 00074", "BC-2026-0142", "SCOLAIRE", "Direction : Dominique Exemple", EMAIL, "TVA non applicable, art. 293 B du CGI", "49,00 \x80", "PRESTATAIRE DE SERVICE", "Facture pay\xe9e en totalit\xe9"]) assert.ok(pdf.includes(t), t);
   for (const t of ["00000 Essai", "Net \xe0 payer : 0,00 \x80", "ch\xe9ance : ", "Escompte : n\xe9ant"]) assert.ok(pdf.includes(t), t);
   for (const t of ["VENDEUR", "Reste", "D\xe9j\xe0", "IBAN"]) assert.ok(!pdf.includes(t), t);
   assert.equal((await demander(null, { chemin: "/facture?numero=" + a.facture, email: AUTRE })).status, 404);
@@ -148,7 +148,8 @@ test("webhook : fausse signature, événement trop ancien et mauvais mode refus�
 });
 
 test("panne de la base : ni crédits ni facture, puis tout au renvoi par Stripe", async () => {
-  const { evenement, payer, achetes, env } = decor();
+  const { evenement, payer, achetes, env, appel } = decor();
+  await appel(); // prépare les tables
   const s = await payer(), batch = env.BUDGET.batch;
   env.BUDGET.batch = async (l) => batch([...l, { lancer() { throw new Error("panne"); } }]);
   assert.equal(await evenement("checkout.session.completed", s), 500);
@@ -245,7 +246,7 @@ test("paiement confirmé plus tard : rien au premier événement, crédits au se
   assert.equal(await achetes(), 60);
 });
 
-test("payer pour l'établissement : seulement le compte du directeur, ni un particulier, ni un enseignant avec son code, ni une demande en attente", async () => {
+test("payer pour l'établissement : seulement le compte du directeur, ni un particulier, ni un enseignant avec son code ; une demande en attente paie seulement l'année", async () => {
   const { env, m, appel, directeur, sessions } = decor();
   const essayer = (acheteur, produit, options) => appel({ produit, acheteur, accord: true }, options);
   // Compte personnel
@@ -255,9 +256,13 @@ test("payer pour l'établissement : seulement le compte du directeur, ni un part
   assert.equal((await essayer(PARTICULIER, "recharge_10")).statut, 400);
   // Demande en attente
   m.set("utilisateur:" + EMAIL, JSON.stringify({ email: EMAIL, demande_etablissement: { nom: "École", personnes: 10 } }));
-  assert.equal((await appel()).ouvert, false);
+  assert.deepEqual((await appel()).produits.map((p) => p.id), ["annee_10", "annee_30", "annee_75", "annee_200"]);
   assert.equal((await essayer(PARTICULIER, "carte_3")).statut, 403);
-  assert.equal((await essayer(ECOLE, "recharge_10")).statut, 403);
+  assert.equal((await essayer(ECOLE, "recharge_10")).statut, 400);
+  env.ANNEE_EN_LIGNE = "non";
+  assert.equal((await appel()).ouvert, false);
+  assert.equal((await essayer(ECOLE, "annee_10")).statut, 400);
+  env.ANNEE_EN_LIGNE = "oui";
   // Directeur
   directeur();
   assert.equal((await essayer(PARTICULIER, "recharge_10")).statut, 403);
@@ -270,4 +275,75 @@ test("payer pour l'établissement : seulement le compte du directeur, ni un part
   assert.ok(await posteReconnu(new Request("https://test.numeduc.fr/", { headers: { Cookie: cookie } }), env.TESTEURS)); // son code est bien valable
   assert.equal((await appel(null, { cookie })).statut, 401);
   assert.equal((await essayer(ECOLE, "recharge_10", { cookie })).statut, 401);
+});
+
+const dans = (jours, ans = 0) => { const d = new Date(new Date(Date.now() + jours * 86400000).toLocaleDateString("fr-CA", { timeZone: "Europe/Paris" }) + "T12:00:00Z"); d.setUTCFullYear(d.getUTCFullYear() + ans); return d.toISOString().slice(0, 10); };
+
+test("année payée : le compte s'ouvre une seule fois, avec ses crédits et sa facture ; remboursée, il se ferme", async () => {
+  const { env, demande, fiche, payer, appel, evenement, achetes, mails } = decor();
+  demande();
+  const s = await payer("annee_30", ECOLE);
+  assert.equal(s.amount_total, 31900);
+  await Promise.all([evenement("checkout.session.completed", s), appel({ session: s.id }, RETOUR)]);
+  assert.equal(await evenement("checkout.session.completed", s), 200);
+  assert.equal(fiche().etablissement.jusqu, dans(0, 1));
+  assert.equal(fiche().etablissement.personnes, 30);
+  assert.equal(fiche().etablissement.nom, "École");
+  assert.equal(fiche().demande_etablissement, undefined);
+  assert.equal(fiche().facturation.directeur, "Dominique Exemple");
+  assert.equal(fiche().facturation.engagement, undefined);
+  assert.equal(await achetes(), 1200);
+  assert.equal(factures(env).length, 1);
+  assert.match(mails[0].text, /ouvert jusqu'au [\s\S]*319,00 €/);
+  assert.match(texte(pdfFacture(factures(env)[0])), /1 an, jusqu/);
+  const suite = await payer("annee_75", ECOLE);
+  await evenement("checkout.session.completed", suite);
+  assert.deepEqual([fiche().etablissement.jusqu, fiche().etablissement.personnes], [dans(0, 2), 75]);
+  const rembourse = (x) => evenement("charge.refunded", { refunded: true, payment_intent: x.payment_intent });
+  await rembourse(suite); await rembourse(suite);
+  assert.deepEqual([fiche().etablissement.jusqu, fiche().etablissement.personnes], [dans(0, 1), 30]);
+  await rembourse(s);
+  assert.ok(fiche().etablissement.jusqu < dans(-15));
+  assert.equal(await achetes(), 0);
+  assert.equal(factures(env).filter((f) => f.centimes < 0).length, 2);
+});
+
+test("virement : rien avant l'argent, IBAN retrouvé sur la page, un seul client Stripe ; réservé aux établissements", async () => {
+  const { demande, fiche, appel, evenement, sessions, achetes, env } = decor();
+  assert.equal((await appel({ produit: "carte_3", acheteur: PARTICULIER, accord: true, moyen: "virement" })).statut, 400);
+  demande();
+  const ouvrir = async () => sessions[(await appel({ produit: "annee_10", acheteur: ECOLE, moyen: "virement" })).url.split("/").pop()];
+  const s = await ouvrir();
+  assert.equal(s.demande["allowed_payment_method_types[0]"], "customer_balance");
+  assert.equal(s.demande.customer, "cus_1");
+  assert.equal(s.demande.customer_email, undefined);
+  assert.equal((await ouvrir()).demande.customer, "cus_1");
+  await evenement("checkout.session.completed", s);
+  assert.equal(fiche().etablissement, undefined);
+  assert.equal(await achetes(), 0);
+  const [v] = (await appel()).virements;
+  assert.deepEqual([v.centimes, v.url.startsWith("https://payments.stripe.com/")], [22900, true]);
+  s.payment_status = "paid";
+  await evenement("checkout.session.async_payment_succeeded", s);
+  await evenement("checkout.session.completed", { ...s, payment_status: "unpaid" }); // événements dans le désordre
+  assert.equal((await appel()).virements.length, 0);
+  assert.equal(fiche().etablissement.jusqu, dans(0, 1));
+  assert.match(texte(pdfFacture(factures(env)[0])), /par virement bancaire/);
+});
+
+test("devis payé : son prix est tenu, le bon de commande s'ajoute, il ne se paie qu'une fois et par son compte", async () => {
+  const { env, demande, devis, appel, evenement, sessions } = decor();
+  demande(); demande(AUTRE);
+  const { numero } = await devis({ produit: "annee_10", client: { ...ECOLE, engagement: "" } });
+  assert.ok(numero);
+  env.BUDGET.sql.prepare("INSERT OR REPLACE INTO credits_reglages VALUES ('offres', ?)").run(JSON.stringify([{ personnes: 10, prix: 500, credits: 400, recharge: 49 }]));
+  assert.equal((await appel({ devis: numero, moyen: "carte" }, { email: AUTRE })).statut, 409);
+  const s = sessions[(await appel({ devis: numero, moyen: "carte", engagement: "EJ-1" })).url.split("/").pop()];
+  assert.equal(s.amount_total, 22900);
+  s.payment_status = "paid";
+  await evenement("checkout.session.completed", s);
+  assert.equal((await devis()).devis[0].statut, "accepte");
+  assert.equal((await appel({ devis: numero, moyen: "carte" })).statut, 409);
+  const pdf = texte(pdfFacture(factures(env)[0]));
+  assert.ok(pdf.includes(numero) && pdf.includes("EJ-1"));
 });

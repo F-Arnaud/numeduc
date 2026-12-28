@@ -4,11 +4,12 @@ import { createHmac } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 import { fabriquerCookie } from "../src/acces-testeurs.js";
 import { handleAchatsStripe, handleWebhookStripe } from "../src/achats-stripe.js";
+import { handleDevisEtablissement } from "../src/devis-etablissement.js";
 import { creditsDuCompte } from "../src/credits.js";
 
 export const EMAIL = "camille@example.com", AUTRE = "sacha@example.com", ORIGINE = "https://test.numeduc.fr";
 export const PARTICULIER = { type: "particulier", nom: "Camille Martin" };
-export const ECOLE = { type: "etablissement", nom: "École Les Tilleuls (essai)", siret: "732 829 320 00074", attention: "Service comptabilité", adresse: "1 rue de l’Essai", cp: "00000", ville: "Exempleville", engagement: "BC-2026-0142", service: "SCOLAIRE" };
+export const ECOLE = { type: "etablissement", genre: "scolaire", directeur: "Dominique Exemple", nom: "École Les Tilleuls (essai)", siret: "732 829 320 00074", attention: "Service comptabilité", adresse: "1 rue de l’Essai", cp: "00000", ville: "Exempleville", engagement: "BC-2026-0142", service: "SCOLAIRE" };
 /** Même interface que D1, sur une base SQLite en mémoire. */
 export function base() {
   const sql = new DatabaseSync(":memory:");
@@ -27,14 +28,14 @@ export function base() {
 
 export function decor() {
   const m = new Map([["reglage:secret", "test"], ...[EMAIL, AUTRE].map((e) => ["utilisateur:" + e, JSON.stringify({ email: e, prenom: "X" })])]);
-  const env = { APERCU: "oui", VENTE_CARTE: "oui", STRIPE_SECRET_KEY: "rk_test_abc", STRIPE_WEBHOOK_SECRET: "whsec_abc", BUDGET: base(), TESTEURS: {
+  const env = { APERCU: "oui", VENTE_CARTE: "oui", ANNEE_EN_LIGNE: "oui", DEVIS_DIRECTEUR: "oui", STRIPE_SECRET_KEY: "rk_test_abc", STRIPE_WEBHOOK_SECRET: "whsec_abc", BUDGET: base(), TESTEURS: {
     get: async (c, o) => { const v = m.get(c); return v === undefined ? null : o && o.type === "json" ? JSON.parse(v) : v; },
     put: async (c, v) => void m.set(c, v), delete: async (c) => void m.delete(c),
   } };
   const sessions = {}, remboursements = [], mails = [];
   const etat = { panneRemboursement: false };
   env.EMAIL = { send: async (x) => void mails.push(x) };
-  let n = 0;
+  let n = 0, clients = 0;
   // Faux Stripe : garde les sessions créées, au format de l'API.
   globalThis.fetch = async (adresse, o = {}) => {
     const u = new URL(adresse);
@@ -47,6 +48,8 @@ export function decor() {
       remboursements.push({ payment_intent: f.payment_intent, amount: Number(f.amount), status: "succeeded", metadata: { achat: f["metadata[achat]"] } });
       return Response.json({ id: "re_1" });
     }
+    if (u.pathname === "/v1/customers") return Response.json({ id: "cus_" + ++clients });
+    if (u.pathname.startsWith("/v1/payment_intents/")) return Response.json({ next_action: { display_bank_transfer_instructions: { hosted_instructions_url: "https://payments.stripe.com/bank_transfers/instructions/x" } } });
     if (o.method === "POST") {
       const metadata = {};
       for (const [k, v] of o.body) { const c = /^metadata\[(\w+)\]$/.exec(k); if (c) metadata[c[1]] = v; }
@@ -62,6 +65,13 @@ export function decor() {
     const Cookie = cookie || email && (await fabriquerCookie(env.TESTEURS, email)).split(";")[0];
     return handleAchatsStripe(new Request(url, { method: corps ? "POST" : "GET", headers: { Cookie, Origin: origine }, body: corps && JSON.stringify(corps) }), env, url);
   };
+  /** Devis du directeur : { produit, client } crée, sans corps lit la liste. */
+  const devis = async (corps, email = EMAIL) => {
+    const url = new URL(ORIGINE + "/api/compte/devis"), Cookie = (await fabriquerCookie(env.TESTEURS, email)).split(";")[0];
+    const r = await handleDevisEtablissement(new Request(url, { method: corps ? "POST" : "GET", headers: { Cookie, Origin: ORIGINE }, body: corps && JSON.stringify(corps) }), env, url);
+    return { statut: r.status, ...(await r.json()) };
+  };
+  const fiche = (email = EMAIL) => JSON.parse(m.get("utilisateur:" + email));
   const appel = async (...a) => { const r = await demander(...a); return { statut: r.status, ...(await r.json()) }; };
   const evenement = async (type, objet, { secret = env.STRIPE_WEBHOOK_SECRET, livemode = false, t = Math.floor(Date.now() / 1000) } = {}) => {
     const corps = JSON.stringify({ type, livemode, data: { object: objet } });
@@ -81,5 +91,7 @@ export function decor() {
   const achetes = async (e = EMAIL) => (await creditsDuCompte(env, e)).achetes;
   /** Compte établissement, celui du directeur. */
   const directeur = (email = EMAIL) => m.set("utilisateur:" + email, JSON.stringify({ email, etablissement: { jusqu: "" } }));
-  return { env, m, directeur, demander, appel, evenement, payer, acheter, achetes, sessions, remboursements, mails, etat };
+  /** Compte établissement demandé, pas encore payé. */
+  const demande = (email = EMAIL) => m.set("utilisateur:" + email, JSON.stringify({ email, demande_etablissement: { nom: "École", personnes: 10 } }));
+  return { env, m, directeur, demande, devis, fiche, demander, appel, evenement, payer, acheter, achetes, sessions, remboursements, mails, etat };
 }

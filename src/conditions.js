@@ -17,6 +17,7 @@ export async function completerConditions(res, env) {
   const contenus = {
     "cgv-usages": liste(Object.entries(APPLIS).map(([a, texte]) => `${texte} : ${compter(prix[a])}`)),
     "cgv-packs": liste(packs.map((p) => `${compter(p.credits)} : ${euros(p.centimes)}`)),
+    "cgv-annees": liste(offres.map((o) => `jusqu’à ${o.personnes} personnes, ${compter(o.credits)} compris : ${euros(Math.round(o.prix * 100))}`)),
     "cgv-recharges": liste(offres.map((o) => `${compter(o.credits)} : ${euros(Math.round(o.recharge * 100))}`)),
     "cgv-adresse": lignes(adresse),
     "cgv-telephone": lignes(telephone),

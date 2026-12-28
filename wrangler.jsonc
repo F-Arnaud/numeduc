@@ -42,7 +42,9 @@
     // Activée le 19/12/2026 (nouveaux Workers complets, clés IA comprises). "non" pour revenir en arrière.
     "REDIRECTION_APPS": "oui",
     // Achat de crédits par carte (src/achats-stripe.js) : "non" tant que la vente n'est pas décidée, même si les clés Stripe sont posées.
-    "VENTE_CARTE": "non"
+    "VENTE_CARTE": "non",
+    // Année d'un établissement payée en ligne : le paiement ouvre le compte tout seul. "non" tant qu'Arnaud ne l'a pas décidé.
+    "ANNEE_EN_LIGNE": "non"
   },
   // Bibliothèque partagée de PictoEduc. Sans identifiant : Wrangler (4.45 ou plus) crée l'espace
   // au premier déploiement et le garde relié ensuite.
@@ -85,6 +87,7 @@
         "APERCU": "oui",
         "DEVIS_DIRECTEUR": "oui",
         "REDIRECTION_APPS": "oui", // essai de la bascule sur test.numeduc.fr seulement
+        "ANNEE_EN_LIGNE": "oui",
         "VENTE_CARTE": "oui", // clés Stripe de test seulement : aucun vrai paiement
         "COMPTEUR_CLE": "exoeduc-web"
       },
