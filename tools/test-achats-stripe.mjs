@@ -225,3 +225,13 @@ test("un prix changé dans l'admin vaut dès le paiement suivant", async () => {
   const { demande } = sessions[url.split("/").pop()];
   assert.deepEqual([demande["line_items[0][price_data][unit_amount]"], demande["metadata[credits]"]], ["1099", "70"]);
 });
+
+test("paiement confirmé plus tard : rien au premier événement, crédits au second, une seule fois", async () => {
+  const { evenement, payer, achetes } = decor();
+  const s = await payer();
+  await evenement("checkout.session.completed", { ...s, payment_status: "unpaid" });
+  assert.equal(await achetes(), 0);
+  await evenement("checkout.session.async_payment_succeeded", s);
+  await evenement("checkout.session.async_payment_succeeded", s);
+  assert.equal(await achetes(), 60);
+});

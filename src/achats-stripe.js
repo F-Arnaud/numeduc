@@ -15,10 +15,11 @@
 //      Remboursement partiel fait depuis Stripe : rien n'est automatique, ni les crédits ni l'avoir.
 //
 // La vente demande VENTE_CARTE = "oui" (wrangler.jsonc) et des secrets Cloudflare :
-//   STRIPE_SECRET_KEY      clé limitée (rk_…) ou secrète (sk_…). De test sur test.numeduc.fr, réelle sur numeduc.fr : l'inverse
+//   STRIPE_SECRET_KEY      de préférence une clé limitée (rk_…) : Checkout Sessions et Refunds en écriture, rien d'autre. De test sur test.numeduc.fr, réelle sur numeduc.fr : l'inverse
 //                          laisse la vente fermée.
 //   STRIPE_WEBHOOK_SECRET  secret de signature (whsec_…) de la destination d'événements /api/stripe/webhook, qui écoute
-//                          checkout.session.completed, charge.refunded et charge.dispute.closed.
+//                          checkout.session.completed, checkout.session.async_payment_succeeded, charge.refunded et
+//                          charge.dispute.closed.
 //   VENDEUR_ADRESSE, VENDEUR_TELEPHONE, MEDIATEUR   exigés par la loi sur les factures et les conditions de vente (lignes séparées
 //                          par « | »). Sans eux, la vente reste fermée sur numeduc.fr ; le site de test affiche « à compléter ».
 import { compteEnFormation, compteReconnu } from "./acces-testeurs.js";
@@ -32,6 +33,7 @@ import { envoyerMail, json, memeOrigine, tropDeDemandes } from "./testeurs.js";
 const API = "https://api.stripe.com/v1";
 const VERSION = "2026-12-16.endive";
 const SOURCE = "numeduc-credits"; // le compte Stripe peut servir à d'autres ventes : elles sont ignorées ici
+const INTEGRATION = "numeduc-credits-qhvzmtbk"; // repère de cette page d'achat dans le tableau de bord Stripe
 const SESSION = /^cs_[A-Za-z0-9_]{10,200}$/;
 const DEMANDES_PAR_HEURE = 60;
 const TOLERANCE_S = 300;
@@ -79,6 +81,7 @@ async function creerPaiement(env, email, produit, acheteur, origine) {
     locale: "fr",
     "allowed_payment_method_types[0]": "card",
     "adaptive_pricing[enabled]": "false",
+    integration_identifier: INTEGRATION,
     "line_items[0][quantity]": "1",
     "line_items[0][price_data][currency]": "eur",
     "line_items[0][price_data][unit_amount]": String(produit.centimes),
@@ -295,7 +298,8 @@ export async function handleWebhookStripe(request, env) {
     const ev = JSON.parse(corps), objet = ev.data.object;
     // Un paiement de test ne donne jamais de crédits sur le vrai site.
     if (!!ev.livemode === (env.APERCU === "oui")) return json({ ignore: "mode" });
-    if (ev.type === "checkout.session.completed") await crediterSession(env, objet, new URL(request.url).origin);
+    // Le second événement sert aux moyens de paiement confirmés plus tard ; crediterSession ne donne rien tant que ce n'est pas payé.
+    if (ev.type === "checkout.session.completed" || ev.type === "checkout.session.async_payment_succeeded") await crediterSession(env, objet, new URL(request.url).origin);
     else if ((ev.type === "charge.refunded" && objet.refunded) || (ev.type === "charge.dispute.closed" && objet.status === "lost")) await rembourser(env, objet.payment_intent);
     return json({ recu: true });
   } catch (e) {
