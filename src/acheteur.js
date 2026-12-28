@@ -3,10 +3,11 @@ import { nettoie } from "./testeurs.js";
 
 const CHAMPS = {
   particulier: { nom: 100, adresse: 150, complement: 150, cp: 12, ville: 100 },
-  etablissement: { nom: 150, attention: 100, adresse: 150, complement: 150, cp: 12, ville: 100, siret: 20, tva: 20, service: 100, engagement: 50, reference: 50 },
+  etablissement: { genre: 20, nom: 150, directeur: 100, attention: 100, adresse: 150, complement: 150, cp: 12, ville: 100, siret: 20, tva: 20, service: 100, engagement: 50, reference: 50 },
 };
-const OBLIGATOIRES = { particulier: ["nom"], etablissement: ["nom", "adresse", "cp", "ville", "siret"] };
-const LIBELLES = { nom: "le nom", adresse: "l’adresse", cp: "le code postal", ville: "la ville", siret: "le SIRET" };
+const OBLIGATOIRES = { particulier: ["nom"], etablissement: ["genre", "nom", "siret", "directeur", "adresse", "cp", "ville"] };
+export const GENRES = { scolaire: "Établissement scolaire", medicosocial: "Établissement médico-social" };
+const LIBELLES = { genre: "le type d’établissement", nom: "le nom", directeur: "le nom de la directrice ou du directeur", adresse: "l’adresse", cp: "le code postal", ville: "la ville", siret: "le SIRET" };
 
 /** 14 chiffres avec la clé de contrôle ; les bureaux de La Poste suivent une autre règle. */
 export function siretValide(s) {
@@ -28,6 +29,7 @@ export function lireAcheteur(recu) {
   }
   if (acheteur.siret) acheteur.siret = acheteur.siret.replace(/[\s.]/g, "");
   if (acheteur.tva) acheteur.tva = acheteur.tva.replace(/[\s.]/g, "").toUpperCase();
+  if (acheteur.genre && !Object.hasOwn(GENRES, acheteur.genre)) delete acheteur.genre;
   const manque = OBLIGATOIRES[type].find((c) => !acheteur[c]);
   if (manque) return { champ: manque, message: `Indiquez ${LIBELLES[manque]}.` };
   if (type === "etablissement" && !siretValide(acheteur.siret)) return { champ: "siret", message: "Ce SIRET n’est pas valable : il a 14 chiffres. Vérifiez-le auprès de votre secrétariat." };

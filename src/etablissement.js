@@ -8,16 +8,17 @@
 //   GET  /api/compte/logiciel             fichiers à télécharger, pour un compte établissement et ses utilisateurs
 //
 // Une demande est gardée à part, dans fiche.demande_etablissement { nom, personnes, le } : elle ne donne ni code ni crédit, car tout le
-// reste du site ne regarde que fiche.etablissement. C'est le paiement qui ouvre le compte (ouvrirAnnee, offres.js).
+// reste du site ne regarde que fiche.etablissement. C'est le paiement, enregistré, qui ouvre le compte (offres.js).
 //
 // fiche.facturation : informations légales du devis et de la facture, visibles du directeur et de l'administrateur seulement.
-//   { categorie, nom, siret, attention (directeur), email, adresse, complement, cp, ville, service, engagement, tva, reference }
-import { lireAcheteur } from "./acheteur.js";
+//   { type: "etablissement", genre, nom, directeur, attention, adresse, complement, cp, ville, siret, tva, service } (acheteur.js)
+// L'adresse e-mail est toujours celle du compte. Rien à voir avec fiche.etablissement.directeur, l'empreinte du code directeur (postes.js).
+import { GENRES, lireAcheteur } from "./acheteur.js";
 import { compteReconnu, etatAbonnement, posteReconnu } from "./acces-testeurs.js";
 import { lireReglagesCredits } from "./credits.js";
 import { lireOffres, lirePrixPublics } from "./offres.js";
 import { sendMail } from "./contact.js";
-import { DUREE_COMPTE, emailValide, json, memeOrigine, nettoie } from "./testeurs.js";
+import { DUREE_COMPTE, json, memeOrigine, nettoie } from "./testeurs.js";
 
 export async function handleOffres(request, env) {
   if (request.method !== "GET") return json({ erreur: "methode" }, 405);
@@ -37,23 +38,15 @@ function etat(fiche) {
   return d ? { etat: "attente", nom: d.nom, personnes: d.personnes } : { etat: "aucun" };
 }
 
-// Une ligne à ajouter pour ouvrir l'offre à d'autres structures.
-export const CATEGORIES = { scolaire: "Établissement scolaire", medicosocial: "Établissement médico-social" };
-
 /**
  * Informations légales reprises sur le devis et la facture : { facturation }, ou { champ, message } pour le premier champ à corriger.
- * attention : nom du directeur ; email : adresse écrite sur ces documents, celle du compte par défaut.
+ * Le bon de commande et la référence changent à chaque achat : ils ne sont pas gardés ici.
  */
-export function lireFacturation(recu, compte) {
-  const r = recu && typeof recu === "object" ? recu : {};
-  if (!Object.hasOwn(CATEGORIES, r.categorie)) return { champ: "categorie", message: "Choisissez le type de votre établissement." };
-  const { acheteur, ...refus } = lireAcheteur({ ...r, type: "etablissement" });
+export function lireFacturation(recu) {
+  const { acheteur, ...refus } = lireAcheteur({ ...recu, type: "etablissement" });
   if (!acheteur) return refus;
-  if (!acheteur.attention) return { champ: "attention", message: "Indiquez le nom du directeur ou de la directrice." };
-  const email = nettoie(r.email, 254).toLowerCase() || compte;
-  if (!emailValide(email)) return { champ: "email", message: "Cette adresse e-mail n’est pas valable." };
-  const { type: _type, ...champs } = acheteur;
-  return { facturation: { categorie: r.categorie, ...champs, email } };
+  const { engagement: _e, reference: _r, ...facturation } = acheteur;
+  return { facturation };
 }
 
 /** L'administrateur doit savoir qu'un paiement est attendu. Un envoi raté ne perd pas la demande : elle est déjà enregistrée. */
@@ -69,7 +62,7 @@ async function prevenir(env, email, { nom, personnes }, offre, f) {
         `Établissement : ${nom}`,
         `Compte : ${email}`,
         `Formule : jusqu'à ${personnes} personnes, ${offre.prix} € par an, ${offre.credits} crédits compris`,
-        ...(f ? ["", CATEGORIES[f.categorie], f.nom, `SIRET : ${f.siret}`, `Direction : ${f.attention}, ${f.email}`, [f.adresse, f.complement, `${f.cp} ${f.ville}`].filter(Boolean).join(", ")] : []),
+        ...(f ? ["", GENRES[f.genre], f.nom, `SIRET : ${f.siret}`, `Direction : ${f.directeur}`, ...(f.attention ? [`À l'attention de : ${f.attention}`] : []), [f.adresse, f.complement, `${f.cp} ${f.ville}`].filter(Boolean).join(", ")] : []),
         "",
         "Le compte n'a ni code ni crédit tant que l'année payée n'est pas enregistrée :",
         "https://numeduc.fr/admin/utilisateurs",
@@ -80,7 +73,7 @@ async function prevenir(env, email, { nom, personnes }, offre, f) {
   }
 }
 
-const reponse = (fiche) => ({ ...etat(fiche), ...(fiche.facturation && { facturation: fiche.facturation }) });
+const reponse = (fiche, email) => ({ ...etat(fiche), ...(fiche.facturation && { facturation: { ...fiche.facturation, email } }) });
 
 export async function handleEtablissement(request, env) {
   const kv = env.TESTEURS;
@@ -89,19 +82,19 @@ export async function handleEtablissement(request, env) {
   const cle = "utilisateur:" + email;
   const fiche = email && (await kv.get(cle, { type: "json" }));
   if (!fiche) return json({ erreur: "non_connecte", message: "Connectez-vous d’abord à votre compte NumEduc." }, 401);
-  if (request.method === "GET") return json(reponse(fiche));
+  if (request.method === "GET") return json(reponse(fiche, email));
   if (request.method !== "POST") return json({ erreur: "methode" }, 405);
   if (!env.BUDGET) return json({ erreur: "base_absente" }, 503);
   const corps = (await request.json().catch(() => null)) || {};
   // Sans facturation : ancienne page, encore en ligne le temps que le formulaire complet la remplace.
-  const { facturation, ...refus } = corps.facturation === undefined ? {} : lireFacturation(corps.facturation, email);
+  const { facturation, ...refus } = corps.facturation === undefined ? {} : lireFacturation(corps.facturation);
   if (refus.champ) return json({ erreur: "facturation", ...refus }, 400);
   if (fiche.etablissement) {
     // Compte déjà ouvert : seules les informations légales se corrigent ici ; la formule ne change qu'avec un paiement.
     if (!facturation) return json({ erreur: "deja_actif", message: "Votre compte établissement est déjà ouvert." }, 409);
     fiche.facturation = facturation;
     await kv.put(cle, JSON.stringify(fiche), { expirationTtl: DUREE_COMPTE });
-    return json(reponse(fiche));
+    return json(reponse(fiche, email));
   }
   const nom = nettoie(corps.nom, 80) || (facturation ? facturation.nom.slice(0, 80) : "");
   if (!nom) return json({ erreur: "nom", champ: "nom", message: "Indiquez le nom de votre établissement." }, 400);
@@ -119,7 +112,7 @@ export async function handleEtablissement(request, env) {
       await prevenir(env, email, fiche.demande_etablissement, offre, fiche.facturation);
     }
   }
-  return json(reponse(fiche));
+  return json(reponse(fiche, email));
 }
 
 /**

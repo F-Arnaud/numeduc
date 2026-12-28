@@ -69,8 +69,7 @@ de signature dérivée de `CONTACT_TO`.
   (`POST /api/compte/activation`, `src/postes.js`). Il peut aussi le faire dans le logiciel, avec son code directeur.
 - Le même code et la même adresse marchent sur tous ses appareils : logiciel PC, applis web (`/connexion-pro`) et application
   Android NumEduc (`/connexion-app/numeduc/…`, qui reçoit la session du poste, jamais celle du compte).
-- Le directeur donne à l'ouverture les informations légales du devis et de la facture (`fiche.facturation`, `src/etablissement.js`). Types d'établissement : `CATEGORIES`, une ligne par type.
-- Paiement en ligne d'une année : appeler `ouvrirAnnee` (`src/offres.js`), qui ne donne pas les crédits, puis ajouter les crédits une seule fois.
+- Le directeur donne à l'ouverture les informations légales du devis et de la facture (`fiche.facturation`, `src/etablissement.js`). Types d'établissement : `GENRES` (`src/acheteur.js`), une ligne par type.
 - Les fins d'adresse acceptées se règlent pour chaque établissement dans `/admin/utilisateurs` (`src/adresses-pro.js`).
 - Le directeur voit les crédits qui restent, jamais qui les utilise : ce n'est pas enregistré.
 - Un seul prix par an, crédits compris, et des recharges (`src/offres.js`). Les montants se changent dans `/admin/utilisateurs`,
