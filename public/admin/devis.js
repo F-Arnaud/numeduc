@@ -73,7 +73,7 @@
     return appel("").then(function (r) {
       donnees = r; $("erreur").hidden = true;
       modeles = [{ nom: "Ligne libre", l: {} }]
-        .concat(r.offres.map(function (o) { return { nom: "Formule jusqu’à " + o.personnes + " personnes, un an : " + euros(o.prix * 100), l: { designation: "Abonnement NumEduc établissement, jusqu’à " + o.personnes + " personnes", detail: fmtNb.format(o.credits) + " crédits compris", quantite: 1, unite: "an", centimes: Math.round(o.prix * 100) } }; }))
+        .concat(r.offres.map(function (o) { return { nom: "Formule jusqu’à " + o.personnes + " personnes, un an : " + euros(o.prix * 100), l: { designation: "Compte établissement NumEduc, 1 an, jusqu’à " + o.personnes + " personnes", detail: fmtNb.format(o.credits) + " crédits compris", quantite: 1, centimes: Math.round(o.prix * 100) } }; }))
         .concat(r.offres.map(function (o) { return { nom: "Recharge établissement, " + fmtNb.format(o.credits) + " crédits : " + euros(o.recharge * 100), l: { designation: "Recharge de " + fmtNb.format(o.credits) + " crédits NumEduc", quantite: 1, centimes: Math.round(o.recharge * 100) } }; }))
         .concat(r.packs.map(function (p) { return { nom: "Pack, " + fmtNb.format(p.credits) + " crédits : " + euros(p.centimes), l: { designation: "Pack de " + fmtNb.format(p.credits) + " crédits NumEduc", quantite: 1, centimes: p.centimes } }; }))
         .concat([{ nom: "Formation en groupe (prix à indiquer)", l: { designation: "Formation en groupe", quantite: 1, unite: "jour" } },

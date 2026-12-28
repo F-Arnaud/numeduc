@@ -24,7 +24,7 @@ const nombre = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, " ");
 export async function produitsEtablissement(env, fiche) {
   const offres = await lireOffres(env.BUDGET);
   return [
-    ...offres.map((o) => ({ id: "annee_" + o.personnes, nom: `Abonnement NumEduc établissement, jusqu’à ${o.personnes} personnes`, detail: nombre(o.credits) + " crédits compris", unite: "an", personnes: o.personnes, credits: o.credits, centimes: Math.round(o.prix * 100) })),
+    ...offres.map((o) => ({ id: "annee_" + o.personnes, nom: `Compte établissement NumEduc, 1 an, jusqu’à ${o.personnes} personnes`, detail: nombre(o.credits) + " crédits compris", unite: "", personnes: o.personnes, credits: o.credits, centimes: Math.round(o.prix * 100) })),
     ...(fiche.etablissement ? offres : []).map((o) => ({ id: "recharge_" + o.personnes, nom: `Recharge de ${nombre(o.credits)} crédits NumEduc`, detail: "", unite: "", personnes: o.personnes, credits: o.credits, centimes: Math.round(o.recharge * 100) })),
   ];
 }
