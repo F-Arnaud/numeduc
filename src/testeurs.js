@@ -16,7 +16,7 @@
 //   reglage:acces     "tous", "inscrits" ou "testeurs" (interrupteur)
 //   reglage:secret    clé de signature du cookie (ne jamais l'afficher)
 
-import { validerFins } from "./adresses-pro.js";
+import { adressesDepart, validerFins } from "./adresses-pro.js";
 import { sendMail, checkFormToken } from "./contact.js";
 import { compteReconnu, fabriquerCookie, formationEnCours, modeAcces, fabriquerCookieAdmin, effacerCookieAdmin, adminConnecte } from "./acces-testeurs.js";
 import { accueillirCompte, oublierCompte } from "./compte-unique.js";
@@ -394,7 +394,7 @@ async function admin(request, env, url) {
     const compte = await env.TESTEURS.get("utilisateur:" + email, { type: "json" });
     if (!compte) return json({ erreur: "sans_compte" }, 409);
     const attente = compte.demande_etablissement; // faite par le directeur (etablissement.js)
-    if (corps.actif === true) compte.etablissement = { depuis: new Date().toISOString(), ...(attente && { nom: attente.nom }), ...compte.etablissement, jusqu };
+    if (corps.actif === true) compte.etablissement = { depuis: new Date().toISOString(), ...(attente && { nom: attente.nom }), ...(compte.etablissement || adressesDepart(email, compte)), jusqu };
     else delete compte.etablissement;
     delete compte.demande_etablissement;
     await env.TESTEURS.put("utilisateur:" + email, JSON.stringify(compte), { expirationTtl: DUREE_COMPTE });
