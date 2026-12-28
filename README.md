@@ -55,7 +55,7 @@ de signature dérivée de `CONTACT_TO`.
 - Préversion de test : `.github/workflows/preversion.yml` publie le Worker séparé `numeduc-preview` sur
   https://test.numeduc.fr (et son adresse workers.dev) ; numeduc.fr n'est pas touché, pages non indexées à chaque push sur une branche de préversion.
 
-## Comptes (/inscription, /mon-compte, /api/compte)
+## Comptes (/inscription, /connexion, /connexion-pro, /compte-etablissement, /mon-compte, /api/compte)
 - `src/comptes.js` : compte sans mot de passe, lien reçu par mail, toute adresse vérifiée. Suppression par la personne sur `/mon-compte`.
 - Interrupteur de `/admin` (`reglage:acces`) : « tous », « inscrits » (compte obligatoire) ou « testeurs ». Une appli dont
   la copie de `src/acces-testeurs.js` ne connaît pas « inscrits » reste ouverte à tous : publier les applis avant de l'activer.
@@ -63,10 +63,11 @@ de signature dérivée de `CONTACT_TO`.
 
 ## Compte établissement (logiciel PC)
 - Une école, une institution ou une entreprise a un seul compte. `/admin/utilisateurs` > « Gérer » > « En faire un compte établissement ».
+- `/compte-etablissement` (`public/etablissement.js`) montre l'offre lue sur `/api/offres` et enregistre la demande ; le compte s'ouvre quand le paiement est enregistré.
 - Le directeur crée sur `/mon-compte` un code par collègue, à son nom ; chacun le tape une fois dans le logiciel, avec son adresse
   professionnelle. Le code est attaché à la première adresse donnée, dont seule l'empreinte est gardée
   (`POST /api/compte/activation`, `src/postes.js`). Il peut aussi le faire dans le logiciel, avec son code directeur.
-- Le même code et la même adresse marchent sur tous ses appareils : logiciel PC, applis web (`/inscription#etablissement`) et application
+- Le même code et la même adresse marchent sur tous ses appareils : logiciel PC, applis web (`/connexion-pro`) et application
   Android NumEduc (`/connexion-app/numeduc/…`, qui reçoit la session du poste, jamais celle du compte).
 - Les fins d'adresse acceptées se règlent pour chaque établissement dans `/admin/utilisateurs` (`src/adresses-pro.js`).
 - Le directeur voit les crédits qui restent, jamais qui les utilise : ce n'est pas enregistré.

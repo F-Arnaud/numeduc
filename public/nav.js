@@ -76,7 +76,7 @@
     var oui = !!(c && c.connecte);
     visiteur.hidden = oui;
     connecte.hidden = !oui;
-    raccourci.setAttribute("href", oui ? "/mon-compte" : "/inscription#connexion");
+    raccourci.setAttribute("href", oui ? "/mon-compte" : "/connexion");
     $("[data-compte-libelle]").textContent = oui ? "Mon compte" : "Se connecter";
     if (oui) {
       var nom = ((c.poste && c.poste.nom) || c.prenom || c.email || "Mon compte").trim();
@@ -109,19 +109,28 @@
   document.addEventListener("visibilitychange", relire);
   window.addEventListener("pageshow", function (ev) { if (ev.persisted) { relire(); } });
   window.setInterval(relire, 30000);
+  // Téléphone, pas encore connecté : l'icône montre les mêmes choix que le bouton « Se connecter ».
+  raccourci.addEventListener("click", function (ev) {
+    if (visiteur.hidden) { return; }
+    ev.preventDefault();
+    ouvrirMenu(true);
+    var premier = visiteur.querySelector("a");
+    premier.focus({ preventScroll: true });
+    visiteur.scrollIntoView({ block: "center" });
+  });
   $("[data-compte-quitter]").addEventListener("click", function () {
     var annonce = $("[data-compte-annonce]");
     fetch("/api/compte/deconnexion", { method: "POST", credentials: "same-origin", cache: "no-store" }).then(function (r) {
       if (!r.ok) { throw new Error(String(r.status)); }
-      // Ces deux pages affichent l'état du compte : on les recharge.
-      if (/^\/(mon-compte|inscription)$/.test(location.pathname)) { location.replace(location.pathname); return; }
+      // Ces pages affichent l'état du compte : on les recharge.
+      if (/^\/(mon-compte|inscription|connexion|connexion-pro)$/.test(location.pathname)) { location.replace(location.pathname); return; }
       dernier = "";
       afficherCompte(null);
       annonce.textContent = "Vous êtes déconnecté de cet appareil.";
-      (bandeau.getAttribute("data-mode") === "compact" ? menu : visiteur.querySelector("a")).focus();
+      (bandeau.getAttribute("data-mode") === "compact" ? menu : visiteur.querySelector("button")).focus();
     }).catch(function () { annonce.textContent = "La déconnexion a échoué. Réessayez."; annonce.classList.remove("visually-hidden"); });
   });
-  // Prévenu par compte.js quand un code d'établissement vient d'être accepté (page « Créer mon compte »).
+  // Prévenu par compte.js quand un code d'établissement vient d'être accepté (page « Mon compte pro »).
   document.addEventListener("numeduc:connecte", lireCompte);
   // Prévenu par compte.js quand la page « Mon compte » déconnecte ou supprime le compte.
   document.addEventListener("numeduc:deconnecte", function () { dernier = ""; afficherCompte(null); });
