@@ -1076,6 +1076,7 @@ PAGE_7 = r"""<section class="page-hero"><div class="container narrow"><p class="
 <h2 id="applications">Applications</h2>
 <p><strong>N’indiquez jamais le nom, la photo ou une information permettant de reconnaître un élève.</strong></p>
 <p>Ce que vous envoyez est transmis au service indiqué, puis le résultat vous revient. NumEduc n’en garde pas de copie, sauf dans les bibliothèques partagées décrites ci-dessous. Mistral AI peut garder les données 30 jours au plus, pour détecter les abus.</p>
+<p><strong>Base légale : l’exécution du service que vous demandez. Vos données sont traitées uniquement pour créer ou adapter la fiche, l’image ou le texte demandé.</strong></p>
 <ul>
 <li id="exoeduc"><span class="app-nom app-exo"><span class="app-pre">Exo</span><span class="app-educ">Educ</span></span> : niveau, matière et notion, envoyés à Mistral AI. Chaque fiche créée est rangée dans la <strong>Bibliothèque partagée</strong>, visible par tous les utilisateurs, sans information sur vous. Vous pouvez la retirer depuis l’appareil qui l’a créée, ou nous le demander.</li>
 <li id="texteduc"><span class="app-nom app-texte"><span class="app-pre">Text</span><span class="app-educ">Educ</span></span> : texte ou photo de votre document, envoyés à Mistral AI.</li>
