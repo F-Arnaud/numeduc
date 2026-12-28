@@ -44,8 +44,8 @@ export async function devisAPayer(env, email, numero) {
   const { produit, client } = d.donnees;
   return { numero: d.numero, produit: produit.id, personnes: produit.personnes, credits: produit.credits, centimes: d.centimes, client };
 }
-/** À placer dans la transaction de l'achat. */
-export const marquerDevisPaye = (db, numero) => db.prepare("UPDATE devis SET statut = 'accepte', modifie = ? WHERE numero = ? AND statut = 'envoye'").bind(new Date().toISOString(), numero);
+/** À placer dans la transaction de l'achat. Un devis payé compte comme accepté, même classé refusé entre-temps : il ne s'efface pas. */
+export const marquerDevisPaye = (db, numero) => db.prepare("UPDATE devis SET statut = 'accepte', modifie = ? WHERE numero = ? AND statut <> 'accepte'").bind(new Date().toISOString(), numero);
 
 async function creer(env, email, fiche, corps) {
   const db = env.BUDGET;

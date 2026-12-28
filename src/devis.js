@@ -9,6 +9,7 @@
 // Le dépôt est public : l'adresse, le téléphone et l'IBAN se saisissent dans la page et ne sont que dans la base.
 // Un numéro n'est jamais redonné, même si son brouillon est supprimé. Seul un brouillon se modifie : dès qu'un devis est
 // envoyé, les coordonnées du prestataire y sont recopiées, pour que son PDF ne change plus.
+// Un devis non accepté est effacé un an après sa dernière modification (effacerVieuxDevis, tâche horaire du Worker).
 import { adminConnecte } from "./acces-testeurs.js";
 import { lireOffres, lirePacks } from "./offres.js";
 import { couper, Page } from "./pdf.js";
@@ -101,6 +102,14 @@ export const preparerDevis = (db) => db.batch([
     centimes INTEGER NOT NULL, donnees TEXT NOT NULL)`),
   db.prepare("CREATE TABLE IF NOT EXISTS devis_reglages (cle TEXT PRIMARY KEY, valeur TEXT NOT NULL)"),
 ]);
+/** Brouillon, envoyé ou refusé : effacé un an après sa dernière modification, jamais avant sa fin de validité. Accepté ou payé : gardé.
+ *  Les compteurs sont dans devis_reglages : un numéro effacé n'est pas redonné. */
+export async function effacerVieuxDevis(db, maintenant = new Date()) {
+  await preparerDevis(db);
+  const limite = new Date(maintenant);
+  limite.setUTCFullYear(limite.getUTCFullYear() - 1);
+  await db.prepare("DELETE FROM devis WHERE statut <> 'accepte' AND modifie < ? AND json_extract(donnees, '$.validite') < ?").bind(limite.toISOString(), jourParis(maintenant)).run();
+}
 const ouvrir = (l) => l && { ...l, donnees: JSON.parse(l.donnees) };
 const lire = async (db, numero) => ouvrir(await db.prepare("SELECT numero, statut, cree, modifie, centimes, donnees FROM devis WHERE numero = ?").bind(String(numero || "")).first());
 

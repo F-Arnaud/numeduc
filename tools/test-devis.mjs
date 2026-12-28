@@ -195,3 +195,27 @@ test("PDF : contenu, plusieurs pages, table des objets juste", async () => {
     if (process.env.DOSSIER) writeFileSync(`${process.env.DOSSIER}/${nom}.pdf`, corps, "latin1");
   }
 });
+
+test("un devis non accepté est effacé après un an, un devis accepté ou payé est gardé", async () => {
+  const { effacerVieuxDevis } = await import("../src/devis.js");
+  const { marquerDevisPaye } = await import("../src/devis-etablissement.js");
+  const { appel, env } = await decor();
+  const db = env.BUDGET, maintenant = new Date("2030-06-15T10:00:00Z");
+  await effacerVieuxDevis(db, maintenant); // tables absentes ou vides : rien ne casse
+  const poser = async (statut, modifie, validite = "2029-07-01") => {
+    const { numero } = (await appel("/enregistrer", exemple({ validite }))).corps;
+    await db.prepare("UPDATE devis SET statut = ?, cree = '2027-01-01T00:00:00.000Z', modifie = ? WHERE numero = ?").bind(statut, modifie, numero).run();
+    return numero;
+  };
+  const vieux = "2029-06-15T09:59:59.000Z", recent = "2029-06-15T10:00:01.000Z";
+  for (const statut of ["brouillon", "envoye", "refuse"]) await poser(statut, vieux);
+  const paye = await poser("refuse", vieux);
+  await marquerDevisPaye(db, paye).run(); // virement arrivé après un refus
+  await db.prepare("UPDATE devis SET modifie = ? WHERE numero = ?").bind(vieux, paye).run();
+  const gardes = [paye, await poser("accepte", vieux), await poser("envoye", recent), await poser("envoye", vieux, "2030-06-15")];
+  const dernier = await poser("envoye", vieux);
+  await effacerVieuxDevis(db, maintenant);
+  assert.deepEqual((await appel("")).corps.devis.map((d) => d.numero).sort(), gardes.sort());
+  const suivant = (await appel("/enregistrer", exemple())).corps.numero;
+  assert.equal(Number(suivant.slice(-4)), Number(dernier.slice(-4)) + 1); // le numéro effacé n'est pas redonné
+});
