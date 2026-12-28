@@ -5,7 +5,7 @@
   var API = "/api/admin/devis";
   var STATUTS = [["brouillon", "Brouillon"], ["envoye", "Envoyé"], ["accepte", "Accepté"], ["refuse", "Refusé"]];
   var UNITES = [["", "–"], ["heure", "heure"], ["demi-journée", "demi-journée"], ["jour", "jour"], ["mois", "mois"], ["an", "an"]];
-  var CLIENT = ["type", "nom", "attention", "adresse", "complement", "cp", "ville", "siret", "email"];
+  var CLIENT = ["type", "nom", "attention", "directeur", "adresse", "complement", "cp", "ville", "siret", "email", "service", "engagement", "uai", "finess"];
   var fmtEur = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
   var fmtNb = new Intl.NumberFormat("fr-FR");
   var donnees = null, numero = "", demande = "", modeles = [], modifie = false;
@@ -50,6 +50,7 @@
       var tr = el("tr"), th = el("th", "num", d.numero), client = el("td"), suivi = el("td"), actions = el("td"), choix = options(el("select"), STATUTS), boite = el("div", "d-actions");
       th.scope = "row";
       client.append(el("strong", "", d.donnees.client.nom)); if (d.donnees.objet) client.append(el("br"), d.donnees.objet);
+      if (d.donnees.compte) client.append(el("br"), el("span", "u-email", "Fait par la direction : " + d.donnees.compte));
       choix.value = d.statut; choix.setAttribute("aria-label", "Suivi du devis " + d.numero);
       choix.addEventListener("change", function () {
         agir("/statut", { numero: d.numero, statut: choix.value }, d.numero + " : " + choix.selectedOptions[0].textContent.toLowerCase() + ".").then(function (ok) { if (!ok) choix.value = d.statut; });
@@ -72,7 +73,7 @@
     return appel("").then(function (r) {
       donnees = r; $("erreur").hidden = true;
       modeles = [{ nom: "Ligne libre", l: {} }]
-        .concat(r.offres.map(function (o) { return { nom: "Formule jusqu’à " + o.personnes + " personnes, un an : " + euros(o.prix * 100), l: { designation: "Abonnement NumEduc établissement, jusqu’à " + o.personnes + " personnes", detail: fmtNb.format(o.credits) + " crédits compris", quantite: 1, unite: "an", centimes: Math.round(o.prix * 100) } }; }))
+        .concat(r.offres.map(function (o) { return { nom: "Formule jusqu’à " + o.personnes + " personnes, un an : " + euros(o.prix * 100), l: { designation: "Compte établissement NumEduc, 1 an, jusqu’à " + o.personnes + " personnes", detail: fmtNb.format(o.credits) + " crédits compris", quantite: 1, centimes: Math.round(o.prix * 100) } }; }))
         .concat(r.offres.map(function (o) { return { nom: "Recharge établissement, " + fmtNb.format(o.credits) + " crédits : " + euros(o.recharge * 100), l: { designation: "Recharge de " + fmtNb.format(o.credits) + " crédits NumEduc", quantite: 1, centimes: Math.round(o.recharge * 100) } }; }))
         .concat(r.packs.map(function (p) { return { nom: "Pack, " + fmtNb.format(p.credits) + " crédits : " + euros(p.centimes), l: { designation: "Pack de " + fmtNb.format(p.credits) + " crédits NumEduc", quantite: 1, centimes: p.centimes } }; }))
         .concat([{ nom: "Formation en groupe (prix à indiquer)", l: { designation: "Formation en groupe", quantite: 1, unite: "jour" } },
@@ -139,6 +140,8 @@
     numero = n; demande = crypto.randomUUID();
     $("d-titre").textContent = n ? "Devis " + n : d ? "Nouveau devis, copié de " + d.numero : "Nouveau devis";
     CLIENT.forEach(function (c) { $("c-" + c).value = x.client[c] || (c === "type" ? "etablissement" : ""); });
+    if (!n) $("c-engagement").value = ""; // propre à chaque commande
+    $("d-realisation").value = n && x.realisation || "";
     $("d-objet").value = x.objet || ""; $("d-conditions").value = x.conditions || "";
     $("d-date").value = n ? x.date : donnees.aujourdhui; $("d-validite").value = n ? x.validite : dans30Jours(donnees.aujourdhui);
     $("d-lignes").textContent = ""; x.lignes.forEach(ajouterLigne);
@@ -162,10 +165,9 @@
     e.preventDefault();
     var pdf = !!e.submitter && e.submitter.value === "pdf", boutons = document.querySelectorAll(".d-boutons button");
     var client = {}; CLIENT.forEach(function (c) { client[c] = $("c-" + c).value; });
-    if (client.type === "particulier") client.attention = client.siret = "";
     boutons.forEach(function (b) { b.disabled = true; }); $("d-etat").textContent = "Enregistrement…";
     document.querySelectorAll("#form-devis [aria-invalid]").forEach(function (i) { i.removeAttribute("aria-invalid"); });
-    appel("/enregistrer", { numero: numero, demande: demande, client: client, objet: $("d-objet").value, date: $("d-date").value, validite: $("d-validite").value, lignes: lignes().map(lireLigne), conditions: $("d-conditions").value })
+    appel("/enregistrer", { numero: numero, demande: demande, client: client, objet: $("d-objet").value, realisation: $("d-realisation").value, date: $("d-date").value, validite: $("d-validite").value, lignes: lignes().map(lireLigne), conditions: $("d-conditions").value })
       .then(function (r) {
         numero = r.numero; modifie = false; $("d-titre").textContent = "Devis " + numero;
         if (pdf) location.href = lienPdf(numero);
@@ -177,14 +179,14 @@
   });
   $("form-reglages").addEventListener("submit", function (e) {
     e.preventDefault(); $("reglages-etat").textContent = "Enregistrement…";
-    appel("/reglages", { adresse: $("r-adresse").value, telephone: $("r-telephone").value, conditions: $("r-conditions").value }).then(function (r) {
+    appel("/reglages", { adresse: $("r-adresse").value, telephone: $("r-telephone").value, iban: $("r-iban").value, bic: $("r-bic").value, conditions: $("r-conditions").value }).then(function (r) {
       donnees.reglages = r.reglages; $("reglages-etat").textContent = "Enregistré.";
-    }).catch(function (x) { $("reglages-etat").textContent = x.message; });
+    }).catch(function (x) { $("reglages-etat").textContent = x.message; if (x.champ) $(x.champ).focus(); });
   });
   window.addEventListener("beforeunload", function (e) { if (modifie) e.preventDefault(); });
 
   charger().then(function () {
     var r = donnees.reglages; $("etat").textContent = "";
-    $("r-adresse").value = r.adresse; $("r-telephone").value = r.telephone; $("r-conditions").value = r.conditions;
+    $("r-adresse").value = r.adresse; $("r-telephone").value = r.telephone; $("r-iban").value = r.iban.replace(/(.{4})(?=.)/g, "$1 "); $("r-bic").value = r.bic; $("r-conditions").value = r.conditions;
   }).catch(function (e) { $("etat").textContent = ""; erreur(e); });
 })();
