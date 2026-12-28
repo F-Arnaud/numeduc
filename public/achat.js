@@ -45,7 +45,8 @@
   }
 
   /* ---------- Formulaire d'achat ---------- */
-  function type() { return form.elements.type.value; }
+  // Seul le compte de l'établissement, celui du directeur, achète pour l'établissement. Le serveur applique la même règle.
+  function type() { return etat.etablissement ? "etablissement" : "particulier"; }
   function adapter() {
     var pro = type() === "etablissement";
     form.querySelectorAll("[data-pour]").forEach(function (b) {
@@ -73,8 +74,7 @@
       detail.textContent = "soit " + (p.centimes / p.credits).toLocaleString("fr-FR", { maximumFractionDigits: 0 }) + " centimes le " + d.nom[0];
       texte.append(titre, detail); label.append(radio, texte); $("achat-produits").append(label);
     });
-    var a = d.acheteur, choix = a.type || (d.etablissement ? "etablissement" : "particulier");
-    form.elements.type.value = choix;
+    var a = d.acheteur.type === type() ? d.acheteur : {};
     adapter();
     form.querySelectorAll("input[type=text]").forEach(function (i) { if (!i.disabled && a[i.name] && !i.value) i.value = a[i.name]; });
     var recharge = document.querySelector("#postes-recharges + p");
@@ -88,7 +88,6 @@
     if (champ) { champ.setAttribute("aria-invalid", "true"); champ.focus(); }
   }
   form.addEventListener("change", function (e) {
-    if (e.target.name === "type") adapter();
     if (e.target.name === "produit") montrerPrix();
   });
   form.addEventListener("submit", function (e) {

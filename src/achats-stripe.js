@@ -2,7 +2,8 @@
 // Aucune donnée de carte ne passe par NumEduc.
 //
 //   1. GET  /api/compte/achats/carte          la vente est-elle ouverte, ce qui est vendu, et les achats déjà faits.
-//      Particulier : packs ; compte établissement : recharges. Prix lus dans les réglages de l'admin (src/offres.js).
+//      Compte personnel : packs, à titre personnel ; compte établissement (directeur) : recharges, au nom de l'établissement.
+//      Un enseignant connecté avec le code de son établissement ne voit et n'achète rien (compteReconnu l'ignore). Prix lus dans les réglages de l'admin (src/offres.js).
 //   2. POST /api/compte/achats/carte { produit, acheteur, accord } crée le paiement chez Stripe et rend l'adresse de sa page.
 //   3. La personne paie chez Stripe, puis revient sur /mon-compte?achat=fait&session=…
 //   4. Les crédits et la facture arrivent par deux chemins, sans jamais compter double (même identifiant d'achat) :
@@ -73,6 +74,8 @@ async function lireProduits(env, fiche) {
   if (!(fiche && fiche.etablissement)) return lirePacks(env.BUDGET);
   return (await lireOffres(env.BUDGET)).map((o) => ({ id: "recharge_" + o.personnes, credits: o.credits, centimes: Math.round(o.recharge * 100) }));
 }
+/** Directeur dont la demande n'est pas encore validée (src/etablissement.js) : les packs personnels ne sont pas pour lui. */
+const enAttente = (fiche) => !!(fiche && fiche.demande_etablissement && !fiche.etablissement);
 const lireFiche = (env, email) => env.TESTEURS.get("utilisateur:" + email, { type: "json" });
 
 async function creerPaiement(env, email, produit, acheteur, origine) {
@@ -251,7 +254,7 @@ export async function handleAchatsStripe(request, env, url) {
   if (request.method === "GET") {
     await preparerCredits(db);
     const [fiche, { nom }, deja, illimite] = await Promise.all([lireFiche(env, email), lireReglagesCredits(db), lireAchats(env, email), compteEnFormation(env.TESTEURS, email)]);
-    const ouvert = !illimite && (await venteOuverte(env));
+    const ouvert = !illimite && !enAttente(fiche) && (await venteOuverte(env));
     return json({ ouvert, nom, ...deja, ...(ouvert && { essai: env.APERCU === "oui", etablissement: !!(fiche && fiche.etablissement), produits: await lireProduits(env, fiche) }) });
   }
   if (await tropDeDemandes(env, request, "achat-carte", DEMANDES_PAR_HEURE)) return json({ erreur: "trop", message: "Trop de demandes. Réessayez dans une heure." }, 429);
@@ -266,7 +269,13 @@ export async function handleAchatsStripe(request, env, url) {
       return json((await crediterSession(env, session, url.origin)) || { credits: 0 });
     }
     if (!(await venteOuverte(env))) return json({ erreur: "ferme", message: "L’achat de crédits n’est pas ouvert." }, 503);
-    const produit = (await lireProduits(env, await lireFiche(env, email))).find((p) => p.id === corps.produit);
+    const fiche = await lireFiche(env, email), pourEtablissement = !!(fiche && fiche.etablissement);
+    if (enAttente(fiche)) return json({ erreur: "attente", message: "Votre demande de compte établissement est en attente. L’achat s’ouvrira quand elle sera validée." }, 403);
+    // Règle d'Arnaud (28/12/2026) : seul le compte de l'établissement, celui du directeur, paie pour l'établissement.
+    if (((corps.acheteur || {}).type === "etablissement") !== pourEtablissement) {
+      return json({ erreur: "type", message: pourEtablissement ? "Ce compte achète pour l’établissement." : "L’achat pour un établissement se fait depuis le compte de l’établissement." }, 403);
+    }
+    const produit = (await lireProduits(env, fiche)).find((p) => p.id === corps.produit);
     if (!produit) return json({ erreur: "produit", champ: "produit", message: "Choisissez un nombre de crédits." }, 400);
     const { acheteur, ...refus } = lireAcheteur(corps.acheteur);
     if (!acheteur) return json({ erreur: "acheteur", ...refus }, 400);

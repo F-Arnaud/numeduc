@@ -181,10 +181,7 @@
         <p id="achat-essai" hidden><strong>Site de test : aucun vrai paiement.</strong></p>
         <form id="achat-form" novalidate>
           <fieldset class="achat-packs"><legend>1. Je choisis</legend><div id="achat-produits"></div></fieldset>
-          <fieldset class="achat-type"><legend>2. Pour qui est la facture ?</legend>
-            <label><input type="radio" name="type" value="particulier"> Moi, à titre personnel</label>
-            <label><input type="radio" name="type" value="etablissement"> Un établissement ou une entreprise</label>
-          </fieldset>
+          <h3>2. Coordonnées de facturation</h3>
           <div data-pour="etablissement" hidden>
             <div class="ne-form__field"><label for="achat-nom">Nom de l’établissement <span class="ne-form__req" aria-hidden="true">*</span></label><input type="text" id="achat-nom" name="nom" maxlength="150" autocomplete="organization" data-requis aria-describedby="achat-nom-aide"><p id="achat-nom-aide" class="ne-form__hint">Le nom officiel, celui qui doit figurer sur la facture.</p></div>
             <div class="ne-form__field"><label for="achat-siret">SIRET <span class="ne-form__req" aria-hidden="true">*</span></label><input type="text" id="achat-siret" name="siret" maxlength="20" autocomplete="off" data-requis aria-describedby="achat-siret-aide" inputmode="numeric"><p id="achat-siret-aide" class="ne-form__hint">14 chiffres. Le secrétariat ou la mairie le connaît ; pour une école publique, c’est souvent celui de la commune.</p></div>

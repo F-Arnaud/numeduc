@@ -1,6 +1,7 @@
 // Achats de crédits par carte (Stripe), factures et rétractation, sans réseau : node --test tools/test-achats-stripe.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
+import { clePoste, fabriquerCookiePoste, posteReconnu } from "../src/acces-testeurs.js";
 import { reprendreRetractations } from "../src/achats-stripe.js";
 import { lireAcheteur } from "../src/acheteur.js";
 import { euros, lireCoordonnees, pdfFacture } from "../src/factures.js";
@@ -56,7 +57,7 @@ test("coordonnées de facturation : court pour un particulier, détaillé pour u
 });
 
 test("prix et crédits du serveur, réglés dans l'admin ; recharges pour un compte établissement", async () => {
-  const { env, m, appel, payer } = decor();
+  const { env, directeur, appel, payer } = decor();
   assert.deepEqual((await appel()).produits, PACKS_DEPART);
   for (const { id, credits, centimes } of PACKS_DEPART) {
     const { demande } = await payer(id);
@@ -66,7 +67,7 @@ test("prix et crédits du serveur, réglés dans l'admin ; recharges pour un com
   }
   env.BUDGET.sql.prepare("INSERT OR REPLACE INTO credits_reglages VALUES ('packs', ?)").run(JSON.stringify(PACKS_DEPART.map((p) => ({ ...p, centimes: p.centimes + 100 }))));
   assert.equal((await payer("carte_3")).demande["line_items[0][price_data][unit_amount]"], "199");
-  m.set("utilisateur:" + EMAIL, JSON.stringify({ email: EMAIL, etablissement: { jusqu: "" } }));
+  directeur();
   const vente = await appel();
   assert.equal(vente.etablissement, true);
   assert.deepEqual(vente.produits[0], { id: "recharge_10", credits: 400, centimes: 4900 });
@@ -90,9 +91,10 @@ test("un achat payé donne ses crédits, sa facture et son mail une seule fois :
 });
 
 test("facture PDF : mentions, coordonnées de l'établissement, réservée à son compte, inchangée si le vendeur déménage", async () => {
-  const { env, demander, appel, acheter } = decor();
+  const { env, demander, appel, acheter, directeur } = decor();
+  directeur();
   await coordonnees(env, { adresse: "1 place du Test\n00000 Essai" });
-  await acheter("carte_60", ECOLE);
+  await acheter("recharge_10", ECOLE);
   await coordonnees(env, { adresse: "Ailleurs" });
   const { achats: [a], acheteur } = await appel();
   assert.equal(acheteur.siret, "73282932000074"); // proposé au prochain achat
@@ -102,7 +104,7 @@ test("facture PDF : mentions, coordonnées de l'établissement, réservée à so
   assert.equal(r.headers.get("Content-Type"), "application/pdf");
   const pdf = texte(await r.arrayBuffer());
   assert.ok(pdf.startsWith("%PDF-1.4") && pdf.endsWith("%%EOF\n"));
-  for (const t of ["FACTURE", a.facture, "Arnaud Fourcade, entrepreneur individuel", "1 place du Test", "524 937 067 00030", "732 829 320 00074", "BC-2026-0142", "SCOLAIRE", "TVA non applicable, art. 293 B du CGI", "9,99 \x80", "PRESTATAIRE DE SERVICE", "Facture pay\xe9e en totalit\xe9"]) assert.ok(pdf.includes(t), t);
+  for (const t of ["FACTURE", a.facture, "Arnaud Fourcade, entrepreneur individuel", "1 place du Test", "524 937 067 00030", "732 829 320 00074", "BC-2026-0142", "SCOLAIRE", "TVA non applicable, art. 293 B du CGI", "49,00 \x80", "PRESTATAIRE DE SERVICE", "Facture pay\xe9e en totalit\xe9"]) assert.ok(pdf.includes(t), t);
   for (const t of ["00000 Essai", "Net \xe0 payer : 0,00 \x80", "ch\xe9ance : ", "Escompte : n\xe9ant"]) assert.ok(pdf.includes(t), t);
   for (const t of ["VENDEUR", "Reste", "D\xe9j\xe0", "IBAN"]) assert.ok(!pdf.includes(t), t);
   assert.equal((await demander(null, { chemin: "/facture?numero=" + a.facture, email: AUTRE })).status, 404);
@@ -241,4 +243,31 @@ test("paiement confirmé plus tard : rien au premier événement, crédits au se
   await evenement("checkout.session.async_payment_succeeded", s);
   await evenement("checkout.session.async_payment_succeeded", s);
   assert.equal(await achetes(), 60);
+});
+
+test("payer pour l'établissement : seulement le compte du directeur, ni un particulier, ni un enseignant avec son code, ni une demande en attente", async () => {
+  const { env, m, appel, directeur, sessions } = decor();
+  const essayer = (acheteur, produit, options) => appel({ produit, acheteur, accord: true }, options);
+  // Compte personnel
+  assert.equal((await appel()).etablissement, false);
+  assert.equal((await essayer(ECOLE, "carte_3")).statut, 403);
+  assert.equal((await essayer(ECOLE, "recharge_10")).statut, 403);
+  assert.equal((await essayer(PARTICULIER, "recharge_10")).statut, 400);
+  // Demande en attente
+  m.set("utilisateur:" + EMAIL, JSON.stringify({ email: EMAIL, demande_etablissement: { nom: "École", personnes: 10 } }));
+  assert.equal((await appel()).ouvert, false);
+  assert.equal((await essayer(PARTICULIER, "carte_3")).statut, 403);
+  assert.equal((await essayer(ECOLE, "recharge_10")).statut, 403);
+  // Directeur
+  directeur();
+  assert.equal((await essayer(PARTICULIER, "recharge_10")).statut, 403);
+  assert.equal((await essayer(ECOLE, "carte_3")).statut, 400);
+  assert.equal(Object.keys(sessions).length, 0);
+  assert.ok((await essayer(ECOLE, "recharge_10")).url);
+  // Enseignant de cet établissement
+  m.set(clePoste(EMAIL, "0123456789abcdef"), JSON.stringify({ id: "0123456789abcdef", nom: "Mme Martin" }));
+  const cookie = (await fabriquerCookiePoste(env.TESTEURS, EMAIL, "0123456789abcdef")).split(";")[0];
+  assert.ok(await posteReconnu(new Request("https://test.numeduc.fr/", { headers: { Cookie: cookie } }), env.TESTEURS)); // son code est bien valable
+  assert.equal((await appel(null, { cookie })).statut, 401);
+  assert.equal((await essayer(ECOLE, "recharge_10", { cookie })).statut, 401);
 });

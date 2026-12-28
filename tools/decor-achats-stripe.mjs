@@ -57,9 +57,9 @@ export function decor() {
     const s = sessions[u.pathname.split("/").pop()];
     return s ? Response.json(s) : Response.json({ error: { type: "invalid_request_error" } }, { status: 404 });
   };
-  const demander = async (corps, { email = EMAIL, chemin = "", origine = ORIGINE } = {}) => {
+  const demander = async (corps, { email = EMAIL, chemin = "", origine = ORIGINE, cookie } = {}) => {
     const url = new URL(ORIGINE + "/api/compte/achats/carte" + chemin);
-    const Cookie = email && (await fabriquerCookie(env.TESTEURS, email)).split(";")[0];
+    const Cookie = cookie || email && (await fabriquerCookie(env.TESTEURS, email)).split(";")[0];
     return handleAchatsStripe(new Request(url, { method: corps ? "POST" : "GET", headers: { Cookie, Origin: origine }, body: corps && JSON.stringify(corps) }), env, url);
   };
   const appel = async (...a) => { const r = await demander(...a); return { statut: r.status, ...(await r.json()) }; };
@@ -79,5 +79,7 @@ export function decor() {
   /** Achat complet : crédits et facture. */
   const acheter = async (...a) => { const s = await payer(...a); assert.equal(await evenement("checkout.session.completed", s), 200); return s; };
   const achetes = async (e = EMAIL) => (await creditsDuCompte(env, e)).achetes;
-  return { env, m, demander, appel, evenement, payer, acheter, achetes, sessions, remboursements, mails, etat };
+  /** Compte établissement, celui du directeur. */
+  const directeur = (email = EMAIL) => m.set("utilisateur:" + email, JSON.stringify({ email, etablissement: { jusqu: "" } }));
+  return { env, m, directeur, demander, appel, evenement, payer, acheter, achetes, sessions, remboursements, mails, etat };
 }
