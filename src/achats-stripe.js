@@ -81,6 +81,7 @@ async function creerPaiement(env, email, produit, acheteur, origine) {
     locale: "fr",
     "allowed_payment_method_types[0]": "card",
     "adaptive_pricing[enabled]": "false",
+    origin_context: "web",
     integration_identifier: INTEGRATION,
     "line_items[0][quantity]": "1",
     "line_items[0][price_data][currency]": "eur",
