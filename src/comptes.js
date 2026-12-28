@@ -13,7 +13,7 @@ import { compteReconnu, COOKIE_TESTEUR, fabriquerCookie, formationEnCours, teste
 import { bonjour, cookieLocal, emailValide, envoyerMail, jeton, json, memeOrigine, nettoie, retourValide, tropDeDemandes, DUREE_COMPTE } from "./testeurs.js";
 import { adresseJetable } from "./adresses-jetables.js";
 import { accueillirCompte, compteDeLaBoite, oublierCompte } from "./compte-unique.js";
-import { creditsDuCompte } from "./credits.js";
+import { creditsDuCompte, lireReglagesCredits, preparerCredits } from "./credits.js";
 
 const HEURE = 3600;
 // Plus large que pour les testeurs : une salle de formation ou une école partage souvent une seule connexion.
@@ -146,6 +146,20 @@ function deconnecter(env, corps) {
 async function creditsVisibles(env, email) {
   const credits = await creditsDuCompte(env, email);
   return credits && { nom: credits.nom, reste: credits.reste, ...(credits.illimite && { illimite: true }) };
+}
+
+/** Phrase de la page d'inscription, d'après le nombre réglé dans l'admin ; vide si rien n'est offert ou si le réglage est illisible. */
+export async function phraseCreditsOfferts(env) {
+  if (!env.BUDGET) return "";
+  try {
+    await preparerCredits(env.BUDGET);
+    const { inscription: n, nom } = await lireReglagesCredits(env.BUDGET);
+    if (!n) return "";
+    return n > 1 ? `${n} ${nom[1]} vous sont offerts à l’ouverture de votre compte.` : `1 ${nom[0]} vous est offert à l’ouverture de votre compte.`;
+  } catch (e) {
+    console.warn("credits offerts", String(e));
+    return "";
+  }
 }
 
 export async function handleCompte(request, env, url) {
