@@ -5,7 +5,7 @@
   var API = "/api/admin/devis";
   var STATUTS = [["brouillon", "Brouillon"], ["envoye", "Envoyé"], ["accepte", "Accepté"], ["refuse", "Refusé"]];
   var UNITES = [["", "–"], ["heure", "heure"], ["demi-journée", "demi-journée"], ["jour", "jour"], ["mois", "mois"], ["an", "an"]];
-  var CLIENT = ["type", "nom", "attention", "directeur", "adresse", "complement", "cp", "ville", "siret", "email", "service", "engagement"];
+  var CLIENT = ["type", "nom", "attention", "directeur", "adresse", "complement", "cp", "ville", "siret", "email", "service", "engagement", "uai", "finess"];
   var fmtEur = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
   var fmtNb = new Intl.NumberFormat("fr-FR");
   var donnees = null, numero = "", demande = "", modeles = [], modifie = false;

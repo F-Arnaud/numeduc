@@ -107,13 +107,16 @@ test("établissement public : mentions pour Chorus Pro ; rien de tout cela pour 
   assert.equal((await appel("/reglages", { ...coord, bic: "ABC" })).corps.champ, "r-bic");
   // IBAN d'exemple publié dans les documentations.
   assert.equal((await appel("/reglages", { ...coord, iban: "fr76 3000 6000 0112 3456 7890 189", bic: "AGRIFRPP" })).corps.reglages.iban, "FR7630006000011234567890189");
-  const client = { ...exemple().client, siret: "73282932000074", service: "INTENDANCE", engagement: "EJ-1234" };
+  const client = { ...exemple().client, siret: "73282932000074", service: "INTENDANCE", engagement: "EJ-1234", uai: "075 1234a" };
+  assert.equal((await appel("/enregistrer", exemple({ client: { ...client, uai: "123" } }))).corps.champ, "c-uai");
+  assert.equal((await appel("/enregistrer", exemple({ client: { ...client, finess: "123" } }))).corps.champ, "c-finess");
+  assert.ok((await appel("/pdf?numero=" + (await appel("/enregistrer", exemple({ client: { ...client, uai: "", finess: "2A 000 0123" } }))).corps.numero)).corps.includes("FINESS : 2A0000123"));
   const pdf = async (plus) => (await appel("/pdf?numero=" + (await appel("/enregistrer", exemple(plus))).corps.numero)).corps;
   const complet = await pdf({ client, realisation: "mars 2027" });
-  for (const t of ["SIRET : 732 829 320 00074", "INTENDANCE", "EJ-1234", "mars 2027", "FR76 3000 6000 0112 3456 7890 189", "BIC : AGRIFRPP", "40 \x80", "prestation de services"]) assert.ok(complet.includes(t), t);
+  for (const t of ["SIRET : 732 829 320 00074", "UAI : 0751234A", "INTENDANCE", "EJ-1234", "mars 2027", "FR76 3000 6000 0112 3456 7890 189", "BIC : AGRIFRPP", "40 \x80", "prestation de services"]) assert.ok(complet.includes(t), t);
   assert.equal(complet.split("d\x92engagement").length, 2); // déjà connu : pas redemandé dans le cadre à signer
   const particulier = await pdf({ client: { ...client, type: "particulier" } });
-  for (const t of ["FR76", "INTENDANCE", "EJ-1234", "Chorus", "retard"]) assert.ok(!particulier.includes(t), t);
+  for (const t of ["FR76", "UAI", "INTENDANCE", "EJ-1234", "Chorus", "retard"]) assert.ok(!particulier.includes(t), t);
 });
 
 test("devis fait par le directeur : prix du site, son nom et son adresse, à lui seul", async () => {
@@ -140,6 +143,7 @@ test("devis fait par le directeur : prix du site, son nom et son adresse, à lui
   assert.equal((await directeur("", { ...envoi, produit: "recharge_30" })).corps.champ, "produit"); // compte pas encore ouvert
   assert.equal((await directeur("", { ...envoi, client: { ...client, siret: "" } })).corps.champ, "siret");
   assert.equal((await directeur("", { ...envoi, client: { ...client, siret: "1" } })).corps.champ, "siret");
+  assert.equal((await directeur("", { ...envoi, client: { ...client, uai: "1" } })).corps.champ, "uai");
   assert.equal((await directeur("", { ...envoi, produit: "annee_31" })).corps.champ, "produit");
   const { numero } = (await directeur("", envoi)).corps;
   assert.equal((await directeur("", envoi)).corps.numero, numero); // redemandé : le même
