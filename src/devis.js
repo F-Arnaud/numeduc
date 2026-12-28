@@ -21,7 +21,7 @@ const CONDITIONS_DEPART = "Paiement à 30 jours à réception de la facture.";
 const RETARD = "En cas de retard de paiement : intérêts au taux de la BCE majoré de 8 points et indemnité forfaitaire de 40 €.";
 const STATUTS = ["brouillon", "envoye", "accepte", "refuse"];
 const UNITES = { "": "", heure: "heures", "demi-journée": "demi-journées", jour: "jours", mois: "mois", an: "ans" };
-const CLIENT = { nom: 150, attention: 100, directeur: 100, adresse: 150, complement: 150, cp: 12, ville: 100, siret: 20, tva: 20, service: 100, engagement: 50, reference: 50, email: 254 };
+const CLIENT = { nom: 150, attention: 100, directeur: 100, adresse: 150, complement: 150, cp: 12, ville: 100, siret: 20, tva: 20, service: 100, engagement: 50, reference: 50, uai: 12, finess: 14, email: 254 };
 const LIGNES_MAX = 40;
 const CENTIMES_MAX = 100_000_000; // un million d'euros
 
@@ -63,10 +63,16 @@ export function lireDevis(recu) {
     if (v) client[c] = v;
   }
   if (client.type === "etablissement" && ["scolaire", "medicosocial"].includes(recu.client.genre)) client.genre = recu.client.genre;
+  // Mêmes règles que les factures : UAI pour le scolaire, FINESS pour le médico-social. L'admin ne demande pas le genre.
+  if (client.genre === "medicosocial") delete client.uai;
+  if (client.genre === "scolaire") delete client.finess;
+  for (const c of ["uai", "finess"]) if (client[c]) client[c] = client[c].replace(/[\s.]/g, "").toUpperCase();
   if (!client.nom) return refus("c-nom", "Indiquez le nom du client.");
-  if (client.type === "particulier") for (const c of ["attention", "directeur", "siret", "tva", "service", "engagement", "reference"]) delete client[c];
+  if (client.type === "particulier") for (const c of ["attention", "directeur", "siret", "tva", "service", "engagement", "reference", "uai", "finess"]) delete client[c];
   if (client.siret) client.siret = client.siret.replace(/[\s.]/g, "");
   if (client.siret && !siretValable(client.siret)) return refus("c-siret", "Ce SIRET n’est pas valable : il a 14 chiffres. Vous pouvez laisser la case vide.");
+  if (client.uai && !/^\d{7}[A-Z]$/.test(client.uai)) return refus("c-uai", "Ce numéro UAI n’est pas valable : il a 7 chiffres puis une lettre. Laissez le champ vide si vous ne le connaissez pas.");
+  if (client.finess && !/^\d[0-9A-B]\d{7}$/.test(client.finess)) return refus("c-finess", "Ce numéro FINESS n’est pas valable : il a 9 caractères. Laissez le champ vide si vous ne le connaissez pas.");
   if (client.email) client.email = client.email.toLowerCase();
   if (client.email && !emailValide(client.email)) return refus("c-email", "Cette adresse e-mail n’est pas valable.");
   if (!jourValable(recu.date)) return refus("d-date", "Indiquez la date du devis.");
@@ -159,7 +165,7 @@ export function pdfDevis({ numero, centimes, donnees: d }, prestataire) {
       ["SIRET : " + prestataire.siret], [prestataire.telephone && "Tél. : " + prestataire.telephone], [prestataire.email], [prestataire.site]]),
     bloc(310, "CLIENT", [[c.nom, true], [c.attention && "À l’attention de " + c.attention], [c.adresse], [c.complement], [[c.cp, c.ville].filter(Boolean).join(" ")],
       [c.siret && "SIRET : " + c.siret.replace(/^(\d{3})(\d{3})(\d{3})(\d{5})$/, "$1 $2 $3 $4")], [c.tva && "N° TVA : " + c.tva], [c.directeur && "Direction : " + c.directeur], [c.email],
-      [c.service && "Service (code Chorus Pro) : " + c.service], [c.engagement && "N° d’engagement ou bon de commande : " + c.engagement], [c.reference && "Votre référence : " + c.reference]]),
+      [c.uai && "UAI : " + c.uai], [c.finess && "FINESS : " + c.finess], [c.service && "Service (code Chorus Pro) : " + c.service], [c.engagement && "N° d’engagement ou bon de commande : " + c.engagement], [c.reference && "Votre référence : " + c.reference]]),
   );
   if (d.objet && d.objet !== d.lignes[0].designation) y = p.paragraphe(G, y + 6, "Objet : " + d.objet, D - G, { gras: true, taille: 11 });
 
