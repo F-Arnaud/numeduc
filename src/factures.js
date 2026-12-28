@@ -73,8 +73,8 @@ export function pdfFacture(f) {
   const bas = Math.max(
     bloc(G, "PRESTATAIRE DE SERVICE", [[v.nom, true], [v.marque], ...v.adresse.split("\n").map((l) => [l]), ["SIRET : " + v.siret], [v.email], [v.site]]),
     bloc(310, "CLIENT", [
-      [a.nom, true], [a.attention && "À l’attention de " + a.attention], [a.adresse], [a.complement], [[a.cp, a.ville].filter(Boolean).join(" ")],
-      [a.siret && "SIRET : " + siretLisible(a.siret)], [a.siret && "SIREN : " + siretLisible(a.siret).slice(0, 11)], [a.tva && "N° TVA : " + a.tva], [a.email],
+      [a.nom, true], [a.directeur && "Direction : " + a.directeur], [a.email], [a.attention && "À l’attention de " + a.attention], [a.adresse], [a.complement], [[a.cp, a.ville].filter(Boolean).join(" ")],
+      [a.siret && "SIRET : " + siretLisible(a.siret)], [a.siret && "SIREN : " + siretLisible(a.siret).slice(0, 11)], [a.tva && "N° TVA : " + a.tva],
       [a.service && "Service (code Chorus Pro) : " + a.service], [a.engagement && "N° d’engagement ou bon de commande : " + a.engagement], [a.reference && "Votre référence : " + a.reference],
     ]),
   );
@@ -94,12 +94,13 @@ export function pdfFacture(f) {
   total(avoir ? "Total remboursé" : "Total TTC", euros(f.centimes), true);
   p.texte(G, y, MENTION_TVA, { gras: true }); y += 24;
   // Seule mention du règlement sur la facture.
-  y = p.paragraphe(G, y, `${avoir ? "Remboursement" : "Facture payée en totalité"} le ${jourParis(d.reglement.ts)} par carte bancaire (Stripe, référence ${d.reglement.reference}).`, D - G, { gras: !avoir });
+  y = p.paragraphe(G, y, `${avoir ? "Remboursement" : "Facture payée en totalité"} le ${jourParis(d.reglement.ts)} par ${d.reglement.moyen === "virement" ? "virement bancaire" : "carte bancaire"} (Stripe, référence ${d.reglement.reference}).`, D - G, { gras: !avoir });
   if (pro && !avoir) y = p.paragraphe(G, y, "Net à payer : 0,00 €", D - G, { gras: true });
   y += 6;
 
   const notes = [
     "Catégorie de l’opération : prestation de services.",
+    ...(d.devis && !avoir ? [`Devis n° ${d.devis}.`] : []),
     ...(avoir ? [] : [`Crédits fournis le ${jourParis(d.reglement.ts)} sur le compte NumEduc ${a.email}.`]),
     ...(pro && !avoir ? [`Échéance : ${jourParis(d.reglement.ts)}. Escompte : néant. En cas de retard de paiement : intérêts au taux de la BCE majoré de 8 points et indemnité forfaitaire de 40 €.`] : []),
     ...(avoir || pro ? [] : ["Garantie légale de conformité : deux ans à compter de la fourniture du service numérique."]),
