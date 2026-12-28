@@ -84,6 +84,7 @@ de signature dérivée de `CONTACT_TO`.
 - L'adresse, le téléphone et l'IBAN se saisissent dans la page : jamais dans ce dépôt, qui est public.
 - Devis fait par le directeur depuis son compte (`/api/compte/devis`, `src/devis-etablissement.js`) : prix lus dans l'admin,
   même liste de suivi. Ouvert par `DEVIS_DIRECTEUR` dans `wrangler.jsonc`.
+- Un devis non accepté est effacé un an après sa dernière modification (tâche horaire) ; son numéro n'est jamais redonné.
 - Tests : `node --test tools/test-devis.mjs`.
 
 ## FluxEduc (/fluxeduc-app, /api/fluxeduc), en développement

@@ -15,7 +15,7 @@ import { handleExamen } from "./examen.js";
 import { handleBibliothequeExo } from "./exoeduc/bibliotheque.ts";
 import { handleBudget, synchroniserGoogle } from "./budget.js";
 import { handleCreditsAdmin, purgerCredits } from "./credits-admin.js";
-import { handleDevis } from "./devis.js";
+import { effacerVieuxDevis, handleDevis } from "./devis.js";
 import { handleDevisEtablissement } from "./devis-etablissement.js";
 import { purgerEmpreintes } from "./compte-unique.js";
 import { ouvrirGeneration } from "./credits.js";
@@ -104,6 +104,7 @@ export default {
   async scheduled(controller, env, ctx) {
     if (env.BUDGET && env.GCP_BILLING_SA_JSON) ctx.waitUntil(synchroniserGoogle(env));
     if (env.BUDGET) ctx.waitUntil(Promise.all([purgerCredits(env.BUDGET), purgerEmpreintes(env.BUDGET)]));
+    if (env.BUDGET) ctx.waitUntil(effacerVieuxDevis(env.BUDGET).catch((e) => console.error("vieux devis", String(e))));
     if (env.BUDGET && env.GOOGLE_PLAY_SA_JSON) ctx.waitUntil(retirerAchatsAnnules(env).catch((e) => console.error("achats annulés", String(e))));
   },
   async fetch(request, env, ctx) {
