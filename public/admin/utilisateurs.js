@@ -139,7 +139,7 @@
     }
     if (estAdmin(x)) z.append(info("Crédits restants", "Sans limite"), info("Crédits utilisés ce mois-ci", String(x.credits.mois.credits)));
     else if (enFormation(x)) z.append(info("Crédits restants", "∞"));
-    else if (s) z.append(info("Crédits d’inscription restants", s.reste_gratuits + " sur " + s.gratuits), info("Crédits ajoutés", String(s.offerts)), info("Crédits utilisés ce mois-ci", String(x.credits.mois.credits)));
+    else if (s) z.append(info("Crédits d’inscription restants", s.reste_gratuits + " sur " + s.gratuits), info("Crédits ajoutés", String(s.offerts)), info("Crédits achetés", String(s.achetes)), info("Crédits utilisés ce mois-ci", String(x.credits.mois.credits)));
     var ajustable = !!s && !estAdmin(x);
     $("form-ajuster").hidden = !ajustable; $("form-ajuster").previousElementSibling.hidden = !ajustable;
     var f = x.compte && x.compte.formation;
@@ -149,11 +149,12 @@
     if (f) a.append(bouton("admin-suppr", "Retirer l’accès formation", function () {
       if (confirm("Retirer l’accès formation de " + x.email + " ? Ses crédits seront de nouveau limités.")) regler(false, "");
     }));
-    $("form-etablissement").hidden = !x.compte;
-    $("e-valider").textContent = estEtablissement(x) ? "Changer la date" : "En faire un compte établissement";
+    $("bloc-etablissement").hidden = !x.compte;
+    $("form-recharge").hidden = $("form-etablissement").parentNode.hidden = !estEtablissement(x);
     if (estEtablissement(x)) {
       var l = x.compte.etablissement.jusqu;
-      z.append(info("Location du logiciel", l ? "Payée jusqu’au " + jour(l) + (l < jourParis(new Date()) ? " (terminée)" : "") : "Sans date de fin"));
+      z.append(info("Abonnement du logiciel", l ? "Payé jusqu’au " + jour(l) + (l < jourParis(new Date()) ? " (terminé)" : "") : "Sans date de fin"));
+      if (x.compte.etablissement.personnes) z.append(info("Formule", "Jusqu’à " + x.compte.etablissement.personnes + " personnes"));
       a.append(bouton("admin-suppr", "Retirer le compte établissement", function () {
         if (confirm("Retirer le compte établissement de " + x.email + " ? Tous ses ordinateurs reliés seront coupés.")) reglerEtablissement(false, "");
       }));
@@ -187,9 +188,9 @@
       var tbody = $("historique-liste"); tbody.textContent = "";
       if (!h.mouvements.length) vide(tbody, 4, "Aucun mouvement.");
       h.mouvements.forEach(function (m) {
-        var ajust = m.type === "ajustement", effet = m.d_mois + m.d_offerts + m.d_achetes;
+        var libelle = { ajustement: "", achat: "Achat", remboursement: "Achat remboursé" }[m.type], ajust = libelle !== undefined, effet = m.d_mois + m.d_offerts + m.d_achetes;
         var detail = ajust ? m.note : m.statut === "rendu" ? "Échec : rien n’est compté" : m.statut === "reserve" ? "En cours" : m.appli === "texteduc" && m.type === "generation" && !m.prix ? "Comprise avec les documents" : m.hors_credit && choisi !== ADMIN ? "Dont " + m.hors_credit + " au-delà du solde" : "";
-        ligne(tbody, [quand(m.ts), ajust ? (effet >= 0 ? "Ajout" : "Retrait") : (NOMS[m.appli] || m.appli) + (m.type === "document" ? " : document" : m.type === "option" ? " : grammaire" : "") + (/-app$/.test(m.cle) ? " (appli)" : ""), ajust ? signe(effet) : m.statut === "rendu" || !m.prix ? "0" : signe(-m.prix), detail]);
+        ligne(tbody, [quand(m.ts), ajust ? libelle || (effet >= 0 ? "Ajout" : "Retrait") : (NOMS[m.appli] || m.appli) + (m.type === "document" ? " : document" : m.type === "option" ? " : grammaire" : "") + (/-app$/.test(m.cle) ? " (appli)" : ""), ajust ? signe(effet) : m.statut === "rendu" || !m.prix ? "0" : signe(-m.prix), detail]);
       });
     }).catch(erreur);
   }
@@ -231,11 +232,29 @@
   }
 
   // Les réglages en cours de saisie ne sont pas écrasés par une actualisation.
+  function afficherOffres(offres) {
+    var n = new Intl.NumberFormat("fr-FR");
+    $("offres-liste").textContent = "";
+    [["e-annee", function (o) { return "Jusqu’à " + o.personnes + " personnes : " + n.format(o.prix) + " € par an, " + n.format(o.credits) + " crédits compris"; }],
+      ["e-recharge", function (o) { return n.format(o.credits) + " crédits : " + n.format(o.recharge) + " €"; }]].forEach(function (l) {
+      var garde = Math.max(0, $(l[0]).selectedIndex); $(l[0]).textContent = "";
+      offres.forEach(function (o) { $(l[0]).append(el("option", "", l[1](o))); });
+      $(l[0]).selectedIndex = Math.min(garde, offres.length - 1);
+    });
+    offres.forEach(function (o) {
+      var tr = el("tr");
+      [["personnes", "Nombre de personnes"], ["prix", "Prix par an"], ["credits", "Crédits compris"], ["recharge", "Prix de la recharge"]].forEach(function (c) {
+        var i = el("input"), td = el("td"); i.type = "number"; i.min = 1; i.step = 1; i.required = true; i.name = c[0]; i.value = o[c[0]];
+        i.setAttribute("aria-label", c[1] + ", formule jusqu’à " + o.personnes); td.append(i); tr.append(td);
+      });
+      $("offres-liste").append(tr);
+    });
+  }
   function charger(garderReglages) {
     return Promise.all([apiPersonnes(""), apiCredits("")]).then(function (r) {
       credits = r[1]; gens = reunir(r[0], credits); $("budget-erreur").hidden = true;
       if (!garderReglages) afficherReglages(credits.reglages);
-      afficherAcces(r[0].acces); afficherResume(); afficherTableau(); afficherAjustements();
+      afficherOffres(credits.offres); afficherAcces(r[0].acces); afficherResume(); afficherTableau(); afficherAjustements();
       if (choisi) { afficherFiche(); if (choisi) historique(); }
       $("etat-actualise").textContent = "Données à jour à " + new Date().toLocaleTimeString("fr-FR", { timeZone: "Europe/Paris" }) + ".";
     }).catch(erreur);
@@ -289,10 +308,38 @@
       return charger(true);
     }).catch(function (x) { if (email === choisi) etat.textContent = x.message === "date" ? "Choisissez une date à venir." : "Rien n’est enregistré (" + x.message + ")."; });
   }
+  function paiement(genre, champ) {
+    return function (e) {
+      e.preventDefault();
+      var email = choisi, etat = $("etablissement-etat"), liste = $(champ), offre = credits.offres[liste.selectedIndex];
+      if (!confirm("Enregistrer ce paiement pour " + email + " ?\n\n" + liste.selectedOptions[0].textContent)) return;
+      etat.textContent = "Enregistrement…";
+      apiCredits("/paiement", { email: email, genre: genre, personnes: offre.personnes, demande: demande }).then(function (r) {
+        demande = crypto.randomUUID();
+        if (email === choisi) {
+          etat.textContent = r.credits + " crédits ajoutés." + (genre === "annee" ? " Abonnement payé jusqu’au " + jour(r.etablissement.jusqu) + ". Le directeur crée les codes de ses collègues sur numeduc.fr/mon-compte." : "");
+          $("e-jusqu").value = r.etablissement.jusqu || "";
+        }
+        return charger(true);
+      }).catch(function (x) { if (email === choisi) etat.textContent = "Échec (" + x.message + "). Vous pouvez réessayer : rien ne sera compté deux fois."; });
+    };
+  }
+  $("form-annee").addEventListener("submit", paiement("annee", "e-annee"));
+  $("form-recharge").addEventListener("submit", paiement("recharge", "e-recharge"));
+  $("form-offres").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var offres = Array.from($("offres-liste").rows).map(function (tr) {
+      var o = {}; tr.querySelectorAll("input").forEach(function (i) { o[i.name] = Number(i.value); }); return o;
+    });
+    $("offres-etat").textContent = "Enregistrement…";
+    apiCredits("/offres", { offres: offres }).then(function () { return charger(true); }).then(function () { $("offres-etat").textContent = "Enregistré."; })
+      .catch(function (x) { $("offres-etat").textContent = "Rien n’est enregistré (" + x.message + ")."; });
+  });
+
   function reglerEtablissement(actif, jusqu) {
     var email = choisi, etat = $("etablissement-etat"); etat.textContent = "Enregistrement…";
     apiPersonnes("/etablissement", { email: email, actif: actif, jusqu: jusqu }).then(function () {
-      if (email === choisi) etat.textContent = actif ? "C’est fait : location " + (jusqu ? "payée jusqu’au " + jour(jusqu) : "sans date de fin") + ". Le directeur crée les codes de ses collègues sur numeduc.fr/mon-compte." : "C’est retiré. Effet en une minute environ.";
+      if (email === choisi) etat.textContent = actif ? "C’est fait : abonnement " + (jusqu ? "payé jusqu’au " + jour(jusqu) : "sans date de fin") + "." : "C’est retiré. Effet en une minute environ.";
       return charger(true);
     }).catch(function (x) { if (email === choisi) etat.textContent = "Rien n’est enregistré (" + x.message + ")."; });
   }

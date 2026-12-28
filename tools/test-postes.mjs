@@ -6,6 +6,8 @@ import { DatabaseSync } from "node:sqlite";
 import { fabriquerCookie, fabriquerCookieAdmin, verifierAcces } from "../src/acces-testeurs.js";
 import { creditsDuCompte, ouvrirGeneration } from "../src/credits.js";
 import { handleCompteApplication } from "../src/compte-application.js";
+import { handleCreditsAdmin } from "../src/credits-admin.js";
+import { finSuivante } from "../src/offres.js";
 import { handleCompte } from "../src/comptes.js";
 import { handleTesteur } from "../src/testeurs.js";
 
@@ -58,12 +60,13 @@ async function decor() {
   const compte = (chemin, cookie, corps, origine) => appel(handleCompte, "/api/compte" + chemin, cookie, corps, origine);
   const declarer = (actif = true, email = ECOLE, jusqu = "") => appel(handleTesteur, "/api/testeur/admin/etablissement", admin, { email, actif, jusqu });
   const avecCode = (chemin, cookie, code, corps) => appel(handleCompte, "/api/compte" + chemin, cookie, corps, undefined, { "X-NumEduc-Directeur": encodeURIComponent(code) });
+  const credits = (chemin, corps, cookie = admin) => appel(handleCreditsAdmin, "/api/admin/credits" + chemin, cookie, corps);
   const directeur = await cookieDe(ECOLE);
   const ajouter = async (...noms) => (await compte("/postes/ajouter", directeur, { noms })).corps.personnes;
   const relier = async (nom) => compte("/activation", "", { code: (await ajouter(nom)).find((p) => p.nom === nom).code });
   const requete = (cookie) => new Request("https://exoeduc.numeduc.fr/api/exoeduc", { method: "POST", headers: { Cookie: cookie } });
   const generer = async (cookie, appli = "exoeduc") => (await ouvrirGeneration(requete(cookie), env, appli)).fin(true);
-  return { env, admin, avecCode, directeur, cookieDe, appel, compte, declarer, ajouter, relier, requete, generer };
+  return { env, admin, credits, avecCode, directeur, cookieDe, appel, compte, declarer, ajouter, relier, requete, generer };
 }
 
 test("un code par enseignant, un seul solde ; le directeur voit les crédits de chacun", async () => {
@@ -201,7 +204,7 @@ test("code directeur : 10 essais par quart d'heure, même simultanés ; un bon c
   assert.equal((await avecCode("/postes", cookie, "motte-2026")).statut, 429);
   assert.equal((await compte("/postes", directeur)).statut, 200);
 });
-test("location : 15 jours de délai après le dernier jour payé, puis plus de création ; tout repart une fois payée", async () => {
+test("abonnement : 15 jours de délai après le dernier jour payé, puis plus de création ; tout repart une fois payée", async () => {
   const { env, directeur, compte, declarer, relier, requete } = await decor();
   const jour = (n) => new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris" }).format(new Date(Date.now() + n * 86400000));
   assert.equal((await declarer(true, ECOLE, "demain")).statut, 400);
@@ -209,12 +212,12 @@ test("location : 15 jours de délai après le dernier jour payé, puis plus de c
   await compte("/postes/nom", directeur, { nom: "École Jules-Verne" });
   const { cookie } = await relier("Anne");
   const essai = async () => { const g = await ouvrirGeneration(requete(cookie), env, "exoeduc"); await g.fin(true); return g.refus; };
-  const etat = async () => (await compte("/postes", directeur)).corps.location.etat;
+  const etat = async () => (await compte("/postes", directeur)).corps.abonnement.etat;
   assert.deepEqual([await essai(), await etat()], ["", ""]);
   await declarer(true, ECOLE, jour(-15));
   assert.deepEqual([await essai(), await etat()], ["", "retard"]);
   await declarer(true, ECOLE, jour(-16));
-  assert.match(await essai(), /location/);
+  assert.match(await essai(), /abonnement/);
   assert.equal(await etat(), "arret");
   const vu = (await compte("", cookie)).corps;
   assert.deepEqual([vu.connecte, vu.poste.arret, vu.credits.reste], [true, true, 28]);
@@ -228,6 +231,42 @@ test("à zéro crédit, un ordinateur relié est refusé même en mode compter ;
   const { cookie } = await relier("Anne");
   await (await ouvrirGeneration(requete(cookie), env, "exoeduc")).fin(true); // ouvre la ligne du compte
   await env.BUDGET.prepare("UPDATE credits_comptes SET pris_mois = gratuits").run();
-  assert.match((await ouvrirGeneration(requete(cookie), env, "exoeduc")).refus, /plus de crédits/);
+  assert.match((await ouvrirGeneration(requete(cookie), env, "exoeduc")).refus, /plus assez de crédits/);
   assert.equal((await ouvrirGeneration(requete(directeur), env, "exoeduc")).refus, "");
+});
+test("année payée : date, codes permis et crédits compris en une fois ; un double envoi ne compte qu'une fois", async () => {
+  const { env, directeur, compte, credits } = await decor();
+  const demande = crypto.randomUUID(), envoi = { email: ECOLE, genre: "annee", personnes: 10, demande };
+  assert.equal((await credits("/paiement", { ...envoi, genre: "recharge" })).statut, 409);
+  assert.equal((await credits("/paiement", { ...envoi, personnes: 11 })).statut, 400);
+  assert.equal((await credits("/paiement", envoi, directeur)).statut, 401);
+  const r = (await credits("/paiement", envoi)).corps;
+  assert.equal(r.etablissement.jusqu, finSuivante({}));
+  assert.equal((await credits("/paiement", envoi)).corps.etablissement.jusqu, r.etablissement.jusqu);
+  assert.equal((await creditsDuCompte(env, ECOLE)).reste, 430);
+  await credits("/paiement", { ...envoi, genre: "recharge", personnes: 30, demande: crypto.randomUUID() });
+  const t = (await compte("/postes", directeur)).corps;
+  assert.deepEqual([t.credits.reste, t.abonnement.jusqu, t.personnes_max, t.recharges[0]], [1630, r.etablissement.jusqu, 10, { credits: 400, prix: 49 }]);
+  const noms = Array.from({ length: 11 }, (_, i) => "Personne " + i);
+  const trop = await compte("/postes/ajouter", directeur, { noms });
+  assert.deepEqual([trop.statut, /10 codes/.test(trop.corps.message)], [409, true]);
+  assert.equal((await compte("/postes/ajouter", directeur, { noms: noms.slice(1) })).statut, 200);
+  // Renouvellement avec une formule plus grande : un an de plus, les crédits restants sont gardés.
+  const suite = (await credits("/paiement", { ...envoi, personnes: 30, demande: crypto.randomUUID() })).corps.etablissement;
+  assert.deepEqual([suite.jusqu, suite.personnes], [finSuivante(r.etablissement), 30]);
+  assert.equal((await creditsDuCompte(env, ECOLE)).reste, 2830);
+});
+test("fin suivante : à la suite d'un abonnement en cours, à partir d'aujourd'hui s'il est arrêté", () => {
+  assert.equal(finSuivante({ jusqu: "2099-03-10" }), "2100-03-10");
+  assert.equal(finSuivante({ jusqu: "2020-03-10" }, "2027-01-05"), "2028-01-05");
+  assert.equal(finSuivante({}, "2027-01-05"), "2028-01-05");
+});
+test("prix des établissements : modifiables dans l'admin, refusés s'ils sont incomplets", async () => {
+  const { credits, declarer, compte, directeur } = await decor();
+  const offre = { personnes: 20, prix: 250, credits: 500, recharge: 60 };
+  for (const faux of [[], [{ ...offre, prix: 0 }], [{ ...offre, credits: "500" }], [offre, offre]]) assert.equal((await credits("/offres", { offres: faux })).statut, 400);
+  assert.equal((await credits("/offres", { offres: [offre] })).statut, 200);
+  assert.deepEqual((await credits("")).corps.offres, [offre]);
+  await declarer();
+  assert.deepEqual((await compte("/postes", directeur)).corps.recharges, [{ credits: 500, prix: 60 }]);
 });

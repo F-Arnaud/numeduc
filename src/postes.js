@@ -16,8 +16,9 @@
 // Espace KV TESTEURS (tout disparaît avec le compte, ou après deux ans sans que le code soit tapé) :
 //   poste:<email>:<id>   { id, nom, code, cree, relie } ; relie : dernière fois que le code a été tapé
 //   code-poste:<code>    { email, id }
-import { clePoste, compteReconnu, DELAI_LOCATION_JOURS, etatLocation, fabriquerCookiePoste, posteReconnu } from "./acces-testeurs.js";
+import { clePoste, compteReconnu, DELAI_ABONNEMENT_JOURS, etatAbonnement, fabriquerCookiePoste, posteReconnu } from "./acces-testeurs.js";
 import { creditsDuCompte, moisParis, preparerCredits, rendreAbandons } from "./credits.js";
+import { lireOffres } from "./offres.js";
 import { cookieLocal, DUREE_COMPTE, json, memeOrigine, nettoie, tropDeDemandes } from "./testeurs.js";
 
 const PERSONNES_MAX = 300;
@@ -114,14 +115,16 @@ async function tableau(env, email, etablissement, { ajoutees = [], retiree = "" 
   // Ce qu'ont dépensé ce mois-ci des codes retirés depuis : sans cette ligne, le total ne tomberait pas juste.
   const retires = [...usage].filter(([id]) => !toutes.has(id)).reduce((s, [, u]) => ({ generations: s.generations + u.generations, credits: s.credits + u.credits }), rien);
   return {
-    location: etablissement.jusqu ? { jusqu: etablissement.jusqu, etat: etatLocation(etablissement), delai: DELAI_LOCATION_JOURS } : null,
+    abonnement: etablissement.jusqu ? { jusqu: etablissement.jusqu, etat: etatAbonnement(etablissement), delai: DELAI_ABONNEMENT_JOURS } : null,
+    personnes_max: etablissement.personnes || PERSONNES_MAX,
+    recharges: env.BUDGET ? (await lireOffres(env.BUDGET)).map((o) => ({ credits: o.credits, prix: o.recharge })) : [],
     nom: etablissement.nom || "", directeur: !!etablissement.directeur, personnes, retires: retires.generations || retires.credits ? retires : null,
     credits: credits && { nom: credits.nom, reste: credits.reste, ...(credits.illimite && { illimite: true }) },
   };
 }
 
 /** Un nom par personne ; un nom déjà présent garde son code. */
-async function ajouter(kv, email, recus) {
+async function ajouter(kv, email, recus, maximum) {
   const connus = new Set((await lirePersonnes(kv, email)).map((p) => p.nom.toLowerCase()));
   const avant = connus.size, personnes = [];
   for (const brut of recus) {
@@ -130,7 +133,7 @@ async function ajouter(kv, email, recus) {
     connus.add(nom.toLowerCase());
     personnes.push({ id: nouvelId(), nom, code: nouveauCode(), cree: new Date().toISOString(), relie: "" });
   }
-  if (avant + personnes.length > PERSONNES_MAX) return null;
+  if (personnes.length && avant + personnes.length > maximum) return null;
   await Promise.all(personnes.map((p) => enregistrer(kv, email, p)));
   return personnes;
 }
@@ -151,7 +154,7 @@ async function activer(request, env, corps) {
   // Le compte sert, même si son directeur ne se reconnecte jamais : sa fiche repart pour deux ans.
   await kv.put("utilisateur:" + lu.email, JSON.stringify(fiche), { expirationTtl: DUREE_COMPTE });
   const credits = await creditsDuCompte(env, lu.email);
-  const res = json({ connecte: true, email: lu.email, prenom: "", nom: "", inscrit: "", testeur: false, poste: { nom: personne.nom, etablissement: fiche.etablissement.nom || "", ...(etatLocation(fiche.etablissement) === "arret" && { arret: true }) }, credits: credits && { nom: credits.nom, reste: credits.reste, ...(credits.illimite && { illimite: true }) } });
+  const res = json({ connecte: true, email: lu.email, prenom: "", nom: "", inscrit: "", testeur: false, poste: { nom: personne.nom, etablissement: fiche.etablissement.nom || "", ...(etatAbonnement(fiche.etablissement) === "arret" && { arret: true }) }, credits: credits && { nom: credits.nom, reste: credits.reste, ...(credits.illimite && { illimite: true }) } });
   res.headers.append("Set-Cookie", cookieLocal(env, await fabriquerCookiePoste(kv, lu.email, personne.id)));
   return res;
 }
@@ -185,8 +188,9 @@ export async function handlePostes(request, env, action) {
   if (request.method === "POST") {
     if (action === "/postes/ajouter") {
       if (!Array.isArray(corps.noms) || corps.noms.length > AJOUTS_MAX) return json({ erreur: "noms", message: `Ajoutez ${AJOUTS_MAX} noms à la fois au maximum.` }, 400);
-      const ajoutees = await ajouter(kv, email, corps.noms);
-      if (!ajoutees) return json({ erreur: "complet", message: `Un établissement peut avoir ${PERSONNES_MAX} codes au maximum.` }, 409);
+      const maximum = fiche.etablissement.personnes || PERSONNES_MAX;
+      const ajoutees = await ajouter(kv, email, corps.noms, maximum);
+      if (!ajoutees) return json({ erreur: "complet", message: `Votre formule permet ${maximum} codes. Retirez-en, ou écrivez-nous pour changer de formule.` }, 409);
       change.ajoutees = ajoutees;
     } else if (action === "/postes/directeur") {
       // Choisi depuis le compte seulement : c'est lui qui prouve que la personne est le responsable.

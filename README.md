@@ -65,8 +65,9 @@ de signature dérivée de `CONTACT_TO`.
 - Une école, une institution ou une entreprise a un seul compte. `/admin/utilisateurs` > « Gérer » > « En faire un compte établissement ».
 - Le directeur crée sur `/mon-compte` un code par collègue, à son nom ; chacun le tape une fois dans le logiciel
   (`POST /api/compte/activation`, `src/postes.js`). Il peut aussi le faire dans le logiciel, avec son code directeur.
-- Location du logiciel : date de fin saisie dans `/admin/utilisateurs`. Passé 15 jours, les ordinateurs reliés ne créent plus
-  rien (`etatLocation`). Leurs créations sont aussi refusées à zéro crédit, même en mode « compter ».
+- Un seul prix par an, crédits compris, et des recharges (`src/offres.js`). Les montants se changent dans `/admin/utilisateurs`,
+  où l'administrateur enregistre aussi chaque paiement reçu. Quinze jours après la fin de l'année payée, les ordinateurs reliés
+  ne créent plus rien (`etatAbonnement`). Leurs créations sont aussi refusées à zéro crédit, même en mode « compter ».
 - Un ordinateur relié dépense les crédits du compte et ne peut rien gérer : `compteReconnu` l'ignore, seuls `payeurReconnu`
   et `verifierAcces` l'acceptent. Ne jamais les employer pour une action de gestion (achat, suppression…).
 - `src/credits.js` et `src/acces-testeurs.js` sont à recopier dans ExoEduc, docadapt et numeduc-pictos : avec une ancienne

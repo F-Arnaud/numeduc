@@ -379,7 +379,7 @@ async function admin(request, env, url) {
   if (action === "/etablissement") {
     const email = nettoie(corps.email, 254).toLowerCase(), jusqu = String(corps.jusqu || "");
     if (!emailValide(email)) return json({ erreur: "email" }, 400);
-    // Dernier jour payé de la location ; une date passée est permise, "" = sans fin.
+    // Dernier jour payé de l'abonnement, corrigé à la main (un paiement le repousse seul, src/offres.js) ; une date passée est permise, "" = sans fin.
     if (jusqu && (!/^\d{4}-\d{2}-\d{2}$/.test(jusqu) || Number.isNaN(Date.parse(jusqu)))) return json({ erreur: "date" }, 400);
     const compte = await env.TESTEURS.get("utilisateur:" + email, { type: "json" });
     if (!compte) return json({ erreur: "sans_compte" }, 409);
