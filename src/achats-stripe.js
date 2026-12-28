@@ -20,13 +20,14 @@
 //   STRIPE_WEBHOOK_SECRET  secret de signature (whsec_…) de la destination d'événements /api/stripe/webhook, qui écoute
 //                          checkout.session.completed, checkout.session.async_payment_succeeded, charge.refunded et
 //                          charge.dispute.closed.
-//   VENDEUR_ADRESSE, VENDEUR_TELEPHONE, MEDIATEUR   exigés par la loi sur les factures et les conditions de vente (lignes séparées
-//                          par « | »). Sans eux, la vente reste fermée sur numeduc.fr ; le site de test affiche « à compléter ».
+//   MEDIATEUR              médiateur de la consommation, exigé par la loi dans les conditions de vente (lignes séparées par « | »).
+// L'adresse et le téléphone se saisissent dans /admin/devis (« Mes coordonnées »). Sans eux ou sans médiateur, la vente reste fermée
+// sur numeduc.fr ; le site de test affiche « à compléter ».
 import { compteEnFormation, compteReconnu } from "./acces-testeurs.js";
 import { crediterAchat, empreinteCompte, preparerAchats, retirerAchat, signer } from "./achats.js";
 import { lireAcheteur } from "./acheteur.js";
 import { lireReglagesCredits, preparerCredits } from "./credits.js";
-import { creerTableFactures, courriel, ecrireFacture, euros, jourParis, reponsePdf, vendeurActuel } from "./factures.js";
+import { creerTableFactures, courriel, ecrireFacture, euros, jourParis, lireCoordonnees, reponsePdf, vendeurActuel } from "./factures.js";
 import { lireOffres, lirePacks } from "./offres.js";
 import { envoyerMail, json, memeOrigine, tropDeDemandes } from "./testeurs.js";
 
@@ -43,10 +44,12 @@ const JOURS_ACCEPTES = JOURS_RETRACTATION + 3;
 const JOUR_MS = 86400000;
 
 export const conditionsVisibles = (env) => env.VENTE_CARTE === "oui";
-export function venteOuverte(env) {
+export async function venteOuverte(env) {
   const cle = /^(?:sk|rk)_(test|live)_/.exec(env.STRIPE_SECRET_KEY || ""), essai = env.APERCU === "oui";
-  return conditionsVisibles(env) && !!cle && !!env.STRIPE_WEBHOOK_SECRET && (cle[1] === "test") === essai
-    && (essai || !!(env.VENDEUR_ADRESSE && env.VENDEUR_TELEPHONE && env.MEDIATEUR));
+  if (!conditionsVisibles(env) || !cle || !env.STRIPE_WEBHOOK_SECRET || (cle[1] === "test") !== essai) return false;
+  if (essai) return true;
+  const { adresse, telephone } = await lireCoordonnees(env.BUDGET);
+  return !!(adresse && telephone && env.MEDIATEUR);
 }
 
 async function preparer(db) {
@@ -110,13 +113,13 @@ async function crediterSession(env, session, origine) {
     for (const [c, v] of Object.entries(m)) if (c.startsWith("acheteur_")) acheteur[c.slice(9)] = v;
     const { nom } = await lireReglagesCredits(db);
     const donnees = {
-      vendeur: vendeurActuel(env), acheteur, reglement: { ts, reference: commande },
+      vendeur: await vendeurActuel(env), acheteur, reglement: { ts, reference: commande },
       designation: `${credits} ${nom[1]} pour les applications NumEduc`, detail: "Service numérique en ligne, sans abonnement ni date limite",
     };
     const nouveau = await crediterAchat(db, m.compte,
       { id, compte, produit: m.produit, credits, commande, essai, centimes, note: `${essai ? "Achat d’essai" : "Carte"}, ${euros(centimes)}, ${commande}` },
       [ecrireFacture(db, { essai, achat: id, compte, centimes, donnees })]);
-    if (nouveau) await confirmerParMail(env, m, { credits, centimes, nom, ts, acheteur, origine });
+    if (nouveau) await confirmerParMail(env, m, { credits, centimes, nom, ts, vendeur: donnees.vendeur, acheteur, origine });
   }
   const f = await db.prepare("SELECT numero FROM factures WHERE achat = ? AND centimes > 0").bind(id).first();
   return { credits, facture: f ? f.numero : "" };
@@ -133,8 +136,8 @@ async function ecrire(env, to, subject, lignes) {
 }
 
 /** Confirmation du contrat, que la loi demande sur un support que l'acheteur peut garder. */
-function confirmerParMail(env, m, { credits, centimes, nom, ts, acheteur, origine }) {
-  const v = vendeurActuel(env), particulier = acheteur.type !== "etablissement";
+function confirmerParMail(env, m, { credits, centimes, nom, ts, vendeur: v, acheteur, origine }) {
+  const particulier = acheteur.type !== "etablissement";
   return ecrire(env, m.compte, "NumEduc – votre achat de " + nom[1], [
     "Bonjour,", "",
     `Votre achat est confirmé : ${credits} ${nom[1]} pour ${euros(centimes)}, payés par carte le ${jourParis(ts)}, en une fois et sans abonnement. Ils sont déjà sur votre compte et n'ont pas de date limite.`,
@@ -144,7 +147,7 @@ function confirmerParMail(env, m, { credits, centimes, nom, ts, acheteur, origin
       "", "GARANTIE. La garantie légale de conformité couvre ce service pendant deux ans.",
       "", `EN CAS DE LITIGE. Écrivez-nous d'abord à ${v.email}. Sans solution, vous pouvez saisir gratuitement le médiateur de la consommation : ${(env.MEDIATEUR || "[à compléter]").replace(/\s*\|\s*/g, ", ")}.`,
     ] : []),
-    "", `Prestataire de service : ${v.nom}, ${v.marque}, ${v.adresse.replace(/\s*\|\s*/g, ", ")}, SIRET ${v.siret}, téléphone ${env.VENDEUR_TELEPHONE || "[à compléter]"}.`,
+    "", `Prestataire de service : ${v.nom}, ${v.marque}, ${v.adresse.replaceAll("\n", ", ")}, SIRET ${v.siret}, téléphone ${v.telephone}.`,
   ]);
 }
 
@@ -248,7 +251,7 @@ export async function handleAchatsStripe(request, env, url) {
   if (request.method === "GET") {
     await preparerCredits(db);
     const [fiche, { nom }, deja, illimite] = await Promise.all([lireFiche(env, email), lireReglagesCredits(db), lireAchats(env, email), compteEnFormation(env.TESTEURS, email)]);
-    const ouvert = venteOuverte(env) && !illimite;
+    const ouvert = !illimite && (await venteOuverte(env));
     return json({ ouvert, nom, ...deja, ...(ouvert && { essai: env.APERCU === "oui", etablissement: !!(fiche && fiche.etablissement), produits: await lireProduits(env, fiche) }) });
   }
   if (await tropDeDemandes(env, request, "achat-carte", DEMANDES_PAR_HEURE)) return json({ erreur: "trop", message: "Trop de demandes. Réessayez dans une heure." }, 429);
@@ -262,7 +265,7 @@ export async function handleAchatsStripe(request, env, url) {
       if ((session.metadata || {}).compte !== email) return json({ erreur: "autre_compte" }, 409);
       return json((await crediterSession(env, session, url.origin)) || { credits: 0 });
     }
-    if (!venteOuverte(env)) return json({ erreur: "ferme", message: "L’achat de crédits n’est pas ouvert." }, 503);
+    if (!(await venteOuverte(env))) return json({ erreur: "ferme", message: "L’achat de crédits n’est pas ouvert." }, 503);
     const produit = (await lireProduits(env, await lireFiche(env, email))).find((p) => p.id === corps.produit);
     if (!produit) return json({ erreur: "produit", champ: "produit", message: "Choisissez un nombre de crédits." }, 400);
     const { acheteur, ...refus } = lireAcheteur(corps.acheteur);

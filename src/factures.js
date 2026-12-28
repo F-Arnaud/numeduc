@@ -5,7 +5,8 @@
 // Rien n'est modifié ni effacé après coup : une facture se garde 10 ans, même si le compte est supprimé. Le vendeur, l'acheteur et
 // les montants sont recopiés dans « donnees », pour qu'une facture reste la même si une adresse change ensuite.
 //
-// L'adresse professionnelle est obligatoire sur une facture. Le dépôt est public : elle vient du secret Cloudflare VENDEUR_ADRESSE.
+// L'adresse professionnelle est obligatoire sur une facture. Le dépôt est public : elle se saisit dans /admin/devis, « Mes coordonnées »
+// (table devis_reglages, clé « prestataire », une ligne d'adresse par retour à la ligne).
 import { Page, couper } from "./pdf.js";
 
 const MENTION_TVA = "TVA non applicable, art. 293 B du CGI";
@@ -33,7 +34,19 @@ export function ecrireFacture(db, { avoir = false, essai, achat, compte, centime
   ).bind((essai ? "TEST-" : "") + (avoir ? "A" : "F"), annee, achat, compte, ts, centimes, JSON.stringify(donnees));
 }
 
-export const vendeurActuel = (env) => ({ ...VENDEUR, adresse: env.VENDEUR_ADRESSE || "[adresse professionnelle à compléter]", email: courriel(env) });
+/** Coordonnées saisies dans l'admin : { adresse, telephone }, vides tant que rien n'est enregistré. Une panne de la base remonte. */
+export async function lireCoordonnees(db) {
+  const [, { results: [l] }] = await db.batch([
+    db.prepare("CREATE TABLE IF NOT EXISTS devis_reglages (cle TEXT PRIMARY KEY, valeur TEXT NOT NULL)"),
+    db.prepare("SELECT valeur FROM devis_reglages WHERE cle = 'prestataire'"),
+  ]);
+  const { adresse = "", telephone = "" } = l ? JSON.parse(l.valeur) : {};
+  return { adresse, telephone };
+}
+export async function vendeurActuel(env) {
+  const { adresse, telephone } = await lireCoordonnees(env.BUDGET);
+  return { ...VENDEUR, adresse: adresse || "[adresse professionnelle à compléter]", telephone: telephone || "[à compléter]", email: courriel(env) };
+}
 
 const siretLisible = (s) => s.replace(/^(\d{3})(\d{3})(\d{3})(\d{5})$/, "$1 $2 $3 $4");
 
@@ -58,7 +71,7 @@ export function pdfFacture(f) {
     return y;
   };
   const bas = Math.max(
-    bloc(G, "PRESTATAIRE DE SERVICE", [[v.nom, true], [v.marque], ...v.adresse.split(/\s*\|\s*/).map((l) => [l]), ["SIRET : " + v.siret], [v.email], [v.site]]),
+    bloc(G, "PRESTATAIRE DE SERVICE", [[v.nom, true], [v.marque], ...v.adresse.split("\n").map((l) => [l]), ["SIRET : " + v.siret], [v.email], [v.site]]),
     bloc(310, "CLIENT", [
       [a.nom, true], [a.attention && "À l’attention de " + a.attention], [a.adresse], [a.complement], [[a.cp, a.ville].filter(Boolean).join(" ")],
       [a.siret && "SIRET : " + siretLisible(a.siret)], [a.siret && "SIREN : " + siretLisible(a.siret).slice(0, 11)], [a.tva && "N° TVA : " + a.tva], [a.email],
@@ -81,11 +94,12 @@ export function pdfFacture(f) {
   total(avoir ? "Total remboursé" : "Total TTC", euros(f.centimes), true);
   p.texte(G, y, MENTION_TVA, { gras: true }); y += 24;
   // Seule mention du règlement sur la facture.
-  y = p.paragraphe(G, y, `${avoir ? "Remboursement" : "Facture payée en totalité"} le ${jourParis(d.reglement.ts)} par carte bancaire (Stripe, référence ${d.reglement.reference}).`, D - G, { gras: !avoir }) + 6;
+  y = p.paragraphe(G, y, `${avoir ? "Remboursement" : "Facture payée en totalité"} le ${jourParis(d.reglement.ts)} par carte bancaire (Stripe, référence ${d.reglement.reference}).${pro && !avoir ? " Net à payer : 0,00 €." : ""}`, D - G, { gras: !avoir }) + 6;
 
   const notes = [
     "Catégorie de l’opération : prestation de services.",
     ...(avoir ? [] : [`Crédits fournis le ${jourParis(d.reglement.ts)} sur le compte NumEduc ${a.email}.`]),
+    ...(pro && !avoir ? [`Échéance : ${jourParis(d.reglement.ts)}. Escompte : néant. En cas de retard de paiement : intérêts au taux de la BCE majoré de 8 points et indemnité forfaitaire de 40 €.`] : []),
     ...(avoir || pro ? [] : ["Garantie légale de conformité : deux ans à compter de la fourniture du service numérique."]),
   ];
   for (const t of notes) y = p.paragraphe(G, y, t, D - G, { taille: 9, teinte: gris }) + 3;

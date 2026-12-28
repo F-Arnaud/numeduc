@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { reprendreRetractations } from "../src/achats-stripe.js";
 import { lireAcheteur } from "../src/acheteur.js";
-import { euros, pdfFacture } from "../src/factures.js";
+import { euros, lireCoordonnees, pdfFacture } from "../src/factures.js";
 import { enregistrerPacks, lirePacks, PACKS_DEPART } from "../src/offres.js";
 import { couper, largeur } from "../src/pdf.js";
 import { AUTRE, decor, ECOLE, EMAIL, PARTICULIER } from "./decor-achats-stripe.mjs";
@@ -11,6 +11,8 @@ import { AUTRE, decor, ECOLE, EMAIL, PARTICULIER } from "./decor-achats-stripe.m
 const factures = (env) => env.BUDGET.sql.prepare("SELECT * FROM factures ORDER BY rowid").all();
 const texte = (octets) => Buffer.from(octets).toString("latin1");
 const RETOUR = { chemin: "/retour" }, RENONCER = { chemin: "/retractation" };
+/** Comme « Mes coordonnées » de /admin/devis. */
+const coordonnees = async (env, v) => { await lireCoordonnees(env.BUDGET); await env.BUDGET.prepare("INSERT OR REPLACE INTO devis_reglages VALUES ('prestataire', ?)").bind(JSON.stringify(v)).run(); };
 const vieillir = (env, id, jours) => env.BUDGET.sql.prepare("UPDATE credits_achats SET ts = ? WHERE id = ?").run(new Date(Date.now() - jours * 86400000).toISOString(), id);
 
 test("vente fermée par défaut, sans clés, ou avec des clés du mauvais mode", async () => {
@@ -23,7 +25,10 @@ test("vente fermée par défaut, sans clés, ou avec des clés du mauvais mode",
     assert.equal((await appel({ produit: "carte_3", acheteur: PARTICULIER, accord: true })).statut, 503);
     Object.assign(env, avant);
   }
-  Object.assign(env, { APERCU: undefined, STRIPE_SECRET_KEY: "sk_live_abc", VENDEUR_ADRESSE: "x", VENDEUR_TELEPHONE: "x", MEDIATEUR: "x" });
+  Object.assign(env, { APERCU: undefined, STRIPE_SECRET_KEY: "sk_live_abc", MEDIATEUR: "x" });
+  await coordonnees(env, { adresse: "x", telephone: "" });
+  assert.equal((await appel()).ouvert, false);
+  await coordonnees(env, { adresse: "x", telephone: "x" });
   assert.equal((await appel()).ouvert, true);
 });
 
@@ -86,9 +91,9 @@ test("un achat payé donne ses crédits, sa facture et son mail une seule fois :
 
 test("facture PDF : mentions, coordonnées de l'établissement, réservée à son compte, inchangée si le vendeur déménage", async () => {
   const { env, demander, appel, acheter } = decor();
-  env.VENDEUR_ADRESSE = "1 place du Test | 00000 Essai";
+  await coordonnees(env, { adresse: "1 place du Test\n00000 Essai" });
   await acheter("carte_60", ECOLE);
-  env.VENDEUR_ADRESSE = "Ailleurs";
+  await coordonnees(env, { adresse: "Ailleurs" });
   const { achats: [a], acheteur } = await appel();
   assert.equal(acheteur.siret, "73282932000074"); // proposé au prochain achat
   assert.equal(acheteur.email, undefined);
@@ -98,7 +103,8 @@ test("facture PDF : mentions, coordonnées de l'établissement, réservée à so
   const pdf = texte(await r.arrayBuffer());
   assert.ok(pdf.startsWith("%PDF-1.4") && pdf.endsWith("%%EOF\n"));
   for (const t of ["FACTURE", a.facture, "Arnaud Fourcade, entrepreneur individuel", "1 place du Test", "524 937 067 00030", "732 829 320 00074", "BC-2026-0142", "SCOLAIRE", "TVA non applicable, art. 293 B du CGI", "9,99 \x80", "PRESTATAIRE DE SERVICE", "Facture pay\xe9e en totalit\xe9"]) assert.ok(pdf.includes(t), t);
-  for (const t of ["VENDEUR", "Reste", "D\xe9j\xe0", "escompte"]) assert.ok(!pdf.includes(t), t);
+  for (const t of ["00000 Essai", "Net \xe0 payer : 0,00 \x80", "ch\xe9ance : ", "Escompte : n\xe9ant"]) assert.ok(pdf.includes(t), t);
+  for (const t of ["VENDEUR", "Reste", "D\xe9j\xe0", "IBAN"]) assert.ok(!pdf.includes(t), t);
   assert.equal((await demander(null, { chemin: "/facture?numero=" + a.facture, email: AUTRE })).status, 404);
   assert.equal((await appel(null, { email: AUTRE })).achats.length, 0);
 });
