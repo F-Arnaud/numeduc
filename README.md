@@ -50,7 +50,7 @@ de signature dérivée de `CONTACT_TO`.
   Limite d'utilisation : les crédits du compte (`src/credits.js`), et rien d'autre.
 - `src/exoeduc/programme.json` : copie du référentiel d'ExoEduc. À refaire quand il change :
   `npm i --no-save esbuild && node tools/exoeduc-programme.mjs ../ExoEduc`.
-- Accès réservé aux testeurs confirmés et à l'administrateur : `ACCES` dans le `wrangler.jsonc` du dépôt ExoEduc
+- Accès réservé aux testeurs confirmés, aux comptes établissement et à l'administrateur : `ACCES` dans le `wrangler.jsonc` du dépôt ExoEduc
   (exoeduc.numeduc.fr) et `EXOEDUC_ACCES` ici (`/api/exoeduc`). La préversion n'est pas concernée.
 - Préversion de test : `.github/workflows/preversion.yml` publie le Worker séparé `numeduc-preview` sur
   https://test.numeduc.fr (et son adresse workers.dev) ; numeduc.fr n'est pas touché, pages non indexées à chaque push sur une branche de préversion.

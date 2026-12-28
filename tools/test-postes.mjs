@@ -149,15 +149,18 @@ test("cookie de poste modifié : refusé", async () => {
   const m = cookie.split(".");
   for (const faux of [[m[0], m[1], "0".repeat(16), m[3], m[4]], [m[0], btoa(AUTRE).replace(/=+$/, ""), m[2], m[3], m[4]], [m[0].replace("p1", "v1"), m[1], m[3], m[4]]]) assert.deepEqual((await compte("", faux.join("."))).corps, { connecte: false });
 });
-test("accès aux applications : ouvert avec « compte obligatoire », fermé sur « testeurs » sauf si le compte y a droit", async () => {
-  const { env, declarer, relier, requete } = await decor();
+test("accès aux applications : un établissement ouvre aussi celles des testeurs (ExoEduc) ; les autres comptes non", async () => {
+  const { env, directeur, cookieDe, declarer, relier, requete } = await decor();
   await declarer();
-  const { cookie } = await relier("Anne");
+  const { cookie } = await relier("Anne"), testeurs = { ...env, ACCES: "testeurs" };
   await env.TESTEURS.put("reglage:acces", "inscrits");
-  assert.equal(await verifierAcces(requete(cookie), env), null);
-  assert.equal((await verifierAcces(requete(cookie), { ...env, ACCES: "testeurs" })).status, 401);
-  await env.TESTEURS.put("testeur:" + ECOLE, JSON.stringify({ statut: "confirme" }));
-  assert.equal(await verifierAcces(requete(cookie), { ...env, ACCES: "testeurs" }), null);
+  for (const c of [cookie, directeur]) for (const e of [env, testeurs]) assert.equal(await verifierAcces(requete(c), e), null);
+  assert.equal((await verifierAcces(requete(await cookieDe(AUTRE)), testeurs)).status, 401);
+  await declarer(true, ECOLE, "2020-01-01");
+  assert.equal((await verifierAcces(requete(directeur), testeurs)).status, 401);
+  assert.equal(await verifierAcces(requete(cookie), testeurs), null); // refusé plus loin, à la création, avec l'explication
+  await declarer(false);
+  for (const c of [cookie, directeur]) assert.equal((await verifierAcces(requete(c), testeurs)).status, 401);
 });
 test("compte supprimé : ordinateurs, code et suivi effacés", async () => {
   const { env, directeur, compte, declarer, relier, generer } = await decor();
