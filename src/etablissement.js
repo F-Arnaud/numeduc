@@ -8,7 +8,7 @@
 //   GET  /api/compte/logiciel             fichiers à télécharger, pour un compte établissement et ses utilisateurs
 //
 // Une demande est gardée à part, dans fiche.demande_etablissement { nom, personnes, le } : elle ne donne ni code ni crédit, car tout le
-// reste du site ne regarde que fiche.etablissement. C'est le paiement, enregistré, qui ouvre le compte (offres.js).
+// reste du site ne regarde que fiche.etablissement. C'est le paiement qui ouvre le compte (ouvrirAnnee, offres.js).
 //
 // fiche.facturation : informations légales du devis et de la facture, visibles du directeur et de l'administrateur seulement.
 //   { type: "etablissement", genre, nom, directeur, attention, adresse, complement, cp, ville, siret, tva, service } (acheteur.js)
@@ -73,7 +73,7 @@ async function prevenir(env, email, { nom, personnes }, offre, f) {
   }
 }
 
-const reponse = (fiche, email) => ({ ...etat(fiche), ...(fiche.facturation && { facturation: { ...fiche.facturation, email } }) });
+const reponse = (fiche) => ({ ...etat(fiche), ...(fiche.facturation && { facturation: fiche.facturation }) });
 
 export async function handleEtablissement(request, env) {
   const kv = env.TESTEURS;
@@ -82,7 +82,7 @@ export async function handleEtablissement(request, env) {
   const cle = "utilisateur:" + email;
   const fiche = email && (await kv.get(cle, { type: "json" }));
   if (!fiche) return json({ erreur: "non_connecte", message: "Connectez-vous d’abord à votre compte NumEduc." }, 401);
-  if (request.method === "GET") return json(reponse(fiche, email));
+  if (request.method === "GET") return json(reponse(fiche));
   if (request.method !== "POST") return json({ erreur: "methode" }, 405);
   if (!env.BUDGET) return json({ erreur: "base_absente" }, 503);
   const corps = (await request.json().catch(() => null)) || {};
@@ -94,7 +94,7 @@ export async function handleEtablissement(request, env) {
     if (!facturation) return json({ erreur: "deja_actif", message: "Votre compte établissement est déjà ouvert." }, 409);
     fiche.facturation = facturation;
     await kv.put(cle, JSON.stringify(fiche), { expirationTtl: DUREE_COMPTE });
-    return json(reponse(fiche, email));
+    return json(reponse(fiche));
   }
   const nom = nettoie(corps.nom, 80) || (facturation ? facturation.nom.slice(0, 80) : "");
   if (!nom) return json({ erreur: "nom", champ: "nom", message: "Indiquez le nom de votre établissement." }, 400);
@@ -112,7 +112,7 @@ export async function handleEtablissement(request, env) {
       await prevenir(env, email, fiche.demande_etablissement, offre, fiche.facturation);
     }
   }
-  return json(reponse(fiche, email));
+  return json(reponse(fiche));
 }
 
 /**

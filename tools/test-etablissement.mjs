@@ -8,6 +8,7 @@ import { creditsDuCompte } from "../src/credits.js";
 import { handleCreditsAdmin } from "../src/credits-admin.js";
 import { handleCompte } from "../src/comptes.js";
 import { handleOffres } from "../src/etablissement.js";
+import { ouvrirAnnee } from "../src/offres.js";
 import { retourValide } from "../src/testeurs.js";
 
 const ECOLE = "direction@ecole.example";
@@ -85,7 +86,7 @@ test("informations légales : vérifiées champ par champ, gardées, corrigeable
   assert.equal((await compte("/etablissement", { nom: "Institut", personnes: 10, facturation: null })).corps.champ, "genre");
   assert.equal((await compte("/etablissement")).corps.etat, "aucun");
   const r = await envoyer({ inconnu: "x", type: "particulier", email: "autre@ecole.example", engagement: "BC-12", reference: "R-3" }, { personnes: 10 });
-  const attendu = { type: "etablissement", ...LEGAL, siret: "73282932000074", email: ECOLE };
+  const attendu = { type: "etablissement", ...LEGAL, siret: "73282932000074" };
   assert.deepEqual(r.corps, { etat: "attente", nom: "Institut Exemple", personnes: 10, facturation: attendu });
   assert.match(mails[0].text, /médico-social[^]*73282932000074[^]*Dominique Exemple/);
   await payer();
@@ -100,6 +101,32 @@ test("informations légales : vérifiées champ par champ, gardées, corrigeable
   assert.ok(!JSON.stringify((await compte("", undefined, cookie)).corps).includes("73282932000074"));
   await compte("/supprimer", {});
   assert.ok(![...m.values()].some((v) => v.includes("73282932000074")));
+});
+
+test("ouvrirAnnee : une année par paiement, même reçu en retard, sans crédits", async () => {
+  const { env, m, mails, compte, payer } = await decor();
+  await compte("/etablissement", { nom: "École Test", personnes: 30 });
+  const avant = (await creditsDuCompte(env, ECOLE)).reste;
+  const un = (await ouvrirAnnee(env, ECOLE, { personnes: 30, paiement: "stripe:1" })).etablissement;
+  assert.deepEqual([un.nom, un.personnes], ["École Test", 30]);
+  // L'année part du jour de l'appel, pas de la demande ni du virement ; aucun mail n'est envoyé.
+  const jour = (d) => new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris" }).format(d), dans1an = new Date();
+  dans1an.setUTCFullYear(dans1an.getUTCFullYear() + 1);
+  assert.equal(un.jusqu, jour(dans1an));
+  assert.equal(mails.length, 1); // celui de la demande, à l'administrateur
+  assert.equal((await creditsDuCompte(env, ECOLE)).reste, avant);
+  const deux = (await ouvrirAnnee(env, ECOLE, { personnes: 75, paiement: "stripe:2" })).etablissement;
+  assert.equal(Number(deux.jusqu.slice(0, 4)), Number(un.jusqu.slice(0, 4)) + 1);
+  assert.deepEqual((await ouvrirAnnee(env, ECOLE, { personnes: 30, paiement: "stripe:1" })).etablissement, deux);
+  assert.deepEqual(await ouvrirAnnee(env, "absent@ecole.example", { personnes: 30, paiement: "stripe:3" }), { erreur: "sans_compte" });
+  await assert.rejects(ouvrirAnnee(env, ECOLE, { personnes: "30", paiement: "stripe:4" }));
+  // Compte ouvert avant cette règle : son seul paiement connu reste reconnu.
+  const fiche = JSON.parse(m.get("utilisateur:" + ECOLE));
+  delete fiche.annees_payees;
+  m.set("utilisateur:" + ECOLE, JSON.stringify(fiche));
+  assert.equal((await ouvrirAnnee(env, ECOLE, { personnes: 75, paiement: "stripe:2" })).etablissement.jusqu, deux.jusqu);
+  await payer();
+  assert.equal((await creditsDuCompte(env, ECOLE)).reste, avant + 400);
 });
 
 test("code réservé à l'adresse donnée, envoyé par mail ; adresses refusées, doublons et formule", async () => {
