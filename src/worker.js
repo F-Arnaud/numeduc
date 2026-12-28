@@ -9,6 +9,7 @@ import { handleTesteur } from "./testeurs.js";
 import { handleCompte, phraseCreditsOfferts } from "./comptes.js";
 import { estPageConnexionApp, handleCompteApplication } from "./compte-application.js";
 import { handleAchatsGoogle, retirerAchatsAnnules } from "./achats-google.js";
+import { handleAchatsStripe, handleWebhookStripe } from "./achats-stripe.js";
 import { handleSignalement } from "./signalement.js";
 import { handleExamen } from "./examen.js";
 import { handleBibliothequeExo } from "./exoeduc/bibliotheque.ts";
@@ -234,6 +235,9 @@ export default {
     }
     // Application Android NumEduc : crédits achetés avec Google Play, signalement d'un contenu, accès des examinateurs de Google.
     if (pathname === "/api/compte/achats/google") return handleAchatsGoogle(request, env);
+    // Crédits achetés par carte sur la page Mon compte (Stripe).
+    if (pathname === "/api/compte/achats/carte" || pathname === "/api/compte/achats/carte/retour") return handleAchatsStripe(request, env, url);
+    if (pathname === "/api/stripe/webhook") return handleWebhookStripe(request, env);
     if (pathname === "/api/compte/signaler") return handleSignalement(request, env);
     if (pathname === "/acces-examen") {
       const res = await handleExamen(request, env);
