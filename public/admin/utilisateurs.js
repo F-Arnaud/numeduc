@@ -66,6 +66,7 @@
   // Même règle que formationEnCours (src/acces-testeurs.js).
   function jourParis(t) { return new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris" }).format(t); }
   function enFormation(x) { var f = x.compte && x.compte.formation; return !!f && (!f.jusqu || f.jusqu >= jourParis(new Date())); }
+  function estEtablissement(x) { return !!(x.compte && x.compte.etablissement); }
   function infini() {
     var td = el("td", "num u-fort"), signe = el("span", "", "∞");
     signe.setAttribute("role", "img"); signe.setAttribute("aria-label", "Illimités"); td.append(signe); return td;
@@ -74,7 +75,7 @@
   function filtrer() {
     var q = $("u-recherche").value.trim().toLowerCase(), f = $("u-filtre").value;
     return gens.filter(function (x) {
-      if (f === "compte" && !x.compte || f === "testeur" && !x.testeur || f === "attente" && !enAttente(x) || f === "nouveau" && !nouveauTesteur(x) || f === "formation" && !enFormation(x)) return false;
+      if (f === "compte" && !x.compte || f === "testeur" && !x.testeur || f === "attente" && !enAttente(x) || f === "nouveau" && !nouveauTesteur(x) || f === "formation" && !enFormation(x) || f === "etablissement" && !estEtablissement(x)) return false;
       if (f === "actif" && !compter(x, "total") || f === "zero" && !aZero(x)) return false;
       return !q || [nomDe(x), x.email, precisions(x.testeur)].join(" ").toLowerCase().indexOf(q) >= 0;
     });
@@ -96,6 +97,7 @@
       if (x.compte) th.append(el("span", "badge badge--confirme", "Inscrit"));
       if (x.testeur) th.append(el("span", "badge badge--" + (enAttente(x) ? "en_attente" : "educnat"), enAttente(x) ? "Testeur en attente" : "Testeur"));
       if (enFormation(x)) th.append(el("span", "badge badge--apf", "Formation"));
+      if (estEtablissement(x)) th.append(el("span", "badge badge--educnat", "Établissement"));
       tr.appendChild(th);
       APPLIS.forEach(function (a) { tr.appendChild(nombre(compter(x, periode, a[0]))); });
       tr.append(nombre(compter(x, periode), true), el("td", "num", coutInconnu(x, periode) ? "inconnu" : fmtEur.format(cout(x, periode))),
@@ -147,6 +149,8 @@
     if (f) a.append(bouton("admin-suppr", "Retirer l’accès formation", function () {
       if (confirm("Retirer l’accès formation de " + x.email + " ? Ses crédits seront de nouveau limités.")) regler(false, "");
     }));
+    $("form-etablissement").hidden = !x.compte;
+    $("e-valider").textContent = estEtablissement(x) ? "Retirer le compte établissement" : "En faire un compte établissement";
     $("form-testeur").hidden = !x.compte || !!t && !enAttente(x);
     if (t) a.append(
       bouton("admin-lien-btn", "Lien d’accès testeur", function () {
@@ -160,7 +164,7 @@
     apiPersonnes(chemin, { email: x.email }).then(function () { return charger(true); }).catch(erreur);
   }
   function ouvrirFiche(email) {
-    choisi = email; demande = crypto.randomUUID(); $("form-ajuster").reset(); $("ajuster-etat").textContent = ""; $("form-testeur").reset(); $("testeur-etat").textContent = ""; $("formation-etat").textContent = ""; $("u-lien").hidden = true;
+    choisi = email; demande = crypto.randomUUID(); $("form-ajuster").reset(); $("ajuster-etat").textContent = ""; $("form-testeur").reset(); $("testeur-etat").textContent = ""; $("formation-etat").textContent = ""; $("etablissement-etat").textContent = ""; $("u-lien").hidden = true;
     var p = gens.filter(function (g) { return g.email === email; })[0];
     $("f-jusqu").min = jourParis(new Date()); $("f-jusqu").value = p && enFormation(p) ? p.compte.formation.jusqu : "";
     $("historique-liste").textContent = "";
@@ -277,6 +281,16 @@
       return charger(true);
     }).catch(function (x) { if (email === choisi) etat.textContent = x.message === "date" ? "Choisissez une date à venir." : "Rien n’est enregistré (" + x.message + ")."; });
   }
+  $("form-etablissement").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var email = choisi, etat = $("etablissement-etat"), actif = !estEtablissement(gens.filter(function (g) { return g.email === email; })[0]);
+    if (!actif && !confirm("Retirer le compte établissement de " + email + " ? Tous ses ordinateurs reliés seront coupés.")) return;
+    etat.textContent = "Enregistrement…";
+    apiPersonnes("/etablissement", { email: email, actif: actif }).then(function () {
+      if (email === choisi) etat.textContent = actif ? "C’est fait. Le directeur peut créer les codes de ses collègues sur numeduc.fr/mon-compte." : "C’est retiré. Effet en une minute environ.";
+      return charger(true);
+    }).catch(function (err) { if (email === choisi) etat.textContent = "Échec (" + err.message + ")."; });
+  });
   $("form-formation").addEventListener("submit", function (e) { e.preventDefault(); regler(true, $("f-jusqu").value); });
 
   $("form-testeur").addEventListener("submit", function (e) {

@@ -67,6 +67,77 @@
     $("compte-credits").hidden = false;
   }
 
+  // Compte établissement : un code par collègue (src/postes.js).
+  function postes() {
+    var etat = $("postes-etat"), personnes = [];
+    function demander(chemin, corps) {
+      var o = { credentials: "same-origin", cache: "no-store" };
+      if (corps) { o.method = "POST"; o.headers = { "Content-Type": "application/json" }; o.body = JSON.stringify(corps); }
+      return fetch("/api/compte/postes" + chemin, o).then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.message || "Cela n’a pas fonctionné. Réessayez."); afficher(j); });
+      });
+    }
+    function agir(chemin, corps, succes) {
+      etat.textContent = "";
+      return demander(chemin, corps).then(function () { etat.textContent = succes; return true; }, function (e) { etat.textContent = e.message; return false; });
+    }
+    function copier(texte, succes) {
+      navigator.clipboard.writeText(texte).then(function () { etat.textContent = succes; }).catch(function () { etat.textContent = "La copie n’a pas fonctionné. Recopiez le code affiché."; });
+    }
+    function bouton(classe, texte, nom, action) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = classe; b.textContent = texte; b.setAttribute("aria-label", texte + " : " + nom); b.addEventListener("click", action); return b;
+    }
+    function ligne(nom, code, credits, actions) {
+      var tr = document.createElement("tr"), th = document.createElement("th"), fin = document.createElement("td");
+      th.scope = "row"; th.textContent = nom; tr.append(th);
+      [code, credits].forEach(function (v, i) { var td = document.createElement("td"); td.textContent = v; if (!i) td.className = "postes-code"; tr.append(td); });
+      actions.forEach(function (b) { fin.append(b, " "); }); tr.append(fin); $("postes-liste").append(tr);
+    }
+    function afficher(t) {
+      var nomCredits = t.credits ? t.credits.nom[1] : "crédits";
+      personnes = t.personnes;
+      $("postes-directeur-oubli").hidden = !t.directeur;
+      if (document.activeElement !== $("postes-nom")) $("postes-nom").value = t.nom;
+      $("postes-resultat").hidden = !personnes.length && !t.retires;
+      $("postes-copier").hidden = personnes.length < 2;
+      $("postes-legende").textContent = personnes.length + (personnes.length > 1 ? " codes" : " code");
+      $("postes-h-credits").textContent = nomCredits.charAt(0).toUpperCase() + nomCredits.slice(1) + " utilisés ce mois-ci";
+      $("postes-liste").textContent = "";
+      personnes.forEach(function (p) {
+        ligne(p.nom, p.code, p.relie ? p.mois.credits : "Pas encore relié", [
+          bouton("btn btn--ghost btn--petit", "Copier", p.nom, function () {
+            copier("Bonjour,\n\nVoici votre code pour le logiciel NumEduc : " + p.code + "\n\nOuvrez le logiciel et tapez-le une seule fois. Il est personnel.", "Message pour " + p.nom + " copié : collez-le dans un mail.");
+          }),
+          bouton("admin-suppr", "Retirer", p.nom, function () {
+            if (confirm("Retirer le code de " + p.nom + " ? Ses ordinateurs ne pourront plus utiliser vos " + nomCredits + ".")) agir("/retirer", { id: p.id }, "Le code de " + p.nom + " est retiré. Effet en une minute environ.");
+          })]);
+      });
+      if (t.retires) ligne("Codes retirés", "–", t.retires.credits, []);
+      $("postes").hidden = false;
+    }
+    $("postes-ajouter").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var noms = $("postes-noms").value.split("\n").map(function (n) { return n.trim(); }).filter(Boolean);
+      if (!noms.length) return;
+      agir("/ajouter", { noms: noms }, noms.length > 1 ? "Les codes sont prêts." : "Le code est prêt.").then(function (ok) { if (ok) $("postes-noms").value = ""; });
+    });
+    $("postes-copier").addEventListener("click", function () {
+      copier(personnes.map(function (p) { return p.nom + "\t" + p.code; }).join("\n"), "Liste copiée : collez-la dans un mail ou un tableau.");
+    });
+    $("postes-directeur-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var champ = $("postes-directeur"), choisi = champ.value.trim();
+      if (choisi.length < 6) { etat.textContent = "Le code directeur doit avoir au moins 6 caractères."; return; }
+      agir("/directeur", { code: choisi }, "Code directeur enregistré. Il marche dans une minute environ.").then(function (ok) { if (ok) champ.value = ""; });
+    });
+    $("postes-nom-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      agir("/nom", { nom: $("postes-nom").value.trim() }, "Nom enregistré. Il s’affiche dans le logiciel en une minute environ.");
+    });
+    demander("").catch(function () { dire("unavailable", "Les codes de l’établissement n’ont pas pu être affichés. Rechargez la page."); });
+  }
+
   function monCompte() {
     function absent() { $("compte-detail").hidden = true; $("compte-absent").hidden = false; }
     function partir() { absent(); document.dispatchEvent(new Event("numeduc:deconnecte")); }
@@ -77,6 +148,7 @@
       $("compte-acces").textContent = c.testeur ? "Toutes les applications, y compris celles en développement (testeur)" : c.formation ? "Toutes les applications web" : "Applications ouvertes";
       if (c.formation) $("compte-acces").textContent += ", crédits illimités" + (c.formation.jusqu ? " jusqu’au " + c.formation.jusqu.split("-").reverse().join("/") : "") + " (formation)";
       if (c.credits) afficherCredits(c.credits);
+      if (c.etablissement) postes();
       $("compte-detail").hidden = false;
     }).catch(function () { dire("unavailable", "Votre compte n’a pas pu être affiché. Rechargez la page."); });
     // Relecture régulière faite par nav.js : le solde suit celui du menu.

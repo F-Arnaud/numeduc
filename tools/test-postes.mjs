@@ -1,0 +1,203 @@
+// Tests du compte établissement (src/postes.js), sur une vraie base SQLite en mémoire :
+//   node --test tools/test-postes.mjs
+import test from "node:test";
+import assert from "node:assert/strict";
+import { DatabaseSync } from "node:sqlite";
+import { fabriquerCookie, fabriquerCookieAdmin, verifierAcces } from "../src/acces-testeurs.js";
+import { creditsDuCompte, ouvrirGeneration } from "../src/credits.js";
+import { handleCompteApplication } from "../src/compte-application.js";
+import { handleCompte } from "../src/comptes.js";
+import { handleTesteur } from "../src/testeurs.js";
+
+const ECOLE = "direction@ecole.example";
+const AUTRE = "autre@ecole.example";
+function d1() {
+  const sql = new DatabaseSync(":memory:");
+  // Le tableau Budget ne crée cette table qu'une fois par démarrage, alors que chaque essai a sa base.
+  sql.exec("CREATE TABLE reglages (cle TEXT PRIMARY KEY, valeur TEXT NOT NULL)");
+  const lancer = (s, v) => {
+    const st = sql.prepare(s);
+    if (st.columns().length) return { results: st.all(...v), meta: { changes: 0 } };
+    return { results: [], meta: { changes: Number(st.run(...v).changes) } };
+  };
+  const prepare = (s, v = []) => ({
+    bind: (...x) => prepare(s, x),
+    exec: () => lancer(s, v),
+    run: async () => lancer(s, v),
+    all: async () => lancer(s, v),
+    first: async () => lancer(s, v).results[0] ?? null,
+  });
+  return {
+    sql, prepare,
+    async batch(liste) {
+      sql.exec("BEGIN");
+      try { const r = liste.map((p) => p.exec()); sql.exec("COMMIT"); return r; } catch (e) { sql.exec("ROLLBACK"); throw e; }
+    },
+  };
+}
+function kv(entrees) {
+  const m = new Map([["reglage:secret", "test"], ...entrees]);
+  return {
+    get: async (c, o) => { const v = m.get(c); return v === undefined ? null : o && o.type === "json" ? JSON.parse(v) : v; },
+    put: async (c, v) => void m.set(c, v),
+    delete: async (c) => void m.delete(c),
+    list: async ({ prefix }) => ({ keys: [...m.keys()].filter((k) => k.startsWith(prefix)).map((name) => ({ name })), list_complete: true }),
+  };
+}
+
+async function decor() {
+  const fiche = (email) => ["utilisateur:" + email, JSON.stringify({ email, prenom: "Dominique", nom: "Exemple", inscrit: "2026-12-01" })];
+  const env = { BUDGET: d1(), TESTEURS: kv([fiche(ECOLE), fiche(AUTRE)]) };
+  const cookieDe = async (email) => (await fabriquerCookie(env.TESTEURS, email)).split(";")[0];
+  const admin = (await fabriquerCookieAdmin(env.TESTEURS)).split(";")[0];
+  const appel = async (gerer, chemin, cookie, corps, origine = "https://numeduc.fr", entetes = {}) => {
+    const url = new URL("https://numeduc.fr" + chemin);
+    const r = await gerer(new Request(url, { method: corps ? "POST" : "GET", headers: { Cookie: cookie || "", Origin: origine, ...entetes }, body: corps && JSON.stringify(corps) }), env, url);
+    return { statut: r.status, cookie: (r.headers.get("Set-Cookie") || "").split(";")[0], corps: await r.json().catch(() => null) };
+  };
+  const compte = (chemin, cookie, corps, origine) => appel(handleCompte, "/api/compte" + chemin, cookie, corps, origine);
+  const declarer = (actif = true, email = ECOLE) => appel(handleTesteur, "/api/testeur/admin/etablissement", admin, { email, actif });
+  const avecCode = (chemin, cookie, code, corps) => appel(handleCompte, "/api/compte" + chemin, cookie, corps, undefined, { "X-NumEduc-Directeur": encodeURIComponent(code) });
+  const directeur = await cookieDe(ECOLE);
+  const ajouter = async (...noms) => (await compte("/postes/ajouter", directeur, { noms })).corps.personnes;
+  const relier = async (nom) => compte("/activation", "", { code: (await ajouter(nom)).find((p) => p.nom === nom).code });
+  const requete = (cookie) => new Request("https://exoeduc.numeduc.fr/api/exoeduc", { method: "POST", headers: { Cookie: cookie } });
+  const generer = async (cookie, appli = "exoeduc") => (await ouvrirGeneration(requete(cookie), env, appli)).fin(true);
+  return { env, admin, avecCode, directeur, cookieDe, appel, compte, declarer, ajouter, relier, requete, generer };
+}
+
+test("un code par enseignant, un seul solde ; le directeur voit les crédits de chacun", async () => {
+  const { env, directeur, compte, declarer, ajouter, generer } = await decor();
+  assert.equal((await compte("/postes", directeur)).statut, 403);
+  await declarer();
+  const [lea, paul] = await ajouter("Mme Léa Martin", "M. Paul Durand", " ", "mme léa martin").then((l) => [l[1], l[0]]);
+  assert.deepEqual([lea.nom, paul.nom], ["Mme Léa Martin", "M. Paul Durand"]);
+  assert.match(lea.code, /^[A-Z2-9]{5}-[A-Z2-9]{5}$/);
+  assert.notEqual(lea.code, paul.code);
+  const a = await compte("/activation", "", { code: lea.code }), b = await compte("/activation", "", { code: paul.code });
+  const a2 = await compte("/activation", "", { code: lea.code }); // le même code sur son second ordinateur
+  assert.deepEqual(a.corps.poste, { nom: "Mme Léa Martin", etablissement: "" });
+  await generer(a.cookie); await generer(a2.cookie, "pictoeduc"); await generer(b.cookie);
+  assert.equal((await creditsDuCompte(env, ECOLE)).reste, 27);
+  const vu = (await compte("", b.cookie)).corps;
+  assert.deepEqual([vu.connecte, vu.poste.nom, vu.credits.reste, vu.prenom], [true, "M. Paul Durand", 27, ""]);
+  const t = (await compte("/postes", directeur)).corps;
+  assert.deepEqual(t.personnes.map((p) => [p.nom, p.mois.credits, !!p.relie]), [["M. Paul Durand", 1, true], ["Mme Léa Martin", 2, true]]);
+  assert.equal(t.credits.reste, 27);
+});
+test("nom déjà présent : garde son code ; plus de 50 noms d'un coup ou plus de 300 en tout : refusé", async () => {
+  const { directeur, compte, declarer, ajouter } = await decor();
+  await declarer();
+  const [avant] = await ajouter("Léa"), [apres] = await ajouter("Léa");
+  assert.equal(apres.code, avant.code);
+  const noms = (n, k) => Array.from({ length: n }, (_, i) => `Personne ${k}-${i}`);
+  assert.equal((await compte("/postes/ajouter", directeur, { noms: noms(51, 0) })).statut, 400);
+  for (let k = 1; k < 6; k++) assert.equal((await compte("/postes/ajouter", directeur, { noms: noms(50, k) })).statut, 200);
+  assert.equal((await compte("/postes/ajouter", directeur, { noms: noms(50, 6) })).statut, 409);
+});
+test("code tapé en minuscules, sans tiret ou avec des espaces : accepté ; faux code ou autre site : refusé", async () => {
+  const { compte, declarer, ajouter } = await decor();
+  await declarer();
+  const [{ code }] = await ajouter("Léa");
+  assert.equal((await compte("/activation", "", { code: " " + code.toLowerCase().replace("-", " ") })).statut, 200);
+  assert.equal((await compte("/activation", "", { code: "AAAAA-AAAAA" })).statut, 400);
+  assert.equal((await compte("/activation", "", { code }, "https://ailleurs.example")).statut, 403);
+});
+test("un ordinateur relié ne peut ni supprimer le compte, ni voir ou changer le code, ni ouvrir une vraie session", async () => {
+  const { env, compte, declarer, relier, appel } = await decor();
+  await declarer();
+  const { cookie } = await relier("Anne");
+  assert.equal((await compte("/supprimer", cookie, {})).statut, 401);
+  assert.ok(await env.TESTEURS.get("utilisateur:" + ECOLE));
+  for (const [chemin, corps] of [["/postes"], ["/postes/ajouter", { noms: ["x"] }], ["/postes/retirer", { id: "0".repeat(16) }]]) assert.equal((await compte(chemin, cookie, corps)).statut, 401);
+  const r = await appel(handleCompteApplication, "/api/compte/application/autoriser", cookie, { defi: "a".repeat(43), application: "numeduc" });
+  assert.equal(r.statut, 401);
+});
+test("code retiré ou établissement arrêté : ses ordinateurs ne dépensent plus rien ; les autres continuent", async () => {
+  const { env, directeur, compte, declarer, relier, generer } = await decor();
+  await declarer();
+  const a = await relier("Anne"), b = await relier("Benoît");
+  await generer(a.cookie);
+  const anne = (await compte("/postes", directeur)).corps.personnes[0];
+  const apres = (await compte("/postes/retirer", directeur, { id: anne.id })).corps;
+  assert.deepEqual([apres.personnes.map((p) => p.nom), apres.retires.credits], [["Benoît"], 1]);
+  assert.deepEqual((await compte("", a.cookie)).corps, { connecte: false });
+  assert.equal((await compte("/activation", "", { code: anne.code })).statut, 400);
+  await generer(a.cookie); await generer(b.cookie);
+  assert.equal((await creditsDuCompte(env, ECOLE)).reste, 28);
+  await declarer(false);
+  assert.deepEqual((await compte("", b.cookie)).corps, { connecte: false });
+});
+test("un établissement ne voit ni ne retire les ordinateurs d'un autre", async () => {
+  const { directeur, cookieDe, compte, declarer, relier } = await decor();
+  await declarer(); await declarer(true, AUTRE);
+  const { cookie } = await relier("Anne");
+  const id = (await compte("/postes", directeur)).corps.personnes[0].id, autre = await cookieDe(AUTRE);
+  assert.deepEqual((await compte("/postes", autre)).corps.personnes, []);
+  await compte("/postes/retirer", autre, { id });
+  assert.equal((await compte("", cookie)).corps.connecte, true);
+});
+test("cookie de poste modifié : refusé", async () => {
+  const { compte, declarer, relier } = await decor();
+  await declarer();
+  const { cookie } = await relier("Anne");
+  const m = cookie.split(".");
+  for (const faux of [[m[0], m[1], "0".repeat(16), m[3], m[4]], [m[0], btoa(AUTRE).replace(/=+$/, ""), m[2], m[3], m[4]], [m[0].replace("p1", "v1"), m[1], m[3], m[4]]]) assert.deepEqual((await compte("", faux.join("."))).corps, { connecte: false });
+});
+test("accès aux applications : ouvert avec « compte obligatoire », fermé sur « testeurs » sauf si le compte y a droit", async () => {
+  const { env, declarer, relier, requete } = await decor();
+  await declarer();
+  const { cookie } = await relier("Anne");
+  await env.TESTEURS.put("reglage:acces", "inscrits");
+  assert.equal(await verifierAcces(requete(cookie), env), null);
+  assert.equal((await verifierAcces(requete(cookie), { ...env, ACCES: "testeurs" })).status, 401);
+  await env.TESTEURS.put("testeur:" + ECOLE, JSON.stringify({ statut: "confirme" }));
+  assert.equal(await verifierAcces(requete(cookie), { ...env, ACCES: "testeurs" }), null);
+});
+test("compte supprimé : ordinateurs, code et suivi effacés", async () => {
+  const { env, directeur, compte, declarer, relier, generer } = await decor();
+  await declarer();
+  const { cookie } = await relier("Anne");
+  await generer(cookie);
+  await compte("/supprimer", directeur, {});
+  assert.deepEqual((await env.TESTEURS.list({ prefix: "" })).keys.map((k) => k.name).filter((k) => /poste|code/.test(k)), []);
+  assert.equal(env.BUDGET.sql.prepare("SELECT COUNT(*) AS n FROM credits_postes").get().n, 0);
+  assert.deepEqual((await compte("", cookie)).corps, { connecte: false });
+});
+test("nom de l'établissement : choisi par le directeur, transmis aux ordinateurs, jamais modifiable par eux", async () => {
+  const { directeur, compte, declarer, relier } = await decor();
+  await declarer();
+  const { cookie } = await relier("Anne");
+  assert.equal((await compte("/postes/nom", directeur, { nom: "  École Jules-Verne " })).corps.nom, "École Jules-Verne");
+  assert.equal((await compte("", cookie)).corps.poste.etablissement, "École Jules-Verne");
+  assert.equal((await compte("/postes/nom", cookie, { nom: "Autre" })).statut, 401);
+  await declarer(); // l'administrateur le déclare de nouveau : le nom reste
+  assert.equal((await compte("/postes", directeur)).corps.nom, "École Jules-Verne");
+});
+test("espace directeur : ouvert sur un ordinateur relié avec le code choisi, sans donner les droits du compte", async () => {
+  const { directeur, compte, declarer, relier, avecCode } = await decor();
+  await declarer();
+  const { cookie } = await relier("Anne");
+  assert.equal((await avecCode("/postes", cookie, "motté-2026")).corps.erreur, "sans_code");
+  assert.equal((await compte("/postes/directeur", directeur, { code: "court" })).statut, 400);
+  assert.equal((await compte("/postes/directeur", directeur, { code: "motté-2026" })).corps.directeur, true);
+  const vu = await avecCode("/postes", cookie, "motté-2026");
+  assert.deepEqual([vu.statut, vu.corps.personnes.length], [200, 1]);
+  assert.equal(JSON.stringify(vu.corps).includes("motté"), false);
+  assert.equal((await avecCode("/postes/nom", cookie, "motté-2026", { nom: "École Jules-Verne" })).corps.nom, "École Jules-Verne");
+  assert.equal((await avecCode("/postes/directeur", cookie, "motté-2026", { code: "nouveau-code" })).statut, 401);
+  assert.equal((await avecCode("/supprimer", cookie, "motté-2026", {})).statut, 401);
+  assert.equal((await avecCode("/postes", "", "motté-2026")).statut, 401);
+});
+test("code directeur : 10 essais par quart d'heure, même simultanés ; un bon code remet à zéro", async () => {
+  const { directeur, compte, declarer, relier, avecCode } = await decor();
+  await declarer();
+  const { cookie } = await relier("Anne");
+  await compte("/postes/directeur", directeur, { code: "motte-2026" });
+  await avecCode("/postes", cookie, "faux");
+  assert.equal((await avecCode("/postes", cookie, "motte-2026")).statut, 200);
+  const essais = await Promise.all(Array.from({ length: 15 }, () => avecCode("/postes", cookie, "faux")));
+  assert.equal(essais.filter((e) => e.statut === 403).length <= 10, true);
+  assert.equal((await avecCode("/postes", cookie, "motte-2026")).statut, 429);
+  assert.equal((await compte("/postes", directeur)).statut, 200);
+});

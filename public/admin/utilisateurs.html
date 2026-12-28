@@ -64,7 +64,7 @@
       <h2 id="t-tableau">Tous les utilisateurs <span id="u-nombre" class="h-compte"></span></h2>
       <div class="admin-outils">
         <div class="ne-form__field"><label for="u-recherche">Rechercher</label><input id="u-recherche" type="search" placeholder="Nom, adresse, ville…" autocomplete="off"></div>
-        <div class="ne-form__field"><label for="u-filtre">Afficher</label><select id="u-filtre"><option value="">Tout le monde</option><option value="compte">Comptes</option><option value="testeur">Testeurs</option><option value="formation">Formation</option><option value="nouveau">Nouveaux testeurs (7 jours)</option><option value="attente">Testeurs en attente</option><option value="actif">Ont déjà généré</option><option value="zero">Crédits à zéro</option></select></div>
+        <div class="ne-form__field"><label for="u-filtre">Afficher</label><select id="u-filtre"><option value="">Tout le monde</option><option value="compte">Comptes</option><option value="testeur">Testeurs</option><option value="formation">Formation</option><option value="etablissement">Établissements</option><option value="nouveau">Nouveaux testeurs (7 jours)</option><option value="attente">Testeurs en attente</option><option value="actif">Ont déjà généré</option><option value="zero">Crédits à zéro</option></select></div>
         <div class="ne-form__field"><label for="u-periode">Générations</label><select id="u-periode"><option value="total">Total</option><option value="mois">Ce mois-ci</option></select></div>
         <button type="button" class="btn btn--ghost" id="u-export">Télécharger (CSV, Excel)</button>
       </div>
@@ -99,6 +99,12 @@
         <p><button type="submit" class="btn" id="f-valider"></button></p>
       </form>
       <p id="formation-etat" class="note" role="status" aria-live="polite"></p>
+      <form id="form-etablissement" class="ne-form" hidden>
+        <h3>Compte établissement</h3>
+        <p class="note">Pour une école, une institution ou une entreprise : le directeur crée un code pour chaque collègue sur sa page « Mon compte ». Tous utilisent les crédits de ce compte avec le logiciel PC. Si vous le retirez, leurs ordinateurs s’arrêtent en une minute environ.</p>
+        <p><button type="submit" class="btn" id="e-valider"></button></p>
+      </form>
+      <p id="etablissement-etat" class="note" role="status" aria-live="polite"></p>
       <h3>Ajouter ou retirer des crédits gratuits</h3>
       <form id="form-ajuster" class="ne-form">
         <div class="ligne-champs">

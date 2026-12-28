@@ -7,6 +7,7 @@
 //    boite:<adresse simplifiée> donne l'adresse du compte existant ; le lien de connexion part vers ce compte.
 //    Rien n'est refusé : la personne retrouve son compte au lieu d'en créer un second.
 import { effacerCredits, lireReglagesCredits, moisParis, ouvrirCompte, preparerCredits } from "./credits.js";
+import { supprimerPostes } from "./postes.js";
 
 const DUREE_INDEX_S = 2 * 365 * 24 * 3600; // comme la fiche du compte
 
@@ -56,6 +57,7 @@ export async function accueillirCompte(env, email) {
 export async function oublierCompte(env, email) {
   const cle = "boite:" + adresseUnique(email);
   if (estGmail(email) && (await env.TESTEURS.get(cle)) === email) await env.TESTEURS.delete(cle);
+  await supprimerPostes(env.TESTEURS, email);
   if (!env.BUDGET) return;
   await preparer(env.BUDGET);
   await env.BUDGET.prepare(
