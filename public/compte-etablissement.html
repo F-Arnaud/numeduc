@@ -108,6 +108,12 @@
     <noscript><p>Cette page a besoin de JavaScript. Vous pouvez aussi nous écrire depuis la page <a href="/contact">Contact</a>.</p></noscript>
     <p id="etab-panne" role="alert" hidden>L’offre n’a pas pu être affichée. Rechargez la page, ou écrivez-nous depuis la page <a href="/contact">Contact</a>.</p>
 
+    <div class="connexion-pro__carte" id="etab-collegue" hidden>
+      <h2>Vous êtes connecté avec un code d’établissement</h2>
+      <p>Votre établissement a déjà son compte, géré par votre directeur.</p>
+      <p><a class="btn" href="/mon-compte">Mon compte pro</a></p>
+    </div>
+
     <div id="etab-offre" hidden>
       <section class="etab-etape" aria-labelledby="etab-t1">
         <h2 id="etab-t1"><span class="etab-num" aria-hidden="true">1</span>Combien de personnes ?</h2>
@@ -146,10 +152,6 @@
               <p id="etab-erreur" class="connexion-pro__etat" role="alert"></p>
               <button type="submit" class="ne-form__submit" id="etab-envoyer">Créer le compte établissement</button>
             </form>
-            <div class="connexion-pro__carte" id="etab-collegue" hidden>
-              <h3>Vous êtes connecté avec un code d’établissement</h3>
-              <p>Pour créer un compte établissement, déconnectez-vous d’abord depuis <a href="/mon-compte">Mon compte pro</a>.</p>
-            </div>
             <div class="connexion-pro__carte" id="etab-actif" hidden>
               <h3>Votre compte établissement est ouvert</h3>
               <p><a class="btn" href="/mon-compte">Gérer mon établissement</a></p>
@@ -158,7 +160,6 @@
           <div class="etab-bloc">
             <h3>Votre choix</h3>
             <dl class="etab-recap"><dt>Personnes</dt><dd>jusqu’à <span data-personnes></span></dd><dt>Crédits</dt><dd data-credits></dd><dt>Durée</dt><dd>1 an</dd><div id="etab-prix-ligne" hidden><dt>Prix</dt><dd id="etab-prix"></dd></div></dl>
-            <p><strong>Paiement</strong><br>NumEduc vous écrit après votre demande. Le compte s’ouvre dès le paiement reçu.</p>
           </div>
         </div>
       </section>

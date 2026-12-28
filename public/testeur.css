@@ -167,3 +167,5 @@ html[data-contrast="high"] .etab-tuile { border: 2px solid #000; }
 html[data-contrast="high"] :is(.etab-suivi, .etab-outils small, .etab-chiffres strong, .etab-formule__n) { color: #000; }
 #postes h2 { margin-top: 2rem; }
 #postes .postes-reglages summary { padding-left: 1rem; }
+#etab-demande { margin-bottom: 2rem; }
+#etab-demande > :last-child, #etab-collegue > :last-child { margin-bottom: 0; }
