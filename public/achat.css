@@ -16,3 +16,4 @@
 .achat-liste .achat-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin: 0; }
 .cgv-encadre { border: 2px solid var(--c-text); border-radius: var(--radius-sm); padding: 1rem 1.25rem; margin: 1rem 0 1.5rem; }
 [data-pour="etablissement"] > .ne-form__hint:first-child { margin: 0.5rem 0 1rem; }
+#compte-achat, #achats { margin: 2.5rem 0; }
