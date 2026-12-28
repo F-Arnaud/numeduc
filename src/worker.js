@@ -228,7 +228,7 @@ export default {
     if (pathname === "/api/compte/application" || pathname.startsWith("/api/compte/application/")) {
       return handleCompteApplication(request, env, url);
     }
-    // Comptes NumEduc (pages /inscription et /mon-compte).
+    // Comptes NumEduc (pages /inscription, /connexion, /connexion-pro et /mon-compte).
     if (pathname === "/api/compte" || pathname.startsWith("/api/compte/")) {
       return handleCompte(request, env, url);
     }
@@ -251,7 +251,7 @@ export default {
         res.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
         if (pathname.startsWith("/admin/")) res.headers.set("Cache-Control", "private, no-store");
       }
-      if (["/contact", "/contact.html", "/testeur", "/testeur.html", "/inscription", "/inscription.html"].includes(pathname) && res.status === 200) {
+      if (["/contact", "/contact.html", "/testeur", "/testeur.html", "/inscription", "/inscription.html", "/connexion", "/connexion.html", "/compte-etablissement", "/compte-etablissement.html"].includes(pathname) && res.status === 200) {
         const avecJeton = await addFormToken(res, env);
         if (!pathname.startsWith("/inscription")) return avecJeton;
         const phrase = await phraseCreditsOfferts(env);

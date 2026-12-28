@@ -55,7 +55,7 @@ de signature dérivée de `CONTACT_TO`.
 - Préversion de test : `.github/workflows/preversion.yml` publie le Worker séparé `numeduc-preview` sur
   https://test.numeduc.fr (et son adresse workers.dev) ; numeduc.fr n'est pas touché, pages non indexées à chaque push sur une branche de préversion.
 
-## Comptes (/inscription, /connexion-pro, /mon-compte, /api/compte)
+## Comptes (/inscription, /connexion, /connexion-pro, /compte-etablissement, /mon-compte, /api/compte)
 - `src/comptes.js` : compte sans mot de passe, lien reçu par mail, toute adresse vérifiée. Suppression par la personne sur `/mon-compte`.
 - Interrupteur de `/admin` (`reglage:acces`) : « tous », « inscrits » (compte obligatoire) ou « testeurs ». Une appli dont
   la copie de `src/acces-testeurs.js` ne connaît pas « inscrits » reste ouverte à tous : publier les applis avant de l'activer.
@@ -63,6 +63,7 @@ de signature dérivée de `CONTACT_TO`.
 
 ## Compte établissement (logiciel PC)
 - Une école, une institution ou une entreprise a un seul compte. `/admin/utilisateurs` > « Gérer » > « En faire un compte établissement ».
+- `/compte-etablissement` envoie une demande par mail (`src/contact.js`) ; le compte n'est pas ouvert automatiquement.
 - Le directeur crée sur `/mon-compte` un code par collègue, à son nom ; chacun le tape une fois dans le logiciel, avec son adresse
   professionnelle. Le code est attaché à la première adresse donnée, dont seule l'empreinte est gardée
   (`POST /api/compte/activation`, `src/postes.js`). Il peut aussi le faire dans le logiciel, avec son code directeur.

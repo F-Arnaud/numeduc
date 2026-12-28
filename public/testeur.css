@@ -91,10 +91,9 @@ html[data-contrast="high"] .testeur-bouton { --tb-couleur: #000; }
 /* Mon compte, connecté avec le code d'un établissement : ce qui revient au titulaire du compte est masqué. */
 [data-titulaire][hidden] { display: none; }
 
-/* Choix entre compte personnel et compte pro (/inscription), puis page /connexion-pro. */
-.connexion-choix { max-width: 42rem; margin: 0 0 2.5rem; scroll-margin-top: 1rem; }
-.connexion-choix__boutons { display: grid; gap: 0.75rem; }
-.connexion-choix .btn { justify-content: flex-start; gap: 0.7rem; text-align: left; }
+/* Pages /connexion, /connexion-pro et /compte-etablissement. */
+.connexion-deja { margin: 0 0 1.5rem; font-weight: 700; }
+.connexion-deja a { display: inline-block; padding-block: 0.35rem; }
 .connexion-pro { display: grid; gap: 2rem 3rem; align-items: start; }
 .connexion-pro[hidden] { display: none; }
 @media (min-width: 60rem) { .connexion-pro { grid-template-columns: minmax(0, 34rem) minmax(0, 1fr); } }
@@ -104,3 +103,5 @@ html[data-contrast="high"] .testeur-bouton { --tb-couleur: #000; }
 .connexion-pro__etat:empty { display: none; }
 .connexion-pro__aide h2 { font-size: 1.2rem; margin: 0 0 0.25rem; }
 .connexion-pro__aide p { margin: 0 0 1.5rem; }
+.etab-etapes { margin: 0 0 1.5rem; padding-left: 1.4rem; }
+.etab-etapes li + li { margin-top: 0.4rem; }

@@ -1,4 +1,5 @@
-// Pages « Créer mon compte » (/inscription), « Me connecter avec mon compte pro » (/connexion-pro) et « Mon compte » (/mon-compte).
+// Pages « Créer un compte » (/inscription), « Mon compte » (/connexion, puis /mon-compte une fois connecté),
+// « Mon compte pro » (/connexion-pro) et « Créer un compte établissement » (/compte-etablissement).
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
@@ -28,9 +29,45 @@
     a.href = u.href;
   });
 
-  if ($("code-form")) connexionPro(); else if ($("compte-formulaires")) inscription(); else monCompte();
+  // Anciens liens : ces deux formulaires étaient sur la page d'inscription.
+  if (location.pathname === "/inscription" && /^#(connexion|etablissement)$/.test(location.hash)) {
+    location.replace((location.hash === "#connexion" ? "/connexion" : "/connexion-pro") + location.search);
+    return;
+  }
 
-  // Page « Me connecter avec mon compte pro » : adresse professionnelle et code de l'établissement (src/postes.js).
+  if ($("etab-form")) demandeEtablissement(); else if ($("code-form")) connexionPro(); else if ($("compte-formulaires")) inscription(); else monCompte();
+
+  // Demande envoyée par le formulaire de contact (src/contact.js), qui revient ici avec ?status=
+  function demandeEtablissement() {
+    var form = $("etab-form"), cle = "numeduc-etablissement-brouillon", champs = ["etablissement", "nom", "email", "personnes", "message"];
+    var messages = {
+      success: ["success", "Votre demande est envoyée. NumEduc vous répond par mail. En attendant, créez votre compte avec la même adresse : il deviendra celui de votre établissement."],
+      error: ["error", "Le formulaire est incomplet. Vérifiez les champs et renvoyez-le."],
+      expire: ["unavailable", "La page était ouverte depuis trop longtemps. Renvoyez le formulaire."],
+      liens: ["error", "Votre message contient trop de liens internet (3 au maximum)."],
+      unavailable: ["unavailable", "L’envoi a échoué. Réessayez un peu plus tard."]
+    };
+    form.addEventListener("submit", function () {
+      var brouillon = {};
+      champs.forEach(function (n) { brouillon[n] = form.elements[n].value; });
+      try { sessionStorage.setItem(cle, JSON.stringify(brouillon)); } catch (e) { /* stockage indisponible */ }
+    });
+    var statut = params.get("status"), m = messages[statut];
+    if (!m) return;
+    dire(m[0], m[1]);
+    try {
+      if (statut === "success") sessionStorage.removeItem(cle);
+      else { var garde = JSON.parse(sessionStorage.getItem(cle) || "{}"); champs.forEach(function (n) { if (garde[n]) form.elements[n].value = garde[n]; }); }
+    } catch (e) { /* stockage indisponible */ }
+    if (statut === "success") {
+      $("etab-zone").hidden = true;
+      var p = document.createElement("p"); p.append(bouton("/inscription", "Créer un compte")); zone.appendChild(p);
+    }
+    history.replaceState(null, "", location.pathname);
+    zone.focus();
+  }
+
+  // Page « Mon compte pro » : adresse professionnelle et code de l'établissement (src/postes.js).
   function connexionPro() {
     $("code-form").addEventListener("submit", function (e) {
       e.preventDefault();
@@ -46,7 +83,7 @@
     });
     api("").then(function (c) {
       if (!c.connecte) return;
-      if (!c.poste) return dire("unavailable", "Vous êtes connecté avec votre compte personnel (" + c.email + "). Entrez votre code pour passer à votre compte pro.");
+      if (!c.poste) return dire("unavailable", "Vous êtes connecté avec " + c.email + ". Entrez votre code pour passer à votre compte pro.");
       dire("success", "Vous êtes déjà connecté avec votre compte pro.");
       $("connexion-pro").hidden = true;
       ouvrirApplis();
@@ -79,7 +116,7 @@
       zone.focus();
       if (statut === "confirme" || statut === "envoye") return;
     } else if (retourOk) {
-      dire("unavailable", "Il faut un compte NumEduc gratuit pour " + (versTesteur ? "devenir testeur" : "utiliser cette application") + ". Créez-le ci-dessous ou, si vous en avez déjà un, connectez-vous avec votre compte personnel ou votre compte pro.");
+      if ($("inscription")) dire("unavailable", "Il faut un compte NumEduc gratuit pour " + (versTesteur ? "devenir testeur" : "utiliser cette application") + ".");
     }
     api("").then(function (c) {
       if (!c.connecte) return;
