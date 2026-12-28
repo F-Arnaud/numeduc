@@ -93,9 +93,9 @@
 <main id="contenu" tabindex="-1">
 <section class="page-hero">
   <div class="container">
-    <p class="eyebrow">Application Scan Manuscrit</p>
-    <h1>Relier Scan Manuscrit à mon compte</h1>
-    <p class="lead">L’application affichera votre solde et utilisera vos crédits NumEduc pour vos scans.</p>
+    <p class="eyebrow" id="app-nom">Application Scan Manuscrit</p>
+    <h1 id="app-titre">Relier Scan Manuscrit à mon compte</h1>
+    <p class="lead" id="app-intro">L’application affichera votre solde et utilisera vos crédits NumEduc pour vos scans.</p>
   </div>
 </section>
 <section class="section section--flush">
@@ -107,8 +107,9 @@
       <p><a class="btn" id="app-inscription" href="/inscription">Me connecter ou créer mon compte</a></p>
     </div>
     <div id="app-relier" class="testeur-confirmer" hidden>
-      <h2>Relier ce compte ?</h2>
-      <p>L’application Scan Manuscrit de ce téléphone verra l’adresse <strong id="app-email"></strong> et votre solde, et prendra vos crédits pour lire vos pages.</p>
+      <h2 id="app-question">Relier ce compte ?</h2>
+      <p id="app-pour-scan">L’application Scan Manuscrit de ce téléphone verra l’adresse <strong id="app-email"></strong> et votre solde, et prendra vos crédits pour lire vos pages.</p>
+      <p id="app-pour-numeduc" hidden>L’application NumEduc de ce téléphone aura accès au compte <strong id="app-email-numeduc"></strong> et prendra vos crédits pour créer vos fiches.</p>
       <p>Continuez seulement si vous venez de le demander dans l’application.</p>
       <p><button type="button" class="btn" id="app-oui">Relier l’application</button></p>
     </div>

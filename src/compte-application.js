@@ -12,9 +12,13 @@
 //
 // Code et jeton sont chiffrés (AES-GCM, clé tirée de reglage:secret) : rien n'est enregistré ici et l'adresse n'y est pas
 // lisible. Ils portent la date d'inscription du compte : un compte supprimé, même recréé, rend l'ancien jeton inutile.
-import { compteEnFormation, compteReconnu } from "./acces-testeurs.js";
+//
+// L'application Android NumEduc suit les étapes 1 à 3 avec la page /connexion-app/numeduc/<défi>. Elle garde elle-même son
+// secret et reçoit, au lieu du jeton, la session du compte (le cookie du site) : elle se sert ensuite des mêmes adresses que
+// le site. Le code porte le nom de l'application qui l'a demandé : celui de Scan Manuscrit ne donne jamais de session.
+import { compteEnFormation, compteReconnu, fabriquerCookie } from "./acces-testeurs.js";
 import { creditsDuCompte, lireReglagesCredits, moisParis, preparerCredits, rendre, rendreAbandons, reserver } from "./credits.js";
-import { json, memeOrigine, tropDeDemandes } from "./testeurs.js";
+import { cookieLocal, json, memeOrigine, tropDeDemandes } from "./testeurs.js";
 
 const DUREE_CODE_S = 10 * 60;
 const DUREE_JETON_S = 365 * 24 * 3600;
@@ -23,9 +27,9 @@ const DEFI = /^[A-Za-z0-9_-]{43}$/; // SHA-256 en base64url
 const SECRET = /^[A-Za-z0-9_-]{43,128}$/;
 const SCAN = /^[A-Za-z0-9_-]{8,128}$/;
 const COMPTEUR_CLE = "scanmanuscrit-app";
-const RETOUR_APPLICATION = "scanmanuscrit://connexion";
+const RETOUR_APPLICATION = { scanmanuscrit: "scanmanuscrit://connexion", numeduc: "numeduc://connexion" };
 
-export const estPageConnexionApp = (pathname) => /^\/connexion-app\/[A-Za-z0-9_-]{43}\/?$/.test(pathname);
+export const estPageConnexionApp = (pathname) => /^\/connexion-app\/(?:numeduc\/)?[A-Za-z0-9_-]{43}\/?$/.test(pathname);
 
 const octets = (t) => new TextEncoder().encode(t);
 function b64url(tampon) {
@@ -126,8 +130,9 @@ export async function handleCompteApplication(request, env, url) {
     const email = await compteReconnu(request, kv);
     const inscrit = email && (await dateInscription(kv, email));
     if (!inscrit) return json({ erreur: "non_connecte" }, 401);
-    const code = await sceller(kv, "code", { email, inscrit, defi: corps.defi }, DUREE_CODE_S);
-    return json({ adresse: RETOUR_APPLICATION + "?code=" + code });
+    const application = corps.application === "numeduc" ? "numeduc" : "scanmanuscrit";
+    const code = await sceller(kv, "code", { email, inscrit, defi: corps.defi, application }, DUREE_CODE_S);
+    return json({ adresse: RETOUR_APPLICATION[application] + "?code=" + code });
   }
   if (action === "/echanger") {
     const code = await ouvrir(kv, "code", corps.code);
@@ -136,6 +141,11 @@ export async function handleCompteApplication(request, env, url) {
     const valable = code && SECRET.test(secret) && b64url(await crypto.subtle.digest("SHA-256", octets(secret))) === code.defi
       && (await dateInscription(kv, code.email)) === code.inscrit;
     if (!valable) return json({ erreur: "code_invalide" }, (await tropDeDemandes(env, request, "application", ESSAIS_PAR_HEURE)) ? 429 : 400);
+    if (code.application === "numeduc") {
+      const res = json({ ok: true });
+      res.headers.append("Set-Cookie", cookieLocal(env, await fabriquerCookie(kv, code.email)));
+      return res;
+    }
     const jeton = await sceller(kv, "jeton", { email: code.email, inscrit: code.inscrit }, DUREE_JETON_S);
     return json({ jeton, ...(await compteActuel(env, code.email)) });
   }
