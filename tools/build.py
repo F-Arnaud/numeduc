@@ -1061,7 +1061,7 @@ PAGE_7 = r"""<section class="page-hero"><div class="container narrow"><p class="
 <p class="lead">La présente politique décrit le traitement des données personnelles réalisé sur le site numeduc.fr, conformément au règlement général sur la protection des données (RGPD) et à la loi Informatique et Libertés.</p></div></section>
 <section class="section legal section--flush"><div class="container narrow">
 <h2>Responsable du traitement</h2>
-<p>NumEduc, entrepreneur individuel (EI)<br>Contact : via le <a href="/contact">formulaire de contact</a></p>
+<p>Arnaud Fourcade, entrepreneur individuel (EI)<br>Contact : via le <a href="/contact">formulaire de contact</a></p>
 <h2>Données collectées</h2>
 <p>Le site collecte uniquement les données que vous transmettez via le formulaire de contact :</p>
 <ul>
