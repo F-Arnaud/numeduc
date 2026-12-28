@@ -16,6 +16,7 @@ import { handleBibliothequeExo } from "./exoeduc/bibliotheque.ts";
 import { handleBudget, synchroniserGoogle } from "./budget.js";
 import { handleCreditsAdmin, purgerCredits } from "./credits-admin.js";
 import { handleDevis } from "./devis.js";
+import { handleDevisEtablissement } from "./devis-etablissement.js";
 import { purgerEmpreintes } from "./compte-unique.js";
 import { ouvrirGeneration } from "./credits.js";
 import { lirePhoto } from "./fluxeduc/photo.ts";
@@ -165,6 +166,10 @@ export default {
     // Devis (privé) : page /admin/devis.
     if (pathname === "/api/admin/devis" || pathname.startsWith("/api/admin/devis/")) {
       return handleDevis(request, env, url);
+    }
+    // Devis fait par le directeur, depuis le compte de son établissement.
+    if (pathname === "/api/compte/devis" || pathname.startsWith("/api/compte/devis/")) {
+      return handleDevisEtablissement(request, env, url);
     }
     // Tableau de bord Budget (privé) : API de l'interface et point d'entrée de la routine automatique.
     if (pathname === "/api/admin/budget" || pathname.startsWith("/api/admin/budget/")) {

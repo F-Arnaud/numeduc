@@ -82,6 +82,8 @@ de signature dérivée de `CONTACT_TO`.
 ## Devis (/admin/devis, privé)
 - `src/devis.js` : création, suivi (brouillon, envoyé, accepté, refusé) et PDF (`src/pdf.js`). Tables `devis` et `devis_reglages`, base BUDGET.
 - L'adresse, le téléphone et l'IBAN se saisissent dans la page : jamais dans ce dépôt, qui est public.
+- Devis fait par le directeur depuis son compte (`/api/compte/devis`, `src/devis-etablissement.js`) : prix lus dans l'admin,
+  même liste de suivi. Ouvert par `DEVIS_DIRECTEUR` dans `wrangler.jsonc`.
 - Tests : `node --test tools/test-devis.mjs`.
 
 ## FluxEduc (/fluxeduc-app, /api/fluxeduc), en développement

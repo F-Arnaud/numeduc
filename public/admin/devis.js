@@ -5,7 +5,7 @@
   var API = "/api/admin/devis";
   var STATUTS = [["brouillon", "Brouillon"], ["envoye", "Envoyé"], ["accepte", "Accepté"], ["refuse", "Refusé"]];
   var UNITES = [["", "–"], ["heure", "heure"], ["demi-journée", "demi-journée"], ["jour", "jour"], ["mois", "mois"], ["an", "an"]];
-  var CLIENT = ["type", "nom", "attention", "adresse", "complement", "cp", "ville", "siret", "email", "service", "engagement"];
+  var CLIENT = ["type", "nom", "attention", "directeur", "adresse", "complement", "cp", "ville", "siret", "email", "service", "engagement"];
   var fmtEur = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR" });
   var fmtNb = new Intl.NumberFormat("fr-FR");
   var donnees = null, numero = "", demande = "", modeles = [], modifie = false;
@@ -50,6 +50,7 @@
       var tr = el("tr"), th = el("th", "num", d.numero), client = el("td"), suivi = el("td"), actions = el("td"), choix = options(el("select"), STATUTS), boite = el("div", "d-actions");
       th.scope = "row";
       client.append(el("strong", "", d.donnees.client.nom)); if (d.donnees.objet) client.append(el("br"), d.donnees.objet);
+      if (d.donnees.compte) client.append(el("br"), el("span", "u-email", "Fait par la direction : " + d.donnees.compte));
       choix.value = d.statut; choix.setAttribute("aria-label", "Suivi du devis " + d.numero);
       choix.addEventListener("change", function () {
         agir("/statut", { numero: d.numero, statut: choix.value }, d.numero + " : " + choix.selectedOptions[0].textContent.toLowerCase() + ".").then(function (ok) { if (!ok) choix.value = d.statut; });

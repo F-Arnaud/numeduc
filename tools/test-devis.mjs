@@ -33,11 +33,11 @@ async function decor(plus = {}) {
     const pdf = r.headers.get("Content-Type") === "application/pdf";
     return { statut: r.status, corps: pdf ? Buffer.from(await r.arrayBuffer()).toString("latin1") : await r.json() };
   };
-  return { appel };
+  return { appel, env };
 }
 const exemple = (plus = {}) => ({
   demande: crypto.randomUUID(), objet: "Formation et abonnement", date: "2026-12-28", validite: "2027-01-27", conditions: "Paiement à 30 jours à réception de la facture.",
-  client: { type: "etablissement", nom: "École Exemple", attention: "la direction", adresse: "1 rue de l’Exemple", cp: "00000", ville: "Exempleville", email: "Direction@ecole.example" },
+  client: { type: "etablissement", nom: "École Exemple", directeur: "Dominique Exemple", adresse: "1 rue de l’Exemple", cp: "00000", ville: "Exempleville", email: "Direction@ecole.example" },
   lignes: [
     { designation: "Abonnement NumEduc établissement, jusqu’à 30 personnes", detail: "1 200 crédits compris", quantite: 1, unite: "an", centimes: 31900 },
     { designation: "Formation en groupe", quantite: 1.5, unite: "jour", centimes: 40001 },
@@ -114,6 +114,63 @@ test("établissement public : mentions pour Chorus Pro ; rien de tout cela pour 
   assert.equal(complet.split("d\x92engagement").length, 2); // déjà connu : pas redemandé dans le cadre à signer
   const particulier = await pdf({ client: { ...client, type: "particulier" } });
   for (const t of ["FR76", "INTENDANCE", "EJ-1234", "Chorus", "retard"]) assert.ok(!particulier.includes(t), t);
+});
+
+test("devis fait par le directeur : prix du site, son nom et son adresse, à lui seul", async () => {
+  const { handleDevisEtablissement: gerer, devisAPayer, marquerDevisPaye } = await import("../src/devis-etablissement.js");
+  const DIR = "direction@ecole.example", AUTRE = "autre@ecole.example", PERSO = "perso@ecole.example";
+  const fiches = { ["utilisateur:" + DIR]: { email: DIR, prenom: "Dominique", nom: "Exemple", demande_etablissement: { nom: "École Exemple", personnes: 30 } }, ["utilisateur:" + AUTRE]: { email: AUTRE, etablissement: {} }, ["utilisateur:" + PERSO]: { email: PERSO } };
+  const { appel, env } = await decor({ DEVIS_DIRECTEUR: "oui", TESTEURS: { get: async (c) => (c === "reglage:secret" ? "test" : fiches[c] || null) } });
+  const { fabriquerCookie } = await import("../src/acces-testeurs.js");
+  const comme = (email) => async (chemin, corps) => {
+    const url = new URL("https://numeduc.fr/api/compte/devis" + chemin);
+    const r = await gerer(new Request(url, { method: corps ? "POST" : "GET", headers: { Cookie: email ? (await fabriquerCookie(env.TESTEURS, email)).split(";")[0] : "", Origin: "https://numeduc.fr" }, body: corps && JSON.stringify(corps) }), env, url);
+    return { statut: r.status, corps: r.headers.get("Content-Type") === "application/pdf" ? Buffer.from(await r.arrayBuffer()).toString("latin1") : await r.json() };
+  };
+  const directeur = comme(DIR);
+  assert.equal((await comme("")("")).statut, 401);
+  assert.equal((await comme(PERSO)("")).statut, 403);
+  const vu = (await directeur("")).corps;
+  assert.deepEqual(vu.client, { nom: "École Exemple", directeur: "Dominique Exemple" });
+  const client = { ...vu.client, genre: "scolaire", adresse: "1 rue de l’Exemple", cp: "00000", ville: "Exempleville", siret: "73282932000074", email: "faux@ailleurs.example" };
+  const envoi = { produit: "annee_30", centimes: 1, client };
+  assert.equal((await directeur("", envoi)).statut, 503); // adresse du prestataire absente
+  await appel("/reglages", { adresse: "1 rue du Prestataire", telephone: "", iban: "FR7630006000011234567890189", conditions: "" });
+  assert.equal((await directeur("", { ...envoi, client: { ...client, genre: "" } })).corps.champ, "genre");
+  assert.equal((await directeur("", { ...envoi, produit: "recharge_30" })).corps.champ, "produit"); // compte pas encore ouvert
+  assert.equal((await directeur("", { ...envoi, client: { ...client, siret: "" } })).corps.champ, "siret");
+  assert.equal((await directeur("", { ...envoi, client: { ...client, siret: "1" } })).corps.champ, "siret");
+  assert.equal((await directeur("", { ...envoi, produit: "annee_31" })).corps.champ, "produit");
+  const { numero } = (await directeur("", envoi)).corps;
+  assert.equal((await directeur("", envoi)).corps.numero, numero); // redemandé : le même
+  const pdf = (await directeur("/pdf?numero=" + numero)).corps;
+  for (const t of ["Direction : Dominique Exemple", DIR, "319,00", "1 rue du Prestataire"]) assert.ok(pdf.includes(t), t);
+  assert.ok(!pdf.includes("faux@") && !pdf.includes("IBAN"));
+  assert.equal((await comme(AUTRE)("/pdf?numero=" + numero)).statut, 404);
+  assert.equal((await comme(AUTRE)("")).corps.devis.length, 0);
+  // Visible dans l'admin, figé.
+  const [admin] = (await appel("")).corps.devis;
+  assert.equal(admin.statut + admin.donnees.compte, "envoye" + DIR);
+  // Paiement : au prix du devis, une seule fois, par son compte.
+  const aPayer = await devisAPayer(env, DIR, numero);
+  assert.deepEqual([aPayer.client.genre, aPayer.client.directeur], ["scolaire", "Dominique Exemple"]);
+  assert.deepEqual([aPayer.produit, aPayer.credits, aPayer.centimes], ["annee_30", 1200, 31900]);
+  assert.equal(await devisAPayer(env, AUTRE, numero), null);
+  await marquerDevisPaye(env.BUDGET, numero).run();
+  assert.equal(await devisAPayer(env, DIR, numero), null);
+  assert.equal((await directeur("")).corps.devis[0].statut, "accepte");
+  assert.notEqual((await directeur("", envoi)).corps.numero, numero); // le premier est réglé : un nouveau
+  fiches["utilisateur:" + DIR].etablissement = { nom: "École Exemple" };
+  // Repris par l'administrateur : reste dans le compte, sans paiement en ligne.
+  const second = (await directeur("", { ...envoi, produit: "recharge_30" })).corps.numero;
+  await appel("/statut", { numero: second, statut: "brouillon" });
+  assert.equal((await directeur("/pdf?numero=" + second)).statut, 404);
+  assert.equal((await appel("/enregistrer", { ...exemple(), numero: second })).statut, 200);
+  await appel("/statut", { numero: second, statut: "envoye" });
+  assert.equal(await devisAPayer(env, DIR, second), null);
+  assert.equal((await directeur("")).corps.devis.length, 3);
+  env.DEVIS_DIRECTEUR = "non";
+  assert.equal((await directeur("")).statut, 404);
 });
 
 test("PDF : contenu, plusieurs pages, table des objets juste", async () => {
