@@ -8,6 +8,7 @@
 //      de ses ordinateurs, avec la même adresse : la première fois, le code lui est attaché.
 //      La même demande vient de la page /connexion-pro pour les applis web, et l'application Android passe par
 //      compte-application.js.
+//      Il peut aussi donner l'adresse de chaque collègue : le code lui est réservé d'office, et peut lui être envoyé par mail.
 //   4. Le directeur voit les crédits qui restent, et peut retirer un code : ses ordinateurs s'arrêtent.
 //
 // Qui dépense les crédits n'est ni montré ni enregistré (Arnaud, 28/12/2026).
@@ -19,17 +20,22 @@
 // Seule son empreinte est gardée, dans la fiche du compte ; 10 essais par quart d'heure, comptés dans la base D1.
 //
 // Espace KV TESTEURS (tout disparaît avec le compte, ou après deux ans sans que le code soit tapé) :
-//   poste:<email>:<id>   { id, nom, code, cree, relie, adresse } ; relie : dernière fois que le code a été tapé ;
-//                        adresse : empreinte de l'adresse professionnelle, jamais l'adresse
+//   poste:<email>:<id>   { id, nom, code, cree, relie, adresse, mail, envoye } ; relie : dernière fois que le code a été tapé ;
+//                        adresse : empreinte de l'adresse professionnelle ; mail : l'adresse elle-même, seulement si le
+//                        directeur l'a donnée ; envoye : dernier envoi du code à cette adresse
+//   envois-codes:<email> codes envoyés par mail depuis 24 heures
 //   code-poste:<code>    { email, id }
 import { clePoste, compteReconnu, DELAI_ABONNEMENT_JOURS, etatAbonnement, fabriquerCookiePoste, posteReconnu } from "./acces-testeurs.js";
 import { creditsDuCompte } from "./credits.js";
 import { lireOffres } from "./offres.js";
 import { adresseAdmise, phraseAdresse } from "./adresses-pro.js";
-import { cookieLocal, DUREE_COMPTE, emailValide, json, memeOrigine, nettoie, tropDeDemandes } from "./testeurs.js";
+import { cookieLocal, DUREE_COMPTE, emailValide, envoyerMail, json, mailsRestants, memeOrigine, nettoie, suivreMails, tropDeDemandes } from "./testeurs.js";
 
 const PERSONNES_MAX = 300;
 const AJOUTS_MAX = 50; // noms par envoi
+const ENVOIS_MAX = 10; // mails par demande : la page en fait plusieurs
+const ENVOIS_PAR_JOUR = 100; // par établissement
+const ENTRE_DEUX_ENVOIS_MS = 10 * 60 * 1000; // vers une même personne
 const ECHECS_PAR_HEURE = 60; // une école partage souvent une seule connexion
 const LETTRES = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // sans I, L, O, 0 ni 1, faciles à confondre
 const FORME = new RegExp(`^[${LETTRES}]{10}$`);
@@ -101,11 +107,11 @@ export async function supprimerPostes(kv, email) {
 }
 
 /** KV peut rendre pendant une minute ce qui vient de changer : les personnes ajoutées et celle retirée sont donc passées ici. */
-async function tableau(env, email, etablissement, { ajoutees = [], retiree = "" } = {}) {
+async function tableau(env, email, etablissement, { ajoutees = [], retiree = "", ...suite } = {}) {
   const [lues, credits] = await Promise.all([lirePersonnes(env.TESTEURS, email), creditsDuCompte(env, email)]);
   const toutes = new Map([...lues, ...ajoutees].map((p) => [p.id, p]));
   toutes.delete(retiree);
-  const personnes = [...toutes.values()].map((p) => ({ id: p.id, nom: p.nom, code: presenter(p.code), relie: !!p.relie }))
+  const personnes = [...toutes.values()].map((p) => ({ id: p.id, nom: p.nom, code: presenter(p.code), relie: !!p.relie, adresse: p.mail || "", envoye: p.envoye || "", etat: p.relie ? "connecte" : p.envoye ? "envoye" : "a_envoyer" }))
     .sort((a, b) => a.nom.localeCompare(b.nom, "fr", { numeric: true }));
   return {
     abonnement: etablissement.jusqu ? { jusqu: etablissement.jusqu, etat: etatAbonnement(etablissement), delai: DELAI_ABONNEMENT_JOURS } : null,
@@ -114,7 +120,80 @@ async function tableau(env, email, etablissement, { ajoutees = [], retiree = "" 
     recharges: env.BUDGET ? (await lireOffres(env.BUDGET)).map((o) => ({ credits: o.credits, prix: o.recharge })) : [],
     nom: etablissement.nom || "", directeur: !!etablissement.directeur, personnes,
     credits: credits && { nom: credits.nom, reste: credits.reste, ...(credits.illimite && { illimite: true }) },
+    ...suite,
   };
+}
+
+const empreinteAdresse = (kv, email, adresse) => empreinte(kv, `adresse|${email}|${adresse}`);
+
+/** Un code par adresse ; une adresse déjà présente garde le sien. Une adresse refusée n'empêche pas les autres. */
+async function ajouterAdresses(kv, email, etablissement, recues, maximum) {
+  const connues = await lirePersonnes(kv, email);
+  const prises = new Set(connues.map((p) => p.adresse).filter(Boolean)), ajoutees = [], refus = [];
+  for (const brut of recues) {
+    const mail = nettoie(brut && brut.adresse, 254).toLowerCase();
+    if (!emailValide(mail) || !adresseAdmise(mail, etablissement)) {
+      refus.push({ adresse: mail, message: `Il faut ${phraseAdresse(etablissement).replaceAll("votre adresse", "une adresse")}.` });
+      continue;
+    }
+    const adresse = await empreinteAdresse(kv, email, mail);
+    if (prises.has(adresse)) continue;
+    prises.add(adresse);
+    ajoutees.push({ id: nouvelId(), nom: nettoie(brut.nom, 80) || mail.split("@")[0], code: nouveauCode(), cree: new Date().toISOString(), relie: "", adresse, mail });
+  }
+  if (ajoutees.length && connues.length + ajoutees.length > maximum) return null;
+  await Promise.all(ajoutees.map((p) => enregistrer(kv, email, p)));
+  return { ajoutees, refus };
+}
+
+/** Envoie leur code aux personnes choisies. Le compteur est tenu ici, en une fois, pour tout l'envoi. */
+async function envoyerCodes(env, email, etablissement, ids) {
+  const kv = env.TESTEURS, cle = "envois-codes:" + email, dejaPartis = Number(await kv.get(cle)) || 0;
+  let reste = Math.min(ENVOIS_PAR_JOUR - dejaPartis, await mailsRestants(env));
+  const envoyes = [], echecs = [], ajoutees = [];
+  for (const id of new Set(ids)) {
+    const p = await kv.get(clePoste(email, id), { type: "json" });
+    const refuser = (message) => echecs.push({ id, message });
+    if (!p) refuser("Ce code n’existe plus.");
+    else if (!p.mail) refuser("Aucune adresse n’est enregistrée pour cette personne : utilisez « Copier ».");
+    else if (p.envoye && Date.now() - Date.parse(p.envoye) < ENTRE_DEUX_ENVOIS_MS) refuser("Ce code vient déjà d’être envoyé. Réessayez dans dix minutes.");
+    else if (reste < 1) refuser("Trop de mails sont partis aujourd’hui. Réessayez demain, ou utilisez « Copier ».");
+    else {
+      try {
+        await envoyerMail(env, {
+          to: p.mail,
+          from: { email: env.CONTACT_FROM || "contact@numeduc.fr", name: "NumEduc" },
+          subject: "NumEduc – votre code",
+          text: [
+            "Bonjour,",
+            "",
+            `${etablissement.nom || "Votre établissement"} vous donne accès à NumEduc. Votre code : ${presenter(p.code)}`,
+            "",
+            `Tapez ce code et votre adresse ${p.mail}, une seule fois par appareil :`,
+            "- pour les applications web : https://numeduc.fr/inscription#etablissement",
+            "- dans le logiciel NumEduc, à télécharger ensuite depuis « Mon compte » : https://numeduc.fr/mon-compte",
+            "",
+            "Ce code est personnel. Si ce message ne vous concerne pas, ignorez-le.",
+            "",
+            "NumEduc – https://numeduc.fr",
+          ].join("\n"),
+        }, { suivi: false });
+      } catch (e) {
+        console.error("codes: envoi impossible", e && (e.code || e.message));
+        refuser("Le mail n’est pas parti. Réessayez plus tard, ou utilisez « Copier ».");
+        continue;
+      }
+      reste--; envoyes.push(id);
+      const parti = { ...p, envoye: new Date().toISOString() };
+      await enregistrer(kv, email, parti);
+      ajoutees.push(parti);
+    }
+  }
+  if (envoyes.length) {
+    await kv.put(cle, String(dejaPartis + envoyes.length), { expirationTtl: 24 * 3600 });
+    if (env.BREVO_API_KEY) await suivreMails(env, envoyes.length);
+  }
+  return { ajoutees, envoyes, echecs };
 }
 
 /** Un nom par personne ; un nom déjà présent garde son code. */
@@ -146,8 +225,8 @@ async function activer(request, env, corps) {
   }
   const recue = nettoie(corps.adresse, 254).toLowerCase();
   if (!emailValide(recue) || !adresseAdmise(recue, fiche.etablissement)) return json({ erreur: "adresse", message: `Ce code demande ${phraseAdresse(fiche.etablissement)}.` }, 400);
-  const adresse = await empreinte(kv, `adresse|${lu.email}|${recue}`);
-  if (personne.adresse && personne.adresse !== adresse) return json({ erreur: "autre_adresse", message: "Ce code est déjà utilisé avec une autre adresse. Vérifiez votre adresse, ou demandez un nouveau code à votre directeur." }, 409);
+  const adresse = await empreinteAdresse(kv, lu.email, recue);
+  if (personne.adresse && personne.adresse !== adresse) return json({ erreur: "autre_adresse", message: "Ce code est réservé à une autre adresse. Vérifiez votre adresse, ou demandez un nouveau code à votre directeur." }, 409);
   await enregistrer(kv, lu.email, { ...personne, adresse, relie: new Date().toISOString() });
   // Le compte sert, même si son directeur ne se reconnecte jamais : sa fiche repart pour deux ans.
   await kv.put("utilisateur:" + lu.email, JSON.stringify(fiche), { expirationTtl: DUREE_COMPTE });
@@ -184,11 +263,22 @@ export async function handlePostes(request, env, action) {
   }
   const change = {};
   if (request.method === "POST") {
-    if (action === "/postes/ajouter") {
+    const complet = (maximum) => json({ erreur: "complet", message: `Votre formule permet ${maximum} codes. Retirez-en, ou écrivez-nous pour changer de formule.` }, 409);
+    if (action === "/postes/ajouter" && corps.personnes !== undefined) {
+      if (!Array.isArray(corps.personnes) || corps.personnes.length > AJOUTS_MAX) return json({ erreur: "personnes", message: `Ajoutez ${AJOUTS_MAX} personnes à la fois au maximum.` }, 400);
+      const maximum = fiche.etablissement.personnes || PERSONNES_MAX;
+      const fait = await ajouterAdresses(kv, email, fiche.etablissement, corps.personnes, maximum);
+      if (!fait) return complet(maximum);
+      Object.assign(change, fait);
+    } else if (action === "/postes/envoyer") {
+      if (!Array.isArray(corps.ids) || !corps.ids.length || corps.ids.length > ENVOIS_MAX || corps.ids.some((i) => !/^[0-9a-f]{16}$/.test(i))) return json({ erreur: "ids", message: `Envoyez ${ENVOIS_MAX} codes à la fois au maximum.` }, 400);
+      if (etatAbonnement(fiche.etablissement) === "arret") return json({ erreur: "arret", message: "Votre abonnement est terminé : renouvelez-le pour envoyer des codes." }, 409);
+      Object.assign(change, await envoyerCodes(env, email, fiche.etablissement, corps.ids));
+    } else if (action === "/postes/ajouter") {
       if (!Array.isArray(corps.noms) || corps.noms.length > AJOUTS_MAX) return json({ erreur: "noms", message: `Ajoutez ${AJOUTS_MAX} noms à la fois au maximum.` }, 400);
       const maximum = fiche.etablissement.personnes || PERSONNES_MAX;
       const ajoutees = await ajouter(kv, email, corps.noms, maximum);
-      if (!ajoutees) return json({ erreur: "complet", message: `Votre formule permet ${maximum} codes. Retirez-en, ou écrivez-nous pour changer de formule.` }, 409);
+      if (!ajoutees) return complet(maximum);
       change.ajoutees = ajoutees;
     } else if (action === "/postes/directeur") {
       // Choisi depuis le compte seulement : c'est lui qui prouve que la personne est le responsable.

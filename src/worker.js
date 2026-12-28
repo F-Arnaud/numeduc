@@ -7,10 +7,15 @@ export { RelaisPhoto } from "./scan-manuscrit/relais.ts";
 import { handleExoeduc } from "./exoeduc/index.ts";
 import { handleTesteur } from "./testeurs.js";
 import { handleCompte, phraseCreditsOfferts } from "./comptes.js";
+import { handleOffres } from "./etablissement.js";
 import { estPageConnexionApp, handleCompteApplication } from "./compte-application.js";
+import { handleAchatsGoogle, retirerAchatsAnnules } from "./achats-google.js";
+import { handleSignalement } from "./signalement.js";
+import { handleExamen } from "./examen.js";
 import { handleBibliothequeExo } from "./exoeduc/bibliotheque.ts";
 import { handleBudget, synchroniserGoogle } from "./budget.js";
 import { handleCreditsAdmin, purgerCredits } from "./credits-admin.js";
+import { handleDevis } from "./devis.js";
 import { purgerEmpreintes } from "./compte-unique.js";
 import { ouvrirGeneration } from "./credits.js";
 import { lirePhoto } from "./fluxeduc/photo.ts";
@@ -61,6 +66,8 @@ function withHeaders(response, pathname) {
   if (pathname === "/fluxeduc-app" || pathname.startsWith("/fluxeduc-app/")) {
     for (const [k, v] of Object.entries(FLUXEDUC_HEADERS)) res.headers.set(k, v);
   }
+  // Lu par les logiciels installés pour trouver leur mise à jour.
+  if (pathname === "/logiciel/latest.json") res.headers.set("Cache-Control", "no-store");
   if (pathname.startsWith("/assets/") && response.status === 200) {
     res.headers.set("Cache-Control", "public, max-age=86400");
   }
@@ -96,6 +103,7 @@ export default {
   async scheduled(controller, env, ctx) {
     if (env.BUDGET && env.GCP_BILLING_SA_JSON) ctx.waitUntil(synchroniserGoogle(env));
     if (env.BUDGET) ctx.waitUntil(Promise.all([purgerCredits(env.BUDGET), purgerEmpreintes(env.BUDGET)]));
+    if (env.BUDGET && env.GOOGLE_PLAY_SA_JSON) ctx.waitUntil(retirerAchatsAnnules(env).catch((e) => console.error("achats annulés", String(e))));
   },
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -154,10 +162,16 @@ export default {
     if (pathname === "/admin/credits" || pathname === "/admin/credits.html") {
       return Response.redirect(url.origin + "/admin/utilisateurs", 302);
     }
+    // Devis (privé) : page /admin/devis.
+    if (pathname === "/api/admin/devis" || pathname.startsWith("/api/admin/devis/")) {
+      return handleDevis(request, env, url);
+    }
     // Tableau de bord Budget (privé) : API de l'interface et point d'entrée de la routine automatique.
     if (pathname === "/api/admin/budget" || pathname.startsWith("/api/admin/budget/")) {
       return handleBudget(request, env, url);
     }
+    // Formules des comptes établissement (public).
+    if (pathname === "/api/offres") return handleOffres(request, env);
     // Crédits par compte (privé) : réglages, soldes, ajouts et retraits (page /admin/utilisateurs).
     if (pathname === "/api/admin/credits" || pathname.startsWith("/api/admin/credits/")) {
       return handleCreditsAdmin(request, env, url);
@@ -228,6 +242,13 @@ export default {
     // Lien entre les applications Android (Scan Manuscrit, NumEduc) et un compte (pages /connexion-app/…).
     if (pathname === "/api/compte/application" || pathname.startsWith("/api/compte/application/")) {
       return handleCompteApplication(request, env, url);
+    }
+    // Application Android NumEduc : crédits achetés avec Google Play, signalement d'un contenu, accès des examinateurs de Google.
+    if (pathname === "/api/compte/achats/google") return handleAchatsGoogle(request, env);
+    if (pathname === "/api/compte/signaler") return handleSignalement(request, env);
+    if (pathname === "/acces-examen") {
+      const res = await handleExamen(request, env);
+      if (res) return res;
     }
     // Comptes NumEduc (pages /inscription, /connexion, /connexion-pro et /mon-compte).
     if (pathname === "/api/compte" || pathname.startsWith("/api/compte/")) {
