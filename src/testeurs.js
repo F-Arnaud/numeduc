@@ -20,6 +20,7 @@ import { validerFins } from "./adresses-pro.js";
 import { sendMail, checkFormToken } from "./contact.js";
 import { compteReconnu, fabriquerCookie, formationEnCours, modeAcces, fabriquerCookieAdmin, effacerCookieAdmin, adminConnecte } from "./acces-testeurs.js";
 import { accueillirCompte, oublierCompte } from "./compte-unique.js";
+import { devenirTesteur } from "./postes.js";
 
 // Domaines acceptés. Modifiables sans toucher au code avec les variables DOMAINES_EDUCNAT et
 // DOMAINES_APF (liste séparée par des virgules ; « ac-* » = toutes les académies).
@@ -436,5 +437,6 @@ export async function handleTesteur(request, env, url) {
   if (!memeOrigine(request)) return new Response("Forbidden", { status: 403 });
   if (url.pathname === "/api/testeur") return inscrire(request, env);
   if (url.pathname === "/api/testeur/confirmer") return confirmer(request, env);
+  if (url.pathname === "/api/testeur/code") return devenirTesteur(request, env);
   return new Response("Not Found", { status: 404 });
 }
