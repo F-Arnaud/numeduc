@@ -7,6 +7,7 @@ export { RelaisPhoto } from "./scan-manuscrit/relais.ts";
 import { handleExoeduc } from "./exoeduc/index.ts";
 import { handleTesteur } from "./testeurs.js";
 import { handleCompte, phraseCreditsOfferts } from "./comptes.js";
+import { handleOffres } from "./etablissement.js";
 import { estPageConnexionApp, handleCompteApplication } from "./compte-application.js";
 import { handleAchatsGoogle, retirerAchatsAnnules } from "./achats-google.js";
 import { conditionsVisibles, handleAchatsStripe, handleFacturesAdmin, handleWebhookStripe, reprendreRetractations } from "./achats-stripe.js";
@@ -16,6 +17,7 @@ import { handleExamen } from "./examen.js";
 import { handleBibliothequeExo } from "./exoeduc/bibliotheque.ts";
 import { handleBudget, synchroniserGoogle } from "./budget.js";
 import { handleCreditsAdmin, purgerCredits } from "./credits-admin.js";
+import { handleDevis } from "./devis.js";
 import { purgerEmpreintes } from "./compte-unique.js";
 import { ouvrirGeneration } from "./credits.js";
 import { lirePhoto } from "./fluxeduc/photo.ts";
@@ -66,6 +68,8 @@ function withHeaders(response, pathname) {
   if (pathname === "/fluxeduc-app" || pathname.startsWith("/fluxeduc-app/")) {
     for (const [k, v] of Object.entries(FLUXEDUC_HEADERS)) res.headers.set(k, v);
   }
+  // Lu par les logiciels installés pour trouver leur mise à jour.
+  if (pathname === "/logiciel/latest.json") res.headers.set("Cache-Control", "no-store");
   if (pathname.startsWith("/assets/") && response.status === 200) {
     res.headers.set("Cache-Control", "public, max-age=86400");
   }
@@ -161,10 +165,16 @@ export default {
     if (pathname === "/admin/credits" || pathname === "/admin/credits.html") {
       return Response.redirect(url.origin + "/admin/utilisateurs", 302);
     }
+    // Devis (privé) : page /admin/devis.
+    if (pathname === "/api/admin/devis" || pathname.startsWith("/api/admin/devis/")) {
+      return handleDevis(request, env, url);
+    }
     // Tableau de bord Budget (privé) : API de l'interface et point d'entrée de la routine automatique.
     if (pathname === "/api/admin/budget" || pathname.startsWith("/api/admin/budget/")) {
       return handleBudget(request, env, url);
     }
+    // Formules des comptes établissement (public).
+    if (pathname === "/api/offres") return handleOffres(request, env);
     // Crédits par compte (privé) : réglages, soldes, ajouts et retraits (page /admin/utilisateurs).
     if (pathname === "/api/admin/credits" || pathname.startsWith("/api/admin/credits/")) {
       return handleCreditsAdmin(request, env, url);

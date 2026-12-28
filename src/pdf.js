@@ -1,4 +1,4 @@
-// Petit générateur de PDF, une page A4 : texte, traits et rectangles avec les polices Helvetica présentes dans tout lecteur.
+// Petit générateur de PDF, en pages A4 : texte, traits et rectangles avec les polices Helvetica présentes dans tout lecteur.
 // Sans bibliothèque : l'offre gratuite de Cloudflare ne laisse que 10 ms de calcul par demande.
 // Coordonnées en points depuis le coin en haut à gauche (A4 : 595 x 842).
 const LARGEURS = {
@@ -50,6 +50,9 @@ const litteral = (texte) => "(" + String.fromCharCode(...coder(texte)).replace(/
 
 export class Page {
   #contenu = "";
+  #finies = [];
+  /** Termine la page en cours : la suite s'écrit sur une nouvelle. */
+  nouvellePage() { this.#finies.push(this.#contenu); this.#contenu = ""; }
   texte(x, y, texte, { taille = 10, gras = false, teinte = "#2a1d45", droite = false } = {}) {
     const gauche = droite ? x - largeur(texte, taille, gras) : x;
     this.#contenu += `BT /${gras ? "F2" : "F1"} ${taille} Tf ${couleur(teinte)} rg ${n(gauche)} ${n(842 - y)} Td ${litteral(texte)} Tj ET\n`;
@@ -65,20 +68,24 @@ export class Page {
   /** Fichier complet, en octets. */
   fichier(titre) {
     const police = (nom) => `<< /Type /Font /Subtype /Type1 /BaseFont /${nom} /Encoding /WinAnsiEncoding >>`;
+    const pages = [...this.#finies, this.#contenu];
+    // Objets 1 à 5 communs, puis deux par page : la page et son contenu.
     const objets = [
       "<< /Type /Catalog /Pages 2 0 R /Lang (fr-FR) /ViewerPreferences << /DisplayDocTitle true >> >>",
-      "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
-      "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R /F2 6 0 R >> >> /Contents 4 0 R >>",
-      `<< /Length ${this.#contenu.length} >>\nstream\n${this.#contenu}\nendstream`,
+      `<< /Type /Pages /Kids [${pages.map((_, i) => `${6 + 2 * i} 0 R`).join(" ")}] /Count ${pages.length} >>`,
       police("Helvetica"),
       police("Helvetica-Bold"),
       `<< /Title ${litteral(titre)} /Producer (NumEduc) >>`,
+      ...pages.flatMap((contenu, i) => [
+        `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${7 + 2 * i} 0 R >>`,
+        `<< /Length ${contenu.length} >>\nstream\n${contenu}\nendstream`,
+      ]),
     ];
     let corps = "%PDF-1.4\n%\xe2\xe3\xcf\xd3\n";
     const places = objets.map((o, i) => { const p = corps.length; corps += `${i + 1} 0 obj\n${o}\nendobj\n`; return p; });
     const table = corps.length;
     corps += `xref\n0 ${objets.length + 1}\n0000000000 65535 f \n${places.map((p) => String(p).padStart(10, "0") + " 00000 n \n").join("")}`;
-    corps += `trailer\n<< /Size ${objets.length + 1} /Root 1 0 R /Info 7 0 R >>\nstartxref\n${table}\n%%EOF\n`;
+    corps += `trailer\n<< /Size ${objets.length + 1} /Root 1 0 R /Info 5 0 R >>\nstartxref\n${table}\n%%EOF\n`;
     return Uint8Array.from(corps, (c) => c.charCodeAt(0));
   }
 }

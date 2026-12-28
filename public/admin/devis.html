@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Devis (administration) – NumEduc</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#582f87">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<script>
+(function (r) {
+  try {
+    var s = parseInt(localStorage.getItem("numeduc-text-size"), 10);
+    if (s >= -1 && s <= 3 && s !== 0) { r.setAttribute("data-text-size", String(s)); }
+    if (localStorage.getItem("numeduc-contrast") === "high") { r.setAttribute("data-contrast", "high"); }
+  } catch (e) { /* stockage indisponible */ }
+  r.classList.add("js");
+})(document.documentElement);
+</script>
+<link rel="stylesheet" href="/a11y.css">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/contact-form.css">
+<link rel="stylesheet" href="/testeur.css">
+<link rel="stylesheet" href="/admin-style.css">
+<script src="/a11y.js" defer></script>
+<script src="/admin/devis.js" defer></script>
+</head>
+<body class="warm budget admin-page">
+<a class="skip-link" href="#contenu">Aller au contenu</a>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/admin"><img src="/assets/logo/numeduc-logo-icone.svg" alt="" width="48" height="48"><span><span class="brand-name">Num<span class="brand-educ">Educ</span></span><span class="brand-sub">Espace administrateur</span></span><span class="visually-hidden"> – administration</span></a>
+    <div class="a11y">
+      <button type="button" class="a11y-toggle" aria-expanded="false" aria-controls="a11y-options"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg> Affichage</button>
+      <div class="a11y-bar" id="a11y-options" role="group" aria-label="Options d’accessibilité">
+        <button type="button" data-a11y="smaller">A−<span class="visually-hidden"> : réduire le texte</span></button>
+        <button type="button" data-a11y="larger">A+<span class="visually-hidden"> : agrandir le texte</span></button>
+        <button type="button" data-a11y="contrast" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg> Contraste</button>
+        <button type="button" data-a11y="reset">Réinitialiser</button>
+        <span class="visually-hidden" role="status" aria-live="polite" data-a11y-status></span>
+      </div>
+    </div>
+  </div>
+</header>
+<main id="contenu" tabindex="-1">
+<section class="page-hero budget-hero">
+  <div class="container">
+    <nav class="admin-onglets" aria-label="Espace administrateur"><a href="/admin">Applications</a><a href="/admin/utilisateurs">Utilisateurs</a><a href="/admin/budget">Budget &amp; suivi</a><a href="/admin/devis" aria-current="page">Devis</a></nav>
+    <p class="eyebrow">Administration · privé</p>
+    <h1>Devis</h1>
+    <p class="budget-etat"><button type="button" class="btn btn--ghost btn--petit" id="btn-nouveau">Nouveau devis</button> <span id="etat" role="status" aria-live="polite">Chargement…</span></p>
+    <p id="erreur" class="budget-erreur" role="alert" hidden></p>
+  </div>
+</section>
+<div class="container budget-corps">
+  <section id="d-fiche" class="panneau d-fiche" aria-labelledby="d-titre" hidden>
+    <div class="u-fiche__tete"><h2 id="d-titre" tabindex="-1">Nouveau devis</h2><button type="button" class="btn btn--ghost btn--petit" id="d-fermer">Fermer</button></div>
+    <form id="form-devis" class="ne-form" novalidate>
+      <h3>Client</h3>
+      <div class="ligne-champs">
+        <div class="ne-form__field"><label for="c-type">Pour</label><select id="c-type"><option value="etablissement">Un établissement ou une entreprise</option><option value="particulier">Un particulier</option></select></div>
+        <div class="ne-form__field d-large"><label for="c-nom">Nom (obligatoire)</label><input id="c-nom" maxlength="150" autocomplete="off"></div>
+        <div class="ne-form__field d-etab"><label for="c-attention">À l’attention de</label><input id="c-attention" maxlength="100" autocomplete="off"></div>
+      </div>
+      <div class="ligne-champs">
+        <div class="ne-form__field d-large"><label for="c-adresse">Adresse</label><input id="c-adresse" maxlength="150" autocomplete="off"></div>
+        <div class="ne-form__field"><label for="c-complement">Complément</label><input id="c-complement" maxlength="150" autocomplete="off"></div>
+        <div class="ne-form__field d-court"><label for="c-cp">Code postal</label><input id="c-cp" maxlength="12" autocomplete="off"></div>
+        <div class="ne-form__field"><label for="c-ville">Ville</label><input id="c-ville" maxlength="100" autocomplete="off"></div>
+      </div>
+      <div class="ligne-champs">
+        <div class="ne-form__field"><label for="c-email">E-mail</label><input id="c-email" type="email" maxlength="254" autocomplete="off"></div>
+        <div class="ne-form__field d-etab"><label for="c-siret">SIRET</label><input id="c-siret" maxlength="20" inputmode="numeric" autocomplete="off"></div>
+      </div>
+      <h3>Devis</h3>
+      <div class="ligne-champs">
+        <div class="ne-form__field d-large"><label for="d-objet">Objet</label><input id="d-objet" maxlength="200" autocomplete="off"></div>
+        <div class="ne-form__field"><label for="d-date">Date</label><input id="d-date" type="date"></div>
+        <div class="ne-form__field"><label for="d-validite">Valable jusqu’au</label><input id="d-validite" type="date"></div>
+      </div>
+      <div id="d-lignes"></div>
+      <div class="d-ajouter">
+        <div class="ne-form__field"><label for="d-ajout">Ajouter une ligne</label><select id="d-ajout"></select></div>
+        <button type="button" class="btn btn--ghost" id="btn-ajout">Ajouter</button>
+        <p class="d-total">Total <strong id="d-total" aria-live="polite">0,00 €</strong></p>
+      </div>
+      <div class="ne-form__field"><label for="d-conditions">Conditions</label><textarea id="d-conditions" rows="3" maxlength="1500"></textarea></div>
+      <p class="d-boutons"><button type="submit" class="btn" value="pdf">Enregistrer et télécharger le PDF</button> <button type="submit" class="btn btn--ghost">Enregistrer</button></p>
+      <p id="d-etat" class="note" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <section class="budget-section" aria-labelledby="t-resume">
+    <h2 id="t-resume" class="visually-hidden">En bref</h2>
+    <div class="kpis" id="d-kpis"></div>
+  </section>
+  <section class="budget-section" aria-labelledby="t-liste">
+    <h2 id="t-liste">Tous les devis</h2>
+    <div class="tableau-defile"><table class="table-simple admin-table d-table">
+      <thead><tr><th scope="col">Numéro</th><th scope="col">Client</th><th scope="col">Date</th><th scope="col">Valable jusqu’au</th><th scope="col">Total</th><th scope="col">Suivi</th><th scope="col">Actions</th></tr></thead>
+      <tbody id="d-liste"></tbody>
+    </table></div>
+    <p class="note">Une fois le devis envoyé au client, passez son suivi sur « Envoyé » : il ne peut alors plus être modifié ni supprimé. Pour le corriger, repassez-le en brouillon.</p>
+  </section>
+  <section class="budget-section" aria-labelledby="t-coord">
+    <h2 id="t-coord">Mes coordonnées</h2>
+    <p class="note">Elles sont imprimées sur chaque devis et restent dans votre espace privé : elles ne sont pas affichées sur le site.</p>
+    <form id="form-reglages" class="panneau ne-form">
+      <div class="ligne-champs">
+        <div class="ne-form__field d-large"><label for="r-adresse">Adresse professionnelle</label><textarea id="r-adresse" rows="3" maxlength="300" autocomplete="off"></textarea></div>
+        <div class="ne-form__field"><label for="r-telephone">Téléphone (facultatif)</label><input id="r-telephone" type="tel" maxlength="30" autocomplete="off"></div>
+      </div>
+      <div class="ne-form__field"><label for="r-conditions">Conditions écrites d’avance sur un nouveau devis</label><textarea id="r-conditions" rows="3" maxlength="1500"></textarea></div>
+      <p><button type="submit" class="btn">Enregistrer</button> <span id="reglages-etat" role="status" aria-live="polite"></span></p>
+    </form>
+  </section>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <p>Espace privé NumEduc, non référencé.</p>
+    <nav aria-label="Administration"><ul><li><a href="/admin">Administration</a></li></ul></nav>
+  </div>
+</footer>
+</body>
+</html>
