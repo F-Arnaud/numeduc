@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { reprendreRetractations } from "../src/achats-stripe.js";
 import { lireAcheteur } from "../src/acheteur.js";
 import { euros, pdfFacture } from "../src/factures.js";
-import { PACKS_DEPART } from "../src/offres.js";
+import { enregistrerPacks, lirePacks, PACKS_DEPART } from "../src/offres.js";
 import { couper, largeur } from "../src/pdf.js";
 import { AUTRE, decor, ECOLE, EMAIL, PARTICULIER } from "./decor-achats-stripe.mjs";
 
@@ -215,4 +215,13 @@ test("remboursement total ou contestation perdue : crédits retirés une fois, s
   await evenement("charge.dispute.closed", { payment_intent: b.payment_intent, status: "lost" });
   assert.equal(await achetes(), 0);
   assert.deepEqual(factures(env).map((f) => f.centimes), [999, 399, -999, -399]);
+});
+
+test("un prix changé dans l'admin vaut dès le paiement suivant", async () => {
+  const { env, appel, sessions } = decor();
+  await enregistrerPacks(env.BUDGET, (await lirePacks(env.BUDGET)).map((p) => (p.id === "carte_60" ? { ...p, credits: 70, centimes: 1099 } : p)));
+  assert.deepEqual((await appel()).produits[2], { id: "carte_60", credits: 70, centimes: 1099 });
+  const { url } = await appel({ produit: "carte_60", acheteur: PARTICULIER, accord: true });
+  const { demande } = sessions[url.split("/").pop()];
+  assert.deepEqual([demande["line_items[0][price_data][unit_amount]"], demande["metadata[credits]"]], ["1099", "70"]);
 });
