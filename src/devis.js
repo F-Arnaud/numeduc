@@ -2,9 +2,11 @@
 //
 // Tables, dans la base BUDGET :
 //   devis            un devis par ligne ; « donnees » contient le client, les lignes et les textes
-//   devis_reglages   « prestataire » : { adresse, telephone, conditions } ; « compteur-2026 » : dernier numéro donné cette année-là
+//   devis_reglages   « prestataire » : { adresse, telephone, iban, bic, conditions } ; « compteur-2026 » : dernier numéro donné cette année-là
 //
-// Le dépôt est public : l'adresse et le téléphone se saisissent dans la page et ne sont que dans la base.
+// Un devis fait par un directeur (src/devis-etablissement.js) garde aussi « compte », son adresse, et « produit », ce qu'il peut payer en ligne.
+//
+// Le dépôt est public : l'adresse, le téléphone et l'IBAN se saisissent dans la page et ne sont que dans la base.
 // Un numéro n'est jamais redonné, même si son brouillon est supprimé. Seul un brouillon se modifie : dès qu'un devis est
 // envoyé, les coordonnées du prestataire y sont recopiées, pour que son PDF ne change plus.
 import { adminConnecte } from "./acces-testeurs.js";
@@ -15,16 +17,18 @@ import { emailValide, json, memeOrigine, nettoie } from "./testeurs.js";
 const PRESTATAIRE = { nom: "Arnaud Fourcade, entrepreneur individuel (EI)", marque: "NumEduc", siret: "524 937 067 00030", site: "https://numeduc.fr" };
 const MENTION_TVA = "TVA non applicable, art. 293 B du CGI";
 const CONDITIONS_DEPART = "Paiement à 30 jours à réception de la facture.";
+// Mêmes mots que sur les factures (src/factures.js).
+const RETARD = "En cas de retard de paiement : intérêts au taux de la BCE majoré de 8 points et indemnité forfaitaire de 40 €.";
 const STATUTS = ["brouillon", "envoye", "accepte", "refuse"];
 const UNITES = { "": "", heure: "heures", "demi-journée": "demi-journées", jour: "jours", mois: "mois", an: "ans" };
-const CLIENT = { nom: 150, attention: 100, adresse: 150, complement: 150, cp: 12, ville: 100, siret: 20, email: 254 };
+const CLIENT = { nom: 150, attention: 100, directeur: 100, adresse: 150, complement: 150, cp: 12, ville: 100, siret: 20, tva: 20, service: 100, engagement: 50, reference: 50, email: 254 };
 const LIGNES_MAX = 40;
 const CENTIMES_MAX = 100_000_000; // un million d'euros
 
-const jourParis = (d = new Date()) => new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris" }).format(d);
+export const jourParis = (d = new Date()) => new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris" }).format(d);
 const jourLisible = (j) => j.split("-").reverse().join("/");
 const nombre = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, " ");
-const euros = (c) => (c < 0 ? "-" : "") + nombre(Math.floor(Math.abs(c) / 100)) + "," + String(Math.abs(c) % 100).padStart(2, "0") + " €";
+export const euros = (c) => (c < 0 ? "-" : "") + nombre(Math.floor(Math.abs(c) / 100)) + "," + String(Math.abs(c) % 100).padStart(2, "0") + " €";
 const quantite = (l) => {
   const [entier, decimales] = String(l.quantite).split(".");
   const unite = l.quantite >= 2 ? UNITES[l.unite] : l.unite;
@@ -44,6 +48,12 @@ const jourValable = (j) => {
 const siretValable = (s) => /^\d{14}$/.test(s) && (s.startsWith("356000000")
   || [...s].reduce((t, c, i) => { const v = i % 2 ? Number(c) : c * 2; return t + (v > 9 ? v - 9 : v); }, 0) % 10 === 0);
 
+/** Clé de contrôle d'un IBAN écrit sans espaces : reste 1 dans la division par 97. */
+function ibanValable(iban) {
+  if (!/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(iban) || (iban.startsWith("FR") && iban.length !== 27)) return false;
+  return [...iban.slice(4) + iban.slice(0, 4)].reduce((r, c) => { const v = parseInt(c, 36); return (r * (v > 9 ? 100 : 10) + v) % 97; }, 0) === 1;
+}
+
 /** { donnees, centimes } nettoyés, ou { champ, message } pour le premier champ à corriger. */
 export function lireDevis(recu) {
   const refus = (champ, message) => ({ champ, message });
@@ -52,7 +62,9 @@ export function lireDevis(recu) {
     const v = nettoie(recu.client && recu.client[c], max);
     if (v) client[c] = v;
   }
+  if (client.type === "etablissement" && ["scolaire", "medicosocial"].includes(recu.client.genre)) client.genre = recu.client.genre;
   if (!client.nom) return refus("c-nom", "Indiquez le nom du client.");
+  if (client.type === "particulier") for (const c of ["attention", "directeur", "siret", "tva", "service", "engagement", "reference"]) delete client[c];
   if (client.siret) client.siret = client.siret.replace(/[\s.]/g, "");
   if (client.siret && !siretValable(client.siret)) return refus("c-siret", "Ce SIRET n’est pas valable : il a 14 chiffres. Vous pouvez laisser la case vide.");
   if (client.email) client.email = client.email.toLowerCase();
@@ -73,11 +85,11 @@ export function lireDevis(recu) {
   const centimes = lignes.reduce((t, l) => t + totalLigne(l), 0);
   if (centimes < 0) return refus("d-ajout", "La remise dépasse le montant du devis.");
   if (centimes > CENTIMES_MAX) return refus("d-ajout", "Le montant du devis est trop élevé.");
-  return { centimes, donnees: { client, objet: nettoie(recu.objet, 200), date: recu.date, validite: recu.validite, lignes, conditions: paragraphes(recu.conditions, 1500) } };
+  return { centimes, donnees: { client, objet: nettoie(recu.objet, 200), date: recu.date, validite: recu.validite, realisation: nettoie(recu.realisation, 100), lignes, conditions: paragraphes(recu.conditions, 1500) } };
 }
 
 // ---- Base
-const preparer = (db) => db.batch([
+export const preparerDevis = (db) => db.batch([
   db.prepare(`CREATE TABLE IF NOT EXISTS devis (
     numero TEXT PRIMARY KEY, demande TEXT NOT NULL UNIQUE, statut TEXT NOT NULL, cree TEXT NOT NULL, modifie TEXT NOT NULL,
     centimes INTEGER NOT NULL, donnees TEXT NOT NULL)`),
@@ -86,14 +98,22 @@ const preparer = (db) => db.batch([
 const ouvrir = (l) => l && { ...l, donnees: JSON.parse(l.donnees) };
 const lire = async (db, numero) => ouvrir(await db.prepare("SELECT numero, statut, cree, modifie, centimes, donnees FROM devis WHERE numero = ?").bind(String(numero || "")).first());
 
-async function lirePrestataire(env) {
+/** Devis envoyé au client, ou null : un brouillon n'est visible que dans l'admin. */
+export async function lireEnvoye(db, numero) {
+  const d = await lire(db, numero);
+  return d && d.statut !== "brouillon" ? d : null;
+}
+
+export async function lirePrestataire(env) {
   const l = await env.BUDGET.prepare("SELECT valeur FROM devis_reglages WHERE cle = 'prestataire'").first();
-  return { adresse: "", telephone: "", conditions: CONDITIONS_DEPART, ...(l && JSON.parse(l.valeur)) };
+  return { adresse: "", telephone: "", iban: "", bic: "", conditions: CONDITIONS_DEPART, ...(l && JSON.parse(l.valeur)) };
 }
 /** Coordonnées imprimées sur le devis. */
-const coordonnees = (env, { adresse, telephone }) => ({ ...PRESTATAIRE, adresse, telephone, email: env.CONTACT_FROM || "contact@numeduc.fr" });
+const coordonnees = (env, { adresse, telephone, iban, bic }) => ({ ...PRESTATAIRE, adresse, telephone, iban, bic, email: env.CONTACT_FROM || "contact@numeduc.fr" });
 
-async function creer(env, { demande, donnees, centimes }) {
+/** envoye : figé tout de suite, coordonnées du prestataire comprises, sauf l'IBAN : le virement passe par la page de paiement du site. */
+export async function creerDevis(env, { demande, donnees, centimes, envoye = false }) {
+  if (envoye) donnees = { ...donnees, prestataire: { ...coordonnees(env, await lirePrestataire(env)), iban: "", bic: "" } };
   const db = env.BUDGET;
   const deja = await db.prepare("SELECT numero FROM devis WHERE demande = ?").bind(demande).first();
   if (deja) return deja.numero; // le même envoi répété ne crée qu'un devis
@@ -101,8 +121,8 @@ async function creer(env, { demande, donnees, centimes }) {
   await db.batch([
     db.prepare("INSERT INTO devis_reglages (cle, valeur) VALUES (?1, '1') ON CONFLICT (cle) DO UPDATE SET valeur = CAST(CAST(valeur AS INTEGER) + 1 AS TEXT)").bind(cle),
     db.prepare(`INSERT OR IGNORE INTO devis (numero, demande, statut, cree, modifie, centimes, donnees)
-      SELECT printf('%s-%s-%04d', ?1, ?2, CAST(valeur AS INTEGER)), ?3, 'brouillon', ?4, ?4, ?5, ?6 FROM devis_reglages WHERE cle = ?7`)
-      .bind(env.APERCU === "oui" ? "TEST-D" : "D", annee, demande, ts, centimes, JSON.stringify(donnees), cle),
+      SELECT printf('%s-%s-%04d', ?1, ?2, CAST(valeur AS INTEGER)), ?3, ?8, ?4, ?4, ?5, ?6 FROM devis_reglages WHERE cle = ?7`)
+      .bind(env.APERCU === "oui" ? "TEST-D" : "D", annee, demande, ts, centimes, JSON.stringify(donnees), cle, envoye ? "envoye" : "brouillon"),
   ]);
   return (await db.prepare("SELECT numero FROM devis WHERE demande = ?").bind(demande).first()).numero;
 }
@@ -112,7 +132,7 @@ const G = 45, D = 550, BAS = 790;
 const GRIS = "#50456a", VIOLET = "#582f87";
 
 export function pdfDevis({ numero, centimes, donnees: d }, prestataire) {
-  const p = new Page(), { client: c } = d;
+  const p = new Page(), { client: c } = d, pro = c.type === "etablissement";
   let y, page = 1;
   const pied = () => p.texte(D, 818, `Devis ${numero}, page ${page}`, { taille: 8, teinte: GRIS, droite: true });
   const place = (hauteur, suite) => {
@@ -138,9 +158,10 @@ export function pdfDevis({ numero, centimes, donnees: d }, prestataire) {
       ...(prestataire.adresse || "[adresse professionnelle à compléter]").split("\n").map((l) => [l]),
       ["SIRET : " + prestataire.siret], [prestataire.telephone && "Tél. : " + prestataire.telephone], [prestataire.email], [prestataire.site]]),
     bloc(310, "CLIENT", [[c.nom, true], [c.attention && "À l’attention de " + c.attention], [c.adresse], [c.complement], [[c.cp, c.ville].filter(Boolean).join(" ")],
-      [c.siret && "SIRET : " + c.siret.replace(/^(\d{3})(\d{3})(\d{3})(\d{5})$/, "$1 $2 $3 $4")], [c.email]]),
+      [c.siret && "SIRET : " + c.siret.replace(/^(\d{3})(\d{3})(\d{3})(\d{5})$/, "$1 $2 $3 $4")], [c.tva && "N° TVA : " + c.tva], [c.directeur && "Direction : " + c.directeur], [c.email],
+      [c.service && "Service (code Chorus Pro) : " + c.service], [c.engagement && "N° d’engagement ou bon de commande : " + c.engagement], [c.reference && "Votre référence : " + c.reference]]),
   );
-  if (d.objet) y = p.paragraphe(G, y + 6, "Objet : " + d.objet, D - G, { gras: true, taille: 11 });
+  if (d.objet && d.objet !== d.lignes[0].designation) y = p.paragraphe(G, y + 6, "Objet : " + d.objet, D - G, { gras: true, taille: 11 });
 
   const entete = () => {
     p.rectangle(G, y - 13, D - G, 20, "#f2eef8");
@@ -148,6 +169,7 @@ export function pdfDevis({ numero, centimes, donnees: d }, prestataire) {
     p.texte(462, y, "Prix unitaire HT", { gras: true, droite: true }); p.texte(D - 8, y, "Total HT", { gras: true, droite: true });
     y += 24;
   };
+  if (d.realisation) y = p.paragraphe(G, y + 4, "Réalisation prévue : " + d.realisation, D - G);
   y += 22; entete();
   for (const l of d.lignes) {
     const textes = [...couper(l.designation, 10, 245).map((t) => [t, 10]),
@@ -165,14 +187,27 @@ export function pdfDevis({ numero, centimes, donnees: d }, prestataire) {
     if (!t) { y += 6; continue; }
     for (const l of couper(t, 10, D - G)) { place(14); p.texte(G, y, l); y += 14; }
   }
-  place(118); y += 14;
-  p.rectangle(G, y - 12, D - G, 104, "#f7f4fb");
+  if (pro) {
+    y += 6;
+    for (const t of [RETARD, "Catégorie de l’opération : prestation de services."]) for (const l of couper(t, 9, D - G)) { place(13); p.texte(G, y, l, { taille: 9, teinte: GRIS }); y += 13; }
+    if (prestataire.iban) { place(16); y += 3; p.texte(G, y, "IBAN : " + prestataire.iban.replace(/(.{4})(?=.)/g, "$1 ") + (prestataire.bic ? "   BIC : " + prestataire.bic : "")); y += 14; }
+  }
+  // Ce que le client complète en signant ; un établissement y ajoute ce qu'il faudra pour la facture et n'est pas encore connu.
+  const aRemplir = ["Date :", ...(pro ? ["Nom et fonction :", !c.siret && "SIRET :", !c.service && "Service (code Chorus Pro) :", !c.engagement && "N° d’engagement ou bon de commande :"].filter(Boolean) : ["Nom :"])];
+  const cadre = Math.max(104, 34 + 20 * aRemplir.length);
+  place(cadre + 14); y += 14;
+  p.rectangle(G, y - 12, D - G, cadre, "#f7f4fb");
   p.texte(G + 10, y + 4, "Bon pour accord", { gras: true, teinte: VIOLET });
-  p.texte(G + 10, y + 26, "Date :"); p.texte(G + 10, y + 46, c.type === "etablissement" ? "Nom et fonction :" : "Nom :");
-  p.texte(310, y + 26, c.type === "etablissement" ? "Signature et cachet :" : "Signature :");
+  aRemplir.forEach((t, i) => p.texte(G + 10, y + 26 + 20 * i, t));
+  p.texte(370, y + 26, pro ? "Signature et cachet :" : "Signature :");
   pied();
   return p.fichier(`Devis ${numero}`);
 }
+
+export const reponseDevis = (devis, prestataire = devis.donnees.prestataire) => new Response(pdfDevis(devis, prestataire), { headers: {
+  "Content-Type": "application/pdf", "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff",
+  "Content-Disposition": `attachment; filename="NumEduc-devis-${devis.numero}.pdf"`,
+} });
 
 // ---- API
 async function tableau(env) {
@@ -189,17 +224,14 @@ export async function handleDevis(request, env, url) {
   if (!memeOrigine(request)) return json({ erreur: "origine" }, 403);
   if (!(await adminConnecte(request, env.TESTEURS))) return json({ erreur: "connexion" }, 401);
   const db = env.BUDGET, action = url.pathname.slice("/api/admin/devis".length);
-  await preparer(db);
+  await preparerDevis(db);
 
   if (request.method === "GET") {
     if (action === "") return json(await tableau(env));
     if (action === "/pdf") {
       const devis = await lire(db, url.searchParams.get("numero"));
       if (!devis) return json({ erreur: "inconnu" }, 404);
-      return new Response(pdfDevis(devis, devis.donnees.prestataire || coordonnees(env, await lirePrestataire(env))), { headers: {
-        "Content-Type": "application/pdf", "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff",
-        "Content-Disposition": `attachment; filename="NumEduc-devis-${devis.numero}.pdf"`,
-      } });
+      return reponseDevis(devis, devis.donnees.prestataire || coordonnees(env, await lirePrestataire(env)));
     }
     return json({ erreur: "inconnu" }, 404);
   }
@@ -209,7 +241,10 @@ export async function handleDevis(request, env, url) {
   if (!corps || typeof corps !== "object") return json({ erreur: "json" }, 400);
 
   if (action === "/reglages") {
-    const valeur = { adresse: paragraphes(corps.adresse, 300), telephone: nettoie(corps.telephone, 30), conditions: paragraphes(corps.conditions, 1500) };
+    const [iban, bic] = [corps.iban, corps.bic].map((v) => nettoie(v, 50).replace(/[\s.-]/g, "").toUpperCase());
+    if (iban && !ibanValable(iban)) return json({ erreur: "champ", champ: "r-iban", message: "Cet IBAN n’est pas valable. Recopiez-le depuis votre RIB." }, 400);
+    if (bic && !/^[A-Z]{6}[A-Z0-9]{2}([A-Z0-9]{3})?$/.test(bic)) return json({ erreur: "champ", champ: "r-bic", message: "Ce BIC n’est pas valable : il a 8 ou 11 signes." }, 400);
+    const valeur = { adresse: paragraphes(corps.adresse, 300), telephone: nettoie(corps.telephone, 30), iban, bic, conditions: paragraphes(corps.conditions, 1500) };
     await db.prepare("INSERT OR REPLACE INTO devis_reglages (cle, valeur) VALUES ('prestataire', ?)").bind(JSON.stringify(valeur)).run();
     return json({ reglages: valeur });
   }
@@ -218,8 +253,11 @@ export async function handleDevis(request, env, url) {
     if (lu.message) return json({ erreur: "champ", ...lu }, 400);
     if (!corps.numero) {
       if (!/^[0-9a-f-]{36}$/.test(corps.demande || "")) return json({ erreur: "demande" }, 400);
-      return json({ numero: await creer(env, { demande: corps.demande, ...lu }) });
+      return json({ numero: await creerDevis(env, { demande: corps.demande, ...lu }) });
     }
+    // Un devis fait par un directeur reste dans son compte ; modifié ici, il ne se paie plus en ligne (« produit » n'est pas repris).
+    const avant = await lire(db, corps.numero);
+    if (avant && avant.donnees.compte) lu.donnees.compte = avant.donnees.compte;
     const { meta } = await db.prepare("UPDATE devis SET centimes = ?, donnees = ?, modifie = ? WHERE numero = ? AND statut = 'brouillon'")
       .bind(lu.centimes, JSON.stringify(lu.donnees), new Date().toISOString(), String(corps.numero)).run();
     return meta.changes ? json({ numero: String(corps.numero) }) : json({ erreur: "fige", message: "Ce devis n’est plus un brouillon. Repassez-le en brouillon pour le modifier." }, 409);

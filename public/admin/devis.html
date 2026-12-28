@@ -70,12 +70,21 @@
         <div class="ne-form__field"><label for="c-ville">Ville</label><input id="c-ville" maxlength="100" autocomplete="off"></div>
       </div>
       <div class="ligne-champs">
-        <div class="ne-form__field"><label for="c-email">E-mail</label><input id="c-email" type="email" maxlength="254" autocomplete="off"></div>
-        <div class="ne-form__field d-etab"><label for="c-siret">SIRET</label><input id="c-siret" maxlength="20" inputmode="numeric" autocomplete="off"></div>
+        <div class="ne-form__field d-etab"><label for="c-directeur">Nom du directeur ou de la directrice</label><input id="c-directeur" maxlength="100" autocomplete="off"></div>
+        <div class="ne-form__field"><label for="c-email">Adresse mail<span class="d-etab"> de la direction</span></label><input id="c-email" type="email" maxlength="254" autocomplete="off"></div>
       </div>
+      <div class="ligne-champs">
+        <div class="ne-form__field d-etab"><label for="c-siret">SIRET</label><input id="c-siret" maxlength="20" inputmode="numeric" autocomplete="off"></div>
+        <div class="ne-form__field d-etab"><label for="c-service">Service (code Chorus Pro)</label><input id="c-service" maxlength="100" autocomplete="off"></div>
+        <div class="ne-form__field d-etab"><label for="c-engagement">N° d’engagement ou bon de commande</label><input id="c-engagement" maxlength="50" autocomplete="off"></div>
+      </div>
+      <p class="note d-etab">Pour un établissement public, le SIRET et, selon le cas, le code service et le numéro d’engagement seront demandés pour la facture sur Chorus Pro. Laissez vide ce que vous n’avez pas encore : le client pourra l’écrire en signant.</p>
       <h3>Devis</h3>
       <div class="ligne-champs">
         <div class="ne-form__field d-large"><label for="d-objet">Objet</label><input id="d-objet" maxlength="200" autocomplete="off"></div>
+        <div class="ne-form__field"><label for="d-realisation">Réalisation prévue (facultatif)</label><input id="d-realisation" maxlength="100" placeholder="ex. février 2027" autocomplete="off"></div>
+      </div>
+      <div class="ligne-champs">
         <div class="ne-form__field"><label for="d-date">Date</label><input id="d-date" type="date"></div>
         <div class="ne-form__field"><label for="d-validite">Valable jusqu’au</label><input id="d-validite" type="date"></div>
       </div>
@@ -111,6 +120,11 @@
         <div class="ne-form__field d-large"><label for="r-adresse">Adresse professionnelle</label><textarea id="r-adresse" rows="3" maxlength="300" autocomplete="off"></textarea></div>
         <div class="ne-form__field"><label for="r-telephone">Téléphone (facultatif)</label><input id="r-telephone" type="tel" maxlength="30" autocomplete="off"></div>
       </div>
+      <div class="ligne-champs">
+        <div class="ne-form__field d-large"><label for="r-iban">IBAN</label><input id="r-iban" maxlength="50" autocomplete="off" spellcheck="false" aria-describedby="r-iban-aide"></div>
+        <div class="ne-form__field"><label for="r-bic">BIC</label><input id="r-bic" maxlength="20" autocomplete="off" spellcheck="false"></div>
+      </div>
+      <p class="note" id="r-iban-aide">Imprimés sur les devis des établissements. Mettez le même IBAN que dans votre espace Chorus Pro.</p>
       <div class="ne-form__field"><label for="r-conditions">Conditions écrites d’avance sur un nouveau devis</label><textarea id="r-conditions" rows="3" maxlength="1500"></textarea></div>
       <p><button type="submit" class="btn">Enregistrer</button> <span id="reglages-etat" role="status" aria-live="polite"></span></p>
     </form>

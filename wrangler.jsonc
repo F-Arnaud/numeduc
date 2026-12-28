@@ -36,6 +36,8 @@
     "EXOEDUC_ACCES": "testeurs",
     // FluxEduc (/fluxeduc-app, en développement) : "testeurs" (administrateur et testeurs confirmés) ou "tous".
     "FLUXEDUC_ACCES": "testeurs",
+    // Devis fait par le directeur (src/devis-etablissement.js) : "non" tant que l'écran n'est pas publié.
+    "DEVIS_DIRECTEUR": "non",
     // "oui" : /exoeduc-app et /pictoeduc-app renvoient vers exoeduc.numeduc.fr et pictoeduc.numeduc.fr.
     // Activée le 19/12/2026 (nouveaux Workers complets, clés IA comprises). "non" pour revenir en arrière.
     "REDIRECTION_APPS": "oui",
@@ -81,6 +83,7 @@
         "EXOEDUC_RELECTEUR": "mistral-large-latest",
         "FLUXEDUC_ACCES": "testeurs",
         "APERCU": "oui",
+        "DEVIS_DIRECTEUR": "oui",
         "REDIRECTION_APPS": "oui", // essai de la bascule sur test.numeduc.fr seulement
         "VENTE_CARTE": "oui", // clés Stripe de test seulement : aucun vrai paiement
         "COMPTEUR_CLE": "exoeduc-web"
