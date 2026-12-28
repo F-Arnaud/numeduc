@@ -2,6 +2,7 @@
 //   node --test tools/test-postes.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 import { fabriquerCookie, fabriquerCookieAdmin, verifierAcces } from "../src/acces-testeurs.js";
 import { creditsDuCompte, ouvrirGeneration } from "../src/credits.js";
@@ -10,6 +11,7 @@ import { handleCreditsAdmin } from "../src/credits-admin.js";
 import { finSuivante } from "../src/offres.js";
 import { handleCompte } from "../src/comptes.js";
 import { handleTesteur } from "../src/testeurs.js";
+import { accesPermis } from "../src/fluxeduc/acces.js";
 
 const ECOLE = "direction@ecole.example";
 const AUTRE = "autre@ecole.example";
@@ -57,7 +59,8 @@ async function decor() {
     const r = await gerer(new Request(url, { method: corps ? "POST" : "GET", headers: { Cookie: cookie || "", Origin: origine, ...entetes }, body: corps && JSON.stringify(corps) }), env, url);
     return { statut: r.status, cookie: (r.headers.get("Set-Cookie") || "").split(";")[0], corps: await r.json().catch(() => null) };
   };
-  const compte = (chemin, cookie, corps, origine) => appel(handleCompte, "/api/compte" + chemin, cookie, corps, origine);
+  // L'adresse professionnelle est ajoutée d'office : une seule pour tous, sauf quand le test en donne une.
+  const compte = (chemin, cookie, corps, origine) => appel(handleCompte, "/api/compte" + chemin, cookie, chemin === "/activation" ? { adresse: "prenom.nom@ac-lyon.fr", ...corps } : corps, origine);
   const declarer = (actif = true, email = ECOLE, jusqu = "") => appel(handleTesteur, "/api/testeur/admin/etablissement", admin, { email, actif, jusqu });
   const avecCode = (chemin, cookie, code, corps) => appel(handleCompte, "/api/compte" + chemin, cookie, corps, undefined, { "X-NumEduc-Directeur": encodeURIComponent(code) });
   const credits = (chemin, corps, cookie = admin) => appel(handleCreditsAdmin, "/api/admin/credits" + chemin, cookie, corps);
@@ -69,7 +72,7 @@ async function decor() {
   return { env, admin, credits, avecCode, directeur, cookieDe, appel, compte, declarer, ajouter, relier, requete, generer };
 }
 
-test("un code par enseignant, un seul solde ; le directeur voit les crédits de chacun", async () => {
+test("un code par enseignant, un seul solde ; le directeur voit ce qui reste, jamais qui le dépense", async () => {
   const { env, directeur, compte, declarer, ajouter, generer } = await decor();
   assert.equal((await compte("/postes", directeur)).statut, 403);
   await declarer();
@@ -85,7 +88,8 @@ test("un code par enseignant, un seul solde ; le directeur voit les crédits de 
   const vu = (await compte("", b.cookie)).corps;
   assert.deepEqual([vu.connecte, vu.poste.nom, vu.credits.reste, vu.prenom], [true, "M. Paul Durand", 27, ""]);
   const t = (await compte("/postes", directeur)).corps;
-  assert.deepEqual(t.personnes.map((p) => [p.nom, p.mois.credits, !!p.relie]), [["M. Paul Durand", 1, true], ["Mme Léa Martin", 2, true]]);
+  assert.deepEqual(t.personnes.map((p) => Object.keys(p).sort().join()), ["code,id,nom,relie", "code,id,nom,relie"]);
+  assert.deepEqual(t.personnes.map((p) => [p.nom, p.relie]), [["M. Paul Durand", true], ["Mme Léa Martin", true]]);
   assert.equal(t.credits.reste, 27);
 });
 test("nom déjà présent : garde son code ; plus de 50 noms d'un coup ou plus de 300 en tout : refusé", async () => {
@@ -106,15 +110,13 @@ test("code tapé en minuscules, sans tiret ou avec des espaces : accepté ; faux
   assert.equal((await compte("/activation", "", { code: "AAAAA-AAAAA" })).statut, 400);
   assert.equal((await compte("/activation", "", { code }, "https://ailleurs.example")).statut, 403);
 });
-test("un ordinateur relié ne peut ni supprimer le compte, ni voir ou changer le code, ni ouvrir une vraie session", async () => {
+test("un ordinateur relié ne peut ni supprimer le compte, ni voir ou changer le code", async () => {
   const { env, compte, declarer, relier, appel } = await decor();
   await declarer();
   const { cookie } = await relier("Anne");
   assert.equal((await compte("/supprimer", cookie, {})).statut, 401);
   assert.ok(await env.TESTEURS.get("utilisateur:" + ECOLE));
   for (const [chemin, corps] of [["/postes"], ["/postes/ajouter", { noms: ["x"] }], ["/postes/retirer", { id: "0".repeat(16) }]]) assert.equal((await compte(chemin, cookie, corps)).statut, 401);
-  const r = await appel(handleCompteApplication, "/api/compte/application/autoriser", cookie, { defi: "a".repeat(43), application: "numeduc" });
-  assert.equal(r.statut, 401);
 });
 test("code retiré ou établissement arrêté : ses ordinateurs ne dépensent plus rien ; les autres continuent", async () => {
   const { env, directeur, compte, declarer, relier, generer } = await decor();
@@ -123,7 +125,7 @@ test("code retiré ou établissement arrêté : ses ordinateurs ne dépensent pl
   await generer(a.cookie);
   const anne = (await compte("/postes", directeur)).corps.personnes[0];
   const apres = (await compte("/postes/retirer", directeur, { id: anne.id })).corps;
-  assert.deepEqual([apres.personnes.map((p) => p.nom), apres.retires.credits], [["Benoît"], 1]);
+  assert.deepEqual(apres.personnes.map((p) => p.nom), ["Benoît"]);
   assert.deepEqual((await compte("", a.cookie)).corps, { connecte: false });
   assert.equal((await compte("/activation", "", { code: anne.code })).statut, 400);
   await generer(a.cookie); await generer(b.cookie);
@@ -147,15 +149,18 @@ test("cookie de poste modifié : refusé", async () => {
   const m = cookie.split(".");
   for (const faux of [[m[0], m[1], "0".repeat(16), m[3], m[4]], [m[0], btoa(AUTRE).replace(/=+$/, ""), m[2], m[3], m[4]], [m[0].replace("p1", "v1"), m[1], m[3], m[4]]]) assert.deepEqual((await compte("", faux.join("."))).corps, { connecte: false });
 });
-test("accès aux applications : ouvert avec « compte obligatoire », fermé sur « testeurs » sauf si le compte y a droit", async () => {
-  const { env, declarer, relier, requete } = await decor();
+test("accès aux applications : un établissement ouvre aussi celles des testeurs (ExoEduc) ; les autres comptes non", async () => {
+  const { env, directeur, cookieDe, declarer, relier, requete } = await decor();
   await declarer();
-  const { cookie } = await relier("Anne");
+  const { cookie } = await relier("Anne"), testeurs = { ...env, ACCES: "testeurs" };
   await env.TESTEURS.put("reglage:acces", "inscrits");
-  assert.equal(await verifierAcces(requete(cookie), env), null);
-  assert.equal((await verifierAcces(requete(cookie), { ...env, ACCES: "testeurs" })).status, 401);
-  await env.TESTEURS.put("testeur:" + ECOLE, JSON.stringify({ statut: "confirme" }));
-  assert.equal(await verifierAcces(requete(cookie), { ...env, ACCES: "testeurs" }), null);
+  for (const c of [cookie, directeur]) for (const e of [env, testeurs]) assert.equal(await verifierAcces(requete(c), e), null);
+  assert.equal((await verifierAcces(requete(await cookieDe(AUTRE)), testeurs)).status, 401);
+  await declarer(true, ECOLE, "2020-01-01");
+  assert.equal((await verifierAcces(requete(directeur), testeurs)).status, 401);
+  assert.equal(await verifierAcces(requete(cookie), testeurs), null); // refusé plus loin, à la création, avec l'explication
+  await declarer(false);
+  for (const c of [cookie, directeur]) assert.equal((await verifierAcces(requete(c), testeurs)).status, 401);
 });
 test("compte supprimé : ordinateurs, code et suivi effacés", async () => {
   const { env, directeur, compte, declarer, relier, generer } = await decor();
@@ -164,7 +169,6 @@ test("compte supprimé : ordinateurs, code et suivi effacés", async () => {
   await generer(cookie);
   await compte("/supprimer", directeur, {});
   assert.deepEqual((await env.TESTEURS.list({ prefix: "" })).keys.map((k) => k.name).filter((k) => /poste|code/.test(k)), []);
-  assert.equal(env.BUDGET.sql.prepare("SELECT COUNT(*) AS n FROM credits_postes").get().n, 0);
   assert.deepEqual((await compte("", cookie)).corps, { connecte: false });
 });
 test("nom de l'établissement : choisi par le directeur, transmis aux ordinateurs, jamais modifiable par eux", async () => {
@@ -281,4 +285,82 @@ test("packs des particuliers : modifiables dans l'admin, identifiants fixes, 50 
   assert.equal((await credits("/packs", { packs: nouveaux }, directeur)).statut, 401);
   assert.equal((await credits("/packs", { packs: nouveaux })).statut, 200);
   assert.deepEqual((await credits("")).corps.packs, nouveaux);
+});
+test("adresse professionnelle : demandée, attachée au code la première fois, jamais gardée en clair ni montrée", async () => {
+  const { env, directeur, compte, declarer, ajouter, generer } = await decor();
+  await declarer();
+  const [{ code }] = await ajouter("Léa");
+  const relierAvec = async (adresse, c = code) => (await compte("/activation", "", { code: c, adresse })).statut;
+  for (const refusee of ["", "lea", "lea@gmail.com", "lea@orange.fr", "lea@apf.asso.fr", "lea@association-exemple.fr"]) assert.equal(await relierAvec(refusee), 400, refusee);
+  assert.equal((await compte("/postes", directeur)).corps.personnes[0].relie, false);
+  assert.equal(await relierAvec("Lea.Martin@ac-lyon.fr "), 200);
+  assert.equal(await relierAvec("lea.martin@ac-lyon.fr"), 200);
+  assert.equal(await relierAvec("paul.durand@ac-lyon.fr"), 409);
+  const [paul] = (await ajouter("Paul")).filter((p) => p.nom === "Paul");
+  assert.equal(await relierAvec("paul.durand@ac-lyon.fr", paul.code), 200);
+  // Ni l'adresse, ni la personne qui dépense n'est écrite quelque part.
+  await generer((await compte("/activation", "", { code, adresse: "lea.martin@ac-lyon.fr" })).cookie);
+  const cles = (await env.TESTEURS.list({ prefix: "" })).keys;
+  const ecrit = (await Promise.all(cles.map(async ({ name }) => name + (await env.TESTEURS.get(name))))).join() + JSON.stringify(env.BUDGET.sql.prepare("SELECT * FROM credits_mouvements").all());
+  assert.ok(!/lea\.martin@/i.test(ecrit));
+  const id = (await compte("/postes", directeur)).corps.personnes[0].id;
+  assert.ok(!JSON.stringify(env.BUDGET.sql.prepare("SELECT * FROM credits_mouvements").all()).includes(id));
+});
+test("fins d'adresse réglées par établissement : Éducation nationale, APF France handicap ou autre", async () => {
+  const { admin, directeur, appel, compte, declarer, ajouter } = await decor();
+  const regler = (adresses, cookie = admin) => appel(handleTesteur, "/api/testeur/admin/etablissement/adresses", cookie, { email: ECOLE, adresses });
+  assert.equal((await regler(["education"])).statut, 409);
+  await declarer(true, ECOLE, "2099-06-30");
+  assert.equal((await regler(["education"], directeur)).statut, 401);
+  assert.equal((await regler([])).statut, 400);
+  for (const faux of ["apf", "a b.fr", "x@apf.asso.fr", "<b>.fr"]) assert.equal((await regler([faux])).statut, 400, faux);
+  const essai = async (adresse) => {
+    const [{ code }] = (await ajouter(adresse)).filter((p) => p.nom === adresse);
+    return compte("/activation", "", { code, adresse });
+  };
+  assert.deepEqual((await regler(["@APF.asso.fr", ""])).corps.etablissement.adresses, ["apf.asso.fr"]);
+  assert.equal((await essai("lea@apf.asso.fr")).statut, 200);
+  for (const refusee of ["lea@ac-lyon.fr", "lea@fauxapf.asso.fr", "lea@apf.asso.fr.exemple.com"]) {
+    const r = await essai(refusee);
+    assert.deepEqual([r.statut, r.corps.message], [400, "Ce code demande votre adresse @apf.asso.fr."]);
+  }
+  await regler(["education"]);
+  for (const bonne of ["a@ac-lyon.fr", "b@ac-nancy-metz.fr", "c@ac-noumea.nc", "d@education.gouv.fr"]) assert.equal((await essai(bonne)).statut, 200, bonne);
+  for (const refusee of ["e@apf.asso.fr", "f@ac-lyon.com", "g@faux-ac-lyon.fr", "h@exemple.fr"]) assert.equal((await essai(refusee)).statut, 400, refusee);
+  const t = (await compte("/postes", directeur)).corps;
+  assert.deepEqual([t.adresse, t.abonnement.jusqu], ["votre adresse de l’Éducation nationale", "2099-06-30"]);
+  // Un paiement ou un changement de date garde le réglage.
+  assert.deepEqual((await declarer(true, ECOLE, "2099-07-30")).corps.etablissement.adresses, ["education"]);
+});
+test("application Android NumEduc : reçoit la session de l'enseignant, jamais celle du compte ; Scan Manuscrit seul refusé", async () => {
+  const { env, directeur, compte, declarer, relier, appel, generer } = await decor();
+  await declarer();
+  const { cookie } = await relier("Anne"), secret = "s".repeat(43), defi = createHash("sha256").update(secret).digest("base64url");
+  const app = (action, corps, c) => appel(handleCompteApplication, "/api/compte/application" + action, c, corps);
+  assert.equal((await app("/autoriser", { defi }, cookie)).statut, 403);
+  const code = async () => new URL((await app("/autoriser", { defi, application: "numeduc" }, cookie)).corps.adresse).searchParams.get("code");
+  const android = (await app("/echanger", { code: await code(), secret })).cookie;
+  assert.deepEqual((await compte("", android)).corps.poste, { nom: "Anne", etablissement: "" });
+  assert.equal((await compte("/supprimer", android, {})).statut, 401);
+  assert.equal((await compte("/postes", android)).statut, 401);
+  await generer(android);
+  assert.equal((await creditsDuCompte(env, ECOLE)).reste, 29);
+  // Code retiré entre l'accord et l'échange, puis pour l'application déjà connectée.
+  const tardif = await code();
+  await compte("/postes/retirer", directeur, { id: (await compte("/postes", directeur)).corps.personnes[0].id });
+  assert.equal((await app("/echanger", { code: tardif, secret })).statut, 400);
+  assert.deepEqual((await compte("", android)).corps, { connecte: false });
+});
+test("FluxEduc : une personne connectée avec son code est testeur d'office ; un compte personnel et le directeur non", async () => {
+  const { env, directeur, compte, declarer, relier, generer, cookieDe } = await decor();
+  await declarer();
+  const a = await relier("Anne");
+  const flux = (cookie) => accesPermis(new Request("https://numeduc.fr/fluxeduc-app", { headers: { Cookie: cookie } }), env);
+  for (const c of ["", directeur, await cookieDe(AUTRE)]) assert.equal(await flux(c), false);
+  assert.equal(await flux(a.cookie), true);
+  assert.equal((await compte("", a.cookie)).corps.testeur, true);
+  await generer(a.cookie, "fluxeduc");
+  assert.equal((await creditsDuCompte(env, ECOLE)).reste, 27);
+  await compte("/postes/retirer", directeur, { id: (await compte("/postes", directeur)).corps.personnes[0].id });
+  assert.equal(await flux(a.cookie), false);
 });

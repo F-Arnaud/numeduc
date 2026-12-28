@@ -119,7 +119,7 @@ export async function participantReconnu(request, kv) {
 // Une école, une institution ou une entreprise a UN compte ; chaque enseignant y relie ses ordinateurs avec son code
 // (src/postes.js du dépôt numeduc). Le poste dépense les crédits du compte, et rien d'autre : compteReconnu l'ignore, donc tout ce qui gère
 // le compte (suppression, achats, codes, liaison d'une application) lui est fermé sans qu'il faille y penser.
-//   utilisateur:<email>.etablissement   { depuis, jusqu, personnes, nom }, posé dans /admin/utilisateurs ; retiré, tous les postes
+//   utilisateur:<email>.etablissement   { depuis, jusqu, personnes, nom, adresses }, posé dans /admin/utilisateurs ; retiré, tous les postes
 //                                       s'arrêtent. jusqu : dernier jour payé de l'abonnement (AAAA-MM-JJ), "" = sans fin
 //   poste:<email>:<id>                  { id, nom… } : une personne ; effacé, ses ordinateurs s'arrêtent (à une minute près)
 // Cookie : même nom que celui d'un compte, valeur p1.<email en base64url>.<id>.<expiration>.<signature>
@@ -165,12 +165,14 @@ export async function payeurReconnu(request, kv) {
   return p ? { compte: p.compte, poste: p.id, arret: p.arret } : { compte: "", poste: "", arret: false };
 }
 
-// Un poste entre là où son compte entrerait.
-async function posteAdmis(request, kv, inscrits) {
-  const p = await posteReconnu(request, kv);
-  if (!p || inscrits) return !!p;
-  const testeur = await kv.get("testeur:" + p.compte, { type: "json", cacheTtl: CACHE_S });
-  return (!!testeur && testeur.statut === "confirme") || compteEnFormation(kv, p.compte);
+// Un établissement a payé pour les quatre outils du logiciel PC : ses postes et son directeur entrent aussi dans ExoEduc, encore
+// réservé aux testeurs. FluxEduc a sa propre règle (fluxeduc/acces.js). Un poste dont l'abonnement est terminé entre
+// encore : c'est la création qui lui est refusée, avec l'explication (credits.js).
+async function etablissementAdmis(request, kv) {
+  if (await posteReconnu(request, kv)) return true;
+  const email = await compteReconnu(request, kv);
+  const fiche = email && (await kv.get("utilisateur:" + email, { type: "json", cacheTtl: CACHE_S }));
+  return !!fiche && !!fiche.etablissement && etatAbonnement(fiche.etablissement) !== "arret";
 }
 
 // À appeler en tête du fetch() d'un Worker d'application. Renvoie null si l'accès est permis,
@@ -182,7 +184,7 @@ export async function verifierAcces(request, env) {
   const inscrits = mode === "inscrits";
   if ((await adminConnecte(request, kv)) || (await (inscrits ? compteReconnu : testeurReconnu)(request, kv))) return null;
   if (!inscrits && (await participantReconnu(request, kv))) return null;
-  if (await posteAdmis(request, kv, inscrits)) return null;
+  if (await etablissementAdmis(request, kv)) return null;
   const url = new URL(request.url);
   if (url.pathname.startsWith("/api/")) {
     return new Response(JSON.stringify(inscrits

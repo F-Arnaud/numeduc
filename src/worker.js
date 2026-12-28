@@ -23,7 +23,8 @@ import { compterGeneration, compterPhoto } from "./compteur-budget.js";
 import { handleGenerations } from "./generations.js";
 import { adminConnecte, verifierAcces } from "./acces-testeurs.js";
 import { creditsInsuffisants, estScan, verifierScan } from "./scan-acces.js";
-import { FLUXEDUC_HEADERS, accesPermis, handleFluxeduc, verifierPageFluxeduc } from "./fluxeduc/index.js";
+import { accesPermis } from "./fluxeduc/acces.js";
+import { FLUXEDUC_HEADERS, handleFluxeduc, verifierPageFluxeduc } from "./fluxeduc/index.js";
 
 // Photos de FluxEduc lues par Scan Manuscrit, par compte sur 24 heures (une fiche accepte 20 documents).
 const PHOTOS_FLUXEDUC_PAR_JOUR = 200;

@@ -114,7 +114,7 @@ export async function purgerCredits(db) {
   const avant = (jours) => new Date(Date.now() - jours * 86400000).toISOString();
   await db.batch([
     db.prepare("DELETE FROM credits_mouvements WHERE ts < ?").bind(avant(366)),
-    db.prepare("DELETE FROM credits_postes WHERE id NOT IN (SELECT id FROM credits_mouvements)"),
+    db.prepare("DROP TABLE IF EXISTS credits_postes"), // consommation par personne, retirée le 28/12/2026
     db.prepare("DELETE FROM credits_comptes WHERE maj < ? AND achetes = 0").bind(avant(731)),
   ]);
 }

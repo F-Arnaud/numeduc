@@ -29,7 +29,8 @@
     return r.json();
   }).then(function (c) {
     if (!c.connecte) return demanderConnexion();
-    $("app-email").textContent = $("app-email-numeduc").textContent = c.email;
+    if (c.poste && !numeduc) return dire("unavailable", "Le code d’un établissement marche avec l’application NumEduc, pas avec Scan Manuscrit seul.");
+    $("app-email").textContent = $("app-email-numeduc").textContent = c.poste ? "de votre établissement" : c.email;
     $("app-relier").hidden = false;
   }).catch(function () { dire("unavailable", "Votre compte n’a pas pu être affiché. Rechargez la page."); });
 

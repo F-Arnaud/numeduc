@@ -15,8 +15,9 @@
 //
 // L'application Android NumEduc suit les étapes 1 à 3 avec la page /connexion-app/numeduc/<défi>. Elle garde elle-même son
 // secret et reçoit, au lieu du jeton, la session du compte (le cookie du site) : elle se sert ensuite des mêmes adresses que
-// le site. Le code porte le nom de l'application qui l'a demandé : celui de Scan Manuscrit ne donne jamais de session.
-import { compteEnFormation, compteReconnu, fabriquerCookie } from "./acces-testeurs.js";
+// le site. Un enseignant connecté avec le code de son établissement y reçoit de même sa session de poste, jamais celle du compte
+// de l'établissement ; Scan Manuscrit seul lui est refusé, son jeton ne sachant désigner qu'un compte. Le code porte le nom de l'application qui l'a demandé : celui de Scan Manuscrit ne donne jamais de session.
+import { clePoste, compteEnFormation, compteReconnu, fabriquerCookie, fabriquerCookiePoste, posteReconnu } from "./acces-testeurs.js";
 import { creditsDuCompte, lireReglagesCredits, moisParis, preparerCredits, rendre, rendreAbandons, reserver } from "./credits.js";
 import { cookieLocal, json, memeOrigine, tropDeDemandes } from "./testeurs.js";
 
@@ -69,6 +70,10 @@ async function dateInscription(kv, email) {
   const testeur = await kv.get("testeur:" + email, { type: "json" });
   return testeur && testeur.statut === "confirme" ? testeur.inscrit || "-" : null;
 }
+
+/** Le code n'est rendu à l'application que si le compte, ou le code de l'enseignant, existe toujours. */
+const toujoursLa = async (kv, code) =>
+  (await dateInscription(kv, code.email)) === code.inscrit && (!code.poste || !!(await kv.get(clePoste(code.email, code.poste), { type: "json" })));
 
 async function compteActuel(env, email) {
   const credits = await creditsDuCompte(env, email);
@@ -127,11 +132,14 @@ export async function handleCompteApplication(request, env, url) {
   if (action === "/autoriser") {
     if (!memeOrigine(request)) return json({ erreur: "origine" }, 403);
     if (!DEFI.test(String(corps.defi || ""))) return json({ erreur: "demande" }, 400);
-    const email = await compteReconnu(request, kv);
+    const application = corps.application === "numeduc" ? "numeduc" : "scanmanuscrit";
+    const titulaire = await compteReconnu(request, kv);
+    const poste = titulaire ? null : await posteReconnu(request, kv);
+    if (poste && application !== "numeduc") return json({ erreur: "code_etablissement", message: "Le code d’un établissement marche avec l’application NumEduc, pas avec Scan Manuscrit seul." }, 403);
+    const email = titulaire || (poste ? poste.compte : "");
     const inscrit = email && (await dateInscription(kv, email));
     if (!inscrit) return json({ erreur: "non_connecte" }, 401);
-    const application = corps.application === "numeduc" ? "numeduc" : "scanmanuscrit";
-    const code = await sceller(kv, "code", { email, inscrit, defi: corps.defi, application }, DUREE_CODE_S);
+    const code = await sceller(kv, "code", { email, inscrit, defi: corps.defi, application, ...(poste && { poste: poste.id }) }, DUREE_CODE_S);
     return json({ adresse: RETOUR_APPLICATION[application] + "?code=" + code });
   }
   if (action === "/echanger") {
@@ -139,11 +147,11 @@ export async function handleCompteApplication(request, env, url) {
     const secret = String(corps.secret || "");
     // Seuls les échecs sont comptés : tous les échanges viennent du même serveur, donc des mêmes adresses IP.
     const valable = code && SECRET.test(secret) && b64url(await crypto.subtle.digest("SHA-256", octets(secret))) === code.defi
-      && (await dateInscription(kv, code.email)) === code.inscrit;
+      && (await toujoursLa(kv, code));
     if (!valable) return json({ erreur: "code_invalide" }, (await tropDeDemandes(env, request, "application", ESSAIS_PAR_HEURE)) ? 429 : 400);
     if (code.application === "numeduc") {
       const res = json({ ok: true });
-      res.headers.append("Set-Cookie", cookieLocal(env, await fabriquerCookie(kv, code.email)));
+      res.headers.append("Set-Cookie", cookieLocal(env, await (code.poste ? fabriquerCookiePoste(kv, code.email, code.poste) : fabriquerCookie(kv, code.email))));
       return res;
     }
     const jeton = await sceller(kv, "jeton", { email: code.email, inscrit: code.inscrit }, DUREE_JETON_S);

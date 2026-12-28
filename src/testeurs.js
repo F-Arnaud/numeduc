@@ -16,6 +16,7 @@
 //   reglage:acces     "tous", "inscrits" ou "testeurs" (interrupteur)
 //   reglage:secret    clé de signature du cookie (ne jamais l'afficher)
 
+import { validerFins } from "./adresses-pro.js";
 import { sendMail, checkFormToken } from "./contact.js";
 import { compteReconnu, fabriquerCookie, formationEnCours, modeAcces, fabriquerCookieAdmin, effacerCookieAdmin, adminConnecte } from "./acces-testeurs.js";
 import { accueillirCompte, oublierCompte } from "./compte-unique.js";
@@ -387,6 +388,17 @@ async function admin(request, env, url) {
     else delete compte.etablissement;
     await env.TESTEURS.put("utilisateur:" + email, JSON.stringify(compte), { expirationTtl: DUREE_COMPTE });
     return json({ email, etablissement: compte.etablissement || null });
+  }
+  // Fins d'adresse e-mail qui peuvent utiliser ses codes ; les ordinateurs déjà reliés le restent.
+  if (action === "/etablissement/adresses") {
+    const email = nettoie(corps.email, 254).toLowerCase(), adresses = validerFins(corps.adresses);
+    if (!emailValide(email)) return json({ erreur: "email" }, 400);
+    if (!adresses) return json({ erreur: "adresses" }, 400);
+    const compte = await env.TESTEURS.get("utilisateur:" + email, { type: "json" });
+    if (!compte || !compte.etablissement) return json({ erreur: "pas_etablissement" }, 409);
+    compte.etablissement.adresses = adresses;
+    await env.TESTEURS.put("utilisateur:" + email, JSON.stringify(compte), { expirationTtl: DUREE_COMPTE });
+    return json({ email, etablissement: compte.etablissement });
   }
   if (action === "/lien") {
     const email = nettoie(corps.email, 254).toLowerCase();
