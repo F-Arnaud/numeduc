@@ -9,9 +9,9 @@
 //   credits     crédits compris dans l'année ; la recharge du même rang en donne autant
 //   recharge    euros pour ces mêmes crédits, seuls
 // Les crédits qui restent à la fin de l'année sont gardés. Le paiement se fait hors du site : l'administrateur l'enregistre.
+import { adressesDepart } from "./adresses-pro.js";
 import { ajouterAchat, lireReglagesCredits, preparerCredits } from "./credits.js";
 import { etatAbonnement } from "./acces-testeurs.js";
-import { adressesDepart } from "./adresses-pro.js";
 import { DUREE_COMPTE } from "./testeurs.js";
 
 export const OFFRES_DEPART = [
@@ -98,8 +98,7 @@ export async function ouvrirAnnee(env, email, { personnes, paiement }) {
     const attente = compte.demande_etablissement; // faite par le directeur (etablissement.js)
     const base = e || { depuis: new Date().toISOString(), ...(attente && { nom: attente.nom }), ...adressesDepart(email, compte) };
     delete compte.demande_etablissement;
-    // personnes_avant : formule à remettre si cette année est remboursée.
-    compte.etablissement = { ...base, jusqu: finSuivante(base), personnes, paiement, ...(base.personnes && { personnes_avant: base.personnes }) };
+    compte.etablissement = { ...base, jusqu: finSuivante(base), personnes, paiement };
     compte.annees_payees = [...connus, paiement]; // hors de « etablissement » : gardé si l'administrateur ferme puis rouvre le compte
     await env.TESTEURS.put(cle, JSON.stringify(compte), { expirationTtl: DUREE_COMPTE });
   }

@@ -11,7 +11,8 @@
 // reste du site ne regarde que fiche.etablissement. C'est le paiement qui ouvre le compte (ouvrirAnnee, offres.js).
 //
 // fiche.facturation : informations légales du devis et de la facture, visibles du directeur et de l'administrateur seulement.
-//   { type: "etablissement", genre, nom, directeur, attention, adresse, complement, cp, ville, siret, tva, service } (acheteur.js)
+//   { type: "etablissement", genre, nom, directeur, attention, adresse, complement, cp, ville, siret, tva, service } (acheteur.js),
+//   avec en plus, facultatifs, uai (scolaire) ou finess (médico-social)
 // L'adresse e-mail est toujours celle du compte. Rien à voir avec fiche.etablissement.directeur, l'empreinte du code directeur (postes.js).
 import { GENRES, lireAcheteur } from "./acheteur.js";
 import { adresseCompteRefusee } from "./adresses-pro.js";
@@ -39,6 +40,16 @@ function etat(fiche) {
   return d ? { etat: "attente", nom: d.nom, personnes: d.personnes } : { etat: "aucun" };
 }
 
+/** UAI : 7 chiffres et une lettre de contrôle (l'alphabet sans i, o ni q). */
+const uaiValide = (v) => /^\d{7}[A-Z]$/.test(v) && "ABCDEFGHJKLMNPRSTUVWXYZ"[Number(v.slice(0, 7)) % 23] === v[7];
+/** FINESS : 9 caractères avec une clé, comme une carte bancaire ; en Corse, « 2A » ou « 2B » au début, sans contrôle de la clé. */
+const finessValide = (v) => /^2[AB]\d{7}$/.test(v) || (/^\d{9}$/.test(v) && [...v].reduce((t, c, i) => { const n = i % 2 ? c * 2 : +c; return t + (n > 9 ? n - 9 : n); }, 0) % 10 === 0);
+// Numéro facultatif, propre à chaque type d'établissement ; celui d'un autre type est ignoré.
+const NUMEROS = {
+  scolaire: { champ: "uai", valide: uaiValide, message: "Ce numéro UAI n’est pas valable : il a 7 chiffres et une lettre. Laissez le champ vide si vous ne l’avez pas." },
+  medicosocial: { champ: "finess", valide: finessValide, message: "Ce numéro FINESS n’est pas valable : il a 9 chiffres. Laissez le champ vide si vous ne l’avez pas." },
+};
+
 /**
  * Informations légales reprises sur le devis et la facture : { facturation }, ou { champ, message } pour le premier champ à corriger.
  * Le bon de commande et la référence changent à chaque achat : ils ne sont pas gardés ici.
@@ -46,8 +57,10 @@ function etat(fiche) {
 export function lireFacturation(recu) {
   const { acheteur, ...refus } = lireAcheteur({ ...recu, type: "etablissement" });
   if (!acheteur) return refus;
-  const { engagement: _e, reference: _r, ...facturation } = acheteur;
-  return { facturation };
+  const { engagement: _e, reference: _r, uai: _u, finess: _f, ...facturation } = acheteur;
+  const numero = NUMEROS[facturation.genre], v = numero ? nettoie(recu[numero.champ], 20).replace(/[\s.-]/g, "").toUpperCase() : "";
+  if (v && !numero.valide(v)) return { champ: numero.champ, message: numero.message };
+  return { facturation: { ...facturation, ...(v && { [numero.champ]: v }) } };
 }
 
 /** L'administrateur doit savoir qu'un paiement est attendu. Un envoi raté ne perd pas la demande : elle est déjà enregistrée. */
@@ -63,7 +76,7 @@ async function prevenir(env, email, { nom, personnes }, offre, f) {
         `Établissement : ${nom}`,
         `Compte : ${email}`,
         `Formule : jusqu'à ${personnes} personnes, ${offre.prix} € par an, ${offre.credits} crédits compris`,
-        ...(f ? ["", GENRES[f.genre], f.nom, `SIRET : ${f.siret}`, `Direction : ${f.directeur}`, ...(f.attention ? [`À l'attention de : ${f.attention}`] : []), [f.adresse, f.complement, `${f.cp} ${f.ville}`].filter(Boolean).join(", ")] : []),
+        ...(f ? ["", GENRES[f.genre], f.nom, `SIRET : ${f.siret}`, ...(f.uai ? [`UAI : ${f.uai}`] : []), ...(f.finess ? [`FINESS : ${f.finess}`] : []), `Direction : ${f.directeur}`, ...(f.attention ? [`À l'attention de : ${f.attention}`] : []), [f.adresse, f.complement, `${f.cp} ${f.ville}`].filter(Boolean).join(", ")] : []),
         "",
         "Le compte n'a ni code ni crédit tant que l'année payée n'est pas enregistrée :",
         "https://numeduc.fr/admin/utilisateurs",

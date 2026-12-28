@@ -7,7 +7,7 @@ import { fabriquerCookie, fabriquerCookieAdmin } from "../src/acces-testeurs.js"
 import { creditsDuCompte } from "../src/credits.js";
 import { handleCreditsAdmin } from "../src/credits-admin.js";
 import { handleCompte } from "../src/comptes.js";
-import { handleOffres } from "../src/etablissement.js";
+import { handleOffres, lireFacturation } from "../src/etablissement.js";
 import { ouvrirAnnee } from "../src/offres.js";
 import { domaineGrandPublic } from "../src/adresses-grand-public.js";
 import { handleTesteur, retourValide } from "../src/testeurs.js";
@@ -102,6 +102,19 @@ test("informations légales : vérifiées champ par champ, gardées, corrigeable
   assert.ok(!JSON.stringify((await compte("", undefined, cookie)).corps).includes("73282932000074"));
   await compte("/supprimer", {});
   assert.ok(![...m.values()].some((v) => v.includes("73282932000074")));
+});
+
+test("UAI et FINESS : facultatifs, chacun pour son type d'établissement", () => {
+  const lire = (genre, plus) => lireFacturation({ ...LEGAL, genre, ...plus });
+  for (const v of ["0750655E", " 075 0655 e"]) assert.equal(lire("scolaire", { uai: v }).facturation.uai, "0750655E");
+  for (const v of ["750712184", "75 071 218 4"]) assert.equal(lire("medicosocial", { finess: v }).facturation.finess, "750712184");
+  assert.equal(lire("medicosocial", { finess: "2a0000014" }).facturation.finess, "2A0000014");
+  for (const v of ["0750655A", "750655E", "x"]) { const r = lire("scolaire", { uai: v }); assert.deepEqual([r.champ, !!r.message], ["uai", true], v); }
+  for (const v of ["750712185", "75071218", "x"]) { const r = lire("medicosocial", { finess: v }); assert.deepEqual([r.champ, !!r.message], ["finess", true], v); }
+  for (const [genre, plus] of [["scolaire", { uai: "", finess: "x" }], ["medicosocial", { uai: "x" }], ["scolaire", {}]]) {
+    const { facturation } = lire(genre, plus);
+    assert.ok(!("uai" in facturation) && !("finess" in facturation));
+  }
 });
 
 test("fins d'adresse : médico-social, celle du directeur ; scolaire, l'Éducation nationale ; réglage de l'admin gardé", async () => {
