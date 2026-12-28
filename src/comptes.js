@@ -14,6 +14,7 @@ import { bonjour, cookieLocal, emailValide, envoyerMail, jeton, json, memeOrigin
 import { adresseJetable } from "./adresses-jetables.js";
 import { accueillirCompte, compteDeLaBoite, oublierCompte } from "./compte-unique.js";
 import { handlePostes } from "./postes.js";
+import { handleEtablissement, handleLogiciel } from "./etablissement.js";
 import { creditsDuCompte, lireReglagesCredits, preparerCredits } from "./credits.js";
 
 const HEURE = 3600;
@@ -171,13 +172,15 @@ export async function handleCompte(request, env, url) {
     if (!email) {
       // Ordinateur relié à un compte établissement : le solde, sans rien de la personne qui tient le compte.
       const poste = await posteReconnu(request, env.TESTEURS);
-      if (poste) return json({ connecte: true, email: poste.compte, prenom: "", nom: "", inscrit: "", testeur: false, poste: { nom: poste.nom, etablissement: poste.etablissement, ...(poste.arret && { arret: true }) }, credits: await creditsVisibles(env, poste.compte) });
+      if (poste) return json({ connecte: true, email: poste.compte, prenom: "", nom: "", inscrit: "", testeur: true, poste: { nom: poste.nom, etablissement: poste.etablissement, ...(poste.arret && { arret: true }) }, credits: await creditsVisibles(env, poste.compte) });
       return json({ connecte: false });
     }
     const testeur = !!(await testeurReconnu(request, env.TESTEURS));
     const fiche = (await env.TESTEURS.get("utilisateur:" + email, { type: "json" })) || (await ficheTesteur(env, email)) || {};
     return json({ connecte: true, email, prenom: fiche.prenom || "", nom: fiche.nom || "", inscrit: fiche.inscrit || "", testeur, ...(formationEnCours(fiche) && { formation: { jusqu: fiche.formation.jusqu } }), ...(fiche.etablissement && { etablissement: true }), credits: await creditsVisibles(env, email) });
   }
+  if (action === "/etablissement") return handleEtablissement(request, env);
+  if (action === "/logiciel") return handleLogiciel(request, env);
   if (action === "/activation" || action === "/postes" || action.startsWith("/postes/")) return handlePostes(request, env, action);
   if (request.method !== "POST") return new Response("Method Not Allowed", { status: 405, headers: { Allow: "POST" } });
   if (!memeOrigine(request)) return new Response("Forbidden", { status: 403 });

@@ -25,6 +25,8 @@
   var retour = params.get("retour") || "";
   document.querySelectorAll("input[name=retour]").forEach(function (i) { i.value = retour; });
 
+  if (retour) document.querySelector("#testeur-code a").href = "/inscription?retour=" + encodeURIComponent(retour) + "#etablissement";
+
   // Arrivée depuis une application réservée : dire pourquoi la page s'ouvre.
   var applis = { "exoeduc.numeduc.fr": ["Exo", "app-exo"], "pictoeduc.numeduc.fr": ["Picto", "app-picto"], "texteduc.numeduc.fr": ["Text", "app-texte"] };
   var appli = null;
@@ -61,9 +63,19 @@
       Object.keys(valeurs).forEach(function (k) { var i = form.querySelector("[name=" + k + "]"); if (!i.value) i.value = valeurs[k]; });
     });
   }
+  // Compte pro : une personne connectée avec le code de son établissement est testeur d'office.
+  function dejaTesteur() {
+    var zone = document.getElementById("testeur-statut"), a = document.createElement("a"), p = document.createElement("p"), sur = /^https:\/\/([a-z0-9-]+\.)?numeduc\.fr\//.test(retour);
+    ["testeur-choix", "testeur-code"].forEach(function (id) { document.getElementById(id).hidden = true; });
+    formulaires.forEach(function (f) { f.hidden = true; });
+    zone.setAttribute("data-status", "success");
+    zone.textContent = "Avec votre compte pro, vous êtes déjà testeur : aucune inscription n’est nécessaire. FluxEduc est encore en test, relisez toujours les fiches.";
+    a.className = "btn"; a.href = sur ? retour : "/fluxeduc-app"; a.textContent = sur ? "Revenir à l’application" : "Ouvrir FluxEduc";
+    p.append(a); zone.append(p);
+  }
   if (!t && params.get("statut") !== "confirme") {
     fetch("/api/compte", { credentials: "same-origin", cache: "no-store" }).then(function (r) { return r.json(); })
-      .then(function (c) { if (c.connecte) preremplir(c); else demanderCompte(); })
+      .then(function (c) { if (c.poste) dejaTesteur(); else if (c.connecte) preremplir(c); else demanderCompte(); })
       .catch(function () { /* le serveur vérifie de toute façon */ });
   }
 

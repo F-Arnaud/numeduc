@@ -16,6 +16,7 @@
 //   reglage:acces     "tous", "inscrits" ou "testeurs" (interrupteur)
 //   reglage:secret    clé de signature du cookie (ne jamais l'afficher)
 
+import { validerFins } from "./adresses-pro.js";
 import { sendMail, checkFormToken } from "./contact.js";
 import { compteReconnu, fabriquerCookie, formationEnCours, modeAcces, fabriquerCookieAdmin, effacerCookieAdmin, adminConnecte } from "./acces-testeurs.js";
 import { accueillirCompte, oublierCompte } from "./compte-unique.js";
@@ -59,10 +60,15 @@ function domaineAccepte(email, liste) {
 function departementValide(d) {
   return /^(0[1-9]|[1-8]\d|9[0-5]|2A|2B|97[1-6]|98[6-8])$/.test(d);
 }
+/** Le reste de l'adresse est toujours retiré, sauf la formule choisie avant d'ouvrir son compte. */
+function formuleChoisie(u) {
+  const n = u.pathname === "/compte-etablissement" ? u.searchParams.get("personnes") : "";
+  return /^[1-9]\d{0,2}$/.test(n || "") ? "?personnes=" + n : "";
+}
 export function retourValide(r) {
   try {
     const u = new URL(r);
-    return u.protocol === "https:" && (u.hostname === "numeduc.fr" || u.hostname.endsWith(".numeduc.fr")) ? u.origin + u.pathname : "";
+    return u.protocol === "https:" && (u.hostname === "numeduc.fr" || u.hostname.endsWith(".numeduc.fr")) ? u.origin + u.pathname + formuleChoisie(u) : "";
   } catch { return ""; }
 }
 export function jeton() {
@@ -104,10 +110,13 @@ export async function tropDeDemandes(env, request, genre = "testeur", max = 10) 
 // Brevo gratuit : 300 mails par jour. À MAILS_ALERTE, un message prévient l'administrateur (une fois par jour), pour réagir
 // avant que les inscriptions ne s'arrêtent. Compte approché (KV) ; ni adresse ni contenu n'y sont gardés.
 const MAILS_ALERTE = 200;
-export async function suivreMails(env) {
+const jourDeParis = () => new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+/** Mails que l'on peut encore envoyer aujourd'hui sans priver les autres de leur lien de connexion. */
+export const mailsRestants = async (env) => Math.max(0, MAILS_ALERTE - (Number(await env.TESTEURS.get("mails:" + jourDeParis())) || 0));
+export async function suivreMails(env, nouveaux = 1) {
   try {
-    const jour = new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
-    const n = (Number(await env.TESTEURS.get("mails:" + jour)) || 0) + 1;
+    const jour = jourDeParis();
+    const n = (Number(await env.TESTEURS.get("mails:" + jour)) || 0) + nouveaux;
     await env.TESTEURS.put("mails:" + jour, String(n), { expirationTtl: 3 * 24 * HEURE });
     if (n < MAILS_ALERTE || !env.CONTACT_TO || (await env.TESTEURS.get("mails-alerte:" + jour))) return;
     await env.TESTEURS.put("mails-alerte:" + jour, "1", { expirationTtl: 3 * 24 * HEURE });
@@ -125,7 +134,8 @@ export async function suivreMails(env) {
 // Envoi des mails testeurs. Si le secret BREVO_API_KEY existe, passe par Brevo (envoi vers
 // toutes les adresses) ; sinon par Cloudflare Email Sending (offre gratuite : adresses vérifiées
 // du compte seulement). En cas d'échec, l'admin garde le bouton « Lien d'accès ».
-export async function envoyerMail(env, message) {
+// suivi: false pour un envoi groupé, compté en une fois par l'appelant (KV refuse deux écritures de la même clé dans la seconde).
+export async function envoyerMail(env, message, { suivi = true } = {}) {
   if (!env.BREVO_API_KEY) return sendMail(env, message);
   const res = await fetch("https://api.brevo.com/v3/smtp/email", {
     method: "POST",
@@ -141,7 +151,7 @@ export async function envoyerMail(env, message) {
     const detail = await res.text().catch(() => "");
     throw Object.assign(new Error("Brevo HTTP " + res.status), { code: "BREVO_" + res.status + " " + detail.slice(0, 200) });
   }
-  await suivreMails(env);
+  if (suivi) await suivreMails(env);
 }
 
 // Lien d'accès à transmettre soi-même (quand le mail ne peut pas partir). Valable 48 h.
@@ -383,10 +393,23 @@ async function admin(request, env, url) {
     if (jusqu && (!/^\d{4}-\d{2}-\d{2}$/.test(jusqu) || Number.isNaN(Date.parse(jusqu)))) return json({ erreur: "date" }, 400);
     const compte = await env.TESTEURS.get("utilisateur:" + email, { type: "json" });
     if (!compte) return json({ erreur: "sans_compte" }, 409);
-    if (corps.actif === true) compte.etablissement = { depuis: new Date().toISOString(), ...compte.etablissement, jusqu };
+    const attente = compte.demande_etablissement; // faite par le directeur (etablissement.js)
+    if (corps.actif === true) compte.etablissement = { depuis: new Date().toISOString(), ...(attente && { nom: attente.nom }), ...compte.etablissement, jusqu };
     else delete compte.etablissement;
+    delete compte.demande_etablissement;
     await env.TESTEURS.put("utilisateur:" + email, JSON.stringify(compte), { expirationTtl: DUREE_COMPTE });
     return json({ email, etablissement: compte.etablissement || null });
+  }
+  // Fins d'adresse e-mail qui peuvent utiliser ses codes ; les ordinateurs déjà reliés le restent.
+  if (action === "/etablissement/adresses") {
+    const email = nettoie(corps.email, 254).toLowerCase(), adresses = validerFins(corps.adresses);
+    if (!emailValide(email)) return json({ erreur: "email" }, 400);
+    if (!adresses) return json({ erreur: "adresses" }, 400);
+    const compte = await env.TESTEURS.get("utilisateur:" + email, { type: "json" });
+    if (!compte || !compte.etablissement) return json({ erreur: "pas_etablissement" }, 409);
+    compte.etablissement.adresses = adresses;
+    await env.TESTEURS.put("utilisateur:" + email, JSON.stringify(compte), { expirationTtl: DUREE_COMPTE });
+    return json({ email, etablissement: compte.etablissement });
   }
   if (action === "/lien") {
     const email = nettoie(corps.email, 254).toLowerCase();
