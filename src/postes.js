@@ -1,11 +1,13 @@
 // Compte établissement : un seul compte et un seul solde pour une école, une institution ou une entreprise, et un code par
-// enseignant ou professionnel (logiciel PC NumEduc).
+// enseignant ou professionnel (logiciel PC, applis web et application Android NumEduc).
 //
 //   1. L'administrateur déclare le compte « établissement » dans /admin/utilisateurs.
 //   2. Le directeur, connecté sur /mon-compte, tape les noms de ses collègues : chacun reçoit un code.
 //   3. Le collègue tape son code et son adresse professionnelle (Éducation nationale…) dans le logiciel :
 //      POST /api/compte/activation { code, adresse } lui donne sa session (« poste »), un an. Le même code marche sur chacun
 //      de ses ordinateurs, avec la même adresse : la première fois, le code lui est attaché.
+//      La même demande vient de la page « Créer mon compte » pour les applis web, et l'application Android passe par
+//      compte-application.js.
 //   4. Le directeur voit les crédits qui restent, et peut retirer un code : ses ordinateurs s'arrêtent.
 //
 // Qui dépense les crédits n'est ni montré ni enregistré (Arnaud, 28/12/2026).

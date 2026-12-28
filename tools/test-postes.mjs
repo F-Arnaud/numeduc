@@ -2,6 +2,7 @@
 //   node --test tools/test-postes.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 import { fabriquerCookie, fabriquerCookieAdmin, verifierAcces } from "../src/acces-testeurs.js";
 import { creditsDuCompte, ouvrirGeneration } from "../src/credits.js";
@@ -108,15 +109,13 @@ test("code tapé en minuscules, sans tiret ou avec des espaces : accepté ; faux
   assert.equal((await compte("/activation", "", { code: "AAAAA-AAAAA" })).statut, 400);
   assert.equal((await compte("/activation", "", { code }, "https://ailleurs.example")).statut, 403);
 });
-test("un ordinateur relié ne peut ni supprimer le compte, ni voir ou changer le code, ni ouvrir une vraie session", async () => {
+test("un ordinateur relié ne peut ni supprimer le compte, ni voir ou changer le code", async () => {
   const { env, compte, declarer, relier, appel } = await decor();
   await declarer();
   const { cookie } = await relier("Anne");
   assert.equal((await compte("/supprimer", cookie, {})).statut, 401);
   assert.ok(await env.TESTEURS.get("utilisateur:" + ECOLE));
   for (const [chemin, corps] of [["/postes"], ["/postes/ajouter", { noms: ["x"] }], ["/postes/retirer", { id: "0".repeat(16) }]]) assert.equal((await compte(chemin, cookie, corps)).statut, 401);
-  const r = await appel(handleCompteApplication, "/api/compte/application/autoriser", cookie, { defi: "a".repeat(43), application: "numeduc" });
-  assert.equal(r.statut, 401);
 });
 test("code retiré ou établissement arrêté : ses ordinateurs ne dépensent plus rien ; les autres continuent", async () => {
   const { env, directeur, compte, declarer, relier, generer } = await decor();
@@ -331,4 +330,23 @@ test("fins d'adresse réglées par établissement : Éducation nationale, APF Fr
   assert.deepEqual([t.adresse, t.abonnement.jusqu], ["votre adresse de l’Éducation nationale", "2099-06-30"]);
   // Un paiement ou un changement de date garde le réglage.
   assert.deepEqual((await declarer(true, ECOLE, "2099-07-30")).corps.etablissement.adresses, ["education"]);
+});
+test("application Android NumEduc : reçoit la session de l'enseignant, jamais celle du compte ; Scan Manuscrit seul refusé", async () => {
+  const { env, directeur, compte, declarer, relier, appel, generer } = await decor();
+  await declarer();
+  const { cookie } = await relier("Anne"), secret = "s".repeat(43), defi = createHash("sha256").update(secret).digest("base64url");
+  const app = (action, corps, c) => appel(handleCompteApplication, "/api/compte/application" + action, c, corps);
+  assert.equal((await app("/autoriser", { defi }, cookie)).statut, 403);
+  const code = async () => new URL((await app("/autoriser", { defi, application: "numeduc" }, cookie)).corps.adresse).searchParams.get("code");
+  const android = (await app("/echanger", { code: await code(), secret })).cookie;
+  assert.deepEqual((await compte("", android)).corps.poste, { nom: "Anne", etablissement: "" });
+  assert.equal((await compte("/supprimer", android, {})).statut, 401);
+  assert.equal((await compte("/postes", android)).statut, 401);
+  await generer(android);
+  assert.equal((await creditsDuCompte(env, ECOLE)).reste, 29);
+  // Code retiré entre l'accord et l'échange, puis pour l'application déjà connectée.
+  const tardif = await code();
+  await compte("/postes/retirer", directeur, { id: (await compte("/postes", directeur)).corps.personnes[0].id });
+  assert.equal((await app("/echanger", { code: tardif, secret })).statut, 400);
+  assert.deepEqual((await compte("", android)).corps, { connecte: false });
 });

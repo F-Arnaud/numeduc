@@ -25,6 +25,8 @@
   var retour = params.get("retour") || "";
   document.querySelectorAll("input[name=retour]").forEach(function (i) { i.value = retour; });
 
+  if (retour) document.querySelector("#testeur-code a").href = "/inscription?retour=" + encodeURIComponent(retour) + "#etablissement";
+
   // Arrivée depuis une application réservée : dire pourquoi la page s'ouvre.
   var applis = { "exoeduc.numeduc.fr": ["Exo", "app-exo"], "pictoeduc.numeduc.fr": ["Picto", "app-picto"], "texteduc.numeduc.fr": ["Text", "app-texte"] };
   var appli = null;
