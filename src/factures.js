@@ -94,7 +94,9 @@ export function pdfFacture(f) {
   total(avoir ? "Total remboursé" : "Total TTC", euros(f.centimes), true);
   p.texte(G, y, MENTION_TVA, { gras: true }); y += 24;
   // Seule mention du règlement sur la facture.
-  y = p.paragraphe(G, y, `${avoir ? "Remboursement" : "Facture payée en totalité"} le ${jourParis(d.reglement.ts)} par carte bancaire (Stripe, référence ${d.reglement.reference}).${pro && !avoir ? " Net à payer : 0,00 €." : ""}`, D - G, { gras: !avoir }) + 6;
+  y = p.paragraphe(G, y, `${avoir ? "Remboursement" : "Facture payée en totalité"} le ${jourParis(d.reglement.ts)} par carte bancaire (Stripe, référence ${d.reglement.reference}).`, D - G, { gras: !avoir });
+  if (pro && !avoir) y = p.paragraphe(G, y, "Net à payer : 0,00 €", D - G, { gras: true });
+  y += 6;
 
   const notes = [
     "Catégorie de l’opération : prestation de services.",
