@@ -64,6 +64,13 @@ export const enregistrerOffres = (db, liste) => enregistrer(db, "offres", valide
 export const lirePacks = (db) => lire(db, "packs", validerPacks, PACKS_DEPART);
 export const enregistrerPacks = (db, liste) => enregistrer(db, "packs", validerPacks(liste));
 
+/** Les prix ne sortent sur les pages publiques que si l'administrateur l'a décidé ; non par défaut. */
+export const lirePrixPublics = (db) => lire(db, "prix_publics", (v) => v === true, false);
+export const enregistrerPrixPublics = async (db, actif) => {
+  await db.prepare("INSERT OR REPLACE INTO credits_reglages (cle, valeur) VALUES ('prix_publics', ?)").bind(JSON.stringify(actif)).run();
+  return actif;
+};
+
 /** « 229 € » ou « 229,50 € ». */
 const euros = (v) => (Number.isInteger(v) ? String(v) : v.toFixed(2).replace(".", ",")) + " €";
 
@@ -87,7 +94,9 @@ export async function enregistrerPaiement(env, email, { genre, personnes, demand
   if (!compte) return { statut: 409, erreur: "sans_compte" };
   if (genre === "recharge" && !compte.etablissement) return { statut: 409, erreur: "pas_etablissement" };
   if (genre === "annee" && !(compte.etablissement && compte.etablissement.paiement === demande)) {
-    const e = compte.etablissement || { depuis: new Date().toISOString() };
+    const attente = compte.demande_etablissement; // faite par le directeur (etablissement.js)
+    const e = compte.etablissement || { depuis: new Date().toISOString(), ...(attente && { nom: attente.nom }) };
+    delete compte.demande_etablissement;
     compte.etablissement = { ...e, jusqu: finSuivante(e), personnes, paiement: demande };
     await env.TESTEURS.put(cle, JSON.stringify(compte), { expirationTtl: DUREE_COMPTE });
   }

@@ -5,11 +5,12 @@
 //   GET  /api/admin/credits/historique?email=…
 //   POST /api/admin/credits/offres      { offres } : prix des comptes établissement (src/offres.js)
 //   POST /api/admin/credits/packs       { packs } : packs vendus par carte aux particuliers (src/offres.js)
+//   POST /api/admin/credits/prix-publics { actif } : montrer ou non les prix des formules sur les pages publiques (/api/offres)
 //   POST /api/admin/credits/paiement    { email, genre: "annee" ou "recharge", personnes, demande } : paiement reçu d'un établissement
 import { adminConnecte } from "./acces-testeurs.js";
 import { lireReglages, preparer } from "./budget.js";
 import { emailValide, json, listeFiches, memeOrigine, nettoie } from "./testeurs.js";
-import { enregistrerOffres, enregistrerPacks, enregistrerPaiement, lireOffres, lirePacks } from "./offres.js";
+import { enregistrerOffres, enregistrerPacks, enregistrerPaiement, enregistrerPrixPublics, lireOffres, lirePacks } from "./offres.js";
 import { COMPTE_ADMIN, lireReglagesCredits, moisParis, ouvrirCompte, preparerCredits, REGLAGES_CREDITS, rendreAbandons, reporter, solde } from "./credits.js";
 
 const PREFIXE = "/api/admin/credits";
@@ -149,6 +150,9 @@ export async function handleCreditsAdmin(request, env, url) {
   if (action === "/offres") {
     const offres = await enregistrerOffres(db, corps.offres);
     return offres ? json({ offres }) : json({ erreur: "offres" }, 400);
+  }
+  if (action === "/prix-publics") {
+    return typeof corps.actif === "boolean" ? json({ prix_publics: await enregistrerPrixPublics(db, corps.actif) }) : json({ erreur: "actif" }, 400);
   }
   if (action === "/packs") {
     const packs = await enregistrerPacks(db, corps.packs);

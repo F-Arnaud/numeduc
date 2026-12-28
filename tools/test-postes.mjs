@@ -88,7 +88,7 @@ test("un code par enseignant, un seul solde ; le directeur voit ce qui reste, ja
   const vu = (await compte("", b.cookie)).corps;
   assert.deepEqual([vu.connecte, vu.poste.nom, vu.credits.reste, vu.prenom], [true, "M. Paul Durand", 27, ""]);
   const t = (await compte("/postes", directeur)).corps;
-  assert.deepEqual(t.personnes.map((p) => Object.keys(p).sort().join()), ["code,id,nom,relie", "code,id,nom,relie"]);
+  assert.deepEqual(t.personnes.map((p) => Object.keys(p).sort().join()), ["adresse,code,envoye,etat,id,nom,relie", "adresse,code,envoye,etat,id,nom,relie"]);
   assert.deepEqual(t.personnes.map((p) => [p.nom, p.relie]), [["M. Paul Durand", true], ["Mme Léa Martin", true]]);
   assert.equal(t.credits.reste, 27);
 });
