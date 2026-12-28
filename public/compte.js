@@ -267,16 +267,6 @@
     demander("").catch(function () { dire("unavailable", "Les codes de l’établissement n’ont pas pu être affichés. Rechargez la page."); });
   }
 
-  // Seul le futur directeur voit sa demande et ce qui concerne le paiement.
-  function demandeEnAttente() {
-    api("/etablissement").then(function (d) {
-      if (d.etat !== "attente") return;
-      $("etab-demande-nom").textContent = d.nom;
-      $("etab-demande-personnes").textContent = d.personnes ? ", jusqu’à " + d.personnes + " personnes" : "";
-      $("etab-demande").hidden = false;
-    }).catch(function () { /* le reste du compte s'affiche */ });
-  }
-
   function monCompte() {
     function absent() { $("compte-detail").hidden = true; $("compte-absent").hidden = false; }
     function partir() { absent(); document.dispatchEvent(new Event("numeduc:deconnecte")); }
@@ -301,7 +291,7 @@
       if (c.etablissement) { espace("", "Mon établissement", "Vos collègues, vos crédits et le logiciel."); postes(); }
       else {
         if (c.credits) afficherCredits(c.credits);
-        demandeEnAttente();
+        document.dispatchEvent(new Event("numeduc:titulaire")); // demande de compte établissement : ouverture.js
       }
       $("compte-detail").hidden = false;
     }).catch(function () { dire("unavailable", "Votre compte n’a pas pu être affiché. Rechargez la page."); });

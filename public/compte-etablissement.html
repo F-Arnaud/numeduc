@@ -95,11 +95,17 @@
 </header>
 <script src="/nav.js"></script>
 <main id="contenu" tabindex="-1">
-<section class="page-hero">
+<section class="page-hero" id="ouv-offre-titre">
   <div class="container">
     <p class="eyebrow">Pour les directeurs et responsables</p>
     <h1>Créer un compte établissement</h1>
     <p class="lead">Un seul compte pour votre établissement, et un code pour chaque collègue.</p>
+  </div>
+</section>
+<section class="ouv-haut" id="ouv-titre" hidden>
+  <div class="container ouv-colonne">
+    <h1>Ouvrir le compte de mon établissement</h1>
+    <p>Vos réponses sont gardées d’une étape à l’autre.</p>
   </div>
 </section>
 <section class="section section--flush">
@@ -116,12 +122,12 @@
 
     <div id="etab-offre" hidden>
       <section class="etab-etape" aria-labelledby="etab-t1">
-        <h2 id="etab-t1"><span class="etab-num" aria-hidden="true">1</span>Combien de personnes ?</h2>
+        <h2 id="etab-t1">Combien de personnes ?</h2>
         <div class="etab-formules" id="etab-formules" role="radiogroup" aria-labelledby="etab-t1"></div>
       </section>
 
       <section class="etab-etape" aria-labelledby="etab-t2">
-        <h2 id="etab-t2"><span class="etab-num" aria-hidden="true">2</span>Ce que vous recevez</h2>
+        <h2 id="etab-t2">Ce que vous recevez</h2>
         <h3>Les cinq applications NumEduc</h3>
         <ul class="etab-outils"><li><img src="/assets/logo/applis/exoeduc.svg" alt="" width="44" height="44"><span><span class="app-nom app-exo"><span class="app-pre">Exo</span><span class="app-educ">Educ</span></span></span></li><li><img src="/assets/logo/applis/texteduc.svg" alt="" width="44" height="44"><span><span class="app-nom app-texte"><span class="app-pre">Text</span><span class="app-educ">Educ</span></span></span></li><li><img src="/assets/logo/applis/pictoeduc.svg" alt="" width="44" height="44"><span><span class="app-nom app-picto"><span class="app-pre">Picto</span><span class="app-educ">Educ</span></span></span></li><li><img src="/assets/logo/applis/fluxeduc.svg" alt="" width="44" height="44"><span><span class="app-nom app-flux"><span class="app-pre">Flux</span><span class="app-educ">Educ</span></span><small>En test</small></span></li><li><img src="/assets/logo/applis/scan-manuscrit.svg" alt="" width="44" height="44"><span><span class="app-nom app-scan"><span class="app-pre">Scan</span> <span class="app-educ">Manuscrit</span></span></span></li></ul>
         <h3>Sur tous vos appareils, avec le même code</h3>
@@ -137,33 +143,70 @@
         </div>
       </section>
 
-      <section class="etab-etape" aria-labelledby="etab-t3">
-        <h2 id="etab-t3"><span class="etab-num" aria-hidden="true">3</span>Votre compte</h2>
-        <div class="connexion-pro">
-          <div>
-            <div class="connexion-pro__carte" id="etab-visiteur" hidden>
-              <h3>D’abord, votre compte NumEduc</h3>
-              <p>Utilisez votre adresse professionnelle. Vous reviendrez ensuite sur cette page, avec votre choix.</p>
-              <p class="etab-boutons"><a class="btn" id="etab-inscription" href="/inscription">Créer mon compte</a> <a class="btn btn--ghost" id="etab-connexion" href="/connexion">J’ai déjà un compte</a></p>
-            </div>
-            <form class="ne-form ne-testeur-form connexion-pro__carte" id="etab-form" hidden>
-              <p>Vous êtes connecté avec <strong id="etab-adresse"></strong> : ce compte deviendra celui de l’établissement.</p>
-              <div class="ne-form__field"><label for="etab-nom">Nom de l’établissement</label><input type="text" id="etab-nom" required maxlength="80" autocomplete="organization"></div>
-              <p id="etab-erreur" class="connexion-pro__etat" role="alert"></p>
-              <button type="submit" class="ne-form__submit" id="etab-envoyer">Créer le compte établissement</button>
-            </form>
-            <div class="connexion-pro__carte" id="etab-actif" hidden>
-              <h3>Votre compte établissement est ouvert</h3>
-              <p><a class="btn" href="/mon-compte">Gérer mon établissement</a></p>
-            </div>
-          </div>
-          <div class="etab-bloc">
-            <h3>Votre choix</h3>
-            <dl class="etab-recap"><dt>Personnes</dt><dd>jusqu’à <span data-personnes></span></dd><dt>Crédits</dt><dd data-credits></dd><dt>Durée</dt><dd>1 an</dd><div id="etab-prix-ligne" hidden><dt>Prix</dt><dd id="etab-prix"></dd></div></dl>
-          </div>
+      <section class="etab-etape" aria-label="Continuer">
+        <div class="connexion-pro__carte" id="etab-visiteur" hidden>
+          <h2>D’abord, votre compte NumEduc</h2>
+          <p>Utilisez votre adresse professionnelle. Vous reviendrez ensuite sur cette page, avec votre choix.</p>
+          <p class="etab-boutons"><a class="btn" id="etab-inscription" href="/inscription">Créer mon compte</a> <a class="btn btn--ghost" id="etab-connexion" href="/connexion">J’ai déjà un compte</a></p>
+        </div>
+        <div class="connexion-pro__carte" id="etab-actif" hidden>
+          <h2>Votre compte établissement est ouvert</h2>
+          <p class="etab-boutons"><a class="btn" href="/mon-compte">Gérer mon établissement</a> <a class="btn btn--ghost" href="#etablissement">Modifier les informations de facturation</a></p>
+        </div>
+        <div id="etab-suite" class="ouv-suite" hidden>
+          <p><strong>Votre choix :</strong> jusqu’à <span data-personnes></span> personnes, <span data-credits></span> <span data-nom-credits>crédits</span>, 1 an</p>
+          <a class="btn" href="#etablissement">Continuer</a>
         </div>
       </section>
     </div>
+
+    <form class="ne-form ouv-colonne" id="etab-form" novalidate hidden>
+      <ol class="ouv-pas" aria-label="Étapes"><li><span aria-hidden="true">1</span>Votre pack</li><li><span aria-hidden="true">2</span>Votre établissement</li><li><span aria-hidden="true">3</span>Facturation</li><li><span aria-hidden="true">4</span>Devis et paiement</li></ol>
+      <div id="ouv-etablissement" hidden>
+        <h2 tabindex="-1">Votre établissement</h2>
+        <fieldset class="ouv-groupe" data-champ="genre"><legend>Quel type d’établissement ?</legend>
+          <div class="ouv-deux"><label class="ouv-carte"><input type="radio" name="genre" value="scolaire"><span><strong>Scolaire</strong>École, collège, lycée</span></label><label class="ouv-carte"><input type="radio" name="genre" value="medicosocial"><span><strong>Médico-social</strong>IME, SESSAD, ITEP</span></label></div>
+          <p class="ouv-erreur" id="f-genre-erreur"></p>
+        </fieldset>
+        <div class="ouv-bloc"><h3>Identité</h3>
+          <div class="ne-form__field" data-champ="nom"><label for="f-nom">Nom officiel</label><input type="text" id="f-nom" name="nom" data-requis aria-required="true" aria-describedby="f-nom-erreur" maxlength="150" autocomplete="organization"><p id="f-nom-erreur" class="ouv-erreur"></p></div>
+          <div class="ne-form__field" data-champ="siret"><label for="f-siret">SIRET</label><input type="text" id="f-siret" name="siret" data-requis aria-required="true" aria-describedby="f-siret-aide f-siret-erreur" maxlength="20" inputmode="numeric" autocomplete="off"><p id="f-siret-aide" class="ne-form__hint">14 chiffres.<span data-genre="scolaire" hidden> Dans une école, vous le trouvez dans ONDE, rubrique «&nbsp;identification&nbsp;».</span><span data-genre="medicosocial" hidden> Votre siège ou votre comptabilité le connaît.</span></p><p id="f-siret-erreur" class="ouv-erreur"></p></div>
+          <div data-genre="scolaire" hidden><div class="ne-form__field" data-champ="uai"><label for="f-uai">Code UAI <small>facultatif</small> <span class="ouv-puce ouv-puce--education">Éducation nationale</span></label><input type="text" id="f-uai" name="uai" aria-describedby="f-uai-aide f-uai-erreur" maxlength="12" autocomplete="off"><p id="f-uai-aide" class="ne-form__hint">Le code de votre établissement : 7 chiffres et 1 lettre.</p><p id="f-uai-erreur" class="ouv-erreur"></p></div></div>
+          <div data-genre="medicosocial" hidden><div class="ne-form__field" data-champ="finess"><label for="f-finess">Numéro FINESS <small>facultatif</small></label><input type="text" id="f-finess" name="finess" aria-describedby="f-finess-aide f-finess-erreur" maxlength="14" autocomplete="off"><p id="f-finess-aide" class="ne-form__hint">9 caractères.</p><p id="f-finess-erreur" class="ouv-erreur"></p></div></div>
+        </div>
+        <div class="ouv-bloc"><h3>Adresse</h3>
+          <div class="ne-form__field" data-champ="adresse"><label for="f-adresse">Numéro et rue</label><input type="text" id="f-adresse" name="adresse" data-requis aria-required="true" aria-describedby="f-adresse-erreur" maxlength="150" autocomplete="address-line1"><p id="f-adresse-erreur" class="ouv-erreur"></p></div>
+          <div class="ne-form__field" data-champ="complement"><label for="f-complement">Complément <small>facultatif</small></label><input type="text" id="f-complement" name="complement" aria-describedby="f-complement-erreur" maxlength="150" autocomplete="address-line2"><p id="f-complement-erreur" class="ouv-erreur"></p></div>
+          <div class="ouv-cp"><div class="ne-form__field" data-champ="cp"><label for="f-cp">Code postal</label><input type="text" id="f-cp" name="cp" data-requis aria-required="true" aria-describedby="f-cp-erreur" maxlength="12" autocomplete="postal-code"><p id="f-cp-erreur" class="ouv-erreur"></p></div><div class="ne-form__field" data-champ="ville"><label for="f-ville">Ville</label><input type="text" id="f-ville" name="ville" data-requis aria-required="true" aria-describedby="f-ville-erreur" maxlength="100" autocomplete="address-level2"><p id="f-ville-erreur" class="ouv-erreur"></p></div></div>
+        </div>
+        <div class="ouv-nav"><a class="btn btn--ghost" href="#pack" data-hors-actif>Retour</a><button type="submit" class="btn">Continuer</button></div>
+      </div>
+      <div id="ouv-facturation" hidden>
+        <h2 tabindex="-1">Facturation</h2>
+        <div class="ouv-bloc"><h3>La directrice ou le directeur</h3>
+          <p class="ouv-aide">Ce nom et cette adresse seront sur le devis et la facture.</p>
+          <div class="ne-form__field" data-champ="directeur"><label for="f-directeur">Prénom et nom</label><input type="text" id="f-directeur" name="directeur" data-requis aria-required="true" aria-describedby="f-directeur-erreur" maxlength="100" autocomplete="name"><p id="f-directeur-erreur" class="ouv-erreur"></p></div>
+          <div data-champ="email" tabindex="-1"><p class="ouv-lu"><span>Adresse email</span><strong id="etab-adresse"></strong><small>Celle de votre compte</small></p><p class="ouv-erreur" id="f-email-erreur"></p></div>
+        </div>
+        <fieldset class="ouv-groupe" data-champ="chorus"><legend>Votre facture doit-elle passer par Chorus Pro ?</legend>
+          <p class="ouv-aide">C’est le cas des établissements publics. Un établissement privé ou une association répond «&nbsp;Non&nbsp;».</p>
+          <div class="ouv-deux"><label class="ouv-carte"><input type="radio" name="chorus" value="oui"><span><strong>Oui</strong>Établissement public</span></label><label class="ouv-carte"><input type="radio" name="chorus" value="non"><span><strong>Non</strong>Établissement privé ou association</span></label></div>
+          <p class="ouv-erreur" id="f-chorus-erreur"></p>
+        </fieldset>
+        <div class="ouv-bloc ouv-bloc--chorus" id="ouv-chorus" hidden><h3>Informations pour votre facture <span class="ouv-puce ouv-puce--chorus">Chorus Pro</span></h3>
+          <p class="ouv-aide">Demandez ces informations à votre comptabilité. Vous pouvez les laisser vides et les ajouter plus tard.</p>
+          <div class="ne-form__field" data-champ="service"><label for="f-service">Code service <small>facultatif</small></label><input type="text" id="f-service" name="service" aria-describedby="f-service-erreur" maxlength="100" autocomplete="off"><p id="f-service-erreur" class="ouv-erreur"></p></div>
+          <div data-hors-actif><div class="ne-form__field" data-champ="engagement"><label for="f-engagement">Numéro d’engagement ou bon de commande <small>facultatif</small></label><input type="text" id="f-engagement" name="engagement" aria-describedby="f-engagement-erreur" maxlength="50" autocomplete="off"><p id="f-engagement-erreur" class="ouv-erreur"></p></div></div>
+        </div>
+        <details class="postes-reglages"><summary>Autres informations de comptabilité (facultatif)</summary>
+          <div class="ne-form__field" data-champ="attention"><label for="f-attention">À l’attention de <small>facultatif</small></label><input type="text" id="f-attention" name="attention" aria-describedby="f-attention-aide f-attention-erreur" maxlength="100" autocomplete="off"><p id="f-attention-aide" class="ne-form__hint">Par exemple, le service comptable.</p><p id="f-attention-erreur" class="ouv-erreur"></p></div>
+          <div class="ne-form__field" data-champ="tva"><label for="f-tva">Numéro de TVA <small>facultatif</small></label><input type="text" id="f-tva" name="tva" aria-describedby="f-tva-erreur" maxlength="20" autocomplete="off"><p id="f-tva-erreur" class="ouv-erreur"></p></div>
+          <div data-hors-actif><div class="ne-form__field" data-champ="reference"><label for="f-reference">Votre référence <small>facultatif</small></label><input type="text" id="f-reference" name="reference" aria-describedby="f-reference-erreur" maxlength="50" autocomplete="off"><p id="f-reference-erreur" class="ouv-erreur"></p></div></div>
+        </details>
+        <p id="etab-erreur" class="connexion-pro__etat" role="alert"></p>
+        <div class="ouv-nav"><a class="btn btn--ghost" href="#etablissement">Retour</a><button type="submit" class="btn" id="etab-envoyer">Continuer</button></div>
+      </div>
+    </form>
   </div>
 </section>
 </main>
