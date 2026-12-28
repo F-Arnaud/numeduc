@@ -90,3 +90,17 @@ html[data-contrast="high"] .testeur-bouton { --tb-couleur: #000; }
 
 /* Mon compte, connecté avec le code d'un établissement : ce qui revient au titulaire du compte est masqué. */
 [data-titulaire][hidden] { display: none; }
+
+/* Choix entre compte personnel et compte pro (/inscription), puis page /connexion-pro. */
+.connexion-choix { max-width: 42rem; margin: 0 0 2.5rem; scroll-margin-top: 1rem; }
+.connexion-choix__boutons { display: grid; gap: 0.75rem; }
+.connexion-choix .btn { justify-content: flex-start; gap: 0.7rem; text-align: left; }
+.connexion-pro { display: grid; gap: 2rem 3rem; align-items: start; }
+.connexion-pro[hidden] { display: none; }
+@media (min-width: 60rem) { .connexion-pro { grid-template-columns: minmax(0, 34rem) minmax(0, 1fr); } }
+.connexion-pro__carte { margin: 0; padding: clamp(1.25rem, 4vw, 2rem); border: 2px solid var(--c-primary); border-radius: var(--radius); background: var(--c-surface); box-shadow: var(--shadow); }
+.connexion-pro__code { font-family: ui-monospace, Consolas, monospace !important; font-weight: 700 !important; letter-spacing: 0.08em; text-transform: uppercase; }
+.connexion-pro__etat { margin: 0 0 1rem; color: #a31f34; font-weight: 700; }
+.connexion-pro__etat:empty { display: none; }
+.connexion-pro__aide h2 { font-size: 1.2rem; margin: 0 0 0.25rem; }
+.connexion-pro__aide p { margin: 0 0 1.5rem; }

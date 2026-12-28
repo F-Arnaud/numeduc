@@ -44,7 +44,7 @@
   <div class="bandeau-haut">
     <a class="brand brand--logo" href="/"><img src="/assets/logo/numeduc-logo-icone.svg" alt="" width="48" height="48"><span class="visually-hidden">NumEduc – accueil. </span><span class="brand-phrase"><span>Un petit clic, </span><span>un grand pas </span><span>vers l’autonomie</span></span></a>
     <div class="bandeau-mobile">
-      <a class="bandeau-rond bandeau-rond--plein" href="/inscription#connexion" data-compte-raccourci><span data-compte-initiale><svg class="bandeau-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg></span><span class="visually-hidden" data-compte-libelle>Se connecter</span></a>
+      <a class="bandeau-rond bandeau-rond--plein" href="/inscription#deja" data-compte-raccourci><span data-compte-initiale><svg class="bandeau-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg></span><span class="visually-hidden" data-compte-libelle>Se connecter</span></a>
       <button type="button" class="bandeau-rond" data-bandeau-menu aria-expanded="false" aria-controls="menu-principal menu-applis menu-compte menu-affichage"><svg class="bandeau-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><path class="menu-ouvrir" d="M4 6h16M4 12h16M4 18h16"/><path class="menu-fermer" d="M6 6l12 12M18 6L6 18"/></svg><span class="visually-hidden">Menu</span></button>
     </div>
     <nav class="bandeau-nav" id="menu-principal" aria-label="Navigation principale"><ul>
@@ -71,9 +71,13 @@
       </div>
     </div>
     <div class="bandeau-compte" id="menu-compte">
-      <div class="bandeau-visiteur" data-compte-visiteur>
-        <a class="btn" href="/inscription#connexion"><svg class="bandeau-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg> Se connecter</a>
-        <a class="btn btn--ghost en-compact" href="/inscription#inscription">Créer un compte</a>
+      <div class="bandeau-visiteur" data-compte-visiteur data-deroulant>
+        <button type="button" class="btn" aria-expanded="false" aria-controls="menu-connexion"><svg class="bandeau-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg> Se connecter<svg class="bandeau-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="bandeau-panneau" id="menu-connexion">
+          <a href="/inscription#connexion"><svg class="bandeau-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg> Me connecter avec mon compte personnel</a>
+          <a href="/connexion-pro"><svg class="bandeau-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V4h6v3M3 12h18M12 11v3"/></svg> Me connecter avec mon compte pro</a>
+          <a href="/inscription#inscription"><svg class="bandeau-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg> Créer un compte</a>
+        </div>
       </div>
       <div class="bandeau-connecte" data-compte-connecte data-deroulant hidden>
         <button type="button" class="bandeau-profil" aria-expanded="false" aria-controls="menu-profil"><span class="bandeau-initiale" aria-hidden="true" data-compte-initiale-large></span><span class="visually-hidden">Mon compte : </span><span class="bandeau-prenom" data-compte-prenom></span><svg class="bandeau-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button>
@@ -113,7 +117,7 @@
       <p><a class="btn" id="testeur-inscription" href="/inscription">Créer mon compte</a> <a class="btn btn--ghost" id="testeur-connexion" href="/inscription#connexion">J’ai déjà un compte</a></p>
     </div>
 
-    <p id="testeur-code">Votre établissement vous a donné un code ? <a href="/inscription#etablissement">Entrez-le ici</a> : il ouvre aussi ExoEduc.</p>
+    <p id="testeur-code">Votre établissement vous a donné un code ? <a href="/connexion-pro">Entrez-le ici</a> : il ouvre aussi ExoEduc.</p>
 
     <div class="testeur-choix" id="testeur-choix">
       <a class="testeur-bouton testeur-bouton--educnat" href="#educ-nat" data-profil="educ-nat">

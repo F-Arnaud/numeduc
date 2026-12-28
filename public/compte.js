@@ -1,4 +1,4 @@
-// Pages « Créer mon compte » (/inscription) et « Mon compte » (/mon-compte).
+// Pages « Créer mon compte » (/inscription), « Me connecter avec mon compte pro » (/connexion-pro) et « Mon compte » (/mon-compte).
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
@@ -21,7 +21,37 @@
     });
   }
 
-  if ($("compte-formulaires")) inscription(); else monCompte();
+  // D'une page de connexion à l'autre, on garde l'application où revenir.
+  if (retourOk) document.querySelectorAll("[data-garde-retour]").forEach(function (a) {
+    var u = new URL(a.href);
+    u.searchParams.set("retour", retour);
+    a.href = u.href;
+  });
+
+  if ($("code-form")) connexionPro(); else if ($("compte-formulaires")) inscription(); else monCompte();
+
+  // Page « Me connecter avec mon compte pro » : adresse professionnelle et code de l'établissement (src/postes.js).
+  function connexionPro() {
+    $("code-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var envoi = e.target.querySelector("button"), etat = $("code-etat");
+      envoi.disabled = true; etat.textContent = "";
+      fetch("/api/compte/activation", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: $("code-etablissement").value, adresse: $("code-adresse").value }) })
+        .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.message); }); })
+        .then(function () {
+          dire("success", "Vous êtes connecté sur cet appareil avec votre compte pro.");
+          $("connexion-pro").hidden = true; ouvrirApplis(); zone.focus();
+          document.dispatchEvent(new Event("numeduc:connecte"));
+        }).catch(function (x) { envoi.disabled = false; etat.textContent = x.message || "Cela n’a pas fonctionné. Réessayez."; });
+    });
+    api("").then(function (c) {
+      if (!c.connecte) return;
+      if (!c.poste) return dire("unavailable", "Vous êtes connecté avec votre compte personnel (" + c.email + "). Entrez votre code pour passer à votre compte pro.");
+      dire("success", "Vous êtes déjà connecté avec votre compte pro.");
+      $("connexion-pro").hidden = true;
+      ouvrirApplis();
+    }).catch(function () { /* le formulaire reste utilisable */ });
+  }
 
   function inscription() {
     document.querySelectorAll("input[name=retour]").forEach(function (i) { i.value = retour; });
@@ -43,29 +73,17 @@
       $("compte-formulaires").hidden = true;
       return;
     }
-    $("code-form").addEventListener("submit", function (e) {
-      e.preventDefault();
-      var envoi = e.target.querySelector("button"), etat = $("code-etat");
-      envoi.disabled = true; etat.textContent = "";
-      fetch("/api/compte/activation", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: $("code-etablissement").value, adresse: $("code-adresse").value }) })
-        .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.message); }); })
-        .then(function () {
-          dire("success", "Vous êtes connecté sur cet appareil avec le code de votre établissement.");
-          $("compte-formulaires").hidden = true; ouvrirApplis(); zone.focus();
-          document.dispatchEvent(new Event("numeduc:connecte"));
-        }).catch(function (x) { envoi.disabled = false; etat.textContent = x.message || "Cela n’a pas fonctionné. Réessayez."; });
-    });
     if (messages[statut]) {
       dire(messages[statut][0], messages[statut][1]);
       if (statut === "confirme") { $("compte-formulaires").hidden = true; ouvrirApplis(); }
       zone.focus();
       if (statut === "confirme" || statut === "envoye") return;
     } else if (retourOk) {
-      dire("unavailable", "Il faut un compte NumEduc gratuit pour " + (versTesteur ? "devenir testeur" : "utiliser cette application") + ". Créez-le ci-dessous ou, si vous en avez déjà un, demandez un lien de connexion. Un code de votre établissement suffit aussi.");
+      dire("unavailable", "Il faut un compte NumEduc gratuit pour " + (versTesteur ? "devenir testeur" : "utiliser cette application") + ". Créez-le ci-dessous ou, si vous en avez déjà un, connectez-vous avec votre compte personnel ou votre compte pro.");
     }
     api("").then(function (c) {
       if (!c.connecte) return;
-      dire("success", "Vous êtes déjà connecté avec " + (c.poste ? "le code de votre établissement." : c.email + "."));
+      dire("success", "Vous êtes déjà connecté avec " + (c.poste ? "votre compte pro." : c.email + "."));
       $("compte-formulaires").hidden = true;
       ouvrirApplis();
     }).catch(function () { /* le formulaire reste utilisable */ });
@@ -126,7 +144,7 @@
       personnes.forEach(function (p) {
         ligne(p.nom, p.code, p.relie ? "Relié" : "Pas encore relié", [
           bouton("btn btn--ghost btn--petit", "Copier", p.nom, function () {
-            copier("Bonjour,\n\nVoici votre code NumEduc : " + p.code + "\n\nTapez ce code et " + adresse + ", une seule fois par appareil :\n- dans le logiciel NumEduc ;\n- pour les applications web, sur https://numeduc.fr/inscription#etablissement\n\nCe code est personnel.", "Message pour " + p.nom + " copié : collez-le dans un mail.");
+            copier("Bonjour,\n\nVoici votre code NumEduc : " + p.code + "\n\nTapez ce code et " + adresse + ", une seule fois par appareil :\n- dans le logiciel NumEduc ;\n- pour les applications web, sur https://numeduc.fr/connexion-pro\n\nCe code est personnel.", "Message pour " + p.nom + " copié : collez-le dans un mail.");
           }),
           bouton("admin-suppr", "Retirer", p.nom, function () {
             if (confirm("Retirer le code de " + p.nom + " ? Ses ordinateurs ne pourront plus utiliser vos " + nomCredits + ".")) agir("/retirer", { id: p.id }, "Le code de " + p.nom + " est retiré. Effet en une minute environ.");

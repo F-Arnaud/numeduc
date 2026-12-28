@@ -6,7 +6,7 @@
 //   3. Le collègue tape son code et son adresse professionnelle (Éducation nationale…) dans le logiciel :
 //      POST /api/compte/activation { code, adresse } lui donne sa session (« poste »), un an. Le même code marche sur chacun
 //      de ses ordinateurs, avec la même adresse : la première fois, le code lui est attaché.
-//      La même demande vient de la page « Créer mon compte » pour les applis web, et l'application Android passe par
+//      La même demande vient de la page /connexion-pro pour les applis web, et l'application Android passe par
 //      compte-application.js.
 //   4. Le directeur voit les crédits qui restent, et peut retirer un code : ses ordinateurs s'arrêtent.
 //
