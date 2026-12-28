@@ -9,13 +9,14 @@
 //   npm run build:numeduc -- ../numeduc
 //
 // Protection des crédits Mistral (clé MISTRAL_API_KEY du site, la même qu'ExoEduc et Scan Manuscrit) :
-//   - FLUXEDUC_ACCES : "testeurs" (défaut) = administrateur connecté sur /admin, testeurs confirmés, participants
-//     à une formation et comptes établissement (le directeur et ses codes), quel que soit l'interrupteur des autres applis ; "tous" = tout le monde ;
+//   - FLUXEDUC_ACCES : "testeurs" (défaut) = administrateur connecté sur /admin, testeurs confirmés et participants
+//     à une formation, quel que soit l'interrupteur des autres applis ; "tous" = tout le monde. Un compte établissement ne suffit
+//     pas : chaque collègue devient testeur pour lui-même, avec son code (Arnaud, 28/12/2026) ;
 //   - les crédits du compte sont la seule limite d'utilisation (décision d'Arnaud, 23/12/2026) ;
 //   - EXERCICES_MAX exercices par fiche.
 import { generateFiche, suggererNotion, outilAdapterTexte } from "./moteur.js";
 import { EMPREINTES } from "./empreintes.js";
-import { verifierAcces } from "../acces-testeurs.js";
+import { accesPermis } from "./acces.js";
 import { compterGeneration, compterMistral } from "../compteur-budget.js";
 import { ENTETE_DEJA_COMPTE, laissezPasser, ouvrirGeneration } from "../credits.js";
 import { handleExoeduc } from "../exoeduc/index.ts";
@@ -63,12 +64,6 @@ export function reponseLongue(travail, delai = 15000) {
       await sortie.close().catch(() => {});
     });
   return { fini, reponse: new Response(readable, { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } }) };
-}
-
-export async function accesPermis(request, env) {
-  if (env.FLUXEDUC_ACCES === "tous") return true;
-  // Même règle qu'ExoEduc : administrateur, testeurs, participants à une formation et comptes établissement (Arnaud, 28/12/2026).
-  return (await verifierAcces(request, { TESTEURS: env.TESTEURS, ACCES: "testeurs" })) === null;
 }
 
 /** Page de l'application : null si l'accès est permis, sinon renvoi vers l'inscription des testeurs. */

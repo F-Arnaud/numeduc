@@ -63,9 +63,34 @@
       Object.keys(valeurs).forEach(function (k) { var i = form.querySelector("[name=" + k + "]"); if (!i.value) i.value = valeurs[k]; });
     });
   }
+  // Collègue connecté avec le code de son établissement : une case et un bouton, sans formulaire.
+  function proposerAuPoste(c) {
+    var bloc = document.getElementById("testeur-poste"), zone = document.getElementById("testeur-statut");
+    ["testeur-choix", "testeur-code"].forEach(function (id) { document.getElementById(id).hidden = true; });
+    formulaires.forEach(function (f) { f.hidden = true; });
+    function dire(statut, texte) { zone.setAttribute("data-status", statut); zone.textContent = texte; }
+    function reussi() {
+      var a = document.createElement("a"), p = document.createElement("p"), sur = /^https:\/\/([a-z0-9-]+\.)?numeduc\.fr\//.test(retour);
+      bloc.hidden = true;
+      dire("success", "Vous êtes testeur NumEduc. Votre accès est actif d’ici une minute.");
+      a.className = "btn"; a.href = sur ? retour : "/fluxeduc-app"; a.textContent = sur ? "Revenir à l’application" : "Ouvrir FluxEduc";
+      p.append(a); zone.append(p); zone.focus();
+    }
+    if (c.testeur) { reussi(); return; }
+    bloc.hidden = false;
+    bloc.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var bouton = bloc.querySelector("button");
+      bouton.disabled = true;
+      fetch("/api/testeur/code", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ accord: document.getElementById("accord-poste").checked }) })
+        .then(function (r) { return r.json(); })
+        .then(function (r) { if (r.testeur) reussi(); else { bouton.disabled = false; dire("error", r.message || "La demande n’a pas abouti. Réessayez."); zone.focus(); } })
+        .catch(function () { bouton.disabled = false; dire("error", "La connexion a échoué. Réessayez."); zone.focus(); });
+    });
+  }
   if (!t && params.get("statut") !== "confirme") {
     fetch("/api/compte", { credentials: "same-origin", cache: "no-store" }).then(function (r) { return r.json(); })
-      .then(function (c) { if (c.connecte) preremplir(c); else demanderCompte(); })
+      .then(function (c) { if (c.poste) proposerAuPoste(c); else if (c.connecte) preremplir(c); else demanderCompte(); })
       .catch(function () { /* le serveur vérifie de toute façon */ });
   }
 

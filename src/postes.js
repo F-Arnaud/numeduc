@@ -19,8 +19,9 @@
 // Seule son empreinte est gardée, dans la fiche du compte ; 10 essais par quart d'heure, comptés dans la base D1.
 //
 // Espace KV TESTEURS (tout disparaît avec le compte, ou après deux ans sans que le code soit tapé) :
-//   poste:<email>:<id>   { id, nom, code, cree, relie, adresse } ; relie : dernière fois que le code a été tapé ;
-//                        adresse : empreinte de l'adresse professionnelle, jamais l'adresse
+//   poste:<email>:<id>   { id, nom, code, cree, relie, adresse, testeur } ; relie : dernière fois que le code a été tapé ;
+//                        adresse : empreinte de l'adresse professionnelle, jamais l'adresse ;
+//                        testeur : date où cette personne a accepté d'être testeur (FluxEduc), jamais montrée au directeur
 //   code-poste:<code>    { email, id }
 import { clePoste, compteReconnu, DELAI_ABONNEMENT_JOURS, etatAbonnement, fabriquerCookiePoste, posteReconnu } from "./acces-testeurs.js";
 import { creditsDuCompte } from "./credits.js";
@@ -152,9 +153,25 @@ async function activer(request, env, corps) {
   // Le compte sert, même si son directeur ne se reconnecte jamais : sa fiche repart pour deux ans.
   await kv.put("utilisateur:" + lu.email, JSON.stringify(fiche), { expirationTtl: DUREE_COMPTE });
   const credits = await creditsDuCompte(env, lu.email);
-  const res = json({ connecte: true, email: lu.email, prenom: "", nom: "", inscrit: "", testeur: false, poste: { nom: personne.nom, etablissement: fiche.etablissement.nom || "", ...(etatAbonnement(fiche.etablissement) === "arret" && { arret: true }) }, credits: credits && { nom: credits.nom, reste: credits.reste, ...(credits.illimite && { illimite: true }) } });
+  const res = json({ connecte: true, email: lu.email, prenom: "", nom: "", inscrit: "", testeur: !!personne.testeur, poste: { nom: personne.nom, etablissement: fiche.etablissement.nom || "", ...(etatAbonnement(fiche.etablissement) === "arret" && { arret: true }) }, credits: credits && { nom: credits.nom, reste: credits.reste, ...(credits.illimite && { illimite: true }) } });
   res.headers.append("Set-Cookie", cookieLocal(env, await fabriquerCookiePoste(kv, lu.email, personne.id)));
   return res;
+}
+
+/**
+ * Le collègue connecté avec son code devient testeur, pour lui seul : ni le directeur ni les autres codes ne le deviennent.
+ * Son code est déjà attaché à son adresse professionnelle, il n'y a donc ni compte à créer ni mail à confirmer.
+ */
+export async function devenirTesteur(request, env) {
+  const kv = env.TESTEURS;
+  const corps = await request.json().catch(() => null);
+  const poste = await posteReconnu(request, kv);
+  if (!poste) return json({ erreur: "non_connecte", message: "Entrez d’abord le code de votre établissement." }, 401);
+  if (!corps || corps.accord !== true) return json({ erreur: "accord", message: "Cochez la case pour devenir testeur." }, 400);
+  const personne = await kv.get(clePoste(poste.compte, poste.id), { type: "json" });
+  if (!personne) return json({ erreur: "non_connecte", message: "Ce code a été retiré par votre établissement." }, 401);
+  if (!personne.testeur) await enregistrer(kv, poste.compte, { ...personne, testeur: new Date().toISOString() });
+  return json({ testeur: true });
 }
 
 export async function handlePostes(request, env, action) {
