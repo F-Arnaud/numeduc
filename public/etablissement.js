@@ -11,7 +11,7 @@
     if (corps) { o.method = "POST"; o.headers = { "Content-Type": "application/json" }; o.body = JSON.stringify(corps); }
     return fetch(chemin, o).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) {
-        if (!r.ok) { var e = new Error(j.message || "Cela n’a pas fonctionné. Réessayez."); e.statut = r.status; throw e; }
+        if (!r.ok) { var e = new Error(j.message || "Cela n’a pas fonctionné. Réessayez."); e.statut = r.status; e.code = j.erreur; throw e; }
         return j;
       });
     });
@@ -84,7 +84,7 @@
     lire("/api/compte/etablissement", demande).then(function (d) {
       afficherDemande({ etat: d.etat || "attente", nom: d.nom || demande.nom, personnes: d.personnes || demande.personnes }, true);
     }).catch(function (x) {
-      if (x.statut === 401) montrer("etab-visiteur"); else erreur.textContent = x.message;
+      if (x.statut === 401) montrer("etab-visiteur"); else if (x.code === "deja_actif") montrer("etab-actif"); else erreur.textContent = x.message;
     }).then(function () { bouton.disabled = false; });
   });
 
