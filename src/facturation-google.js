@@ -18,11 +18,12 @@ function b64url(octets) {
 }
 function b64urlTexte(t) { return b64url(new TextEncoder().encode(t)); }
 
-async function jetonAcces(sa) {
+/** Jeton d'accès d'un compte de service pour les services Google demandés (portee). */
+export async function jetonAcces(sa, portee) {
   const maintenant = Math.floor(Date.now() / 1000);
   const entete = b64urlTexte(JSON.stringify({ alg: "RS256", typ: "JWT" }));
   const corps = b64urlTexte(JSON.stringify({
-    iss: sa.client_email, scope: PORTEE, aud: "https://oauth2.googleapis.com/token", iat: maintenant, exp: maintenant + 3000,
+    iss: sa.client_email, scope: portee, aud: "https://oauth2.googleapis.com/token", iat: maintenant, exp: maintenant + 3000,
   }));
   const pem = sa.private_key.replace(/-----[^-]+-----/g, "").replace(/\s+/g, "");
   const der = Uint8Array.from(atob(pem), (c) => c.charCodeAt(0));
@@ -53,7 +54,7 @@ export async function releverFacturationGoogle(env) {
   const jeu = env.GCP_BILLING_DATASET || sa.project_id + ".facturation";
   const [projetJeu, nomJeu] = jeu.split(".");
   if (!/^[a-z0-9-]+$/.test(projetJeu || "") || !/^[A-Za-z0-9_]+$/.test(nomJeu || "")) throw new Error("GCP_BILLING_DATASET invalide");
-  const jeton = await jetonAcces(sa);
+  const jeton = await jetonAcces(sa, PORTEE);
 
   const mois = [moisParis(0), moisParis(-1)];
   const sql = `
