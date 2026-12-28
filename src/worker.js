@@ -251,7 +251,7 @@ export default {
         res.headers.set("X-Robots-Tag", "noindex, nofollow, noarchive");
         if (pathname.startsWith("/admin/")) res.headers.set("Cache-Control", "private, no-store");
       }
-      if (["/contact", "/contact.html", "/testeur", "/testeur.html", "/inscription", "/inscription.html", "/connexion", "/connexion.html", "/compte-etablissement", "/compte-etablissement.html"].includes(pathname) && res.status === 200) {
+      if (["/contact", "/contact.html", "/testeur", "/testeur.html", "/inscription", "/inscription.html", "/connexion", "/connexion.html"].includes(pathname) && res.status === 200) {
         const avecJeton = await addFormToken(res, env);
         if (!pathname.startsWith("/inscription")) return avecJeton;
         const phrase = await phraseCreditsOfferts(env);

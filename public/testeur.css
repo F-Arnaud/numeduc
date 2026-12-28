@@ -103,5 +103,66 @@ html[data-contrast="high"] .testeur-bouton { --tb-couleur: #000; }
 .connexion-pro__etat:empty { display: none; }
 .connexion-pro__aide h2 { font-size: 1.2rem; margin: 0 0 0.25rem; }
 .connexion-pro__aide p { margin: 0 0 1.5rem; }
-.etab-etapes { margin: 0 0 1.5rem; padding-left: 1.4rem; }
-.etab-etapes li + li { margin-top: 0.4rem; }
+
+/* Compte établissement : offre (/compte-etablissement) et espaces du directeur et du collègue (/mon-compte). */
+.etab-etape { margin: 0 0 2.75rem; }
+.etab-etape > h2 { display: flex; align-items: center; gap: 0.7rem; margin: 0 0 1rem; }
+.etab-etape > h3 { margin: 1.75rem 0 0.8rem; font-size: 1.25rem; }
+.etab-num { display: inline-grid; place-items: center; flex: none; width: 2.3rem; height: 2.3rem; border-radius: 50%; background: var(--c-primary); color: #fff; font-size: 1.15rem; font-weight: 900; }
+.etab-formules { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+.etab-formule { display: grid; gap: 0.4rem; padding: 1.2rem; border: 2px solid #8d74a8; border-radius: 1rem; background: var(--c-surface); cursor: pointer; }
+.etab-formule input { width: 24px; height: 24px; margin: 0; accent-color: var(--c-primary); }
+.etab-formule:has(:checked) { border-color: var(--c-primary); background: #f3ecfa; box-shadow: 0 0 0 2px var(--c-primary); }
+.etab-formule:has(:focus-visible) { outline: 3px solid var(--c-primary); outline-offset: 4px; }
+.etab-formule__n { font-size: 1.6rem; color: var(--c-primary); }
+.etab-blocs, .etab-chiffres { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); }
+.etab-bloc, .etab-chiffres li { background: var(--c-surface); border: 1px solid #d9cbe9; border-radius: 1rem; padding: 1.4rem; margin: 0; }
+.etab-bloc :is(h3, h4) { margin: 0 0 0.5rem; color: var(--c-primary); font-size: 1.2rem; }
+.etab-bloc p { margin: 0; }
+.etab-ico { width: 2.4rem; height: 2.4rem; margin-bottom: 0.5rem; color: var(--c-primary); }
+.etab-coches { list-style: none; margin: 0; padding: 0; }
+.etab-coches li { position: relative; margin: 0.55rem 0; padding-left: 1.8rem; }
+.etab-coches li::before { content: "✓" / ""; position: absolute; left: 0; color: #1c6a3a; font-weight: 900; }
+.etab-outils { list-style: none; margin: 0 0 2rem; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr)); }
+.etab-outils li { display: flex; align-items: center; gap: 0.7rem; margin: 0; padding: 1rem; background: var(--c-surface); border: 2px solid #d9cbe9; border-radius: 1rem; font-size: 1.15rem; }
+.etab-outils img { flex: none; width: 2.4rem; height: 2.4rem; }
+.etab-outils small { display: block; font-size: 0.85rem; font-weight: 700; color: #7a4a1e; }
+.etab-outils small a { display: inline-block; padding-block: 0.3rem; color: inherit; }
+.etab-outil { display: inline-block; padding-block: 0.6rem; text-decoration: none; }
+.etab-outil:hover { text-decoration: underline; }
+.etab-bientot { display: inline-block; margin-top: 0.8rem; padding: 0.3rem 0.9rem; border: 2px solid #8f4300; border-radius: 99px; background: #fff4e8; color: #8f4300; font-size: 0.95rem; font-weight: 800; }
+.etab-recap, .etab-recap > div { display: grid; grid-template-columns: 7rem 1fr; gap: 0.4rem 1rem; margin: 0 0 1.2rem; }
+.etab-recap > div { grid-column: 1 / -1; margin: 0; }
+.etab-recap > div[hidden] { display: none; }
+.etab-recap dt { font-weight: 800; }
+.etab-recap dd { margin: 0; }
+.etab-boutons { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+#compte-detail:has(#etab-espace:not([hidden])) { max-width: none; }
+.etab-chiffres { list-style: none; margin: 0 0 1.5rem; padding: 0; }
+.etab-chiffres strong { display: block; font-size: 1.7rem; color: var(--c-primary); }
+.etab-tuiles { display: grid; gap: 1rem; margin: 0 0 2.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
+.etab-tuile { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 0.75rem; padding: 1.4rem; border-radius: 1rem; background: #efe7f8; }
+.etab-tuile h2 { margin: 0; font-size: 1.35rem; }
+.etab-tuile p { margin: 0.2rem 0 0; }
+.etab-tuile .etab-bientot { margin: 0; }
+.etab-ajout { display: grid; gap: 1rem; align-items: end; margin: 0 0 1rem; }
+.etab-ajout .ne-form__field { margin: 0; }
+@media (min-width: 52rem) { .etab-ajout { grid-template-columns: 1fr 1.4fr auto; } }
+.postes-refus { color: #a31f34; font-weight: 700; }
+#postes-etat { font-weight: 700; }
+#postes-etat:empty { display: none; }
+.etab-tableau table { background: var(--c-surface); }
+.etab-mail { display: block; font-size: 0.95rem; font-weight: 400; overflow-wrap: anywhere; }
+.etab-suivi { font-weight: 800; color: #1c6a3a; }
+.etab-suivi--a_envoyer { color: #8f4300; }
+.etab-actions .btn, .etab-actions .admin-suppr { min-height: 44px; padding: 0.35rem 0.9rem; }
+@media (max-width: 52rem) {
+  .etab-tableau thead { display: none; }
+  .etab-tableau :is(table, tbody, tr, th, td, caption) { display: block; border: 0; padding: 0.2rem 0; }
+  .etab-tableau table { background: none; }
+  .etab-tableau tr { margin-bottom: 1rem; padding: 1rem; background: var(--c-surface); border: 1px solid #d9cbe9; border-radius: 1rem; }
+  .postes-tableau .etab-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; white-space: normal; }
+}
+html[data-contrast="high"] :is(.etab-formule, .etab-bloc, .etab-chiffres li, .etab-outils li, .etab-tuile, .etab-bientot, .etab-tableau tr) { background: #fff; color: #000; border-color: #000; }
+html[data-contrast="high"] .etab-tuile { border: 2px solid #000; }
+html[data-contrast="high"] :is(.etab-suivi, .etab-outils small, .etab-chiffres strong, .etab-formule__n) { color: #000; }

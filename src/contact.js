@@ -4,11 +4,10 @@ var CRENEAUX_OK = /* @__PURE__ */ new Set(["", "matin", "apres-midi", "soir"]);
 var SUJETS_OK = {
   formation: "Formation en groupe",
   application: "Application (acc\xE8s ou projet sur mesure)",
-  autre: "Autre",
-  etablissement: "Compte \xE9tablissement" // page /compte-etablissement
+  autre: "Autre"
 };
-function redirectTo(request, status, page = "/contact") {
-  const url = new URL(page, request.url);
+function redirectTo(request, status) {
+  const url = new URL("/contact", request.url);
   url.searchParams.set("status", status);
   return new Response(null, {
     status: 303,
@@ -114,54 +113,46 @@ export async function handleContact(request, env) {
   } catch (e) {
     return redirectTo(request, "error");
   }
-  const etab = cleanLine(form.get("sujet"), 40) === "etablissement";
-  const revenir = (status) => redirectTo(request, status, etab ? "/compte-etablissement" : "/contact");
   if (cleanLine(form.get("siteweb"), 200)) {
-    return revenir("success");
+    return redirectTo(request, "success");
   }
   const jeton = await checkFormToken(env, form.get("jeton"));
   if (jeton === "rapide") {
     // Envoi quasi instantané : robot. On fait comme si tout allait bien.
-    return revenir("success");
+    return redirectTo(request, "success");
   }
   if (jeton !== "ok") {
     // Jeton absent, faux ou trop ancien : la personne recharge la page et renvoie
     // (son texte est restauré par contact-form.js).
-    return revenir("expire");
+    return redirectTo(request, "expire");
   }
   const nom = cleanLine(form.get("nom"), 200);
   const email = cleanLine(form.get("email"), 254);
-  const etablissement = cleanLine(form.get("etablissement"), 200);
-  const personnes = cleanLine(form.get("personnes"), 4);
-  const message = cleanText(form.get("message"), 5e3) || (etab ? "(aucun)" : "");
+  const message = cleanText(form.get("message"), 5e3);
   const jour = cleanLine(form.get("jour"), 40);
   const creneau = cleanLine(form.get("creneau"), 40);
   const sujetCode = cleanLine(form.get("sujet"), 40);
   const consentement = String(form.get("consentement") || "");
   if (!nom || !email || !message || consentement !== "oui" || !isEmail(email)) {
-    return revenir("error");
-  }
-  if (etab && (!etablissement || !/^[1-9]\d*$/.test(personnes))) {
-    return revenir("error");
+    return redirectTo(request, "error");
   }
   if (!JOURS_OK.has(jour) || !CRENEAUX_OK.has(creneau)) {
-    return revenir("error");
+    return redirectTo(request, "error");
   }
   if (!Object.prototype.hasOwnProperty.call(SUJETS_OK, sujetCode)) {
-    return revenir("error");
+    return redirectTo(request, "error");
   }
   if (countLinks(message) > LIENS_MAX) {
-    return revenir("liens");
+    return redirectTo(request, "liens");
   }
   if (!mailConfigured(env)) {
-    return revenir("unavailable");
+    return redirectTo(request, "unavailable");
   }
   const libelleSujet = SUJETS_OK[sujetCode];
   const text = [
     "Nouveau message depuis le formulaire NumEduc",
     "",
     `Demande : ${libelleSujet}`,
-    ...(etab ? [`\xC9tablissement : ${etablissement}`, `Nombre de personnes : ${personnes}`] : []),
     `Nom : ${nom}`,
     `Email : ${email}`,
     "Consentement RGPD : oui",
@@ -181,7 +172,7 @@ export async function handleContact(request, env) {
     });
   } catch (e) {
     console.error("contact: envoi impossible", e && (e.code || e.message));
-    return revenir("unavailable");
+    return redirectTo(request, "unavailable");
   }
-  return revenir("success");
+  return redirectTo(request, "success");
 }

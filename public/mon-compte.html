@@ -98,9 +98,9 @@
 <main id="contenu" tabindex="-1">
 <section class="page-hero">
   <div class="container">
-    <p class="eyebrow">Applications NumEduc</p>
-    <h1>Mon compte</h1>
-    <p class="lead">Vos informations et votre connexion<span data-titulaire>, et la suppression de votre compte</span>.</p>
+    <p class="eyebrow" id="compte-surtitre">Applications NumEduc</p>
+    <h1 id="compte-titre">Mon compte</h1>
+    <p class="lead" id="compte-chapeau">Vos informations et votre connexion<span data-titulaire>, et la suppression de votre compte</span>.</p>
   </div>
 </section>
 <section class="section section--flush">
@@ -113,28 +113,47 @@
       <p><a href="/connexion-pro">Mon compte pro</a> ou <a href="/inscription">Créer un compte</a></p>
     </div>
     <div id="compte-detail" class="ne-form" hidden>
+      <div id="etab-espace" hidden>
+        <ul class="etab-chiffres" id="etab-chiffres"></ul>
+        <div class="etab-tuiles">
+          <div class="etab-tuile"><div><h2>Le logiciel pour PC</h2><p>Installez-le, puis entrez votre adresse et votre code.</p></div><div id="logiciel-liens"><span class="etab-bientot">Bientôt disponible</span></div></div>
+          <div class="etab-tuile"><div><h2>L’application Android NumEduc</h2><p>Pour le téléphone et la tablette, avec le même code.</p></div><span class="etab-bientot">Bientôt disponible</span></div>
+        </div>
+      </div>
+      <div id="collegue-applis" hidden>
+        <h2>Les applications web</h2>
+        <ul class="etab-outils"><li><img src="/assets/logo/applis/exoeduc.svg" alt="" width="44" height="44"><span><a class="etab-outil" href="https://exoeduc.numeduc.fr"><span class="app-nom app-exo"><span class="app-pre">Exo</span><span class="app-educ">Educ</span></span></a></span></li><li><img src="/assets/logo/applis/texteduc.svg" alt="" width="44" height="44"><span><a class="etab-outil" href="https://texteduc.numeduc.fr"><span class="app-nom app-texte"><span class="app-pre">Text</span><span class="app-educ">Educ</span></span></a></span></li><li><img src="/assets/logo/applis/pictoeduc.svg" alt="" width="44" height="44"><span><a class="etab-outil" href="https://pictoeduc.numeduc.fr"><span class="app-nom app-picto"><span class="app-pre">Picto</span><span class="app-educ">Educ</span></span></a></span></li><li><img src="/assets/logo/applis/fluxeduc.svg" alt="" width="44" height="44"><span><a class="etab-outil" href="/fluxeduc-app"><span class="app-nom app-flux"><span class="app-pre">Flux</span><span class="app-educ">Educ</span></span></a><small data-non-testeur>En test : <a href="/testeur">devenir testeur</a></small></span></li><li><img src="/assets/logo/applis/scan-manuscrit.svg" alt="" width="44" height="44"><span><a class="etab-outil" href="/scan-manuscrit-app"><span class="app-nom app-scan"><span class="app-pre">Scan</span> <span class="app-educ">Manuscrit</span></span></a></span></li></ul>
+      </div>
       <div id="postes" hidden>
-        <h2>Les codes de mon établissement</h2>
         <p id="postes-abonnement"></p>
+        <h2>Ajouter un collègue</h2>
+        <form id="postes-ajouter" class="etab-ajout">
+          <div class="ne-form__field"><label for="postes-un-nom">Nom (facultatif)</label><input type="text" id="postes-un-nom" maxlength="80" autocomplete="off"></div>
+          <div class="ne-form__field"><label for="postes-une-adresse">Adresse email professionnelle</label><input type="email" id="postes-une-adresse" required maxlength="254" autocomplete="off" spellcheck="false"></div>
+          <button type="submit" class="btn">Créer son code</button>
+        </form>
+        <details class="postes-reglages"><summary>Ajouter plusieurs collègues à la fois</summary>
+          <form id="postes-plusieurs">
+            <label for="postes-lignes">Un collègue par ligne : nom et adresse email (50 au plus)</label>
+            <textarea id="postes-lignes" rows="4" required spellcheck="false" placeholder="Mme Martin c.martin@ac-exemple.fr&#10;M. Durand p.durand@ac-exemple.fr"></textarea>
+            <p><button type="submit" class="btn">Créer les codes</button></p>
+          </form>
+        </details>
+        <p id="postes-etat" role="status" aria-live="polite" tabindex="-1"></p>
+        <ul id="postes-refus" class="postes-refus" hidden></ul>
+        <div id="postes-resultat" hidden>
+          <h2>Mes collègues</h2>
+          <div class="postes-tableau etab-tableau" tabindex="0" role="region" aria-labelledby="postes-legende"><table>
+            <caption id="postes-legende"></caption>
+            <thead><tr><th scope="col">Nom</th><th scope="col">Code</th><th scope="col">État</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+            <tbody id="postes-liste"></tbody>
+          </table></div>
+          <p class="etab-boutons"><button type="button" class="btn" id="postes-envoyer-tous">Envoyer tous les codes en attente</button> <button type="button" class="btn btn--ghost" id="postes-copier">Copier tous les codes</button></p>
+        </div>
         <details class="postes-reglages"><summary>Recharger des crédits</summary>
           <ul id="postes-recharges"></ul>
           <p>Vous rechargez quand vous le souhaitez, et les crédits qui restent en fin d’année sont gardés. <a href="/contact">Écrivez-nous</a> en indiquant la recharge choisie : les crédits arrivent dès le paiement reçu.</p>
         </details>
-        <form id="postes-ajouter">
-          <label for="postes-noms">Noms de vos collègues, un par ligne</label>
-          <textarea id="postes-noms" rows="3" required placeholder="Mme Martin&#10;M. Durand"></textarea>
-          <p><button type="submit" class="btn">Créer les codes</button></p>
-        </form>
-        <p id="postes-etat" role="status" aria-live="polite"></p>
-        <div id="postes-resultat" hidden>
-          <p>Donnez son code à chacun : il le tape une seule fois sur chaque appareil, dans le logiciel ou sur le site.</p>
-          <div class="postes-tableau" tabindex="0" role="region" aria-labelledby="postes-legende"><table>
-            <caption id="postes-legende"></caption>
-            <thead><tr><th scope="col">Nom</th><th scope="col">Code</th><th scope="col">Appareil</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
-            <tbody id="postes-liste"></tbody>
-          </table></div>
-          <p><button type="button" class="btn btn--ghost" id="postes-copier">Copier tous les codes</button></p>
-        </div>
         <details class="postes-reglages"><summary>Réglages de l’établissement</summary>
           <form id="postes-nom-form">
             <label for="postes-nom">Nom de l’établissement, affiché en petit dans le logiciel</label>
@@ -150,7 +169,7 @@
       <h2>Mes informations</h2>
       <dl class="compte-infos"><dt>Nom</dt><dd id="compte-nom"></dd><dt data-titulaire>Adresse</dt><dd id="compte-email" data-titulaire></dd><dt>Accès</dt><dd id="compte-acces"></dd></dl>
       <p><button type="button" class="btn btn--ghost" id="compte-deconnexion">Me déconnecter de cet appareil</button></p>
-      <div id="compte-credits" hidden>
+      <div id="compte-credits" data-hors-etablissement hidden>
         <h2 id="credits-titre"></h2>
         <p><strong id="credits-total"></strong></p>
         <p id="credits-plus" hidden>Vos crédits gratuits sont offerts une seule fois, à l’inscription.</p>

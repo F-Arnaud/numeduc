@@ -63,7 +63,7 @@ de signature dérivée de `CONTACT_TO`.
 
 ## Compte établissement (logiciel PC)
 - Une école, une institution ou une entreprise a un seul compte. `/admin/utilisateurs` > « Gérer » > « En faire un compte établissement ».
-- `/compte-etablissement` envoie une demande par mail (`src/contact.js`) ; le compte n'est pas ouvert automatiquement.
+- `/compte-etablissement` (`public/etablissement.js`) montre l'offre lue sur `/api/offres` et enregistre la demande ; le compte s'ouvre quand le paiement est enregistré.
 - Le directeur crée sur `/mon-compte` un code par collègue, à son nom ; chacun le tape une fois dans le logiciel, avec son adresse
   professionnelle. Le code est attaché à la première adresse donnée, dont seule l'empreinte est gardée
   (`POST /api/compte/activation`, `src/postes.js`). Il peut aussi le faire dans le logiciel, avec son code directeur.
