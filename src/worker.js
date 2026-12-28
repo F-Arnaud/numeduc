@@ -7,6 +7,7 @@ export { RelaisPhoto } from "./scan-manuscrit/relais.ts";
 import { handleExoeduc } from "./exoeduc/index.ts";
 import { handleTesteur } from "./testeurs.js";
 import { handleCompte, phraseCreditsOfferts } from "./comptes.js";
+import { handleOffres } from "./etablissement.js";
 import { estPageConnexionApp, handleCompteApplication } from "./compte-application.js";
 import { handleBibliothequeExo } from "./exoeduc/bibliotheque.ts";
 import { handleBudget, synchroniserGoogle } from "./budget.js";
@@ -61,6 +62,8 @@ function withHeaders(response, pathname) {
   if (pathname === "/fluxeduc-app" || pathname.startsWith("/fluxeduc-app/")) {
     for (const [k, v] of Object.entries(FLUXEDUC_HEADERS)) res.headers.set(k, v);
   }
+  // Lu par les logiciels installés pour trouver leur mise à jour.
+  if (pathname === "/logiciel/latest.json") res.headers.set("Cache-Control", "no-store");
   if (pathname.startsWith("/assets/") && response.status === 200) {
     res.headers.set("Cache-Control", "public, max-age=86400");
   }
@@ -158,6 +161,8 @@ export default {
     if (pathname === "/api/admin/budget" || pathname.startsWith("/api/admin/budget/")) {
       return handleBudget(request, env, url);
     }
+    // Formules des comptes établissement (public).
+    if (pathname === "/api/offres") return handleOffres(request, env);
     // Crédits par compte (privé) : réglages, soldes, ajouts et retraits (page /admin/utilisateurs).
     if (pathname === "/api/admin/credits" || pathname.startsWith("/api/admin/credits/")) {
       return handleCreditsAdmin(request, env, url);

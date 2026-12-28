@@ -1,0 +1,164 @@
+// Tests de l'ouverture d'un compte établissement, des codes envoyés par mail et du téléchargement (src/etablissement.js, src/postes.js) :
+//   node --test tools/test-etablissement.mjs
+import test from "node:test";
+import assert from "node:assert/strict";
+import { DatabaseSync } from "node:sqlite";
+import { fabriquerCookie, fabriquerCookieAdmin } from "../src/acces-testeurs.js";
+import { creditsDuCompte } from "../src/credits.js";
+import { handleCreditsAdmin } from "../src/credits-admin.js";
+import { handleCompte } from "../src/comptes.js";
+import { handleOffres } from "../src/etablissement.js";
+import { retourValide } from "../src/testeurs.js";
+
+const ECOLE = "direction@ecole.example";
+function d1() {
+  const sql = new DatabaseSync(":memory:");
+  sql.exec("CREATE TABLE reglages (cle TEXT PRIMARY KEY, valeur TEXT NOT NULL)");
+  const prepare = (s, v = []) => {
+    const lancer = () => {
+      const st = sql.prepare(s);
+      return st.columns().length ? { results: st.all(...v), meta: { changes: 0 } } : { results: [], meta: { changes: Number(st.run(...v).changes) } };
+    };
+    return { bind: (...x) => prepare(s, x), lancer, run: async () => lancer(), all: async () => lancer(), first: async () => lancer().results[0] ?? null };
+  };
+  return { prepare, async batch(liste) {
+    sql.exec("BEGIN");
+    try { const r = liste.map((p) => p.lancer()); sql.exec("COMMIT"); return r; } catch (e) { sql.exec("ROLLBACK"); throw e; }
+  } };
+}
+async function decor() {
+  const m = new Map([["reglage:secret", "test"], ["utilisateur:" + ECOLE, JSON.stringify({ email: ECOLE, prenom: "Dominique", nom: "Exemple", inscrit: "2026-12-01" })]]);
+  const mails = [], etat = { version: "" };
+  const env = {
+    CONTACT_TO: "admin@numeduc.example", CONTACT_FROM: "contact@numeduc.fr", BUDGET: d1(),
+    EMAIL: { send: async (x) => { if (etat.panne) throw new Error("panne"); mails.push(x); } },
+    ASSETS: { fetch: async () => (etat.version ? Response.json({ version: etat.version }) : new Response("absent", { status: 404 })) },
+    TESTEURS: {
+      get: async (c, o) => { const v = m.get(c); return v === undefined ? null : o && o.type === "json" ? JSON.parse(v) : v; },
+      put: async (c, v) => void m.set(c, v), delete: async (c) => void m.delete(c),
+      list: async ({ prefix }) => ({ keys: [...m.keys()].filter((k) => k.startsWith(prefix)).map((name) => ({ name })), list_complete: true }),
+    },
+  };
+  const directeur = (await fabriquerCookie(env.TESTEURS, ECOLE)).split(";")[0], admin = (await fabriquerCookieAdmin(env.TESTEURS)).split(";")[0];
+  const appel = async (gerer, chemin, cookie, corps, origine = "https://numeduc.fr") => {
+    const url = new URL("https://numeduc.fr" + chemin);
+    const r = await gerer(new Request(url, { method: corps ? "POST" : "GET", headers: { Cookie: cookie, Origin: origine }, body: corps && JSON.stringify(corps) }), env, url);
+    return { statut: r.status, cookie: (r.headers.get("Set-Cookie") || "").split(";")[0], corps: await r.json() };
+  };
+  const compte = (chemin, corps, cookie = directeur, origine) => appel(handleCompte, "/api/compte" + chemin, cookie, corps, origine);
+  const payer = (demande = "00000000-0000-4000-8000-000000000001") => appel(handleCreditsAdmin, "/api/admin/credits/paiement", admin, { email: ECOLE, genre: "annee", personnes: 10, demande });
+  return { env, m, mails, etat, compte, payer, appel, admin, directeur };
+}
+
+test("ouverture par le directeur : ni code ni crédit avant le paiement, puis le nom est repris", async () => {
+  const { env, mails, compte, payer } = await decor();
+  assert.deepEqual((await compte("/etablissement")).corps, { etat: "aucun" });
+  assert.equal((await compte("/etablissement", { nom: "École Test", personnes: 10 }, "")).statut, 401);
+  assert.equal((await compte("/etablissement", { nom: "École Test", personnes: 10 }, undefined, "https://exemple.com")).statut, 403);
+  assert.equal((await compte("/etablissement", { nom: " ", personnes: 10 })).statut, 400);
+  assert.equal((await compte("/etablissement", { nom: "École Test", personnes: 11 })).statut, 400);
+  const avant = (await creditsDuCompte(env, ECOLE)).reste;
+  assert.deepEqual((await compte("/etablissement", { nom: "École Test", personnes: 30 })).corps, { etat: "attente", nom: "École Test", personnes: 30 });
+  assert.equal((await compte("/etablissement", { nom: "École Test", personnes: 10 })).corps.personnes, 10);
+  assert.equal(mails.length, 1);
+  assert.equal(mails[0].to, "admin@numeduc.example");
+  assert.equal((await compte("/postes")).statut, 403);
+  assert.equal((await compte("/postes/ajouter", { personnes: [{ adresse: "a@ac-lyon.fr" }] })).statut, 403);
+  assert.equal((await compte("/logiciel")).corps.acces, false);
+  assert.equal((await compte("")).corps.etablissement, undefined);
+  assert.equal((await creditsDuCompte(env, ECOLE)).reste, avant);
+  assert.equal((await payer()).statut, 200);
+  assert.deepEqual((await compte("/etablissement")).corps, { etat: "actif", nom: "École Test", personnes: 10 });
+  assert.equal((await creditsDuCompte(env, ECOLE)).reste, avant + 400);
+  assert.equal((await compte("/etablissement", { nom: "Autre", personnes: 10 })).statut, 409);
+});
+
+test("code réservé à l'adresse donnée, envoyé par mail ; adresses refusées, doublons et formule", async () => {
+  const { mails, m, etat, compte, payer } = await decor();
+  await payer();
+  const { corps } = await compte("/postes/ajouter", { personnes: [{ adresse: "Lea.Martin@ac-lyon.fr", nom: "Mme Martin" }, { adresse: "paul@ac-lyon.fr" }, { adresse: "x@gmail.com" }, { adresse: "" }] });
+  assert.deepEqual(corps.personnes.map((p) => [p.nom, p.adresse, p.envoye]), [["Mme Martin", "lea.martin@ac-lyon.fr", ""], ["paul", "paul@ac-lyon.fr", ""]]);
+  assert.deepEqual(corps.refus.map((r) => r.adresse), ["x@gmail.com", ""]);
+  const [lea, paul] = corps.personnes;
+  const encore = await compte("/postes/ajouter", { personnes: [{ adresse: "lea.martin@ac-lyon.fr", nom: "Léa" }] });
+  assert.deepEqual(encore.corps.personnes.map((p) => p.code), [lea.code, paul.code]);
+  // Mail : une fois, puis pas avant dix minutes ; une panne est dite et n'est pas comptée comme un envoi.
+  etat.panne = true;
+  assert.deepEqual((await compte("/postes/envoyer", { ids: [lea.id] })).corps.envoyes, []);
+  etat.panne = false;
+  const envoi = (await compte("/postes/envoyer", { ids: [lea.id, lea.id] })).corps;
+  assert.deepEqual([envoi.envoyes, envoi.echecs], [[lea.id], []]);
+  assert.ok(envoi.personnes[0].envoye);
+  assert.deepEqual(envoi.personnes.map((p) => p.etat), ["envoye", "a_envoyer"]);
+  assert.equal(mails.length, 1);
+  assert.equal(mails[0].to, "lea.martin@ac-lyon.fr");
+  assert.ok(mails[0].text.includes(lea.code));
+  assert.equal((await compte("/postes/envoyer", { ids: [lea.id] })).corps.echecs.length, 1);
+  assert.equal((await compte("/postes/envoyer", { ids: Array(11).fill(lea.id) })).statut, 400);
+  assert.equal((await compte("/postes/envoyer", { ids: [lea.id] }, "")).statut, 401);
+  // Plafond du jour de l'établissement, puis du site.
+  m.set("envois-codes:" + ECOLE, "100");
+  assert.equal((await compte("/postes/envoyer", { ids: [paul.id] })).corps.envoyes.length, 0);
+  m.delete("envois-codes:" + ECOLE);
+  m.set("mails:" + new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris" }).format(new Date()), "200");
+  assert.equal((await compte("/postes/envoyer", { ids: [paul.id] })).corps.envoyes.length, 0);
+  // Le code ne marche qu'avec son adresse, dès la première fois.
+  assert.equal((await compte("/activation", { code: lea.code, adresse: "paul@ac-lyon.fr" }, "")).statut, 409);
+  const relie = await compte("/activation", { code: lea.code, adresse: "lea.martin@ac-lyon.fr" }, "");
+  assert.equal(relie.statut, 200);
+  assert.equal((await compte("/postes")).corps.personnes[0].etat, "connecte");
+  assert.ok(!JSON.stringify((await compte("", null, relie.cookie)).corps).includes("lea.martin"));
+  assert.equal((await compte("/postes/ajouter", { personnes: Array.from({ length: 9 }, (_, i) => ({ adresse: `p${i}@ac-lyon.fr` })) })).statut, 409);
+  // Code retiré : l'adresse part avec lui.
+  await compte("/postes/retirer", { id: lea.id });
+  assert.ok(![...m.entries()].some(([c, v]) => (c + v).includes("lea.martin")));
+});
+
+test("ancien ajout par noms (logiciel PC) : inchangé, sans adresse ni envoi", async () => {
+  const { compte, payer } = await decor();
+  await payer();
+  const [anne] = (await compte("/postes/ajouter", { noms: ["Anne"] })).corps.personnes;
+  assert.equal(anne.adresse, "");
+  assert.equal((await compte("/postes/envoyer", { ids: [anne.id] })).corps.echecs.length, 1);
+  assert.equal((await compte("/activation", { code: anne.code, adresse: "anne@ac-lyon.fr" }, "")).statut, 200);
+  // Son adresse est maintenant connue : elle ne reçoit pas un second code.
+  assert.equal((await compte("/postes/ajouter", { personnes: [{ adresse: "anne@ac-lyon.fr" }] })).corps.personnes.length, 1);
+});
+
+test("logiciel : le .exe pour tous, le .msi pour le directeur, rien sans abonnement", async () => {
+  const { env, etat, compte, payer } = await decor();
+  assert.equal((await compte("/logiciel", null, "")).statut, 401);
+  await payer();
+  assert.deepEqual((await compte("/logiciel")).corps, { acces: true, disponible: false, version: "", fichiers: [] });
+  etat.version = "0.8.0";
+  const [exe, msi] = [{ format: "exe", adresse: "https://numeduc.fr/logiciel/NumEduc_0.8.0_x64-setup.exe" }, { format: "msi", adresse: "https://numeduc.fr/logiciel/NumEduc_0.8.0_x64_fr-FR.msi" }];
+  assert.deepEqual((await compte("/logiciel")).corps.fichiers, [exe, msi]);
+  const [p] = (await compte("/postes/ajouter", { personnes: [{ adresse: "a@ac-lyon.fr" }] })).corps.personnes;
+  const { cookie } = await compte("/activation", { code: p.code, adresse: "a@ac-lyon.fr" }, "");
+  assert.deepEqual((await compte("/logiciel", null, cookie)).corps.fichiers, [exe]);
+  const cle = "utilisateur:" + ECOLE, fiche = await env.TESTEURS.get(cle, { type: "json" });
+  await env.TESTEURS.put(cle, JSON.stringify({ ...fiche, etablissement: { ...fiche.etablissement, jusqu: "2020-01-01" } }));
+  for (const c of [undefined, cookie]) assert.equal((await compte("/logiciel", null, c)).corps.acces, false);
+});
+
+test("formules publiques : sans aucun prix tant que l'administrateur ne l'a pas décidé", async () => {
+  const { appel, admin, directeur } = await decor();
+  const lire = async () => (await appel(handleOffres, "/api/offres", "")).corps;
+  const regler = (corps, cookie = admin) => appel(handleCreditsAdmin, "/api/admin/credits/prix-publics", cookie, corps);
+  const { offres, creations, prix_affiches, paiement_en_ligne } = await lire();
+  assert.deepEqual([offres[0], creations.exoeduc, prix_affiches, paiement_en_ligne], [{ personnes: 10, credits: 400 }, 1, false, false]);
+  assert.equal((await regler({ actif: true }, directeur)).statut, 401);
+  assert.equal((await regler({ actif: "oui" })).statut, 400);
+  assert.equal((await regler({ actif: true })).statut, 200);
+  assert.deepEqual((await lire()).offres[0], { personnes: 10, prix: 229, credits: 400, recharge: 49 });
+  await regler({ actif: false });
+  assert.equal((await lire()).offres[0].prix, undefined);
+});
+
+test("retour après le lien reçu par mail : la formule choisie est gardée, rien d'autre", () => {
+  const page = "https://numeduc.fr/compte-etablissement";
+  assert.equal(retourValide(page + "?personnes=30&x=1#y"), page + "?personnes=30");
+  for (const n of ["", "0", "1e3", "9999", "30%22"]) assert.equal(retourValide(page + "?personnes=" + n), page);
+  assert.equal(retourValide("https://exoeduc.numeduc.fr/?personnes=30"), "https://exoeduc.numeduc.fr/");
+  for (const r of ["https://exemple.com/compte-etablissement?personnes=30", "https://numeduc.fr.exemple.com/compte-etablissement", "http://numeduc.fr/compte-etablissement", "javascript:alert(1)"]) assert.equal(retourValide(r), "");
+});
