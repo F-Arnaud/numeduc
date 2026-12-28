@@ -175,7 +175,7 @@ export async function handleCompte(request, env, url) {
     if (!email) {
       // Ordinateur relié à un compte établissement : le solde, sans rien de la personne qui tient le compte.
       const poste = await posteReconnu(request, env.TESTEURS);
-      if (poste) return json({ connecte: true, email: poste.compte, prenom: "", nom: "", inscrit: "", testeur: poste.testeur, poste: { nom: poste.nom, etablissement: poste.etablissement, ...(poste.arret && { arret: true }) }, credits: await creditsVisibles(env, poste.compte) });
+      if (poste) return json({ connecte: true, email: poste.compte, prenom: "", nom: "", inscrit: "", testeur: true, poste: { nom: poste.nom, etablissement: poste.etablissement, ...(poste.arret && { arret: true }) }, credits: await creditsVisibles(env, poste.compte) });
       return json({ connecte: false });
     }
     const testeur = !!(await testeurReconnu(request, env.TESTEURS));

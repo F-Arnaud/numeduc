@@ -127,7 +127,6 @@ html[data-contrast="high"] .testeur-bouton { --tb-couleur: #000; }
 .etab-outils li { display: flex; align-items: center; gap: 0.7rem; margin: 0; padding: 1rem; background: var(--c-surface); border: 2px solid #d9cbe9; border-radius: 1rem; font-size: 1.15rem; }
 .etab-outils img { flex: none; width: 2.4rem; height: 2.4rem; }
 .etab-outils small { display: block; font-size: 0.85rem; font-weight: 700; color: #7a4a1e; }
-.etab-outils small a { display: inline-block; padding-block: 0.3rem; color: inherit; }
 .etab-outil { display: inline-block; padding-block: 0.6rem; text-decoration: none; }
 .etab-outil:hover { text-decoration: underline; }
 .etab-bientot { display: inline-block; margin-top: 0.8rem; padding: 0.3rem 0.9rem; border: 2px solid #8f4300; border-radius: 99px; background: #fff4e8; color: #8f4300; font-size: 0.95rem; font-weight: 800; }

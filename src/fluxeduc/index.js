@@ -9,9 +9,9 @@
 //   npm run build:numeduc -- ../numeduc
 //
 // Protection des crédits Mistral (clé MISTRAL_API_KEY du site, la même qu'ExoEduc et Scan Manuscrit) :
-//   - FLUXEDUC_ACCES : "testeurs" (défaut) = administrateur connecté sur /admin, testeurs confirmés et participants
-//     à une formation, quel que soit l'interrupteur des autres applis ; "tous" = tout le monde. Un compte établissement ne suffit
-//     pas : chaque collègue devient testeur pour lui-même, avec son code (Arnaud, 28/12/2026) ;
+//   - FLUXEDUC_ACCES : "testeurs" (défaut) = administrateur connecté sur /admin, testeurs confirmés, participants
+//     à une formation et personnes connectées avec un code d'établissement, testeurs d'office (Arnaud, 28/12/2026) ;
+//     "tous" = tout le monde. L'interrupteur des autres applis ne compte pas ;
 //   - les crédits du compte sont la seule limite d'utilisation (décision d'Arnaud, 23/12/2026) ;
 //   - EXERCICES_MAX exercices par fiche.
 import { generateFiche, suggererNotion, outilAdapterTexte } from "./moteur.js";

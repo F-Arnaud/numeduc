@@ -280,7 +280,6 @@
         espace(c.poste.etablissement, "Mon compte pro", c.poste.nom);
         if (c.credits) chiffres([[solde(c.credits), c.credits.nom[1] + " restants dans l’établissement"]]);
         $("etab-espace").hidden = false;
-        document.querySelectorAll("[data-non-testeur]").forEach(function (z) { if (c.testeur) z.textContent = "En test"; });
         $("collegue-applis").hidden = false;
         $("compte-detail").hidden = false;
         return;

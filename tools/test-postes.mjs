@@ -351,29 +351,16 @@ test("application Android NumEduc : reçoit la session de l'enseignant, jamais c
   assert.equal((await app("/echanger", { code: tardif, secret })).statut, 400);
   assert.deepEqual((await compte("", android)).corps, { connecte: false });
 });
-test("FluxEduc : chaque collègue devient testeur pour lui seul, avec son code ; ni les autres ni le directeur", async () => {
-  const { env, directeur, compte, declarer, relier, ajouter, generer, appel, cookieDe } = await decor();
+test("FluxEduc : une personne connectée avec son code est testeur d'office ; un compte personnel et le directeur non", async () => {
+  const { env, directeur, compte, declarer, relier, generer, cookieDe } = await decor();
   await declarer();
-  const a = await relier("Anne"), b = await relier("Benoît");
+  const a = await relier("Anne");
   const flux = (cookie) => accesPermis(new Request("https://numeduc.fr/fluxeduc-app", { headers: { Cookie: cookie } }), env);
-  const devenir = (cookie, corps = { accord: true }, origine) => appel(handleTesteur, "/api/testeur/code", cookie, corps, origine);
-  for (const c of [a.cookie, b.cookie, directeur]) assert.equal(await flux(c), false);
-  assert.equal(await verifierAcces(new Request("https://exoeduc.numeduc.fr/", { headers: { Cookie: a.cookie } }), { TESTEURS: env.TESTEURS, ACCES: "testeurs" }), null); // ExoEduc, lui, est ouvert
-  assert.equal((await devenir(a.cookie, {})).statut, 400);
-  assert.equal((await devenir(a.cookie, { accord: true }, "https://ailleurs.example")).statut, 403);
-  assert.equal((await devenir("")).statut, 401);
-  assert.equal((await devenir(await cookieDe(AUTRE))).statut, 401); // un compte personnel garde le formulaire habituel
-  assert.equal(await flux(a.cookie), false);
-  assert.deepEqual((await devenir(a.cookie)).corps, { testeur: true });
-  assert.deepEqual([await flux(a.cookie), await flux(b.cookie), await flux(directeur)], [true, false, false]);
-  assert.deepEqual([(await compte("", a.cookie)).corps.testeur, (await compte("", b.cookie)).corps.testeur], [true, false]);
-  // Un second appareil avec le même code garde le statut ; le directeur ne le voit pas ; l'établissement paie.
-  const anne = (await ajouter("Anne")).find((p) => p.nom === "Anne");
-  const a2 = await compte("/activation", "", { code: anne.code });
-  assert.deepEqual([a2.corps.testeur, await flux(a2.cookie)], [true, true]);
-  assert.equal(JSON.stringify((await compte("/postes", directeur)).corps).includes("testeur"), false);
-  await generer(a2.cookie, "fluxeduc");
+  for (const c of ["", directeur, await cookieDe(AUTRE)]) assert.equal(await flux(c), false);
+  assert.equal(await flux(a.cookie), true);
+  assert.equal((await compte("", a.cookie)).corps.testeur, true);
+  await generer(a.cookie, "fluxeduc");
   assert.equal((await creditsDuCompte(env, ECOLE)).reste, 27);
-  await compte("/postes/retirer", directeur, { id: anne.id });
-  assert.equal(await flux(a2.cookie), false);
+  await compte("/postes/retirer", directeur, { id: (await compte("/postes", directeur)).corps.personnes[0].id });
+  assert.equal(await flux(a.cookie), false);
 });
