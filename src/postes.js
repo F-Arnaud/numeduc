@@ -3,9 +3,12 @@
 //
 //   1. L'administrateur déclare le compte « établissement » dans /admin/utilisateurs.
 //   2. Le directeur, connecté sur /mon-compte, tape les noms de ses collègues : chacun reçoit un code.
-//   3. Le collègue tape son code dans le logiciel : POST /api/compte/activation lui donne sa session (« poste »), un an.
-//      Le même code marche sur chacun de ses ordinateurs.
-//   4. Le directeur voit les crédits utilisés ce mois-ci par chacun, et peut retirer un code : ses ordinateurs s'arrêtent.
+//   3. Le collègue tape son code et son adresse professionnelle (Éducation nationale…) dans le logiciel :
+//      POST /api/compte/activation { code, adresse } lui donne sa session (« poste »), un an. Le même code marche sur chacun
+//      de ses ordinateurs, avec la même adresse : la première fois, le code lui est attaché.
+//   4. Le directeur voit les crédits qui restent, et peut retirer un code : ses ordinateurs s'arrêtent.
+//
+// Qui dépense les crédits n'est ni montré ni enregistré (Arnaud, 28/12/2026).
 //
 // Un poste dépense les crédits du compte et ne peut rien gérer (voir posteReconnu dans acces-testeurs.js).
 //
@@ -14,12 +17,14 @@
 // Seule son empreinte est gardée, dans la fiche du compte ; 10 essais par quart d'heure, comptés dans la base D1.
 //
 // Espace KV TESTEURS (tout disparaît avec le compte, ou après deux ans sans que le code soit tapé) :
-//   poste:<email>:<id>   { id, nom, code, cree, relie } ; relie : dernière fois que le code a été tapé
+//   poste:<email>:<id>   { id, nom, code, cree, relie, adresse } ; relie : dernière fois que le code a été tapé ;
+//                        adresse : empreinte de l'adresse professionnelle, jamais l'adresse
 //   code-poste:<code>    { email, id }
 import { clePoste, compteReconnu, DELAI_ABONNEMENT_JOURS, etatAbonnement, fabriquerCookiePoste, posteReconnu } from "./acces-testeurs.js";
-import { creditsDuCompte, moisParis, preparerCredits, rendreAbandons } from "./credits.js";
+import { creditsDuCompte } from "./credits.js";
 import { lireOffres } from "./offres.js";
-import { cookieLocal, DUREE_COMPTE, json, memeOrigine, nettoie, tropDeDemandes } from "./testeurs.js";
+import { adresseAdmise, phraseAdresse } from "./adresses-pro.js";
+import { cookieLocal, DUREE_COMPTE, emailValide, json, memeOrigine, nettoie, tropDeDemandes } from "./testeurs.js";
 
 const PERSONNES_MAX = 300;
 const AJOUTS_MAX = 50; // noms par envoi
@@ -44,14 +49,16 @@ const DIRECTEUR_MIN = 6;
 const ESSAIS_DIRECTEUR = 10;
 const FENETRE_MS = 15 * 60 * 1000;
 
-async function empreinteDirecteur(kv, email, code) {
+async function empreinte(kv, texte) {
   const secret = await kv.get("reglage:secret", { cacheTtl: 60 });
   if (!secret) throw new Error("reglage:secret absent");
   const octets = (t) => new TextEncoder().encode(t);
   const cle = await crypto.subtle.importKey("raw", octets(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
-  const s = await crypto.subtle.sign("HMAC", cle, octets(`directeur|${email}|${code}`));
+  const s = await crypto.subtle.sign("HMAC", cle, octets(texte));
   return Array.from(new Uint8Array(s), (b) => b.toString(16).padStart(2, "0")).join("");
 }
+
+const empreinteDirecteur = (kv, email, code) => empreinte(kv, `directeur|${email}|${code}`);
 
 /** L'essai est compté avant d'être vérifié, en une opération : des essais simultanés ne passent pas entre les mailles. */
 async function ouvrirDirecteur(env, email, fiche, code) {
@@ -91,34 +98,19 @@ export async function supprimerPostes(kv, email) {
   await Promise.all((await lirePersonnes(kv, email)).map((p) => effacer(kv, email, p)));
 }
 
-/** Générations et crédits du mois, par personne. */
-async function usageDuMois(env, email) {
-  if (!env.BUDGET) return new Map();
-  await preparerCredits(env.BUDGET);
-  await rendreAbandons(env.BUDGET, email);
-  const { results } = await env.BUDGET.prepare(
-    `SELECT p.poste, SUM(m.type = 'generation') AS generations, SUM(m.prix) AS credits
-     FROM credits_postes AS p JOIN credits_mouvements AS m ON m.id = p.id
-     WHERE p.compte = ? AND m.mois = ? AND m.type IN ('generation', 'document', 'option') AND m.statut <> 'rendu' GROUP BY p.poste`,
-  ).bind(email, moisParis()).all();
-  return new Map(results.map(({ poste, generations, credits }) => [poste, { generations, credits }]));
-}
-
 /** KV peut rendre pendant une minute ce qui vient de changer : les personnes ajoutées et celle retirée sont donc passées ici. */
 async function tableau(env, email, etablissement, { ajoutees = [], retiree = "" } = {}) {
-  const [lues, usage, credits] = await Promise.all([lirePersonnes(env.TESTEURS, email), usageDuMois(env, email), creditsDuCompte(env, email)]);
+  const [lues, credits] = await Promise.all([lirePersonnes(env.TESTEURS, email), creditsDuCompte(env, email)]);
   const toutes = new Map([...lues, ...ajoutees].map((p) => [p.id, p]));
   toutes.delete(retiree);
-  const rien = { generations: 0, credits: 0 };
-  const personnes = [...toutes.values()].map((p) => ({ id: p.id, nom: p.nom, code: presenter(p.code), relie: p.relie || "", mois: usage.get(p.id) || rien }))
+  const personnes = [...toutes.values()].map((p) => ({ id: p.id, nom: p.nom, code: presenter(p.code), relie: !!p.relie }))
     .sort((a, b) => a.nom.localeCompare(b.nom, "fr", { numeric: true }));
-  // Ce qu'ont dépensé ce mois-ci des codes retirés depuis : sans cette ligne, le total ne tomberait pas juste.
-  const retires = [...usage].filter(([id]) => !toutes.has(id)).reduce((s, [, u]) => ({ generations: s.generations + u.generations, credits: s.credits + u.credits }), rien);
   return {
     abonnement: etablissement.jusqu ? { jusqu: etablissement.jusqu, etat: etatAbonnement(etablissement), delai: DELAI_ABONNEMENT_JOURS } : null,
+    adresse: phraseAdresse(etablissement.adresses),
     personnes_max: etablissement.personnes || PERSONNES_MAX,
     recharges: env.BUDGET ? (await lireOffres(env.BUDGET)).map((o) => ({ credits: o.credits, prix: o.recharge })) : [],
-    nom: etablissement.nom || "", directeur: !!etablissement.directeur, personnes, retires: retires.generations || retires.credits ? retires : null,
+    nom: etablissement.nom || "", directeur: !!etablissement.directeur, personnes,
     credits: credits && { nom: credits.nom, reste: credits.reste, ...(credits.illimite && { illimite: true }) },
   };
 }
@@ -150,7 +142,12 @@ async function activer(request, env, corps) {
       ? json({ erreur: "trop", message: "Trop d’essais depuis cette connexion. Réessayez dans une heure." }, 429)
       : json({ erreur: "code_invalide", message: "Ce code n’est pas reconnu. Vérifiez-le, ou demandez-le au directeur de votre établissement." }, 400);
   }
-  await enregistrer(kv, lu.email, { ...personne, relie: new Date().toISOString() });
+  const recue = nettoie(corps.adresse, 254).toLowerCase();
+  const fins = fiche.etablissement.adresses;
+  if (!emailValide(recue) || !adresseAdmise(recue, fins, lu.email)) return json({ erreur: "adresse", message: `Ce code demande ${phraseAdresse(fins)}.` }, 400);
+  const adresse = await empreinte(kv, `adresse|${lu.email}|${recue}`);
+  if (personne.adresse && personne.adresse !== adresse) return json({ erreur: "autre_adresse", message: "Ce code est déjà utilisé avec une autre adresse. Vérifiez votre adresse, ou demandez un nouveau code à votre directeur." }, 409);
+  await enregistrer(kv, lu.email, { ...personne, adresse, relie: new Date().toISOString() });
   // Le compte sert, même si son directeur ne se reconnecte jamais : sa fiche repart pour deux ans.
   await kv.put("utilisateur:" + lu.email, JSON.stringify(fiche), { expirationTtl: DUREE_COMPTE });
   const credits = await creditsDuCompte(env, lu.email);

@@ -66,6 +66,7 @@
   // Même règle que formationEnCours (src/acces-testeurs.js).
   function jourParis(t) { return new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris" }).format(t); }
   function enFormation(x) { var f = x.compte && x.compte.formation; return !!f && (!f.jusqu || f.jusqu >= jourParis(new Date())); }
+  var APF = "apf.asso.fr";
   function estEtablissement(x) { return !!(x.compte && x.compte.etablissement); }
   function infini() {
     var td = el("td", "num u-fort"), signe = el("span", "", "∞");
@@ -150,7 +151,7 @@
       if (confirm("Retirer l’accès formation de " + x.email + " ? Ses crédits seront de nouveau limités.")) regler(false, "");
     }));
     $("bloc-etablissement").hidden = !x.compte;
-    $("form-recharge").hidden = $("form-etablissement").parentNode.hidden = !estEtablissement(x);
+    $("form-recharge").hidden = $("form-adresses").hidden = $("form-etablissement").parentNode.hidden = !estEtablissement(x);
     if (estEtablissement(x)) {
       var l = x.compte.etablissement.jusqu;
       z.append(info("Abonnement du logiciel", l ? "Payé jusqu’au " + jour(l) + (l < jourParis(new Date()) ? " (terminé)" : "") : "Sans date de fin"));
@@ -176,6 +177,9 @@
     var p = gens.filter(function (g) { return g.email === email; })[0];
     $("f-jusqu").min = jourParis(new Date()); $("f-jusqu").value = p && enFormation(p) ? p.compte.formation.jusqu : "";
     $("e-jusqu").value = p && estEtablissement(p) ? p.compte.etablissement.jusqu || "" : "";
+    var fins = p && estEtablissement(p) && p.compte.etablissement.adresses || [];
+    $("e-education").checked = fins.indexOf("education") >= 0; $("e-apf").checked = fins.indexOf(APF) >= 0;
+    $("e-autres").value = fins.filter(function (f) { return f !== "education" && f !== APF; }).map(function (f) { return "@" + f; }).join(", ");
     $("historique-liste").textContent = "";
     afficherTableau(); afficherFiche(); historique();
     $("u-fiche").hidden = false; $("u-fiche").scrollIntoView({ block: "start" }); $("u-fiche-nom").focus({ preventScroll: true });
@@ -359,6 +363,17 @@
       return charger(true);
     }).catch(function (x) { if (email === choisi) etat.textContent = "Rien n’est enregistré (" + x.message + ")."; });
   }
+  $("form-adresses").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var email = choisi, etat = $("etablissement-etat"), fins = $("e-autres").value.split(/[\s,;]+/).filter(Boolean);
+    if ($("e-apf").checked) fins.unshift(APF);
+    if ($("e-education").checked) fins.unshift("education");
+    etat.textContent = "Enregistrement…";
+    apiPersonnes("/etablissement/adresses", { email: email, adresses: fins }).then(function () {
+      if (email === choisi) etat.textContent = "Adresses enregistrées. Effet en une minute environ.";
+      return charger(true);
+    }).catch(function (x) { if (email === choisi) etat.textContent = x.message === "adresses" ? "Rien n’est enregistré : une fin d’adresse n’est pas correcte. Exemple : @exemple.fr" : "Rien n’est enregistré (" + x.message + ")."; });
+  });
   $("form-etablissement").addEventListener("submit", function (e) { e.preventDefault(); reglerEtablissement(true, $("e-jusqu").value); });
   $("form-formation").addEventListener("submit", function (e) { e.preventDefault(); regler(true, $("f-jusqu").value); });
 

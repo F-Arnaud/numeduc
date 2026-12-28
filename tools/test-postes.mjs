@@ -57,7 +57,8 @@ async function decor() {
     const r = await gerer(new Request(url, { method: corps ? "POST" : "GET", headers: { Cookie: cookie || "", Origin: origine, ...entetes }, body: corps && JSON.stringify(corps) }), env, url);
     return { statut: r.status, cookie: (r.headers.get("Set-Cookie") || "").split(";")[0], corps: await r.json().catch(() => null) };
   };
-  const compte = (chemin, cookie, corps, origine) => appel(handleCompte, "/api/compte" + chemin, cookie, corps, origine);
+  // L'adresse professionnelle est ajoutée d'office : une seule pour tous, sauf quand le test en donne une.
+  const compte = (chemin, cookie, corps, origine) => appel(handleCompte, "/api/compte" + chemin, cookie, chemin === "/activation" ? { adresse: "prenom.nom@ac-lyon.fr", ...corps } : corps, origine);
   const declarer = (actif = true, email = ECOLE, jusqu = "") => appel(handleTesteur, "/api/testeur/admin/etablissement", admin, { email, actif, jusqu });
   const avecCode = (chemin, cookie, code, corps) => appel(handleCompte, "/api/compte" + chemin, cookie, corps, undefined, { "X-NumEduc-Directeur": encodeURIComponent(code) });
   const credits = (chemin, corps, cookie = admin) => appel(handleCreditsAdmin, "/api/admin/credits" + chemin, cookie, corps);
@@ -69,7 +70,7 @@ async function decor() {
   return { env, admin, credits, avecCode, directeur, cookieDe, appel, compte, declarer, ajouter, relier, requete, generer };
 }
 
-test("un code par enseignant, un seul solde ; le directeur voit les crédits de chacun", async () => {
+test("un code par enseignant, un seul solde ; le directeur voit ce qui reste, jamais qui le dépense", async () => {
   const { env, directeur, compte, declarer, ajouter, generer } = await decor();
   assert.equal((await compte("/postes", directeur)).statut, 403);
   await declarer();
@@ -85,7 +86,8 @@ test("un code par enseignant, un seul solde ; le directeur voit les crédits de 
   const vu = (await compte("", b.cookie)).corps;
   assert.deepEqual([vu.connecte, vu.poste.nom, vu.credits.reste, vu.prenom], [true, "M. Paul Durand", 27, ""]);
   const t = (await compte("/postes", directeur)).corps;
-  assert.deepEqual(t.personnes.map((p) => [p.nom, p.mois.credits, !!p.relie]), [["M. Paul Durand", 1, true], ["Mme Léa Martin", 2, true]]);
+  assert.deepEqual(t.personnes.map((p) => Object.keys(p).sort().join()), ["code,id,nom,relie", "code,id,nom,relie"]);
+  assert.deepEqual(t.personnes.map((p) => [p.nom, p.relie]), [["M. Paul Durand", true], ["Mme Léa Martin", true]]);
   assert.equal(t.credits.reste, 27);
 });
 test("nom déjà présent : garde son code ; plus de 50 noms d'un coup ou plus de 300 en tout : refusé", async () => {
@@ -123,7 +125,7 @@ test("code retiré ou établissement arrêté : ses ordinateurs ne dépensent pl
   await generer(a.cookie);
   const anne = (await compte("/postes", directeur)).corps.personnes[0];
   const apres = (await compte("/postes/retirer", directeur, { id: anne.id })).corps;
-  assert.deepEqual([apres.personnes.map((p) => p.nom), apres.retires.credits], [["Benoît"], 1]);
+  assert.deepEqual(apres.personnes.map((p) => p.nom), ["Benoît"]);
   assert.deepEqual((await compte("", a.cookie)).corps, { connecte: false });
   assert.equal((await compte("/activation", "", { code: anne.code })).statut, 400);
   await generer(a.cookie); await generer(b.cookie);
@@ -164,7 +166,6 @@ test("compte supprimé : ordinateurs, code et suivi effacés", async () => {
   await generer(cookie);
   await compte("/supprimer", directeur, {});
   assert.deepEqual((await env.TESTEURS.list({ prefix: "" })).keys.map((k) => k.name).filter((k) => /poste|code/.test(k)), []);
-  assert.equal(env.BUDGET.sql.prepare("SELECT COUNT(*) AS n FROM credits_postes").get().n, 0);
   assert.deepEqual((await compte("", cookie)).corps, { connecte: false });
 });
 test("nom de l'établissement : choisi par le directeur, transmis aux ordinateurs, jamais modifiable par eux", async () => {
@@ -281,4 +282,57 @@ test("packs des particuliers : modifiables dans l'admin, identifiants fixes, 50 
   assert.equal((await credits("/packs", { packs: nouveaux }, directeur)).statut, 401);
   assert.equal((await credits("/packs", { packs: nouveaux })).statut, 200);
   assert.deepEqual((await credits("")).corps.packs, nouveaux);
+});
+test("adresse professionnelle : demandée, attachée au code la première fois, jamais gardée en clair ni montrée", async () => {
+  const { env, directeur, compte, declarer, ajouter, generer } = await decor();
+  await declarer();
+  const [{ code }] = await ajouter("Léa");
+  const relierAvec = async (adresse, c = code) => (await compte("/activation", "", { code: c, adresse })).statut;
+  for (const refusee of ["", "lea", "lea@gmail.com", "lea@orange.fr", "lea@laposte.net", "lea@yopmail.com"]) assert.equal(await relierAvec(refusee), 400, refusee);
+  assert.equal((await compte("/postes", directeur)).corps.personnes[0].relie, false);
+  assert.equal(await relierAvec("Lea.Martin@ac-lyon.fr "), 200);
+  assert.equal(await relierAvec("lea.martin@ac-lyon.fr"), 200);
+  assert.equal(await relierAvec("paul.durand@ac-lyon.fr"), 409);
+  const [paul] = (await ajouter("Paul")).filter((p) => p.nom === "Paul");
+  assert.equal(await relierAvec("paul@association-exemple.fr", paul.code), 200);
+  // Ni l'adresse, ni la personne qui dépense n'est écrite quelque part.
+  await generer((await compte("/activation", "", { code, adresse: "lea.martin@ac-lyon.fr" })).cookie);
+  const cles = (await env.TESTEURS.list({ prefix: "" })).keys;
+  const ecrit = (await Promise.all(cles.map(async ({ name }) => name + (await env.TESTEURS.get(name))))).join() + JSON.stringify(env.BUDGET.sql.prepare("SELECT * FROM credits_mouvements").all());
+  assert.ok(!/lea\.martin@/i.test(ecrit));
+  const id = (await compte("/postes", directeur)).corps.personnes[0].id;
+  assert.ok(!JSON.stringify(env.BUDGET.sql.prepare("SELECT * FROM credits_mouvements").all()).includes(id));
+});
+test("petite structure dont le compte est chez Gmail : ses collègues peuvent y être aussi", async () => {
+  const { env, cookieDe, compte, declarer } = await decor();
+  const email = "asso.exemple@gmail.com";
+  await env.TESTEURS.put("utilisateur:" + email, JSON.stringify({ email }));
+  await declarer(true, email);
+  const [{ code }] = (await compte("/postes/ajouter", await cookieDe(email), { noms: ["Léa"] })).corps.personnes;
+  assert.equal((await compte("/activation", "", { code, adresse: "lea@gmail.com" })).statut, 200);
+});
+test("fins d'adresse réglées par établissement : Éducation nationale, APF France handicap ou autre", async () => {
+  const { admin, directeur, appel, compte, declarer, ajouter } = await decor();
+  const regler = (adresses, cookie = admin) => appel(handleTesteur, "/api/testeur/admin/etablissement/adresses", cookie, { email: ECOLE, adresses });
+  assert.equal((await regler(["education"])).statut, 409);
+  await declarer(true, ECOLE, "2099-06-30");
+  assert.equal((await regler(["education"], directeur)).statut, 401);
+  for (const faux of ["apf", "a b.fr", "x@apf.asso.fr", "<b>.fr"]) assert.equal((await regler([faux])).statut, 400, faux);
+  const essai = async (adresse) => {
+    const [{ code }] = (await ajouter(adresse)).filter((p) => p.nom === adresse);
+    return compte("/activation", "", { code, adresse });
+  };
+  assert.deepEqual((await regler(["@APF.asso.fr", ""])).corps.etablissement.adresses, ["apf.asso.fr"]);
+  assert.equal((await essai("lea@apf.asso.fr")).statut, 200);
+  for (const refusee of ["lea@ac-lyon.fr", "lea@fauxapf.asso.fr", "lea@apf.asso.fr.exemple.com"]) {
+    const r = await essai(refusee);
+    assert.deepEqual([r.statut, r.corps.message], [400, "Ce code demande votre adresse @apf.asso.fr."]);
+  }
+  await regler(["education"]);
+  for (const bonne of ["a@ac-lyon.fr", "b@ac-nancy-metz.fr", "c@ac-noumea.nc", "d@education.gouv.fr"]) assert.equal((await essai(bonne)).statut, 200, bonne);
+  for (const refusee of ["e@apf.asso.fr", "f@ac-lyon.com", "g@faux-ac-lyon.fr", "h@exemple.fr"]) assert.equal((await essai(refusee)).statut, 400, refusee);
+  const t = (await compte("/postes", directeur)).corps;
+  assert.deepEqual([t.adresse, t.abonnement.jusqu], ["votre adresse de l’Éducation nationale", "2099-06-30"]);
+  // Un paiement ou un changement de date garde le réglage.
+  assert.deepEqual((await declarer(true, ECOLE, "2099-07-30")).corps.etablissement.adresses, ["education"]);
 });

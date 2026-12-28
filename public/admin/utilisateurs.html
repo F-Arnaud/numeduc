@@ -110,6 +110,16 @@
           <div class="ne-form__field"><label for="e-recharge">Recharge payée</label><select id="e-recharge"></select></div>
           <p><button type="submit" class="btn">Ajouter la recharge</button></p>
         </form>
+        <form id="form-adresses" class="ne-form">
+          <fieldset>
+            <legend>Adresses e-mail acceptées avec les codes</legend>
+            <div class="ne-form__field ne-form__check"><input id="e-education" type="checkbox"><label for="e-education">Éducation nationale (toutes les académies)</label></div>
+            <div class="ne-form__field ne-form__check"><input id="e-apf" type="checkbox"><label for="e-apf">APF France handicap (@apf.asso.fr)</label></div>
+            <div class="ne-form__field"><label for="e-autres">Autres fins d’adresse, séparées par une virgule</label><input id="e-autres" type="text" autocomplete="off" spellcheck="false" placeholder="@exemple.fr"></div>
+            <p class="note">Rien de choisi : toute adresse professionnelle est acceptée, mais pas Gmail, Orange, etc.</p>
+          </fieldset>
+          <p><button type="submit" class="btn">Enregistrer les adresses</button></p>
+        </form>
         <details><summary>Corriger la date à la main</summary>
           <form id="form-etablissement" class="ne-form">
             <p class="note">Après cette date, l’établissement a encore 15 jours. Ensuite, ses ordinateurs ne créent plus rien, mais gardent leurs fiches, leurs codes et leurs crédits. Tout repart dès que l’année suivante est enregistrée.</p>

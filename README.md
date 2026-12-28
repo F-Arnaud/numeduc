@@ -63,8 +63,11 @@ de signature dérivée de `CONTACT_TO`.
 
 ## Compte établissement (logiciel PC)
 - Une école, une institution ou une entreprise a un seul compte. `/admin/utilisateurs` > « Gérer » > « En faire un compte établissement ».
-- Le directeur crée sur `/mon-compte` un code par collègue, à son nom ; chacun le tape une fois dans le logiciel
+- Le directeur crée sur `/mon-compte` un code par collègue, à son nom ; chacun le tape une fois dans le logiciel, avec son adresse
+  professionnelle. Le code est attaché à la première adresse donnée, dont seule l'empreinte est gardée
   (`POST /api/compte/activation`, `src/postes.js`). Il peut aussi le faire dans le logiciel, avec son code directeur.
+- Les fins d'adresse acceptées se règlent pour chaque établissement dans `/admin/utilisateurs` (`src/adresses-pro.js`).
+- Le directeur voit les crédits qui restent, jamais qui les utilise : ce n'est pas enregistré.
 - Un seul prix par an, crédits compris, et des recharges (`src/offres.js`). Les montants se changent dans `/admin/utilisateurs`,
   où l'administrateur enregistre aussi chaque paiement reçu. Quinze jours après la fin de l'année payée, les ordinateurs reliés
   ne créent plus rien (`etatAbonnement`). Leurs créations sont aussi refusées à zéro crédit, même en mode « compter ».

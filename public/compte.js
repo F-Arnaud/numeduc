@@ -69,7 +69,7 @@
 
   // Compte établissement : un code par collègue (src/postes.js).
   function postes() {
-    var etat = $("postes-etat"), personnes = [];
+    var etat = $("postes-etat"), personnes = [], adresse = "";
     function demander(chemin, corps) {
       var o = { credentials: "same-origin", cache: "no-store" };
       if (corps) { o.method = "POST"; o.headers = { "Content-Type": "application/json" }; o.body = JSON.stringify(corps); }
@@ -88,15 +88,15 @@
       var b = document.createElement("button");
       b.type = "button"; b.className = classe; b.textContent = texte; b.setAttribute("aria-label", texte + " : " + nom); b.addEventListener("click", action); return b;
     }
-    function ligne(nom, code, credits, actions) {
+    function ligne(nom, code, etatCode, actions) {
       var tr = document.createElement("tr"), th = document.createElement("th"), fin = document.createElement("td");
       th.scope = "row"; th.textContent = nom; tr.append(th);
-      [code, credits].forEach(function (v, i) { var td = document.createElement("td"); td.textContent = v; if (!i) td.className = "postes-code"; tr.append(td); });
+      [code, etatCode].forEach(function (v, i) { var td = document.createElement("td"); td.textContent = v; if (!i) td.className = "postes-code"; tr.append(td); });
       actions.forEach(function (b) { fin.append(b, " "); }); tr.append(fin); $("postes-liste").append(tr);
     }
     function afficher(t) {
       var nomCredits = t.credits ? t.credits.nom[1] : "crédits";
-      personnes = t.personnes;
+      personnes = t.personnes; adresse = t.adresse;
       var n = new Intl.NumberFormat("fr-FR"), a = t.abonnement, fin = a && a.jusqu.split("-").reverse().join("/");
       $("postes-abonnement").textContent = !a ? "" : a.etat === "arret" ? "Votre abonnement est terminé depuis le " + fin + ". Les ordinateurs ne créent plus rien ; vos codes, vos fiches et vos crédits sont gardés. Écrivez-nous depuis la page Contact pour le renouveler."
         : a.etat === "retard" ? "Votre abonnement s’est terminé le " + fin + ". Renouvelez-le dans les " + a.delai + " jours qui suivent cette date pour éviter l’arrêt des créations."
@@ -107,21 +107,19 @@
       });
       $("postes-directeur-oubli").hidden = !t.directeur;
       if (document.activeElement !== $("postes-nom")) $("postes-nom").value = t.nom;
-      $("postes-resultat").hidden = !personnes.length && !t.retires;
+      $("postes-resultat").hidden = !personnes.length;
       $("postes-copier").hidden = personnes.length < 2;
       $("postes-legende").textContent = personnes.length + (personnes.length > 1 ? " codes" : " code");
-      $("postes-h-credits").textContent = nomCredits.charAt(0).toUpperCase() + nomCredits.slice(1) + " utilisés ce mois-ci";
       $("postes-liste").textContent = "";
       personnes.forEach(function (p) {
-        ligne(p.nom, p.code, p.relie ? p.mois.credits : "Pas encore relié", [
+        ligne(p.nom, p.code, p.relie ? "Relié" : "Pas encore relié", [
           bouton("btn btn--ghost btn--petit", "Copier", p.nom, function () {
-            copier("Bonjour,\n\nVoici votre code pour le logiciel NumEduc : " + p.code + "\n\nOuvrez le logiciel et tapez-le une seule fois. Il est personnel.", "Message pour " + p.nom + " copié : collez-le dans un mail.");
+            copier("Bonjour,\n\nVoici votre code pour le logiciel NumEduc : " + p.code + "\n\nOuvrez le logiciel, tapez ce code et " + adresse + ", une seule fois. Il est personnel.", "Message pour " + p.nom + " copié : collez-le dans un mail.");
           }),
           bouton("admin-suppr", "Retirer", p.nom, function () {
             if (confirm("Retirer le code de " + p.nom + " ? Ses ordinateurs ne pourront plus utiliser vos " + nomCredits + ".")) agir("/retirer", { id: p.id }, "Le code de " + p.nom + " est retiré. Effet en une minute environ.");
           })]);
       });
-      if (t.retires) ligne("Codes retirés", "–", t.retires.credits, []);
       $("postes").hidden = false;
     }
     $("postes-ajouter").addEventListener("submit", function (e) {
