@@ -19,7 +19,7 @@
   function el(nom, classe, texte) { var x = document.createElement(nom); if (classe) x.className = classe; if (texte) x.textContent = texte; return x; }
   function euros(v) { return v.toLocaleString("fr-FR", { minimumFractionDigits: v % 1 ? 2 : 0 }) + " €"; }
   function ecrire(attribut, texte) { document.querySelectorAll("[" + attribut + "]").forEach(function (x) { x.textContent = texte; }); }
-  function montrer(id) { ["etab-visiteur", "etab-form", "etab-collegue", "etab-actif"].forEach(function (i) { $(i).hidden = i !== id; }); }
+  function montrer(id) { ["etab-visiteur", "etab-form", "etab-actif"].forEach(function (i) { $(i).hidden = i !== id; }); }
 
   function choisir(o) {
     choix = o;
@@ -53,7 +53,6 @@
       $("etab-formules").append(carte);
     });
     retenir(voulu);
-    $("etab-offre").hidden = false;
   }
   /** Coche la formule demandée, sinon la deuxième (la première s'il n'y en a qu'une). */
   function retenir(personnes) {
@@ -72,7 +71,7 @@
     $("etab-envoyer").textContent = "Modifier ma demande";
     statut.setAttribute("data-status", "success");
     statut.textContent = (vientDEnvoyer ? "Votre demande est enregistrée" : "Votre demande est en attente") + (d.nom ? " pour " + d.nom : "") + (d.personnes ? ", jusqu’à " + n.format(d.personnes) + " personnes" : "") +
-      ". NumEduc vous écrit pour le paiement. Le compte s’ouvre dès qu’il est reçu : vous pourrez alors ajouter vos collègues.";
+      ". Retrouvez-la dans « Mon compte », avec les informations sur le paiement.";
     if (vientDEnvoyer) statut.focus();
   }
 
@@ -88,14 +87,15 @@
     }).then(function () { bouton.disabled = false; });
   });
 
-  lire("/api/offres").then(function (r) {
+  // Un enseignant connecté avec le code de son établissement ne voit pas l'offre : elle s'adresse à son directeur.
+  Promise.all([lire("/api/offres"), lire("/api/compte").catch(function () { return {}; })]).then(function (lus) {
+    var r = lus[0], c = lus[1];
+    if (c.poste) { $("etab-collegue").hidden = false; return; }
     if (!r.offres || !r.offres.length) throw new Error();
     afficherOffres(r);
-    return lire("/api/compte").then(function (c) {
-      if (!c.connecte) return montrer("etab-visiteur");
-      if (c.poste) return montrer("etab-collegue");
-      $("etab-adresse").textContent = c.email;
-      return lire("/api/compte/etablissement").then(function (d) { afficherDemande(d); });
-    }).catch(function () { montrer("etab-visiteur"); });
+    $("etab-offre").hidden = false;
+    if (!c.connecte) return montrer("etab-visiteur");
+    $("etab-adresse").textContent = c.email;
+    return lire("/api/compte/etablissement").then(function (d) { afficherDemande(d); }).catch(function () { montrer("etab-visiteur"); });
   }).catch(function () { $("etab-panne").hidden = false; });
 })();
