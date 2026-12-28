@@ -9,6 +9,9 @@ import { handleTesteur } from "./testeurs.js";
 import { handleCompte, phraseCreditsOfferts } from "./comptes.js";
 import { handleOffres } from "./etablissement.js";
 import { estPageConnexionApp, handleCompteApplication } from "./compte-application.js";
+import { handleAchatsGoogle, retirerAchatsAnnules } from "./achats-google.js";
+import { handleSignalement } from "./signalement.js";
+import { handleExamen } from "./examen.js";
 import { handleBibliothequeExo } from "./exoeduc/bibliotheque.ts";
 import { handleBudget, synchroniserGoogle } from "./budget.js";
 import { handleCreditsAdmin, purgerCredits } from "./credits-admin.js";
@@ -100,6 +103,7 @@ export default {
   async scheduled(controller, env, ctx) {
     if (env.BUDGET && env.GCP_BILLING_SA_JSON) ctx.waitUntil(synchroniserGoogle(env));
     if (env.BUDGET) ctx.waitUntil(Promise.all([purgerCredits(env.BUDGET), purgerEmpreintes(env.BUDGET)]));
+    if (env.BUDGET && env.GOOGLE_PLAY_SA_JSON) ctx.waitUntil(retirerAchatsAnnules(env).catch((e) => console.error("achats annulés", String(e))));
   },
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -238,6 +242,13 @@ export default {
     // Lien entre les applications Android (Scan Manuscrit, NumEduc) et un compte (pages /connexion-app/…).
     if (pathname === "/api/compte/application" || pathname.startsWith("/api/compte/application/")) {
       return handleCompteApplication(request, env, url);
+    }
+    // Application Android NumEduc : crédits achetés avec Google Play, signalement d'un contenu, accès des examinateurs de Google.
+    if (pathname === "/api/compte/achats/google") return handleAchatsGoogle(request, env);
+    if (pathname === "/api/compte/signaler") return handleSignalement(request, env);
+    if (pathname === "/acces-examen") {
+      const res = await handleExamen(request, env);
+      if (res) return res;
     }
     // Comptes NumEduc (pages /inscription et /mon-compte).
     if (pathname === "/api/compte" || pathname.startsWith("/api/compte/")) {
