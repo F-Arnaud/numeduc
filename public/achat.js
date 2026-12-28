@@ -94,7 +94,8 @@
     resumer(a);
     placer(d);
     montrerPrix();
-    $("compte-achat").hidden = false;
+    // Compte pas encore ouvert : si la page a son écran « Devis et paiement » (#etab-paiement), il remplace ce formulaire.
+    $("compte-achat").hidden = d.etablissement && !d.actif && !!$("etab-paiement");
   }
   /** Coordonnées déjà données : une ligne à relire, et un bouton pour les changer. */
   function resumer(a) {
