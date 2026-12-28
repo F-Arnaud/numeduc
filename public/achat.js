@@ -156,9 +156,11 @@
     });
   }
   function afficherAchats(d) {
-    $("achats").hidden = !d.achats.length && !d.virements.length && !(d.devis || []).length;
+    // Compte pas encore ouvert : si la page a son écran d'attente (#etab-virements), c'est lui qui montre les virements.
+    var virements = d.etablissement && !d.actif && $("etab-virements") ? [] : d.virements;
+    $("achats").hidden = !d.achats.length && !virements.length && !(d.devis || []).length;
     $("achats-titre").textContent = d.etablissement ? "Mes devis et factures" : "Mes achats et factures";
-    lister("virements-liste", d.virements, function (v, p, actions) {
+    lister("virements-liste", virements, function (v, p, actions) {
       if (v.statut === "recu") {
         p.textContent = "Virement reçu le " + jour(v.recu) + " : " + v.designation + ", " + euros(v.centimes) + ". NumEduc ouvre votre compte très bientôt et vous prévient par mail.";
         if (v.facture) actions.append(lienFacture(v.facture, "Facture " + v.facture + " (PDF)"));

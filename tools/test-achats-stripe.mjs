@@ -380,3 +380,14 @@ test("virement rendu avant le déblocage : un avoir, plus rien à débloquer ; r
   assert.equal(await achetes(), 400);
   assert.equal((await admin()).virements.length, 0);
 });
+
+test("UAI et FINESS : facultatifs, vérifiés, gardés selon le type d'établissement", async () => {
+  const { lireAcheteur } = await import("../src/acheteur.js");
+  const lire = (plus) => lireAcheteur({ ...ECOLE, genre: "scolaire", ...plus });
+  assert.equal(lire({ uai: "012 3456a" }).acheteur.uai, "0123456A");
+  assert.equal(lire({ uai: "12" }).champ, "uai");
+  assert.equal(lire({ finess: "750000001" }).acheteur.finess, undefined);
+  const medico = lire({ genre: "medicosocial", uai: "0123456A", finess: "2A0000018" }).acheteur;
+  assert.deepEqual([medico.uai, medico.finess], [undefined, "2A0000018"]);
+  assert.equal(lire({ genre: "medicosocial", finess: "abc" }).champ, "finess");
+});

@@ -75,7 +75,7 @@ export function pdfFacture(f) {
     bloc(310, "CLIENT", [
       [a.nom, true], [a.directeur && "Direction : " + a.directeur], [a.email], [a.attention && "À l’attention de " + a.attention], [a.adresse], [a.complement], [[a.cp, a.ville].filter(Boolean).join(" ")],
       [a.siret && "SIRET : " + siretLisible(a.siret)], [a.siret && "SIREN : " + siretLisible(a.siret).slice(0, 11)], [a.tva && "N° TVA : " + a.tva],
-      [a.service && "Service (code Chorus Pro) : " + a.service], [a.engagement && "N° d’engagement ou bon de commande : " + a.engagement], [a.reference && "Votre référence : " + a.reference],
+      [a.uai && "UAI : " + a.uai], [a.finess && "FINESS : " + a.finess], [a.service && "Service (code Chorus Pro) : " + a.service], [a.engagement && "N° d’engagement ou bon de commande : " + a.engagement], [a.reference && "Votre référence : " + a.reference],
     ]),
   );
 
