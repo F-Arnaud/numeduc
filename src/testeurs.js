@@ -375,6 +375,19 @@ async function admin(request, env, url) {
     await env.TESTEURS.put("utilisateur:" + email, JSON.stringify(compte), { expirationTtl: DUREE_COMPTE });
     return json({ email, formation: compte.formation || null });
   }
+  // Compte établissement (école, institution, entreprise) : il donne un code à chaque enseignant (src/postes.js).
+  if (action === "/etablissement") {
+    const email = nettoie(corps.email, 254).toLowerCase(), jusqu = String(corps.jusqu || "");
+    if (!emailValide(email)) return json({ erreur: "email" }, 400);
+    // Dernier jour payé de l'abonnement, corrigé à la main (un paiement le repousse seul, src/offres.js) ; une date passée est permise, "" = sans fin.
+    if (jusqu && (!/^\d{4}-\d{2}-\d{2}$/.test(jusqu) || Number.isNaN(Date.parse(jusqu)))) return json({ erreur: "date" }, 400);
+    const compte = await env.TESTEURS.get("utilisateur:" + email, { type: "json" });
+    if (!compte) return json({ erreur: "sans_compte" }, 409);
+    if (corps.actif === true) compte.etablissement = { depuis: new Date().toISOString(), ...compte.etablissement, jusqu };
+    else delete compte.etablissement;
+    await env.TESTEURS.put("utilisateur:" + email, JSON.stringify(compte), { expirationTtl: DUREE_COMPTE });
+    return json({ email, etablissement: compte.etablissement || null });
+  }
   if (action === "/lien") {
     const email = nettoie(corps.email, 254).toLowerCase();
     if (!emailValide(email)) return json({ erreur: "email" }, 400);

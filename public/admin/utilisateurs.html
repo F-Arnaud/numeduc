@@ -64,7 +64,7 @@
       <h2 id="t-tableau">Tous les utilisateurs <span id="u-nombre" class="h-compte"></span></h2>
       <div class="admin-outils">
         <div class="ne-form__field"><label for="u-recherche">Rechercher</label><input id="u-recherche" type="search" placeholder="Nom, adresse, ville…" autocomplete="off"></div>
-        <div class="ne-form__field"><label for="u-filtre">Afficher</label><select id="u-filtre"><option value="">Tout le monde</option><option value="compte">Comptes</option><option value="testeur">Testeurs</option><option value="formation">Formation</option><option value="nouveau">Nouveaux testeurs (7 jours)</option><option value="attente">Testeurs en attente</option><option value="actif">Ont déjà généré</option><option value="zero">Crédits à zéro</option></select></div>
+        <div class="ne-form__field"><label for="u-filtre">Afficher</label><select id="u-filtre"><option value="">Tout le monde</option><option value="compte">Comptes</option><option value="testeur">Testeurs</option><option value="formation">Formation</option><option value="etablissement">Établissements</option><option value="nouveau">Nouveaux testeurs (7 jours)</option><option value="attente">Testeurs en attente</option><option value="actif">Ont déjà généré</option><option value="zero">Crédits à zéro</option></select></div>
         <div class="ne-form__field"><label for="u-periode">Générations</label><select id="u-periode"><option value="total">Total</option><option value="mois">Ce mois-ci</option></select></div>
         <button type="button" class="btn btn--ghost" id="u-export">Télécharger (CSV, Excel)</button>
       </div>
@@ -99,6 +99,26 @@
         <p><button type="submit" class="btn" id="f-valider"></button></p>
       </form>
       <p id="formation-etat" class="note" role="status" aria-live="polite"></p>
+      <div id="bloc-etablissement" hidden>
+        <h3>Compte établissement</h3>
+        <p class="note">Pour une école, une institution ou une entreprise : un seul prix par an, crédits compris. Le directeur crée un code pour chaque collègue sur sa page « Mon compte », et tous utilisent les crédits de ce compte avec le logiciel PC.</p>
+        <form id="form-annee" class="ne-form">
+          <div class="ne-form__field"><label for="e-annee">Formule payée pour un an</label><select id="e-annee"></select></div>
+          <p><button type="submit" class="btn">Enregistrer l’année payée</button></p>
+        </form>
+        <form id="form-recharge" class="ne-form">
+          <div class="ne-form__field"><label for="e-recharge">Recharge payée</label><select id="e-recharge"></select></div>
+          <p><button type="submit" class="btn">Ajouter la recharge</button></p>
+        </form>
+        <details><summary>Corriger la date à la main</summary>
+          <form id="form-etablissement" class="ne-form">
+            <p class="note">Après cette date, l’établissement a encore 15 jours. Ensuite, ses ordinateurs ne créent plus rien, mais gardent leurs fiches, leurs codes et leurs crédits. Tout repart dès que l’année suivante est enregistrée.</p>
+            <div class="ligne-champs"><div class="ne-form__field"><label for="e-jusqu">Abonnement payé jusqu’au (vide = sans date de fin)</label><input id="e-jusqu" type="date"></div></div>
+            <p><button type="submit" class="btn" id="e-valider">Enregistrer la date</button></p>
+          </form>
+        </details>
+      </div>
+      <p id="etablissement-etat" class="note" role="status" aria-live="polite"></p>
       <h3>Ajouter ou retirer des crédits gratuits</h3>
       <form id="form-ajuster" class="ne-form">
         <div class="ligne-champs">
@@ -134,6 +154,28 @@
         </div>
         <p><button type="submit" class="btn">Enregistrer</button> <span id="reglages-etat" role="status" aria-live="polite"></span></p>
         <p class="note">Un nouveau prix vaut pour les générations suivantes : le passé n’est pas recalculé. Un nouveau nombre de crédits à l’inscription vaut pour les prochains inscrits.</p>
+      </form>
+    </section>
+    <section class="budget-section" aria-labelledby="t-offres">
+      <h2 id="t-offres">Prix des établissements</h2>
+      <form id="form-offres" class="ne-form">
+        <div class="tableau-defile"><table class="table-simple">
+          <thead><tr><th scope="col">Jusqu’à (personnes)</th><th scope="col">Prix par an (€)</th><th scope="col">Crédits compris</th><th scope="col">Recharge des mêmes crédits (€)</th></tr></thead>
+          <tbody id="offres-liste"></tbody>
+        </table></div>
+        <p><button type="submit" class="btn">Enregistrer</button> <span id="offres-etat" role="status" aria-live="polite"></span></p>
+        <p class="note">Un nouveau prix vaut pour les prochains paiements. Les directeurs voient les prix des recharges sur leur page « Mon compte ».</p>
+      </form>
+    </section>
+    <section class="budget-section" aria-labelledby="t-packs">
+      <h2 id="t-packs">Prix des packs pour les particuliers</h2>
+      <form id="form-packs" class="ne-form">
+        <div class="tableau-defile"><table class="table-simple">
+          <thead><tr><th scope="col">Crédits</th><th scope="col">Prix (€)</th></tr></thead>
+          <tbody id="packs-liste"></tbody>
+        </table></div>
+        <p><button type="submit" class="btn">Enregistrer</button> <span id="packs-etat" role="status" aria-live="polite"></span></p>
+        <p class="note">Pour la vente par carte sur « Mon compte », qui n’est pas encore ouverte. 50 centimes au minimum. Les prix de l’application Android se règlent dans la Play Console.</p>
       </form>
     </section>
 
