@@ -13,6 +13,7 @@ function kv(entrees) {
     get: async (c, o) => { const v = m.get(c); return v === undefined ? null : o && o.type === "json" ? JSON.parse(v) : v; },
     put: async (c, v) => void m.set(c, v),
     delete: async (c) => void m.delete(c),
+    list: async ({ prefix }) => ({ keys: [...m.keys()].filter((k) => k.startsWith(prefix)).map((name) => ({ name })), list_complete: true }),
   };
 }
 const appel = (env, chemin, { cookie = "", corps, methode } = {}) => {

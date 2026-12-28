@@ -71,3 +71,22 @@ html[data-contrast="high"] .testeur-bouton { --tb-couleur: #000; }
 /* Page d'inscription : nombre de crédits offerts, écrit par le serveur d'après le réglage de l'admin. */
 .credits-offerts { margin: 0 0 1rem; padding: .7rem 1rem; border-radius: 10px; font-weight: 700; color: var(--ne-success, #1c6a3a); background: var(--ne-success-bg, #edf7f0); }
 .credits-offerts[hidden] { display: none; }
+/* Mon compte, compte établissement : un code par collègue. */
+#postes [hidden] { display: none; }
+#postes { margin-bottom: 2.5rem; }
+#postes label { font-weight: 700; }
+#postes textarea, .postes-nom input { width: 100%; box-sizing: border-box; font: inherit; padding: .6rem .8rem; border: 1px solid var(--c-border); border-radius: 10px; background: var(--c-surface); color: inherit; }
+#postes textarea { margin: .4rem 0 .8rem; }
+.postes-tableau { overflow-x: auto; margin-bottom: 1rem; }
+.postes-tableau table { border-collapse: collapse; width: 100%; }
+.postes-tableau caption { text-align: left; font-weight: 700; padding: .5rem 0; }
+.postes-tableau th, .postes-tableau td { border-bottom: 1px solid var(--c-border); padding: .5rem .6rem; text-align: left; }
+.postes-tableau .postes-code { font: 700 1.1em ui-monospace, Consolas, monospace; white-space: nowrap; user-select: all; }
+.postes-tableau td:last-child { white-space: nowrap; }
+.postes-reglages summary { cursor: pointer; font-weight: 700; padding: .5rem 0; }
+.postes-reglages[open] { padding: 0 1rem .5rem; }
+.postes-nom { display: flex; flex-wrap: wrap; gap: .6rem; margin: .4rem 0 1.5rem; }
+.postes-nom input { flex: 1 1 16rem; width: auto; min-width: 0; }
+
+/* Mon compte, connecté avec le code d'un établissement : ce qui revient au titulaire du compte est masqué. */
+[data-titulaire][hidden] { display: none; }

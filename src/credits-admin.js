@@ -3,9 +3,14 @@
 //   POST /api/admin/credits/reglages    { mode, inscription, prix, nom }
 //   POST /api/admin/credits/ajuster     { email, quantite, note, demande } : quantite > 0 ajoute, < 0 retire des crédits gratuits
 //   GET  /api/admin/credits/historique?email=…
+//   POST /api/admin/credits/offres      { offres } : prix des comptes établissement (src/offres.js)
+//   POST /api/admin/credits/packs       { packs } : packs vendus par carte aux particuliers (src/offres.js)
+//   POST /api/admin/credits/prix-publics { actif } : montrer ou non les prix des formules sur les pages publiques (/api/offres)
+//   POST /api/admin/credits/paiement    { email, genre: "annee" ou "recharge", personnes, demande } : paiement reçu d'un établissement
 import { adminConnecte } from "./acces-testeurs.js";
 import { lireReglages, preparer } from "./budget.js";
 import { emailValide, json, listeFiches, memeOrigine, nettoie } from "./testeurs.js";
+import { enregistrerOffres, enregistrerPacks, enregistrerPaiement, enregistrerPrixPublics, lireOffres, lirePacks } from "./offres.js";
 import { COMPTE_ADMIN, lireReglagesCredits, moisParis, ouvrirCompte, preparerCredits, REGLAGES_CREDITS, rendreAbandons, reporter, solde } from "./credits.js";
 
 const PREFIXE = "/api/admin/credits";
@@ -57,7 +62,7 @@ async function tableau(env) {
   }
   for (const c of consos.results) for (const p of periodes(ligne(c.compte), c.courant)) p.cout += cout(c.cle, c.entree, c.sortie, c.unites);
   return {
-    mois, reglages,
+    mois, reglages, offres: await lireOffres(db), packs: await lirePacks(db),
     comptes: [...lignes.values()].map((l) => ({ ...l, solde: solde(parCompte.get(l.email), reglages) }))
       .sort((a, b) => b.mois.credits - a.mois.credits || b.total.n - a.total.n || a.nom.localeCompare(b.nom, "fr")),
     ajustements: ajustements.results,
@@ -110,6 +115,7 @@ export async function purgerCredits(db) {
   const avant = (jours) => new Date(Date.now() - jours * 86400000).toISOString();
   await db.batch([
     db.prepare("DELETE FROM credits_mouvements WHERE ts < ?").bind(avant(366)),
+    db.prepare("DROP TABLE IF EXISTS credits_postes"), // consommation par personne, retirée le 28/12/2026
     db.prepare("DELETE FROM credits_comptes WHERE maj < ? AND achetes = 0").bind(avant(731)),
   ]);
 }
@@ -140,6 +146,25 @@ export async function handleCreditsAdmin(request, env, url) {
     const req = Object.entries(v).map(([cle, valeur]) => db.prepare("INSERT OR REPLACE INTO credits_reglages (cle, valeur) VALUES (?, ?)").bind(cle, JSON.stringify(valeur)));
     if (req.length) await db.batch(req);
     return json({ reglages: await lireReglagesCredits(db) });
+  }
+  if (action === "/offres") {
+    const offres = await enregistrerOffres(db, corps.offres);
+    return offres ? json({ offres }) : json({ erreur: "offres" }, 400);
+  }
+  if (action === "/prix-publics") {
+    return typeof corps.actif === "boolean" ? json({ prix_publics: await enregistrerPrixPublics(db, corps.actif) }) : json({ erreur: "actif" }, 400);
+  }
+  if (action === "/packs") {
+    const packs = await enregistrerPacks(db, corps.packs);
+    return packs ? json({ packs }) : json({ erreur: "packs" }, 400);
+  }
+  if (action === "/paiement") {
+    const email = nettoie(corps.email, 254).toLowerCase();
+    if (!emailValide(email)) return json({ erreur: "email" }, 400);
+    if (!["annee", "recharge"].includes(corps.genre)) return json({ erreur: "genre" }, 400);
+    if (!/^[0-9a-f-]{36}$/.test(corps.demande || "")) return json({ erreur: "demande" }, 400);
+    const { statut = 200, ...reponse } = await enregistrerPaiement(env, email, corps);
+    return json(reponse, statut);
   }
   if (action === "/ajuster") {
     const compte = nettoie(corps.email, 254).toLowerCase(), quantite = corps.quantite;
