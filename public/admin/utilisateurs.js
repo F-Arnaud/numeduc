@@ -177,7 +177,7 @@
     var p = gens.filter(function (g) { return g.email === email; })[0];
     $("f-jusqu").min = jourParis(new Date()); $("f-jusqu").value = p && enFormation(p) ? p.compte.formation.jusqu : "";
     $("e-jusqu").value = p && estEtablissement(p) ? p.compte.etablissement.jusqu || "" : "";
-    var fins = p && estEtablissement(p) && p.compte.etablissement.adresses || [];
+    var fins = p && estEtablissement(p) && p.compte.etablissement.adresses || ["education"];
     $("e-education").checked = fins.indexOf("education") >= 0; $("e-apf").checked = fins.indexOf(APF) >= 0;
     $("e-autres").value = fins.filter(function (f) { return f !== "education" && f !== APF; }).map(function (f) { return "@" + f; }).join(", ");
     $("historique-liste").textContent = "";
@@ -372,7 +372,7 @@
     apiPersonnes("/etablissement/adresses", { email: email, adresses: fins }).then(function () {
       if (email === choisi) etat.textContent = "Adresses enregistrées. Effet en une minute environ.";
       return charger(true);
-    }).catch(function (x) { if (email === choisi) etat.textContent = x.message === "adresses" ? "Rien n’est enregistré : une fin d’adresse n’est pas correcte. Exemple : @exemple.fr" : "Rien n’est enregistré (" + x.message + ")."; });
+    }).catch(function (x) { if (email === choisi) etat.textContent = x.message === "adresses" ? "Rien n’est enregistré : cochez au moins un choix, ou écrivez une fin d’adresse comme @exemple.fr" : "Rien n’est enregistré (" + x.message + ")."; });
   });
   $("form-etablissement").addEventListener("submit", function (e) { e.preventDefault(); reglerEtablissement(true, $("e-jusqu").value); });
   $("form-formation").addEventListener("submit", function (e) { e.preventDefault(); regler(true, $("f-jusqu").value); });

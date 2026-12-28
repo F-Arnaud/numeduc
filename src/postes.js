@@ -107,7 +107,7 @@ async function tableau(env, email, etablissement, { ajoutees = [], retiree = "" 
     .sort((a, b) => a.nom.localeCompare(b.nom, "fr", { numeric: true }));
   return {
     abonnement: etablissement.jusqu ? { jusqu: etablissement.jusqu, etat: etatAbonnement(etablissement), delai: DELAI_ABONNEMENT_JOURS } : null,
-    adresse: phraseAdresse(etablissement.adresses),
+    adresse: phraseAdresse(etablissement),
     personnes_max: etablissement.personnes || PERSONNES_MAX,
     recharges: env.BUDGET ? (await lireOffres(env.BUDGET)).map((o) => ({ credits: o.credits, prix: o.recharge })) : [],
     nom: etablissement.nom || "", directeur: !!etablissement.directeur, personnes,
@@ -143,8 +143,7 @@ async function activer(request, env, corps) {
       : json({ erreur: "code_invalide", message: "Ce code n’est pas reconnu. Vérifiez-le, ou demandez-le au directeur de votre établissement." }, 400);
   }
   const recue = nettoie(corps.adresse, 254).toLowerCase();
-  const fins = fiche.etablissement.adresses;
-  if (!emailValide(recue) || !adresseAdmise(recue, fins, lu.email)) return json({ erreur: "adresse", message: `Ce code demande ${phraseAdresse(fins)}.` }, 400);
+  if (!emailValide(recue) || !adresseAdmise(recue, fiche.etablissement)) return json({ erreur: "adresse", message: `Ce code demande ${phraseAdresse(fiche.etablissement)}.` }, 400);
   const adresse = await empreinte(kv, `adresse|${lu.email}|${recue}`);
   if (personne.adresse && personne.adresse !== adresse) return json({ erreur: "autre_adresse", message: "Ce code est déjà utilisé avec une autre adresse. Vérifiez votre adresse, ou demandez un nouveau code à votre directeur." }, 409);
   await enregistrer(kv, lu.email, { ...personne, adresse, relie: new Date().toISOString() });

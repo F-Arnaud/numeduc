@@ -291,13 +291,13 @@ test("adresse professionnelle : demandée, attachée au code la première fois, 
   await declarer();
   const [{ code }] = await ajouter("Léa");
   const relierAvec = async (adresse, c = code) => (await compte("/activation", "", { code: c, adresse })).statut;
-  for (const refusee of ["", "lea", "lea@gmail.com", "lea@orange.fr", "lea@laposte.net", "lea@yopmail.com"]) assert.equal(await relierAvec(refusee), 400, refusee);
+  for (const refusee of ["", "lea", "lea@gmail.com", "lea@orange.fr", "lea@apf.asso.fr", "lea@association-exemple.fr"]) assert.equal(await relierAvec(refusee), 400, refusee);
   assert.equal((await compte("/postes", directeur)).corps.personnes[0].relie, false);
   assert.equal(await relierAvec("Lea.Martin@ac-lyon.fr "), 200);
   assert.equal(await relierAvec("lea.martin@ac-lyon.fr"), 200);
   assert.equal(await relierAvec("paul.durand@ac-lyon.fr"), 409);
   const [paul] = (await ajouter("Paul")).filter((p) => p.nom === "Paul");
-  assert.equal(await relierAvec("paul@association-exemple.fr", paul.code), 200);
+  assert.equal(await relierAvec("paul.durand@ac-lyon.fr", paul.code), 200);
   // Ni l'adresse, ni la personne qui dépense n'est écrite quelque part.
   await generer((await compte("/activation", "", { code, adresse: "lea.martin@ac-lyon.fr" })).cookie);
   const cles = (await env.TESTEURS.list({ prefix: "" })).keys;
@@ -306,20 +306,13 @@ test("adresse professionnelle : demandée, attachée au code la première fois, 
   const id = (await compte("/postes", directeur)).corps.personnes[0].id;
   assert.ok(!JSON.stringify(env.BUDGET.sql.prepare("SELECT * FROM credits_mouvements").all()).includes(id));
 });
-test("petite structure dont le compte est chez Gmail : ses collègues peuvent y être aussi", async () => {
-  const { env, cookieDe, compte, declarer } = await decor();
-  const email = "asso.exemple@gmail.com";
-  await env.TESTEURS.put("utilisateur:" + email, JSON.stringify({ email }));
-  await declarer(true, email);
-  const [{ code }] = (await compte("/postes/ajouter", await cookieDe(email), { noms: ["Léa"] })).corps.personnes;
-  assert.equal((await compte("/activation", "", { code, adresse: "lea@gmail.com" })).statut, 200);
-});
 test("fins d'adresse réglées par établissement : Éducation nationale, APF France handicap ou autre", async () => {
   const { admin, directeur, appel, compte, declarer, ajouter } = await decor();
   const regler = (adresses, cookie = admin) => appel(handleTesteur, "/api/testeur/admin/etablissement/adresses", cookie, { email: ECOLE, adresses });
   assert.equal((await regler(["education"])).statut, 409);
   await declarer(true, ECOLE, "2099-06-30");
   assert.equal((await regler(["education"], directeur)).statut, 401);
+  assert.equal((await regler([])).statut, 400);
   for (const faux of ["apf", "a b.fr", "x@apf.asso.fr", "<b>.fr"]) assert.equal((await regler([faux])).statut, 400, faux);
   const essai = async (adresse) => {
     const [{ code }] = (await ajouter(adresse)).filter((p) => p.nom === adresse);
