@@ -166,3 +166,5 @@ html[data-contrast="high"] .testeur-bouton { --tb-couleur: #000; }
 html[data-contrast="high"] :is(.etab-formule, .etab-bloc, .etab-chiffres li, .etab-outils li, .etab-tuile, .etab-bientot, .etab-tableau tr) { background: #fff; color: #000; border-color: #000; }
 html[data-contrast="high"] .etab-tuile { border: 2px solid #000; }
 html[data-contrast="high"] :is(.etab-suivi, .etab-outils small, .etab-chiffres strong, .etab-formule__n) { color: #000; }
+#postes h2 { margin-top: 2rem; }
+#postes .postes-reglages summary { padding-left: 1rem; }

@@ -87,7 +87,7 @@
       zone.focus();
       if (statut === "confirme" || statut === "envoye") return;
     } else if (retourOk) {
-      if ($("inscription")) dire("unavailable", "Il faut un compte NumEduc gratuit pour " + (versTesteur ? "devenir testeur" : versEtablissement ? "créer un compte établissement. Utilisez votre adresse professionnelle" : "utiliser cette application") + ".");
+      if ($("inscription")) dire("unavailable", "Il faut " + (versEtablissement ? "d’abord un compte NumEduc" : "un compte NumEduc gratuit") + " pour " + (versTesteur ? "devenir testeur" : versEtablissement ? "créer un compte établissement. Utilisez votre adresse professionnelle" : "utiliser cette application") + ".");
     }
     api("").then(function (c) {
       if (!c.connecte) return;
