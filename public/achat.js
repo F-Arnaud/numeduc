@@ -180,13 +180,14 @@
       a.className = "btn btn--ghost"; a.href = v.url; a.target = "_blank"; a.rel = "noopener"; a.textContent = v.iban ? "Voir la page de Stripe (nouvel onglet)" : "Voir l’IBAN et la référence (nouvel onglet)";
       actions.append(a);
     });
+    var ailleurs = d.etablissement && !d.actif && !!$("etab-paiement"); // cet écran-là fait payer les devis
     lister("devis-liste", d.devis || [], function (v, p, actions) {
       var fini = { accepte: " (payé)", refuse: " (refusé)" }[v.statut] || (v.payable ? "" : " (à refaire)");
       p.textContent = "Devis " + v.numero + " : " + v.objet + ", " + euros(v.centimes) + ", valable jusqu’au " + v.validite.split("-").reverse().join("/") + fini;
       var a = document.createElement("a");
       a.className = "btn btn--ghost"; a.href = "/api/compte/devis/pdf?numero=" + encodeURIComponent(v.numero); a.textContent = "Télécharger (PDF)"; a.setAttribute("aria-label", "Télécharger le devis " + v.numero + " (PDF)");
       actions.append(a);
-      if (v.payable && d.ouvert) ["carte", "virement"].forEach(function (moyen) {
+      if (v.payable && d.ouvert && !ailleurs) ["carte", "virement"].forEach(function (moyen) {
         var b = document.createElement("button");
         b.type = "button"; b.className = "btn"; b.textContent = "Payer par " + moyen; b.setAttribute("aria-label", "Payer le devis " + v.numero + " par " + moyen);
         b.addEventListener("click", function () {

@@ -343,6 +343,7 @@ test("virement : rien avant l'argent, puis facture, et compte fermé jusqu'au d�
   assert.equal(await achetes(), 400);
   assert.equal(factures(env).length, 1);
   assert.deepEqual(mails.map((m) => m.to), ["admin@example.com", EMAIL]);
+  assert.doesNotMatch(mails[1].text, /à compléter/);
   assert.match(mails[1].text, /bien reçu votre virement de 229,00 €[\s\S]*ouvert jusqu'au/);
   assert.equal((await appel()).virements.length, 0);
   assert.equal(fiche().etablissement.jusqu, dans(0, 1));

@@ -214,9 +214,10 @@ function confirmerParMail(env, m, { credits, centimes, nom, ts, vendeur: v, ache
     ...(particulier ? [
       "", `CHANGER D'AVIS. Vous avez ${JOURS_RETRACTATION} jours pour renoncer à cet achat, sans donner de raison : bouton « Renoncer au contrat ici » sur votre page Mon compte, ou un simple message à ${v.email}. Vous avez demandé à recevoir vos ${nom[1]} tout de suite : ceux que vous avez déjà utilisés ne sont pas remboursés, les autres le sont, sur la carte qui a servi à payer, dans les ${JOURS_RETRACTATION} jours.`,
       "", "GARANTIE. La garantie légale de conformité couvre ce service pendant deux ans.",
-      "", `EN CAS DE LITIGE. Écrivez-nous d'abord à ${v.email}. Sans solution, vous pouvez saisir gratuitement le médiateur de la consommation : ${(env.MEDIATEUR || "[à compléter]").replace(/\s*\|\s*/g, ", ")}.`,
+      "", `EN CAS DE LITIGE. Écrivez-nous d'abord à ${v.email}. Sans solution, vous pouvez saisir gratuitement le médiateur de la consommation${env.MEDIATEUR ? " : " + env.MEDIATEUR.replace(/\s*\|\s*/g, ", ") : ""}.`,
     ] : []),
-    "", `Prestataire de service : ${v.nom}, ${v.marque}, ${v.adresse.replaceAll("\n", ", ")}, SIRET ${v.siret}, téléphone ${v.telephone}.`,
+    "", // Une coordonnée pas encore saisie dans l'admin est sautée : aucun mail ne part avec « à compléter ». La vente, elle, ne s'ouvre pas sans elles (venteOuverte).
+    "Prestataire de service : " + [v.nom, v.marque, v.adresse.replaceAll("\n", ", "), "SIRET " + v.siret, "téléphone " + v.telephone].filter((x) => !x.includes("à compléter")).join(", ") + ".",
   ]);
 }
 
