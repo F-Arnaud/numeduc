@@ -100,9 +100,25 @@ test("un devis envoyé est figé, coordonnées comprises", async () => {
   assert.match((await appel("/pdf?numero=" + numero)).corps, /2 rue Nouvelle/);
 });
 
+test("établissement public : mentions pour Chorus Pro ; rien de tout cela pour un particulier", async () => {
+  const { appel } = await decor();
+  const coord = { adresse: "1 rue de l’Exemple", telephone: "", conditions: "" };
+  assert.equal((await appel("/reglages", { ...coord, iban: "FR76 3000 6000 0112 3456 7890 188" })).corps.champ, "r-iban");
+  assert.equal((await appel("/reglages", { ...coord, bic: "ABC" })).corps.champ, "r-bic");
+  // IBAN d'exemple publié dans les documentations.
+  assert.equal((await appel("/reglages", { ...coord, iban: "fr76 3000 6000 0112 3456 7890 189", bic: "AGRIFRPP" })).corps.reglages.iban, "FR7630006000011234567890189");
+  const client = { ...exemple().client, siret: "73282932000074", service: "INTENDANCE", engagement: "EJ-1234" };
+  const pdf = async (plus) => (await appel("/pdf?numero=" + (await appel("/enregistrer", exemple(plus))).corps.numero)).corps;
+  const complet = await pdf({ client, realisation: "mars 2027" });
+  for (const t of ["SIRET : 732 829 320 00074", "INTENDANCE", "EJ-1234", "mars 2027", "FR76 3000 6000 0112 3456 7890 189", "BIC : AGRIFRPP", "40 \x80", "prestation de services"]) assert.ok(complet.includes(t), t);
+  assert.equal(complet.split("d\x92engagement").length, 2); // déjà connu : pas redemandé dans le cadre à signer
+  const particulier = await pdf({ client: { ...client, type: "particulier" } });
+  for (const t of ["FR76", "INTENDANCE", "EJ-1234", "Chorus", "retard"]) assert.ok(!particulier.includes(t), t);
+});
+
 test("PDF : contenu, plusieurs pages, table des objets juste", async () => {
   const { appel } = await decor({ APERCU: "oui" });
-  await appel("/reglages", { adresse: "[adresse professionnelle]", telephone: "", conditions: "" });
+  await appel("/reglages", { adresse: "[adresse professionnelle]", telephone: "", iban: "FR7630006000011234567890189", bic: "AGRIFRPP", conditions: "" });
   const court = (await appel("/enregistrer", exemple())).corps.numero;
   const long = (await appel("/enregistrer", exemple({ lignes: Array.from({ length: 40 }, (_, i) => ({ designation: `Prestation ${i + 1}`, detail: "Détail de la prestation. ".repeat(i % 9), quantite: 1, centimes: 1000 })) }))).corps.numero;
   assert.equal(court, `TEST-D-${annee}-0001`);
