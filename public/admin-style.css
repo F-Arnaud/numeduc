@@ -357,3 +357,32 @@ html[data-contrast="high"] .budget { --s-mistral: #000; --s-gemini: #00008b; --s
 .synthese .synthese__table--mois tbody th { white-space: nowrap; }
 .synthese__source { display: block; font-size: .68rem; color: #5b5470; font-weight: 600; }
 .synthese__avant { margin: .2rem 0 0; padding-left: 1.1rem; font-size: .8rem; color: #5b5470; }
+
+/* Devis (/admin/devis) */
+.d-fiche { margin-bottom: 1rem; scroll-margin-top: 1rem; }
+.d-fiche h3 { margin: 1.25rem 0 0.6rem; }
+.d-fiche .ne-form { max-width: none; }
+.ligne-champs > .d-large { flex-grow: 3; flex-basis: 16rem; }
+.ligne-champs > .d-court { flex-grow: 0.5; }
+.d-fiche [hidden] { display: none; }
+.d-fiche [aria-invalid="true"] { border-color: var(--st-critique) !important; }
+.d-ligne { display: grid; gap: 0 0.75rem; grid-template-columns: 1fr 1fr 1fr; padding: 0.8rem 0.9rem 0; margin-bottom: 0.75rem; border: 1px solid var(--c-border); border-radius: var(--radius-sm); background: var(--c-surface-2); }
+.d-c-nom, .d-c-detail, .d-ligne__fin { grid-column: 1 / -1; }
+.d-ligne__fin { display: flex; gap: 0.5rem; align-items: center; justify-content: flex-end; padding-bottom: 0.8rem; }
+.d-ligne__fin .btn-suppr { min-height: 2.2rem; min-width: 2.2rem; background: #fff; }
+.d-ligne__fin .btn-suppr:disabled { opacity: 0.4; cursor: default; }
+.d-ligne__total { margin-right: auto; font-weight: 800; }
+.d-ajouter { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: flex-end; margin-bottom: 1.25rem; }
+.d-ajouter .ne-form__field { flex: 1 1 16rem; margin: 0; }
+.d-total { margin: 0 0 0 auto; font-weight: 700; }
+.d-total strong { font-size: 1.5rem; font-variant-numeric: tabular-nums; margin-left: 0.4rem; }
+#d-liste td, .d-table thead th { text-align: left; }
+#d-liste select { font: inherit; min-width: 7.5rem; padding: 0.35rem 0.5rem; border: 2px solid var(--c-border); border-radius: var(--radius-sm); background: #fff; color: var(--c-text); }
+.d-actions { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.d-actions a { text-decoration: none; }
+.d-expire { display: block; margin-top: 0.2rem; font-size: 0.85rem; font-weight: 700; color: var(--st-attention); }
+@media (min-width: 60rem) {
+  .d-ligne { grid-template-columns: 4fr 1fr 1.3fr 1.3fr; }
+  .d-c-nom, .d-c-detail { grid-column: 1; }
+  .d-ligne__fin { grid-column: 2 / -1; }
+}

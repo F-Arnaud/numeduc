@@ -12,6 +12,7 @@ import { estPageConnexionApp, handleCompteApplication } from "./compte-applicati
 import { handleBibliothequeExo } from "./exoeduc/bibliotheque.ts";
 import { handleBudget, synchroniserGoogle } from "./budget.js";
 import { handleCreditsAdmin, purgerCredits } from "./credits-admin.js";
+import { handleDevis } from "./devis.js";
 import { purgerEmpreintes } from "./compte-unique.js";
 import { ouvrirGeneration } from "./credits.js";
 import { lirePhoto } from "./fluxeduc/photo.ts";
@@ -156,6 +157,10 @@ export default {
     // Les crédits sont maintenant dans l'onglet « Utilisateurs ».
     if (pathname === "/admin/credits" || pathname === "/admin/credits.html") {
       return Response.redirect(url.origin + "/admin/utilisateurs", 302);
+    }
+    // Devis (privé) : page /admin/devis.
+    if (pathname === "/api/admin/devis" || pathname.startsWith("/api/admin/devis/")) {
+      return handleDevis(request, env, url);
     }
     // Tableau de bord Budget (privé) : API de l'interface et point d'entrée de la routine automatique.
     if (pathname === "/api/admin/budget" || pathname.startsWith("/api/admin/budget/")) {
