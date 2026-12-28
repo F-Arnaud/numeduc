@@ -97,7 +97,8 @@ test("facture PDF : mentions, coordonnées de l'établissement, réservée à so
   assert.equal(r.headers.get("Content-Type"), "application/pdf");
   const pdf = texte(await r.arrayBuffer());
   assert.ok(pdf.startsWith("%PDF-1.4") && pdf.endsWith("%%EOF\n"));
-  for (const t of ["FACTURE", a.facture, "Arnaud Fourcade, entrepreneur individuel", "1 place du Test", "524 937 067 00030", "732 829 320 00074", "BC-2026-0142", "SCOLAIRE", "TVA non applicable, art. 293 B du CGI", "9,99 \x80", "Reste \xe0 payer", "40 \x80"]) assert.ok(pdf.includes(t), t);
+  for (const t of ["FACTURE", a.facture, "Arnaud Fourcade, entrepreneur individuel", "1 place du Test", "524 937 067 00030", "732 829 320 00074", "BC-2026-0142", "SCOLAIRE", "TVA non applicable, art. 293 B du CGI", "9,99 \x80", "PRESTATAIRE DE SERVICE", "Facture pay\xe9e en totalit\xe9"]) assert.ok(pdf.includes(t), t);
+  for (const t of ["VENDEUR", "Reste", "D\xe9j\xe0", "escompte"]) assert.ok(!pdf.includes(t), t);
   assert.equal((await demander(null, { chemin: "/facture?numero=" + a.facture, email: AUTRE })).status, 404);
   assert.equal((await appel(null, { email: AUTRE })).achats.length, 0);
 });

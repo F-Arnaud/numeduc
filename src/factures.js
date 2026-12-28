@@ -58,7 +58,7 @@ export function pdfFacture(f) {
     return y;
   };
   const bas = Math.max(
-    bloc(G, "VENDEUR", [[v.nom, true], [v.marque], ...v.adresse.split(/\s*\|\s*/).map((l) => [l]), ["SIRET : " + v.siret], [v.email], [v.site]]),
+    bloc(G, "PRESTATAIRE DE SERVICE", [[v.nom, true], [v.marque], ...v.adresse.split(/\s*\|\s*/).map((l) => [l]), ["SIRET : " + v.siret], [v.email], [v.site]]),
     bloc(310, "CLIENT", [
       [a.nom, true], [a.attention && "À l’attention de " + a.attention], [a.adresse], [a.complement], [[a.cp, a.ville].filter(Boolean).join(" ")],
       [a.siret && "SIRET : " + siretLisible(a.siret)], [a.siret && "SIREN : " + siretLisible(a.siret).slice(0, 11)], [a.tva && "N° TVA : " + a.tva], [a.email],
@@ -79,16 +79,14 @@ export function pdfFacture(f) {
   const total = (nom, valeur, gras) => { p.texte(455, y, nom, { gras, droite: true, taille: gras ? 12 : 10 }); p.texte(D - 8, y, valeur, { gras, droite: true, taille: gras ? 12 : 10 }); y += gras ? 20 : 16; };
   total("Total HT", euros(f.centimes)); total("TVA", euros(0));
   total(avoir ? "Total remboursé" : "Total TTC", euros(f.centimes), true);
-  if (!avoir) { total("Déjà payé", euros(f.centimes)); total("Reste à payer", euros(0), true); }
   p.texte(G, y, MENTION_TVA, { gras: true }); y += 24;
+  // Seule mention du règlement sur la facture.
+  y = p.paragraphe(G, y, `${avoir ? "Remboursement" : "Facture payée en totalité"} le ${jourParis(d.reglement.ts)} par carte bancaire (Stripe, référence ${d.reglement.reference}).`, D - G, { gras: !avoir }) + 6;
 
   const notes = [
-    `${avoir ? "Remboursement" : "Payée"} le ${jourParis(d.reglement.ts)} par carte bancaire (Stripe, référence ${d.reglement.reference}).`,
     "Catégorie de l’opération : prestation de services.",
     ...(avoir ? [] : [`Crédits fournis le ${jourParis(d.reglement.ts)} sur le compte NumEduc ${a.email}.`]),
-    ...(avoir ? [] : pro
-      ? ["Pas d’escompte pour paiement anticipé. En cas de retard de paiement : pénalités au taux de trois fois l’intérêt légal et indemnité forfaitaire de 40 € pour frais de recouvrement."]
-      : ["Garantie légale de conformité : deux ans à compter de la fourniture du service numérique."]),
+    ...(avoir || pro ? [] : ["Garantie légale de conformité : deux ans à compter de la fourniture du service numérique."]),
   ];
   for (const t of notes) y = p.paragraphe(G, y, t, D - G, { taille: 9, teinte: gris }) + 3;
   return p.fichier(`${avoir ? "Avoir" : "Facture"} ${f.numero}`);

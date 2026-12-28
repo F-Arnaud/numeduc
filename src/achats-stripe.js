@@ -143,7 +143,7 @@ function confirmerParMail(env, m, { credits, centimes, nom, ts, acheteur, origin
       "", "GARANTIE. La garantie légale de conformité couvre ce service pendant deux ans.",
       "", `EN CAS DE LITIGE. Écrivez-nous d'abord à ${v.email}. Sans solution, vous pouvez saisir gratuitement le médiateur de la consommation : ${(env.MEDIATEUR || "[à compléter]").replace(/\s*\|\s*/g, ", ")}.`,
     ] : []),
-    "", `Vendeur : ${v.nom}, ${v.marque}, ${v.adresse.replace(/\s*\|\s*/g, ", ")}, SIRET ${v.siret}, téléphone ${env.VENDEUR_TELEPHONE || "[à compléter]"}.`,
+    "", `Prestataire de service : ${v.nom}, ${v.marque}, ${v.adresse.replace(/\s*\|\s*/g, ", ")}, SIRET ${v.siret}, téléphone ${env.VENDEUR_TELEPHONE || "[à compléter]"}.`,
   ]);
 }
 
