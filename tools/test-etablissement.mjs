@@ -9,7 +9,8 @@ import { handleCreditsAdmin } from "../src/credits-admin.js";
 import { handleCompte } from "../src/comptes.js";
 import { handleOffres } from "../src/etablissement.js";
 import { ouvrirAnnee } from "../src/offres.js";
-import { retourValide } from "../src/testeurs.js";
+import { domaineGrandPublic } from "../src/adresses-grand-public.js";
+import { handleTesteur, retourValide } from "../src/testeurs.js";
 
 const ECOLE = "direction@ecole.example";
 function d1() {
@@ -27,7 +28,7 @@ function d1() {
     try { const r = liste.map((p) => p.lancer()); sql.exec("COMMIT"); return r; } catch (e) { sql.exec("ROLLBACK"); throw e; }
   } };
 }
-async function decor() {
+async function decor(ECOLE = "direction@ecole.example") {
   const m = new Map([["reglage:secret", "test"], ["utilisateur:" + ECOLE, JSON.stringify({ email: ECOLE, prenom: "Dominique", nom: "Exemple", inscrit: "2026-12-01" })]]);
   const mails = [], etat = { version: "" };
   const env = {
@@ -94,13 +95,42 @@ test("informations légales : vérifiées champ par champ, gardées, corrigeable
   // Compte ouvert : la formule et le nom affiché ne bougent pas.
   const corrige = await envoyer({ ville: "Paris" }, { nom: "Autre", personnes: 200 });
   assert.deepEqual([corrige.corps.facturation.ville, corrige.corps.nom, corrige.corps.personnes], ["Paris", "Institut Exemple", 10]);
-  const { code } = (await compte("/postes/ajouter", { personnes: [{ nom: "Anne", adresse: "anne@ac-lyon.fr" }] })).corps.personnes[0];
-  const { cookie } = await compte("/activation", { code, adresse: "anne@ac-lyon.fr" }, "");
+  const { code } = (await compte("/postes/ajouter", { personnes: [{ nom: "Anne", adresse: "anne@ecole.example" }] })).corps.personnes[0];
+  const { cookie } = await compte("/activation", { code, adresse: "anne@ecole.example" }, "");
   assert.ok(cookie);
   assert.equal((await compte("/etablissement", undefined, cookie)).statut, 401);
   assert.ok(!JSON.stringify((await compte("", undefined, cookie)).corps).includes("73282932000074"));
   await compte("/supprimer", {});
   assert.ok(![...m.values()].some((v) => v.includes("73282932000074")));
+});
+
+test("fins d'adresse : médico-social, celle du directeur ; scolaire, l'Éducation nationale ; réglage de l'admin gardé", async () => {
+  const demande = (genre) => ({ nom: "Test", personnes: 10, facturation: { ...LEGAL, genre } });
+  const admises = async (d) => (await d.compte("/postes/ajouter", { personnes: ["a@ecole.example", "b@ac-lyon.fr", "c@gmail.com"].map((adresse) => ({ adresse })) })).corps.personnes.map((p) => p.adresse).sort();
+  const regler = (d, corps, action = "") => d.appel(handleTesteur, "/api/testeur/admin/etablissement" + action, d.admin, { email: ECOLE, ...corps });
+  for (const ouvrir of [(d) => d.payer(), (d) => regler(d, { actif: true, jusqu: "2099-01-01" })]) {
+    const d = await decor();
+    assert.equal((await d.compte("/etablissement", demande("medicosocial"))).statut, 200);
+    await ouvrir(d);
+    assert.deepEqual(await admises(d), ["a@ecole.example"]);
+    // Le directeur ne change rien : ni en corrigeant ses informations, ni en renouvelant.
+    await d.compte("/etablissement", demande("scolaire"));
+    await regler(d, { adresses: ["ac-lyon.fr"] }, "/adresses");
+    await d.payer("00000000-0000-4000-8000-000000000002");
+    assert.deepEqual(JSON.parse(d.m.get("utilisateur:" + ECOLE)).etablissement.adresses, ["ac-lyon.fr"]);
+  }
+  const ecole = await decor();
+  await ecole.compte("/etablissement", demande("scolaire"));
+  await ecole.payer();
+  assert.deepEqual(await admises(ecole), ["b@ac-lyon.fr"]);
+  for (const perso of ["x@gmail.com", "x@orange.fr", "x@yahoo.co.uk", "x@hotmail.be"]) {
+    const d = await decor(perso);
+    const r = await d.compte("/etablissement", demande("medicosocial"));
+    assert.deepEqual([r.statut, r.corps.champ, !!r.corps.message], [400, "email", true], perso);
+    assert.equal((await d.compte("/etablissement")).corps.etat, "aucun");
+    assert.equal((await d.compte("/etablissement", demande("scolaire"))).statut, 200);
+  }
+  for (const pro of ["apf.asso.fr", "outlook-association.fr", "monfree.fr", "live.asso.fr", "enseignementcatholique.fr", "ac-lyon.fr"]) assert.equal(domaineGrandPublic(pro), false, pro);
 });
 
 test("ouvrirAnnee : une année par paiement, même reçu en retard, sans crédits", async () => {

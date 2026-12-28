@@ -14,6 +14,7 @@
 //   { type: "etablissement", genre, nom, directeur, attention, adresse, complement, cp, ville, siret, tva, service } (acheteur.js)
 // L'adresse e-mail est toujours celle du compte. Rien à voir avec fiche.etablissement.directeur, l'empreinte du code directeur (postes.js).
 import { GENRES, lireAcheteur } from "./acheteur.js";
+import { adresseCompteRefusee } from "./adresses-pro.js";
 import { compteReconnu, etatAbonnement, posteReconnu } from "./acces-testeurs.js";
 import { lireReglagesCredits } from "./credits.js";
 import { lireOffres, lirePrixPublics } from "./offres.js";
@@ -86,6 +87,9 @@ export async function handleEtablissement(request, env) {
   if (request.method !== "POST") return json({ erreur: "methode" }, 405);
   if (!env.BUDGET) return json({ erreur: "base_absente" }, 503);
   const corps = (await request.json().catch(() => null)) || {};
+  if (!fiche.etablissement && corps.facturation && adresseCompteRefusee(email, corps.facturation.genre)) {
+    return json({ erreur: "adresse_compte", champ: "email", message: "Votre compte utilise une messagerie personnelle. Créez-le avec l’adresse professionnelle de votre établissement : vos collègues devront avoir la même fin d’adresse." }, 400);
+  }
   // Sans facturation : ancienne page, encore en ligne le temps que le formulaire complet la remplace.
   const { facturation, ...refus } = corps.facturation === undefined ? {} : lireFacturation(corps.facturation);
   if (refus.champ) return json({ erreur: "facturation", ...refus }, 400);

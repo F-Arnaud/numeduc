@@ -71,6 +71,8 @@ de signature dérivée de `CONTACT_TO`.
   Android NumEduc (`/connexion-app/numeduc/…`, qui reçoit la session du poste, jamais celle du compte).
 - Le directeur donne à l'ouverture les informations légales du devis et de la facture (`fiche.facturation`, `src/etablissement.js`). Types d'établissement : `GENRES` (`src/acheteur.js`), une ligne par type.
 - Les fins d'adresse acceptées se règlent pour chaque établissement dans `/admin/utilisateurs` (`src/adresses-pro.js`).
+  À l'ouverture : l'Éducation nationale ; pour un établissement médico-social, la fin d'adresse du directeur, qui ne peut pas être une
+  messagerie grand public (`src/adresses-grand-public.js`).
 - Le directeur voit les crédits qui restent, jamais qui les utilise : ce n'est pas enregistré.
 - Un seul prix par an, crédits compris, et des recharges (`src/offres.js`). Les montants se changent dans `/admin/utilisateurs`,
   où l'administrateur enregistre aussi chaque paiement reçu. Quinze jours après la fin de l'année payée, les ordinateurs reliés

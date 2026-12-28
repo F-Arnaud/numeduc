@@ -11,6 +11,7 @@
 // Les crédits qui restent à la fin de l'année sont gardés. Le paiement se fait hors du site : l'administrateur l'enregistre.
 import { ajouterAchat, lireReglagesCredits, preparerCredits } from "./credits.js";
 import { etatAbonnement } from "./acces-testeurs.js";
+import { adressesDepart } from "./adresses-pro.js";
 import { DUREE_COMPTE } from "./testeurs.js";
 
 export const OFFRES_DEPART = [
@@ -95,7 +96,7 @@ export async function ouvrirAnnee(env, email, { personnes, paiement }) {
   const e = compte.etablissement, connus = compte.annees_payees || (e && e.paiement ? [e.paiement] : []);
   if (!connus.includes(paiement)) {
     const attente = compte.demande_etablissement; // faite par le directeur (etablissement.js)
-    const base = e || { depuis: new Date().toISOString(), ...(attente && { nom: attente.nom }) };
+    const base = e || { depuis: new Date().toISOString(), ...(attente && { nom: attente.nom }), ...adressesDepart(email, compte) };
     delete compte.demande_etablissement;
     // personnes_avant : formule à remettre si cette année est remboursée.
     compte.etablissement = { ...base, jusqu: finSuivante(base), personnes, paiement, ...(base.personnes && { personnes_avant: base.personnes }) };
