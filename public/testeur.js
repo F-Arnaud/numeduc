@@ -25,7 +25,7 @@
   var retour = params.get("retour") || "";
   document.querySelectorAll("input[name=retour]").forEach(function (i) { i.value = retour; });
 
-  if (retour) document.querySelector("#testeur-code a").href = "/inscription?retour=" + encodeURIComponent(retour) + "#etablissement";
+  if (retour) document.querySelector("#testeur-code a").href = "/connexion-pro?retour=" + encodeURIComponent(retour);
 
   // Arrivée depuis une application réservée : dire pourquoi la page s'ouvre.
   var applis = { "exoeduc.numeduc.fr": ["Exo", "app-exo"], "pictoeduc.numeduc.fr": ["Picto", "app-picto"], "texteduc.numeduc.fr": ["Text", "app-texte"] };
@@ -52,7 +52,7 @@
   function demanderCompte() {
     var suite = encodeURIComponent(location.origin + "/testeur");
     document.getElementById("testeur-inscription").href = "/inscription?retour=" + suite;
-    document.getElementById("testeur-connexion").href = "/inscription?retour=" + suite + "#connexion";
+    document.getElementById("testeur-connexion").href = "/connexion?retour=" + suite;
     document.getElementById("testeur-compte").hidden = false;
     document.getElementById("testeur-choix").hidden = true;
     formulaires.forEach(function (f) { f.hidden = true; });

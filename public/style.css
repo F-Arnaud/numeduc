@@ -1861,11 +1861,11 @@ html[data-contrast="high"] .brand-phrase > span { color: #000; }
 .bandeau-profil:hover, .bandeau-profil[aria-expanded="true"] { background: #efe7f8; }
 .bandeau-initiale { display: grid; place-items: center; width: 2.15rem; height: 2.15rem; border-radius: 50%; background: var(--c-primary); color: #fff; font-weight: 900; }
 .bandeau-prenom { max-width: 8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#menu-profil a, #menu-profil button {
+#menu-profil a, #menu-profil button, #menu-connexion a {
   align-items: center; gap: 0.7rem; min-height: 3rem; padding: 0.4rem 0.8rem; border: 0; border-radius: 0.6rem; background: transparent;
   color: var(--c-primary); font: inherit; font-size: 1.02rem; font-weight: 700; text-decoration: none; text-align: left; cursor: pointer;
 }
-#menu-profil a:hover, #menu-profil button:hover { background: #efe7f8; }
+#menu-profil a:hover, #menu-profil button:hover, #menu-connexion a:hover { background: #efe7f8; }
 .bandeau-credits { display: flex; justify-content: space-between; gap: 1rem; margin: 0 0 0.4rem; padding: 0.7rem 0.8rem; border-radius: 0.6rem; background: #efe7f8; color: var(--c-text); font-weight: 700; }
 .bandeau-credits strong { color: var(--c-primary); font-weight: 900; }
 
@@ -1919,8 +1919,9 @@ html[data-contrast="high"] .brand-phrase > span { color: #000; }
 .bandeau[data-mode="compact"] .bandeau-applis a { display: flex; border: 2px solid var(--app); border-radius: 0.75rem; min-height: max(46px, 3.1rem); padding-inline: 0.4rem; font-size: min(1.19rem, 6vw); }
 .bandeau[data-mode="compact"] .bandeau-applis a:hover { box-shadow: inset 0 0 0 1px var(--app); }
 .bandeau[data-mode="compact"] .bandeau-applis li:last-child:nth-child(odd) { grid-column: 1 / -1; }
-.bandeau[data-mode="compact"] .bandeau-visiteur { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); gap: 0.5rem; }
-.bandeau[data-mode="compact"] .bandeau-visiteur .btn { padding-inline: 0.6rem; }
+.bandeau[data-mode="compact"] .bandeau-visiteur > .btn { display: none; }
+.bandeau[data-mode="compact"] #menu-connexion { display: grid; gap: 0.5rem; }
+.bandeau[data-mode="compact"] #menu-connexion a { border: 2px solid var(--c-primary); min-height: max(46px, 3.1rem); }
 .js .bandeau[data-mode="compact"] .a11y-bar { display: flex; flex-wrap: wrap; padding-bottom: 0.6rem; }
 .bandeau[data-mode="compact"] .a11y-bar button { padding-inline: 0.55rem; }
 
@@ -1928,7 +1929,7 @@ html[data-contrast="high"] .brand-phrase > span { color: #000; }
 html:not(.js) .bandeau-haut { flex-wrap: wrap; }
 html:not(.js) .bandeau-nav > ul { flex-wrap: wrap; }
 html:not(.js) .bandeau .bandeau-panneau { position: static; display: flex; padding: 0; min-width: 0; border: 0; box-shadow: none; background: none; }
-html:not(.js) .bandeau-sous__bouton { display: none; }
+html:not(.js) :is(.bandeau-sous__bouton, .bandeau-visiteur > .btn) { display: none; }
 
 html[data-contrast="high"] .bandeau .bandeau-panneau, html[data-contrast="high"] .bandeau-applis a { border-color: #000; }
 html[data-contrast="high"] :is(.bandeau-sous__bouton, #menu-profil button) { border: 0; }
