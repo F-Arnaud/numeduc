@@ -322,7 +322,7 @@ export async function handleAchatsStripe(request, env, url) {
     const [fiche, { nom }, deja, illimite] = await Promise.all([lireFiche(env, email), lireReglagesCredits(db), lireAchats(env, email), compteEnFormation(env.TESTEURS, email)]);
     const produits = await lireProduits(env, fiche);
     const ouvert = !(illimite && !estDirecteur(fiche)) && produits.length > 0 && (await venteOuverte(env));
-    return json({ ouvert, nom, etablissement: estDirecteur(fiche), actif: !!(fiche && fiche.etablissement), ...(estDirecteur(fiche) && !fiche.etablissement && { choix: "annee_" + fiche.demande_etablissement.personnes }), ...deja, ...(estDirecteur(fiche) && deja.acheteur.type !== "etablissement" && { acheteur: fiche.facturation || { type: "etablissement", nom: (fiche.etablissement || fiche.demande_etablissement).nom || "" } }), ...(ouvert && { essai: env.APERCU === "oui", produits }) });
+    return json({ ouvert, nom, etablissement: estDirecteur(fiche), actif: !!(fiche && fiche.etablissement), ...(estDirecteur(fiche) && !fiche.etablissement && { choix: "annee_" + fiche.demande_etablissement.personnes }), ...deja, ...(estDirecteur(fiche) && deja.acheteur.type !== "etablissement" && { acheteur: fiche.facturation || { type: "etablissement", nom: (fiche.etablissement || fiche.demande_etablissement).nom || "", directeur: `${fiche.prenom || ""} ${fiche.nom || ""}`.trim() } }), ...(ouvert && { essai: env.APERCU === "oui", produits }) });
   }
   if (await tropDeDemandes(env, request, "achat-carte", DEMANDES_PAR_HEURE)) return json({ erreur: "trop", message: "Trop de demandes. Réessayez dans une heure." }, 429);
   const corps = (await request.json().catch(() => null)) || {};

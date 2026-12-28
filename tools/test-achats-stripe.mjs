@@ -282,6 +282,7 @@ const dans = (jours, ans = 0) => { const d = new Date(new Date(Date.now() + jour
 test("année payée : le compte s'ouvre une seule fois, avec ses crédits et sa facture ; remboursée, il se ferme", async () => {
   const { env, demande, fiche, payer, appel, evenement, achetes, mails } = decor();
   demande();
+  assert.equal((await appel()).acheteur.directeur, "X"); // nom du compte, proposé
   const s = await payer("annee_30", ECOLE);
   assert.equal(s.amount_total, 31900);
   await Promise.all([evenement("checkout.session.completed", s), appel({ session: s.id }, RETOUR)]);

@@ -92,6 +92,6 @@ export function decor() {
   /** Compte établissement, celui du directeur. */
   const directeur = (email = EMAIL) => m.set("utilisateur:" + email, JSON.stringify({ email, etablissement: { jusqu: "" } }));
   /** Compte établissement demandé, pas encore payé. */
-  const demande = (email = EMAIL) => m.set("utilisateur:" + email, JSON.stringify({ email, demande_etablissement: { nom: "École", personnes: 10 } }));
+  const demande = (email = EMAIL) => m.set("utilisateur:" + email, JSON.stringify({ email, prenom: "X", demande_etablissement: { nom: "École", personnes: 10 } }));
   return { env, m, directeur, demande, devis, fiche, demander, appel, evenement, payer, acheter, achetes, sessions, remboursements, mails, etat };
 }
