@@ -87,3 +87,6 @@ html[data-contrast="high"] .testeur-bouton { --tb-couleur: #000; }
 .postes-reglages[open] { padding: 0 1rem .5rem; }
 .postes-nom { display: flex; flex-wrap: wrap; gap: .6rem; margin: .4rem 0 1.5rem; }
 .postes-nom input { flex: 1 1 16rem; width: auto; min-width: 0; }
+
+/* Mon compte, connecté avec le code d'un établissement : ce qui revient au titulaire du compte est masqué. */
+[data-titulaire][hidden] { display: none; }

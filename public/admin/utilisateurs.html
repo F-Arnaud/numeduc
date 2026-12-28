@@ -101,7 +101,7 @@
       <p id="formation-etat" class="note" role="status" aria-live="polite"></p>
       <div id="bloc-etablissement" hidden>
         <h3>Compte établissement</h3>
-        <p class="note">Pour une école, une institution ou une entreprise : un seul prix par an, crédits compris. Le directeur crée un code pour chaque collègue sur sa page « Mon compte », et tous utilisent les crédits de ce compte avec le logiciel PC.</p>
+        <p class="note">Pour une école, une institution ou une entreprise : un seul prix par an, crédits compris. Le directeur crée un code pour chaque collègue sur sa page « Mon compte », et tous utilisent les crédits de ce compte, dans le logiciel PC et les applis web.</p>
         <form id="form-annee" class="ne-form">
           <div class="ne-form__field"><label for="e-annee">Formule payée pour un an</label><select id="e-annee"></select></div>
           <p><button type="submit" class="btn">Enregistrer l’année payée</button></p>
@@ -109,6 +109,16 @@
         <form id="form-recharge" class="ne-form">
           <div class="ne-form__field"><label for="e-recharge">Recharge payée</label><select id="e-recharge"></select></div>
           <p><button type="submit" class="btn">Ajouter la recharge</button></p>
+        </form>
+        <form id="form-adresses" class="ne-form">
+          <fieldset>
+            <legend>Adresses e-mail acceptées avec les codes</legend>
+            <div class="ne-form__field ne-form__check"><input id="e-education" type="checkbox"><label for="e-education">Éducation nationale (toutes les académies)</label></div>
+            <div class="ne-form__field ne-form__check"><input id="e-apf" type="checkbox"><label for="e-apf">APF France handicap (@apf.asso.fr)</label></div>
+            <div class="ne-form__field"><label for="e-autres">Autres fins d’adresse, séparées par une virgule</label><input id="e-autres" type="text" autocomplete="off" spellcheck="false" placeholder="@exemple.fr"></div>
+            <p class="note">Toute autre adresse est refusée. Au départ, seule l’Éducation nationale est acceptée.</p>
+          </fieldset>
+          <p><button type="submit" class="btn">Enregistrer les adresses</button></p>
         </form>
         <details><summary>Corriger la date à la main</summary>
           <form id="form-etablissement" class="ne-form">

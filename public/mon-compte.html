@@ -95,7 +95,7 @@
   <div class="container">
     <p class="eyebrow">Applications NumEduc</p>
     <h1>Mon compte</h1>
-    <p class="lead">Vos informations, votre connexion et la suppression de votre compte.</p>
+    <p class="lead">Vos informations et votre connexion<span data-titulaire>, et la suppression de votre compte</span>.</p>
   </div>
 </section>
 <section class="section section--flush">
@@ -121,10 +121,10 @@
         </form>
         <p id="postes-etat" role="status" aria-live="polite"></p>
         <div id="postes-resultat" hidden>
-          <p>Donnez son code à chacun : il le tape une seule fois dans le logiciel NumEduc.</p>
+          <p>Donnez son code à chacun : il le tape une seule fois sur chaque appareil, dans le logiciel ou sur le site.</p>
           <div class="postes-tableau" tabindex="0" role="region" aria-labelledby="postes-legende"><table>
             <caption id="postes-legende"></caption>
-            <thead><tr><th scope="col">Nom</th><th scope="col">Code</th><th scope="col" id="postes-h-credits"></th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+            <thead><tr><th scope="col">Nom</th><th scope="col">Code</th><th scope="col">Appareil</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
             <tbody id="postes-liste"></tbody>
           </table></div>
           <p><button type="button" class="btn btn--ghost" id="postes-copier">Copier tous les codes</button></p>
@@ -142,13 +142,14 @@
         </details>
       </div>
       <h2>Mes informations</h2>
-      <dl class="compte-infos"><dt>Nom</dt><dd id="compte-nom"></dd><dt>Adresse</dt><dd id="compte-email"></dd><dt>Accès</dt><dd id="compte-acces"></dd></dl>
+      <dl class="compte-infos"><dt>Nom</dt><dd id="compte-nom"></dd><dt data-titulaire>Adresse</dt><dd id="compte-email" data-titulaire></dd><dt>Accès</dt><dd id="compte-acces"></dd></dl>
       <p><button type="button" class="btn btn--ghost" id="compte-deconnexion">Me déconnecter de cet appareil</button></p>
       <div id="compte-credits" hidden>
         <h2 id="credits-titre"></h2>
         <p><strong id="credits-total"></strong></p>
         <p id="credits-plus" hidden>Vos crédits gratuits sont offerts une seule fois, à l’inscription.</p>
       </div>
+      <div data-titulaire>
       <h2>Supprimer mon compte</h2>
       <p>Votre fiche est effacée tout de suite et définitivement, y compris votre accès testeur si vous en avez un. Le travail enregistré dans votre navigateur n’est pas touché.</p>
       <p>Les crédits offerts à l’inscription ne sont donnés qu’une fois, même si vous recréez un compte avec la même adresse. Pour cela, NumEduc garde pendant 2 ans une empreinte illisible de votre adresse et le nombre de crédits utilisés. Les crédits ajoutés ensuite sont perdus.</p>
@@ -157,9 +158,12 @@
         <p><strong>Supprimer définitivement votre compte ?</strong></p>
         <p><button type="button" class="admin-suppr" id="compte-supprimer-oui">Oui, supprimer</button> <button type="button" class="btn btn--ghost" id="compte-supprimer-non">Annuler</button></p>
       </div>
+      </div>
     </div>
+    <div data-titulaire>
     <h2>Sans accès à cet appareil</h2>
     <p>Vous pouvez aussi demander la suppression de votre compte NumEduc et de ses données depuis le <a href="/contact">formulaire de contact</a>, avec l’adresse du compte.</p>
+    </div>
   </div>
 </section>
 </main>

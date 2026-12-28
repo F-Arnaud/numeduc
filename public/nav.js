@@ -79,14 +79,14 @@
     raccourci.setAttribute("href", oui ? "/mon-compte" : "/inscription#connexion");
     $("[data-compte-libelle]").textContent = oui ? "Mon compte" : "Se connecter";
     if (oui) {
-      var nom = (c.prenom || c.email || "Mon compte").trim();
+      var nom = ((c.poste && c.poste.nom) || c.prenom || c.email || "Mon compte").trim();
       var initiale = Array.from(nom)[0].toLocaleUpperCase("fr");
-      $("[data-compte-prenom]").textContent = c.prenom ? nom : nom.split("@")[0];
+      $("[data-compte-prenom]").textContent = c.poste || c.prenom ? nom : nom.split("@")[0];
       $("[data-compte-initiale-large]").textContent = initiale;
       $("[data-compte-initiale]").textContent = initiale;
       $("[data-compte-credits]").hidden = !c.credits;
       if (c.credits) {
-        $("[data-credits-nom]").textContent = "Mes " + c.credits.nom[1];
+        $("[data-credits-nom]").textContent = c.poste ? "Établissement" : "Mes " + c.credits.nom[1];
         var reste = $("[data-credits-reste]");
         if (c.credits.illimite) reste.innerHTML = '<span role="img" aria-label="illimités">∞</span>';
         else reste.textContent = c.credits.reste;
@@ -121,6 +121,8 @@
       (bandeau.getAttribute("data-mode") === "compact" ? menu : visiteur.querySelector("a")).focus();
     }).catch(function () { annonce.textContent = "La déconnexion a échoué. Réessayez."; annonce.classList.remove("visually-hidden"); });
   });
+  // Prévenu par compte.js quand un code d'établissement vient d'être accepté (page « Créer mon compte »).
+  document.addEventListener("numeduc:connecte", lireCompte);
   // Prévenu par compte.js quand la page « Mon compte » déconnecte ou supprime le compte.
   document.addEventListener("numeduc:deconnecte", function () { dernier = ""; afficherCompte(null); });
 
