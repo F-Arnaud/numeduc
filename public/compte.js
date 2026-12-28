@@ -97,6 +97,13 @@
     function afficher(t) {
       var nomCredits = t.credits ? t.credits.nom[1] : "crédits";
       personnes = t.personnes;
+      if (t.location) {
+        var fin = t.location.jusqu.split("-").reverse().join("/");
+        $("postes-location").textContent = t.location.etat === "arret" ? "La location du logiciel est terminée depuis le " + fin + ". Les ordinateurs ne créent plus rien ; vos codes, vos fiches et vos crédits sont gardés. Écrivez-nous depuis la page Contact pour la reprendre."
+          : t.location.etat === "retard" ? "La location du logiciel s’est terminée le " + fin + ". Réglez-la dans les " + t.location.delai + " jours qui suivent cette date pour éviter l’arrêt des créations."
+          : "Location du logiciel payée jusqu’au " + fin + ".";
+      }
+      $("postes-location").hidden = !t.location;
       $("postes-directeur-oubli").hidden = !t.directeur;
       if (document.activeElement !== $("postes-nom")) $("postes-nom").value = t.nom;
       $("postes-resultat").hidden = !personnes.length && !t.retires;

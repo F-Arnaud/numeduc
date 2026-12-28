@@ -150,7 +150,14 @@
       if (confirm("Retirer l’accès formation de " + x.email + " ? Ses crédits seront de nouveau limités.")) regler(false, "");
     }));
     $("form-etablissement").hidden = !x.compte;
-    $("e-valider").textContent = estEtablissement(x) ? "Retirer le compte établissement" : "En faire un compte établissement";
+    $("e-valider").textContent = estEtablissement(x) ? "Changer la date" : "En faire un compte établissement";
+    if (estEtablissement(x)) {
+      var l = x.compte.etablissement.jusqu;
+      z.append(info("Location du logiciel", l ? "Payée jusqu’au " + jour(l) + (l < jourParis(new Date()) ? " (terminée)" : "") : "Sans date de fin"));
+      a.append(bouton("admin-suppr", "Retirer le compte établissement", function () {
+        if (confirm("Retirer le compte établissement de " + x.email + " ? Tous ses ordinateurs reliés seront coupés.")) reglerEtablissement(false, "");
+      }));
+    }
     $("form-testeur").hidden = !x.compte || !!t && !enAttente(x);
     if (t) a.append(
       bouton("admin-lien-btn", "Lien d’accès testeur", function () {
@@ -167,6 +174,7 @@
     choisi = email; demande = crypto.randomUUID(); $("form-ajuster").reset(); $("ajuster-etat").textContent = ""; $("form-testeur").reset(); $("testeur-etat").textContent = ""; $("formation-etat").textContent = ""; $("etablissement-etat").textContent = ""; $("u-lien").hidden = true;
     var p = gens.filter(function (g) { return g.email === email; })[0];
     $("f-jusqu").min = jourParis(new Date()); $("f-jusqu").value = p && enFormation(p) ? p.compte.formation.jusqu : "";
+    $("e-jusqu").value = p && estEtablissement(p) ? p.compte.etablissement.jusqu || "" : "";
     $("historique-liste").textContent = "";
     afficherTableau(); afficherFiche(); historique();
     $("u-fiche").hidden = false; $("u-fiche").scrollIntoView({ block: "start" }); $("u-fiche-nom").focus({ preventScroll: true });
@@ -281,16 +289,14 @@
       return charger(true);
     }).catch(function (x) { if (email === choisi) etat.textContent = x.message === "date" ? "Choisissez une date à venir." : "Rien n’est enregistré (" + x.message + ")."; });
   }
-  $("form-etablissement").addEventListener("submit", function (e) {
-    e.preventDefault();
-    var email = choisi, etat = $("etablissement-etat"), actif = !estEtablissement(gens.filter(function (g) { return g.email === email; })[0]);
-    if (!actif && !confirm("Retirer le compte établissement de " + email + " ? Tous ses ordinateurs reliés seront coupés.")) return;
-    etat.textContent = "Enregistrement…";
-    apiPersonnes("/etablissement", { email: email, actif: actif }).then(function () {
-      if (email === choisi) etat.textContent = actif ? "C’est fait. Le directeur peut créer les codes de ses collègues sur numeduc.fr/mon-compte." : "C’est retiré. Effet en une minute environ.";
+  function reglerEtablissement(actif, jusqu) {
+    var email = choisi, etat = $("etablissement-etat"); etat.textContent = "Enregistrement…";
+    apiPersonnes("/etablissement", { email: email, actif: actif, jusqu: jusqu }).then(function () {
+      if (email === choisi) etat.textContent = actif ? "C’est fait : location " + (jusqu ? "payée jusqu’au " + jour(jusqu) : "sans date de fin") + ". Le directeur crée les codes de ses collègues sur numeduc.fr/mon-compte." : "C’est retiré. Effet en une minute environ.";
       return charger(true);
-    }).catch(function (err) { if (email === choisi) etat.textContent = "Échec (" + err.message + ")."; });
-  });
+    }).catch(function (x) { if (email === choisi) etat.textContent = "Rien n’est enregistré (" + x.message + ")."; });
+  }
+  $("form-etablissement").addEventListener("submit", function (e) { e.preventDefault(); reglerEtablissement(true, $("e-jusqu").value); });
   $("form-formation").addEventListener("submit", function (e) { e.preventDefault(); regler(true, $("f-jusqu").value); });
 
   $("form-testeur").addEventListener("submit", function (e) {

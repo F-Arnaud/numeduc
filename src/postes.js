@@ -16,7 +16,7 @@
 // Espace KV TESTEURS (tout disparaît avec le compte, ou après deux ans sans que le code soit tapé) :
 //   poste:<email>:<id>   { id, nom, code, cree, relie } ; relie : dernière fois que le code a été tapé
 //   code-poste:<code>    { email, id }
-import { clePoste, compteReconnu, fabriquerCookiePoste, posteReconnu } from "./acces-testeurs.js";
+import { clePoste, compteReconnu, DELAI_LOCATION_JOURS, etatLocation, fabriquerCookiePoste, posteReconnu } from "./acces-testeurs.js";
 import { creditsDuCompte, moisParis, preparerCredits, rendreAbandons } from "./credits.js";
 import { cookieLocal, DUREE_COMPTE, json, memeOrigine, nettoie, tropDeDemandes } from "./testeurs.js";
 
@@ -114,6 +114,7 @@ async function tableau(env, email, etablissement, { ajoutees = [], retiree = "" 
   // Ce qu'ont dépensé ce mois-ci des codes retirés depuis : sans cette ligne, le total ne tomberait pas juste.
   const retires = [...usage].filter(([id]) => !toutes.has(id)).reduce((s, [, u]) => ({ generations: s.generations + u.generations, credits: s.credits + u.credits }), rien);
   return {
+    location: etablissement.jusqu ? { jusqu: etablissement.jusqu, etat: etatLocation(etablissement), delai: DELAI_LOCATION_JOURS } : null,
     nom: etablissement.nom || "", directeur: !!etablissement.directeur, personnes, retires: retires.generations || retires.credits ? retires : null,
     credits: credits && { nom: credits.nom, reste: credits.reste, ...(credits.illimite && { illimite: true }) },
   };
@@ -150,7 +151,7 @@ async function activer(request, env, corps) {
   // Le compte sert, même si son directeur ne se reconnecte jamais : sa fiche repart pour deux ans.
   await kv.put("utilisateur:" + lu.email, JSON.stringify(fiche), { expirationTtl: DUREE_COMPTE });
   const credits = await creditsDuCompte(env, lu.email);
-  const res = json({ connecte: true, email: lu.email, prenom: "", nom: "", inscrit: "", testeur: false, poste: { nom: personne.nom, etablissement: fiche.etablissement.nom || "" }, credits: credits && { nom: credits.nom, reste: credits.reste, ...(credits.illimite && { illimite: true }) } });
+  const res = json({ connecte: true, email: lu.email, prenom: "", nom: "", inscrit: "", testeur: false, poste: { nom: personne.nom, etablissement: fiche.etablissement.nom || "", ...(etatLocation(fiche.etablissement) === "arret" && { arret: true }) }, credits: credits && { nom: credits.nom, reste: credits.reste, ...(credits.illimite && { illimite: true }) } });
   res.headers.append("Set-Cookie", cookieLocal(env, await fabriquerCookiePoste(kv, lu.email, personne.id)));
   return res;
 }

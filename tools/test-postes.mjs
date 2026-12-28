@@ -56,7 +56,7 @@ async function decor() {
     return { statut: r.status, cookie: (r.headers.get("Set-Cookie") || "").split(";")[0], corps: await r.json().catch(() => null) };
   };
   const compte = (chemin, cookie, corps, origine) => appel(handleCompte, "/api/compte" + chemin, cookie, corps, origine);
-  const declarer = (actif = true, email = ECOLE) => appel(handleTesteur, "/api/testeur/admin/etablissement", admin, { email, actif });
+  const declarer = (actif = true, email = ECOLE, jusqu = "") => appel(handleTesteur, "/api/testeur/admin/etablissement", admin, { email, actif, jusqu });
   const avecCode = (chemin, cookie, code, corps) => appel(handleCompte, "/api/compte" + chemin, cookie, corps, undefined, { "X-NumEduc-Directeur": encodeURIComponent(code) });
   const directeur = await cookieDe(ECOLE);
   const ajouter = async (...noms) => (await compte("/postes/ajouter", directeur, { noms })).corps.personnes;
@@ -200,4 +200,34 @@ test("code directeur : 10 essais par quart d'heure, même simultanés ; un bon c
   assert.equal(essais.filter((e) => e.statut === 403).length <= 10, true);
   assert.equal((await avecCode("/postes", cookie, "motte-2026")).statut, 429);
   assert.equal((await compte("/postes", directeur)).statut, 200);
+});
+test("location : 15 jours de délai après le dernier jour payé, puis plus de création ; tout repart une fois payée", async () => {
+  const { env, directeur, compte, declarer, relier, requete } = await decor();
+  const jour = (n) => new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris" }).format(new Date(Date.now() + n * 86400000));
+  assert.equal((await declarer(true, ECOLE, "demain")).statut, 400);
+  await declarer(true, ECOLE, jour(0));
+  await compte("/postes/nom", directeur, { nom: "École Jules-Verne" });
+  const { cookie } = await relier("Anne");
+  const essai = async () => { const g = await ouvrirGeneration(requete(cookie), env, "exoeduc"); await g.fin(true); return g.refus; };
+  const etat = async () => (await compte("/postes", directeur)).corps.location.etat;
+  assert.deepEqual([await essai(), await etat()], ["", ""]);
+  await declarer(true, ECOLE, jour(-15));
+  assert.deepEqual([await essai(), await etat()], ["", "retard"]);
+  await declarer(true, ECOLE, jour(-16));
+  assert.match(await essai(), /location/);
+  assert.equal(await etat(), "arret");
+  const vu = (await compte("", cookie)).corps;
+  assert.deepEqual([vu.connecte, vu.poste.arret, vu.credits.reste], [true, true, 28]);
+  await declarer(true, ECOLE, jour(30));
+  assert.equal(await essai(), "");
+  assert.equal((await compte("/postes", directeur)).corps.nom, "École Jules-Verne");
+});
+test("à zéro crédit, un ordinateur relié est refusé même en mode compter ; le compte lui-même ne l'est pas", async () => {
+  const { env, directeur, declarer, relier, requete } = await decor();
+  await declarer();
+  const { cookie } = await relier("Anne");
+  await (await ouvrirGeneration(requete(cookie), env, "exoeduc")).fin(true); // ouvre la ligne du compte
+  await env.BUDGET.prepare("UPDATE credits_comptes SET pris_mois = gratuits").run();
+  assert.match((await ouvrirGeneration(requete(cookie), env, "exoeduc")).refus, /plus de crédits/);
+  assert.equal((await ouvrirGeneration(requete(directeur), env, "exoeduc")).refus, "");
 });
