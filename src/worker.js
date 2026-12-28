@@ -10,6 +10,8 @@ import { handleCompte, phraseCreditsOfferts } from "./comptes.js";
 import { handleOffres } from "./etablissement.js";
 import { estPageConnexionApp, handleCompteApplication } from "./compte-application.js";
 import { handleAchatsGoogle, retirerAchatsAnnules } from "./achats-google.js";
+import { conditionsVisibles, handleAchatsStripe, handleFacturesAdmin, handleWebhookStripe, reprendreRetractations, purgerAchats } from "./achats-stripe.js";
+import { completerConditions } from "./conditions.js";
 import { handleSignalement } from "./signalement.js";
 import { handleExamen } from "./examen.js";
 import { handleBibliothequeExo } from "./exoeduc/bibliotheque.ts";
@@ -104,8 +106,10 @@ export default {
   async scheduled(controller, env, ctx) {
     if (env.BUDGET && env.GCP_BILLING_SA_JSON) ctx.waitUntil(synchroniserGoogle(env));
     if (env.BUDGET) ctx.waitUntil(Promise.all([purgerCredits(env.BUDGET), purgerEmpreintes(env.BUDGET)]));
+    if (env.BUDGET) ctx.waitUntil(purgerAchats(env.BUDGET).catch((e) => console.error("effacement après 10 ans", String(e))));
     if (env.BUDGET) ctx.waitUntil(effacerVieuxDevis(env.BUDGET).catch((e) => console.error("vieux devis", String(e))));
     if (env.BUDGET && env.GOOGLE_PLAY_SA_JSON) ctx.waitUntil(retirerAchatsAnnules(env).catch((e) => console.error("achats annulés", String(e))));
+    if (env.BUDGET && env.STRIPE_SECRET_KEY) ctx.waitUntil(reprendreRetractations(env).catch((e) => console.error("rétractations", String(e))));
   },
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -182,6 +186,11 @@ export default {
     if (pathname === "/api/admin/credits" || pathname.startsWith("/api/admin/credits/")) {
       return handleCreditsAdmin(request, env, url);
     }
+    // Factures des achats par carte (privé), pour la comptabilité.
+    if (pathname === "/api/admin/factures" || pathname === "/api/admin/factures/debloquer") {
+      if (!(await adminConnecte(request, env.TESTEURS))) return new Response("Forbidden", { status: 403 });
+      return handleFacturesAdmin(request, env, url);
+    }
     // Espace admin privé (/admin/budget et ses fichiers) : rien n'est servi sans la session
     // administrateur ; sinon retour à la page de connexion /admin.
     if (pathname.startsWith("/admin/") && !(await adminConnecte(request, env.TESTEURS))) {
@@ -251,6 +260,9 @@ export default {
     }
     // Application Android NumEduc : crédits achetés avec Google Play, signalement d'un contenu, accès des examinateurs de Google.
     if (pathname === "/api/compte/achats/google") return handleAchatsGoogle(request, env);
+    // Crédits achetés par carte sur la page Mon compte (Stripe).
+    if (pathname === "/api/compte/achats/carte" || /^\/api\/compte\/achats\/carte\/(retour|facture|retractation)$/.test(pathname)) return handleAchatsStripe(request, env, url);
+    if (pathname === "/api/stripe/webhook") return handleWebhookStripe(request, env);
     if (pathname === "/api/compte/signaler") return handleSignalement(request, env);
     if (pathname === "/acces-examen") {
       const res = await handleExamen(request, env);
@@ -270,8 +282,12 @@ export default {
     }
     if (env.ASSETS) {
       // Le défi de l'application est dans l'adresse (il survit ainsi au passage par /inscription) : même page pour tous.
+      // Conditions de vente : absentes tant que la vente par carte n'est pas décidée (VENTE_CARTE).
+      const conditions = /^\/conditions-de-vente(\.html|\/)?$/.test(pathname);
+      if (conditions && !conditionsVisibles(env)) return withHeaders(await env.ASSETS.fetch(new Request(url.origin + "/page-absente", request)), pathname);
       const fichier = estPageConnexionApp(pathname) ? new Request(url.origin + "/connexion-app", request) : request;
       const res = withHeaders(await env.ASSETS.fetch(fichier), pathname);
+      if (conditions && res.status === 200) return completerConditions(res, env);
       // Préversion de test (Worker numeduc-preview) : jamais indexée par les moteurs de recherche.
       if (env.APERCU === "oui") res.headers.set("X-Robots-Tag", "noindex, nofollow");
       // Page d'administration des testeurs : jamais indexée.

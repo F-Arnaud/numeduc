@@ -11,7 +11,7 @@
 // Les crédits qui restent à la fin de l'année sont gardés. Le paiement se fait hors du site : l'administrateur l'enregistre.
 import { adressesDepart } from "./adresses-pro.js";
 import { ajouterAchat, lireReglagesCredits, preparerCredits } from "./credits.js";
-import { etatAbonnement } from "./acces-testeurs.js";
+import { DELAI_ABONNEMENT_JOURS, etatAbonnement } from "./acces-testeurs.js";
 import { DUREE_COMPTE } from "./testeurs.js";
 
 export const OFFRES_DEPART = [
@@ -120,4 +120,17 @@ export async function enregistrerPaiement(env, email, { genre, personnes, demand
   const { inscription } = await lireReglagesCredits(env.BUDGET);
   await ajouterAchat(env.BUDGET, { id: demande, compte: email, credits: offre.credits, gratuits: inscription, note: genre === "annee" ? `Année, jusqu'à ${personnes} personnes, ${euros(offre.prix)}` : `Recharge, ${euros(offre.recharge)}` });
   return { etablissement: compte.etablissement, credits: offre.credits };
+}
+
+/** Année remboursée : la date recule d'un an. Si elle retombe sur le jour de l'ouverture, il n'y avait rien avant : l'accès s'arrête tout de suite. */
+export async function annulerAnnee(env, email, { paiement, jour, personnes }) {
+  const cle = "utilisateur:" + email, compte = await env.TESTEURS.get(cle, { type: "json" }), e = compte && compte.etablissement;
+  if (!e || !e.jusqu || e.annule === paiement) return;
+  const d = new Date(e.jusqu + "T12:00:00Z");
+  d.setUTCFullYear(d.getUTCFullYear() - 1);
+  let jusqu = d.toISOString().slice(0, 10);
+  if (jusqu <= jour) jusqu = new Date(Date.parse(jour + "T12:00:00Z") - (DELAI_ABONNEMENT_JOURS + 2) * 86400000).toISOString().slice(0, 10);
+  // Le nombre de personnes d'avant ne revient que si aucune autre année n'a été payée depuis.
+  compte.etablissement = { ...e, jusqu, annule: paiement, ...(e.paiement === paiement && personnes && { personnes }) };
+  await env.TESTEURS.put(cle, JSON.stringify(compte), { expirationTtl: DUREE_COMPTE });
 }
