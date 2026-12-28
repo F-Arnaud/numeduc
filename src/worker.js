@@ -224,7 +224,7 @@ export default {
     if (pathname === "/api/generations") {
       return handleGenerations(request, env);
     }
-    // Lien entre l'application Android Scan Manuscrit et un compte NumEduc (page /connexion-app/<défi>).
+    // Lien entre les applications Android (Scan Manuscrit, NumEduc) et un compte (pages /connexion-app/…).
     if (pathname === "/api/compte/application" || pathname.startsWith("/api/compte/application/")) {
       return handleCompteApplication(request, env, url);
     }

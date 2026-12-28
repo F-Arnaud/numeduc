@@ -3,7 +3,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
-import { fabriquerCookie } from "../src/acces-testeurs.js";
+import { compteReconnu, fabriquerCookie } from "../src/acces-testeurs.js";
 import { estPageConnexionApp, handleCompteApplication } from "../src/compte-application.js";
 
 const EMAIL = "camille@example.com", CLE = "utilisateur:" + EMAIL;
@@ -74,9 +74,30 @@ test("compte supprimé puis recréé : l'ancien jeton ne sert plus", async () =>
   env.m.set(CLE, JSON.stringify({ email: EMAIL, inscrit: "2027-01-02" }));
   assert.equal(await lire(), 401);
 });
+test("application NumEduc : la session du compte, jamais pour un code de Scan Manuscrit", async () => {
+  const env = creer(), { adresse } = await appel(env, "/autoriser", { defi: DEFI, application: "numeduc" }, await cookie(env));
+  assert.ok(adresse.startsWith("numeduc://connexion?code="));
+  const echanger = async (code, secret) => {
+    const url = new URL("https://numeduc.fr/api/compte/application/echanger");
+    return handleCompteApplication(new Request(url, { method: "POST", body: JSON.stringify({ code, secret }) }), env, url);
+  };
+  const c = new URL(adresse).searchParams.get("code");
+  const refus = await echanger(c, "x".repeat(43));
+  assert.equal(refus.status, 400);
+  assert.equal(refus.headers.get("Set-Cookie"), null);
+  const r = await echanger(c, SECRET);
+  assert.deepEqual(await r.json(), { ok: true });
+  const session = r.headers.get("Set-Cookie").split(";")[0];
+  assert.equal(await compteReconnu(new Request("https://numeduc.fr/", { headers: { Cookie: session } }), env.TESTEURS), EMAIL);
+  const scan = await echanger(await code(env), SECRET);
+  assert.equal(scan.headers.get("Set-Cookie"), null);
+  assert.ok((await scan.json()).jeton);
+});
 test("adresse de la page : seulement avec un défi complet", () => {
   assert.ok(estPageConnexionApp("/connexion-app/" + DEFI));
+  assert.ok(estPageConnexionApp("/connexion-app/numeduc/" + DEFI));
   assert.ok(!estPageConnexionApp("/connexion-app/abc"));
+  assert.ok(!estPageConnexionApp("/connexion-app/autre/" + DEFI));
 });
 test("un scan prend un crédit, une seule fois ; échec rendu ; solde vide refusé, même en mode « compter »", async () => {
   const env = { ...creer(), BUDGET: base() };
