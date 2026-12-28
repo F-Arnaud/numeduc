@@ -1,48 +1,61 @@
 // Crédits achetés par carte sur la page Mon compte, avec la page de paiement de Stripe (Checkout).
 // Aucune donnée de carte ne passe par NumEduc.
 //
-//   1. GET  /api/compte/achats/carte         la vente est-elle ouverte, et les packs.
-//   2. POST /api/compte/achats/carte { pack } crée le paiement chez Stripe et rend l'adresse de sa page.
+//   1. GET  /api/compte/achats/carte          la vente est-elle ouverte, ce qui est vendu, et les achats déjà faits.
+//      Particulier : packs ; compte établissement : recharges. Prix lus dans les réglages de l'admin (src/offres.js).
+//   2. POST /api/compte/achats/carte { produit, acheteur, accord } crée le paiement chez Stripe et rend l'adresse de sa page.
 //   3. La personne paie chez Stripe, puis revient sur /mon-compte?achat=fait&session=…
-//   4. Les crédits arrivent par deux chemins, sans jamais compter double (même identifiant d'achat) :
+//   4. Les crédits et la facture arrivent par deux chemins, sans jamais compter double (même identifiant d'achat) :
 //      - POST /api/stripe/webhook : Stripe prévient le site, même si la personne a fermé la page ;
 //      - POST /api/compte/achats/carte/retour { session } : au retour, le site demande lui-même à Stripe si c'est payé.
-//   5. Remboursement total depuis Stripe, ou contestation perdue : les crédits de l'achat sont retirés, sans passer sous zéro.
-//      Remboursement partiel : rien n'est retiré tout seul, l'administrateur ajuste le solde.
+//   5. GET  /api/compte/achats/carte/facture?numero=… : la facture ou l'avoir, en PDF (src/factures.js).
+//   6. POST /api/compte/achats/carte/retractation { achat } : un particulier renonce à son achat dans les 14 jours. Les crédits
+//      non utilisés sont retirés et remboursés, au prix payé ; un avoir est créé. Stripe en panne : repris toutes les heures.
+//   7. Remboursement total fait depuis Stripe, ou contestation perdue : crédits retirés, sans passer sous zéro, et avoir.
+//      Remboursement partiel fait depuis Stripe : rien n'est automatique, ni les crédits ni l'avoir.
 //
-// La vente demande VENTE_CARTE = "oui" (wrangler.jsonc) et deux secrets Cloudflare :
+// La vente demande VENTE_CARTE = "oui" (wrangler.jsonc) et des secrets Cloudflare :
 //   STRIPE_SECRET_KEY      clé limitée (rk_…) ou secrète (sk_…). De test sur test.numeduc.fr, réelle sur numeduc.fr : l'inverse
 //                          laisse la vente fermée.
 //   STRIPE_WEBHOOK_SECRET  secret de signature (whsec_…) de la destination d'événements /api/stripe/webhook, qui écoute
 //                          checkout.session.completed, charge.refunded et charge.dispute.closed.
-import { compteReconnu } from "./acces-testeurs.js";
+//   VENDEUR_ADRESSE, VENDEUR_TELEPHONE, MEDIATEUR   exigés par la loi sur les factures et les conditions de vente (lignes séparées
+//                          par « | »). Sans eux, la vente reste fermée sur numeduc.fr ; le site de test affiche « à compléter ».
+import { compteEnFormation, compteReconnu } from "./acces-testeurs.js";
 import { crediterAchat, empreinteCompte, preparerAchats, retirerAchat, signer } from "./achats.js";
+import { lireAcheteur } from "./acheteur.js";
 import { lireReglagesCredits, preparerCredits } from "./credits.js";
-import { json, memeOrigine, tropDeDemandes } from "./testeurs.js";
+import { creerTableFactures, courriel, ecrireFacture, euros, jourParis, reponsePdf, vendeurActuel } from "./factures.js";
+import { lireOffres, lirePacks } from "./offres.js";
+import { envoyerMail, json, memeOrigine, tropDeDemandes } from "./testeurs.js";
 
 const API = "https://api.stripe.com/v1";
 const VERSION = "2026-12-16.endive";
-/** Grille décidée par Arnaud le 28/12/2026 ; l'application Android a ses propres prix. */
-export const PACKS = {
-  carte_3: { credits: 3, centimes: 99 },
-  carte_16: { credits: 16, centimes: 399 },
-  carte_60: { credits: 60, centimes: 999 },
-  carte_180: { credits: 180, centimes: 2499 },
-};
 const SOURCE = "numeduc-credits"; // le compte Stripe peut servir à d'autres ventes : elles sont ignorées ici
 const SESSION = /^cs_[A-Za-z0-9_]{10,200}$/;
-const PAIEMENTS_PAR_HEURE = 60;
+const DEMANDES_PAR_HEURE = 60;
 const TOLERANCE_S = 300;
+const JOURS_RETRACTATION = 14;
+// Le délai est repoussé au jour ouvrable suivant quand il finit un week-end ou un jour férié : trois jours de marge couvrent tous les cas.
+const JOURS_ACCEPTES = JOURS_RETRACTATION + 3;
+const JOUR_MS = 86400000;
 
+export const conditionsVisibles = (env) => env.VENTE_CARTE === "oui";
 export function venteOuverte(env) {
-  const cle = /^(?:sk|rk)_(test|live)_/.exec(env.STRIPE_SECRET_KEY || "");
-  return env.VENTE_CARTE === "oui" && !!cle && !!env.STRIPE_WEBHOOK_SECRET && (cle[1] === "test") === (env.APERCU === "oui");
+  const cle = /^(?:sk|rk)_(test|live)_/.exec(env.STRIPE_SECRET_KEY || ""), essai = env.APERCU === "oui";
+  return conditionsVisibles(env) && !!cle && !!env.STRIPE_WEBHOOK_SECRET && (cle[1] === "test") === essai
+    && (essai || !!(env.VENDEUR_ADRESSE && env.VENDEUR_TELEPHONE && env.MEDIATEUR));
 }
 
-async function stripe(env, chemin, champs) {
+async function preparer(db) {
+  await preparerAchats(db);
+  await creerTableFactures(db).run();
+}
+
+async function stripe(env, chemin, champs, unique) {
   const res = await fetch(API + chemin, {
     method: champs ? "POST" : "GET",
-    headers: { Authorization: "Bearer " + env.STRIPE_SECRET_KEY, "Stripe-Version": VERSION },
+    headers: { Authorization: "Bearer " + env.STRIPE_SECRET_KEY, "Stripe-Version": VERSION, ...(unique && { "Idempotency-Key": unique }) },
     body: champs && new URLSearchParams(champs),
   });
   const d = await res.json().catch(() => ({}));
@@ -50,9 +63,17 @@ async function stripe(env, chemin, champs) {
   return d;
 }
 
-async function creerPaiement(env, email, id, origine) {
-  const pack = PACKS[id];
+/** Ce que ce compte peut acheter : { id, credits, centimes }. */
+async function lireProduits(env, fiche) {
+  if (!(fiche && fiche.etablissement)) return lirePacks(env.BUDGET);
+  return (await lireOffres(env.BUDGET)).map((o) => ({ id: "recharge_" + o.personnes, credits: o.credits, centimes: Math.round(o.recharge * 100) }));
+}
+const lireFiche = (env, email) => env.TESTEURS.get("utilisateur:" + email, { type: "json" });
+
+async function creerPaiement(env, email, produit, acheteur, origine) {
   const { nom } = await lireReglagesCredits(env.BUDGET);
+  const metadata = { source: SOURCE, compte: email, produit: produit.id, credits: String(produit.credits), accord: acheteur.type === "particulier" ? new Date().toISOString() : "" };
+  for (const [c, v] of Object.entries(acheteur)) metadata["acheteur_" + c] = v;
   const session = await stripe(env, "/checkout/sessions", {
     mode: "payment",
     locale: "fr",
@@ -60,60 +81,190 @@ async function creerPaiement(env, email, id, origine) {
     "adaptive_pricing[enabled]": "false",
     "line_items[0][quantity]": "1",
     "line_items[0][price_data][currency]": "eur",
-    "line_items[0][price_data][unit_amount]": String(pack.centimes),
-    "line_items[0][price_data][product_data][name]": `${pack.credits} ${nom[1]} NumEduc`,
+    "line_items[0][price_data][unit_amount]": String(produit.centimes),
+    "line_items[0][price_data][product_data][name]": `${produit.credits} ${nom[1]} NumEduc`,
     customer_email: email,
     "payment_intent_data[receipt_email]": email,
     // L'adresse du compte, et non celle de la page de paiement, décide qui reçoit les crédits.
-    "metadata[source]": SOURCE,
-    "metadata[compte]": email,
-    "metadata[pack]": id,
-    "metadata[credits]": String(pack.credits),
+    ...Object.fromEntries(Object.entries(metadata).filter(([, v]) => v).map(([c, v]) => [`metadata[${c}]`, v])),
     success_url: origine + "/mon-compte?achat=fait&session={CHECKOUT_SESSION_ID}",
     cancel_url: origine + "/mon-compte?achat=annule",
   });
   return session.url;
 }
 
-/** Donne les crédits d'une session payée ; rend leur nombre, ou 0 si elle n'est pas payée ou pas à nous. */
-async function crediterSession(env, session) {
+/** Donne les crédits et la facture d'une session payée ; rend { credits, facture }, ou null si elle n'est pas payée ou pas à nous. */
+async function crediterSession(env, session, origine) {
   const m = session.metadata || {}, credits = Number(m.credits);
-  if (m.source !== SOURCE || session.payment_status !== "paid" || !m.compte || !Number.isInteger(credits) || credits <= 0) return 0;
-  const db = env.BUDGET, id = "stripe:" + session.id, commande = String(session.payment_intent || "");
-  await preparerAchats(db);
+  if (m.source !== SOURCE || session.payment_status !== "paid" || !m.compte || !Number.isInteger(credits) || credits <= 0) return null;
+  const db = env.BUDGET, id = "stripe:" + session.id, essai = !session.livemode;
+  const commande = String(session.payment_intent || ""), centimes = session.amount_total;
+  await preparer(db);
   if (!(await db.prepare("SELECT 1 FROM credits_achats WHERE id = ?").bind(id).first())) {
-    const note = (session.livemode ? "Carte, Stripe " : "Achat d’essai, Stripe ") + commande;
-    await crediterAchat(db, m.compte, { id, compte: await empreinteCompte(env.TESTEURS, m.compte), produit: m.pack, credits, commande, essai: !session.livemode, note });
+    const compte = await empreinteCompte(env.TESTEURS, m.compte), ts = new Date().toISOString();
+    const acheteur = { email: m.compte };
+    for (const [c, v] of Object.entries(m)) if (c.startsWith("acheteur_")) acheteur[c.slice(9)] = v;
+    const { nom } = await lireReglagesCredits(db);
+    const donnees = {
+      vendeur: vendeurActuel(env), acheteur, reglement: { ts, reference: commande },
+      designation: `${credits} ${nom[1]} pour les applications NumEduc`, detail: "Service numérique en ligne, sans abonnement ni date limite",
+    };
+    const nouveau = await crediterAchat(db, m.compte,
+      { id, compte, produit: m.produit, credits, commande, essai, centimes, note: `${essai ? "Achat d’essai" : "Carte"}, ${euros(centimes)}, ${commande}` },
+      [ecrireFacture(db, { essai, achat: id, compte, centimes, donnees })]);
+    if (nouveau) await confirmerParMail(env, m, { credits, centimes, nom, ts, acheteur, origine });
   }
-  return credits;
+  const f = await db.prepare("SELECT numero FROM factures WHERE achat = ? AND centimes > 0").bind(id).first();
+  return { credits, facture: f ? f.numero : "" };
+}
+
+async function ecrire(env, to, subject, lignes) {
+  try {
+    await envoyerMail(env, { to, from: { email: courriel(env), name: "NumEduc" }, subject, text: [...lignes, "", "NumEduc – https://numeduc.fr"].join("\n") });
+    return true;
+  } catch (e) {
+    console.error("achat Stripe : mail non parti", e && (e.code || e.message));
+    return false;
+  }
+}
+
+/** Confirmation du contrat, que la loi demande sur un support que l'acheteur peut garder. */
+function confirmerParMail(env, m, { credits, centimes, nom, ts, acheteur, origine }) {
+  const v = vendeurActuel(env), particulier = acheteur.type !== "etablissement";
+  return ecrire(env, m.compte, "NumEduc – votre achat de " + nom[1], [
+    "Bonjour,", "",
+    `Votre achat est confirmé : ${credits} ${nom[1]} pour ${euros(centimes)}, payés par carte le ${jourParis(ts)}, en une fois et sans abonnement. Ils sont déjà sur votre compte et n'ont pas de date limite.`,
+    "", `Votre facture : ${origine}/mon-compte#achats`, `Conditions de vente : ${origine}/conditions-de-vente`,
+    ...(particulier ? [
+      "", `CHANGER D'AVIS. Vous avez ${JOURS_RETRACTATION} jours pour renoncer à cet achat, sans donner de raison : bouton « Renoncer au contrat ici » sur votre page Mon compte, ou un simple message à ${v.email}. Vous avez demandé à recevoir vos ${nom[1]} tout de suite : ceux que vous avez déjà utilisés ne sont pas remboursés, les autres le sont, sur la carte qui a servi à payer, dans les ${JOURS_RETRACTATION} jours.`,
+      "", "GARANTIE. La garantie légale de conformité couvre ce service pendant deux ans.",
+      "", `EN CAS DE LITIGE. Écrivez-nous d'abord à ${v.email}. Sans solution, vous pouvez saisir gratuitement le médiateur de la consommation : ${(env.MEDIATEUR || "[à compléter]").replace(/\s*\|\s*/g, ", ")}.`,
+    ] : []),
+    "", `Vendeur : ${v.nom}, ${v.marque}, ${v.adresse.replace(/\s*\|\s*/g, ", ")}, SIRET ${v.siret}, téléphone ${env.VENDEUR_TELEPHONE || "[à compléter]"}.`,
+  ]);
+}
+
+const finRetractation = (ts) => new Date(Date.parse(ts) + JOURS_RETRACTATION * JOUR_MS).toISOString();
+/** Un particulier peut encore renoncer à cet achat. */
+const peutRenoncer = (a, acheteur) => a.statut === "fait" && acheteur.type === "particulier" && Date.now() - Date.parse(a.ts) < JOURS_ACCEPTES * JOUR_MS;
+/** Prix des crédits rendus, arrondi en faveur de l'acheteur. */
+const montantRendu = (a, rendus) => (rendus >= a.credits ? a.centimes : Math.ceil((a.centimes * rendus) / a.credits));
+
+async function lireAchats(env, email) {
+  const db = env.BUDGET, compte = await empreinteCompte(env.TESTEURS, email);
+  await preparer(db);
+  const [achats, factures, solde] = await Promise.all([
+    db.prepare("SELECT * FROM credits_achats WHERE compte = ? AND id LIKE 'stripe:%' ORDER BY ts DESC LIMIT 100").bind(compte).all(),
+    db.prepare("SELECT numero, achat, centimes, donnees FROM factures WHERE compte = ? ORDER BY ts DESC LIMIT 200").bind(compte).all(),
+    db.prepare("SELECT achetes FROM credits_comptes WHERE compte = ?").bind(email).first(),
+  ]);
+  const lus = factures.results.map((f) => ({ ...f, donnees: JSON.parse(f.donnees) }));
+  const { email: _email, ...dernier } = (lus.find((f) => f.centimes > 0) || { donnees: { acheteur: {} } }).donnees.acheteur;
+  return {
+    acheteur: dernier,
+    achats: achats.results.map((a) => {
+      const docs = lus.filter((f) => f.achat === a.id), facture = docs.find((f) => f.centimes > 0), avoir = docs.find((f) => f.centimes < 0);
+      const rendus = Math.min(a.credits, (solde && solde.achetes) || 0);
+      return {
+        id: a.id, ts: a.ts, credits: a.credits, centimes: a.centimes, statut: a.statut, facture: facture ? facture.numero : "", avoir: avoir ? avoir.numero : "",
+        ...(facture && peutRenoncer(a, facture.donnees.acheteur) && { renoncer: { nom: facture.donnees.acheteur.nom, jusqu: finRetractation(a.ts), credits: rendus, centimes: montantRendu(a, rendus) } }),
+      };
+    }),
+  };
+}
+
+async function renoncer(env, email, id, origine) {
+  const db = env.BUDGET, compte = await empreinteCompte(env.TESTEURS, email);
+  await preparer(db);
+  const lire = () => db.prepare("SELECT a.*, f.donnees, f.numero FROM credits_achats a JOIN factures f ON f.achat = a.id AND f.centimes > 0 WHERE a.id = ? AND a.compte = ?").bind(id, compte).first();
+  let a = await lire();
+  if (!a || !peutRenoncer(a, JSON.parse(a.donnees).acheteur)) return json({ erreur: "impossible", message: "Cet achat ne peut plus être annulé ici." }, 409);
+  const recu = new Date();
+  if (!(await retirerAchat(db, id, "Rétractation", { statut: "retractation" }))) return json({ erreur: "impossible", message: "Cet achat est déjà annulé." }, 409);
+  a = await lire();
+  const centimes = montantRendu(a, a.rendus), nom = JSON.parse(a.donnees).acheteur.nom;
+  const quand = new Intl.DateTimeFormat("fr-FR", { timeZone: "Europe/Paris", dateStyle: "long", timeStyle: "medium" }).format(recu);
+  const mail = await ecrire(env, email, "NumEduc – votre rétractation est enregistrée", [
+    "Bonjour,", "", "Nous accusons réception de votre déclaration de rétractation :", "",
+    `« ${nom} (${email}) renonce à l'achat de ${a.credits} crédits NumEduc du ${jourParis(a.ts)}, facture ${a.numero}. »`, "",
+    `Déclaration envoyée le ${quand} (heure de Paris).`, "",
+    a.rendus ? `${a.rendus} crédits non utilisés sont retirés de votre compte. ${euros(centimes)} vous sont remboursés sur la carte qui a servi à payer, au plus tard sous ${JOURS_RETRACTATION} jours.` : "Tous les crédits de cet achat ont été utilisés : il n'y a rien à rembourser.",
+    ...(centimes ? ["", `Votre avoir : ${origine}/mon-compte#achats`] : []),
+  ]);
+  let rembourse = true;
+  try { await rembourserRetractation(env, a); } catch (e) {
+    rembourse = false;
+    console.error("rétractation : remboursement à reprendre", String(e));
+    if (env.CONTACT_TO) await ecrire(env, env.CONTACT_TO, "NumEduc – remboursement en attente", [`Une personne a renoncé à son achat, mais Stripe n'a pas accepté le remboursement de ${euros(centimes)}.`, "", `Paiement : ${a.commande}`, `Facture : ${a.numero}`, "", "Le site réessaie toutes les heures. Vérifiez le solde du compte Stripe."]);
+  }
+  return json({ rendus: a.rendus, centimes, mail, rembourse });
+}
+
+/** Rembourse une seule fois, puis écrit l'avoir. Repris toutes les heures tant que l'achat est au statut « retractation ». */
+async function rembourserRetractation(env, a) {
+  const db = env.BUDGET, centimes = montantRendu(a, a.rendus);
+  if (centimes) {
+    const { data } = await stripe(env, "/refunds?limit=100&payment_intent=" + encodeURIComponent(a.commande));
+    if (!data.some((r) => (r.metadata || {}).achat === a.id && !["failed", "canceled"].includes(r.status))) {
+      await stripe(env, "/refunds", { payment_intent: a.commande, amount: String(centimes), reason: "requested_by_customer", "metadata[achat]": a.id }, `retractation-${a.id}`);
+    }
+  }
+  await db.batch([
+    ...(centimes ? [avoirPour(db, a, centimes, `Rétractation : ${a.rendus} crédits non utilisés sur ${a.credits}`)] : []),
+    db.prepare("UPDATE credits_achats SET statut = 'annule' WHERE id = ?").bind(a.id),
+  ]);
+}
+
+/** a : ligne de credits_achats jointe à sa facture (numero, donnees). */
+function avoirPour(db, a, centimes, designation) {
+  const { vendeur, acheteur } = JSON.parse(a.donnees);
+  return ecrireFacture(db, { avoir: true, essai: !!a.essai, achat: a.id, compte: a.compte, centimes: -centimes, donnees: { vendeur, acheteur, designation, origine: { numero: a.numero, ts: a.ts }, reglement: { ts: new Date().toISOString(), reference: a.commande } } });
+}
+
+export async function reprendreRetractations(env) {
+  await preparer(env.BUDGET);
+  const { results } = await env.BUDGET.prepare("SELECT a.*, f.donnees, f.numero FROM credits_achats a JOIN factures f ON f.achat = a.id AND f.centimes > 0 WHERE a.statut = 'retractation' LIMIT 20").all();
+  for (const a of results) await rembourserRetractation(env, a).catch((e) => console.error("rétractation à reprendre", a.id, String(e)));
 }
 
 export async function handleAchatsStripe(request, env, url) {
   if (!env.TESTEURS || !env.BUDGET) return json({ erreur: "base_absente" }, 503);
   if (!memeOrigine(request)) return json({ erreur: "origine" }, 403);
-  const retour = url.pathname.endsWith("/retour");
-  if (!["GET", "POST"].includes(request.method) || (retour && request.method === "GET")) return json({ erreur: "methode" }, 405);
+  const action = url.pathname.slice("/api/compte/achats/carte".length);
+  const methodes = { "": ["GET", "POST"], "/facture": ["GET"], "/retour": ["POST"], "/retractation": ["POST"] };
+  if (!methodes[action].includes(request.method)) return json({ erreur: "methode" }, 405);
   const email = await compteReconnu(request, env.TESTEURS);
   if (!email) return json({ erreur: "non_connecte" }, 401);
-  if (request.method === "GET") {
-    if (!venteOuverte(env)) return json({ ouvert: false });
-    await preparerCredits(env.BUDGET);
-    const { nom } = await lireReglagesCredits(env.BUDGET);
-    return json({ ouvert: true, essai: env.APERCU === "oui", nom, packs: Object.entries(PACKS).map(([id, p]) => ({ id, ...p })) });
+  const db = env.BUDGET;
+  if (action === "/facture") {
+    await preparer(db);
+    const f = await db.prepare("SELECT * FROM factures WHERE numero = ? AND compte = ?").bind(url.searchParams.get("numero") || "", await empreinteCompte(env.TESTEURS, email)).first();
+    return f ? reponsePdf(f) : json({ erreur: "inconnue" }, 404);
   }
-  if (!venteOuverte(env)) return json({ erreur: "ferme", message: "L’achat de crédits n’est pas ouvert." }, 503);
-  if (await tropDeDemandes(env, request, "achat-carte", PAIEMENTS_PAR_HEURE)) return json({ erreur: "trop", message: "Trop de demandes. Réessayez dans une heure." }, 429);
+  if (request.method === "GET") {
+    await preparerCredits(db);
+    const [fiche, { nom }, deja, illimite] = await Promise.all([lireFiche(env, email), lireReglagesCredits(db), lireAchats(env, email), compteEnFormation(env.TESTEURS, email)]);
+    const ouvert = venteOuverte(env) && !illimite;
+    return json({ ouvert, nom, ...deja, ...(ouvert && { essai: env.APERCU === "oui", etablissement: !!(fiche && fiche.etablissement), produits: await lireProduits(env, fiche) }) });
+  }
+  if (await tropDeDemandes(env, request, "achat-carte", DEMANDES_PAR_HEURE)) return json({ erreur: "trop", message: "Trop de demandes. Réessayez dans une heure." }, 429);
   const corps = (await request.json().catch(() => null)) || {};
   try {
-    if (retour) {
+    // Une personne peut renoncer et retrouver ses crédits même si la vente vient d'être refermée.
+    if (action === "/retractation") return await renoncer(env, email, String(corps.achat || ""), url.origin);
+    if (action === "/retour") {
       if (!SESSION.test(corps.session || "")) return json({ erreur: "session" }, 400);
       const session = await stripe(env, "/checkout/sessions/" + corps.session);
       if ((session.metadata || {}).compte !== email) return json({ erreur: "autre_compte" }, 409);
-      return json({ credits: await crediterSession(env, session) });
+      return json((await crediterSession(env, session, url.origin)) || { credits: 0 });
     }
-    if (!Object.hasOwn(PACKS, String(corps.pack))) return json({ erreur: "pack" }, 400);
-    await preparerCredits(env.BUDGET);
-    return json({ url: await creerPaiement(env, email, corps.pack, url.origin) });
+    if (!venteOuverte(env)) return json({ erreur: "ferme", message: "L’achat de crédits n’est pas ouvert." }, 503);
+    const produit = (await lireProduits(env, await lireFiche(env, email))).find((p) => p.id === corps.produit);
+    if (!produit) return json({ erreur: "produit", champ: "produit", message: "Choisissez un nombre de crédits." }, 400);
+    const { acheteur, ...refus } = lireAcheteur(corps.acheteur);
+    if (!acheteur) return json({ erreur: "acheteur", ...refus }, 400);
+    if (acheteur.type === "particulier" && corps.accord !== true) return json({ erreur: "accord", champ: "accord", message: "Cochez la case pour recevoir vos crédits tout de suite." }, 400);
+    return json({ url: await creerPaiement(env, email, produit, acheteur, url.origin) });
   } catch (e) {
     console.error("achat Stripe", String(e));
     return json({ erreur: "indisponible", message: "Le service de paiement ne répond pas. Réessayez dans quelques minutes." }, 502);
@@ -144,7 +295,7 @@ export async function handleWebhookStripe(request, env) {
     const ev = JSON.parse(corps), objet = ev.data.object;
     // Un paiement de test ne donne jamais de crédits sur le vrai site.
     if (!!ev.livemode === (env.APERCU === "oui")) return json({ ignore: "mode" });
-    if (ev.type === "checkout.session.completed") await crediterSession(env, objet);
+    if (ev.type === "checkout.session.completed") await crediterSession(env, objet, new URL(request.url).origin);
     else if ((ev.type === "charge.refunded" && objet.refunded) || (ev.type === "charge.dispute.closed" && objet.status === "lost")) await rembourser(env, objet.payment_intent);
     return json({ recu: true });
   } catch (e) {
@@ -153,9 +304,24 @@ export async function handleWebhookStripe(request, env) {
   }
 }
 
+/** Argent déjà rendu par Stripe : crédits retirés et avoir du prix entier. Sans effet après une rétractation. */
 async function rembourser(env, commande) {
   if (!commande) return;
-  await preparerAchats(env.BUDGET);
-  const achat = await env.BUDGET.prepare("SELECT id FROM credits_achats WHERE commande = ? AND id LIKE 'stripe:%'").bind(String(commande)).first();
-  if (achat) await retirerAchat(env.BUDGET, achat.id, "Stripe " + commande);
+  const db = env.BUDGET;
+  await preparer(db);
+  const a = await db.prepare("SELECT a.*, f.donnees, f.numero FROM credits_achats a JOIN factures f ON f.achat = a.id AND f.centimes > 0 WHERE a.commande = ? AND a.id LIKE 'stripe:%'").bind(String(commande)).first();
+  if (a) await retirerAchat(db, a.id, "Stripe " + commande, { jointes: [avoirPour(db, a, a.centimes, `Remboursement de l’achat de ${a.credits} crédits`)] });
+}
+
+/** Admin : toutes les factures, ou une seule en PDF (?numero=…). Session administrateur déjà vérifiée. */
+export async function handleFacturesAdmin(env, url) {
+  if (!env.BUDGET) return json({ erreur: "base_absente" }, 503);
+  await preparer(env.BUDGET);
+  const numero = url.searchParams.get("numero");
+  if (numero) {
+    const f = await env.BUDGET.prepare("SELECT * FROM factures WHERE numero = ?").bind(numero).first();
+    return f ? reponsePdf(f) : json({ erreur: "inconnue" }, 404);
+  }
+  const { results } = await env.BUDGET.prepare("SELECT numero, ts, centimes, donnees FROM factures ORDER BY ts DESC LIMIT 1000").all();
+  return json({ factures: results.map(({ donnees, ...f }) => { const { acheteur } = JSON.parse(donnees); return { ...f, client: acheteur.nom, siret: acheteur.siret || "" }; }) });
 }

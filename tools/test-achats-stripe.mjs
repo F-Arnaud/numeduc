@@ -1,129 +1,135 @@
-// Achats de crédits par carte (Stripe), sans réseau : node --test tools/test-achats-stripe.mjs
+// Achats de crédits par carte (Stripe), factures et rétractation, sans réseau : node --test tools/test-achats-stripe.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createHmac } from "node:crypto";
-import { DatabaseSync } from "node:sqlite";
-import { fabriquerCookie } from "../src/acces-testeurs.js";
-import { handleAchatsStripe, handleWebhookStripe, PACKS } from "../src/achats-stripe.js";
-import { creditsDuCompte } from "../src/credits.js";
+import { reprendreRetractations } from "../src/achats-stripe.js";
+import { lireAcheteur } from "../src/acheteur.js";
+import { euros, pdfFacture } from "../src/factures.js";
+import { PACKS_DEPART } from "../src/offres.js";
+import { couper, largeur } from "../src/pdf.js";
+import { AUTRE, decor, ECOLE, EMAIL, PARTICULIER } from "./decor-achats-stripe.mjs";
 
-const EMAIL = "camille@example.com", AUTRE = "sacha@example.com", ORIGINE = "https://test.numeduc.fr";
-/** Même interface que D1, sur une base SQLite en mémoire. */
-function base() {
-  const sql = new DatabaseSync(":memory:");
-  const prepare = (s, v = []) => {
-    const lancer = () => {
-      const st = sql.prepare(s);
-      return st.columns().length ? { results: st.all(...v), meta: { changes: 0 } } : { results: [], meta: { changes: Number(st.run(...v).changes) } };
-    };
-    return { bind: (...x) => prepare(s, x), lancer, run: async () => lancer(), all: async () => lancer(), first: async () => lancer().results[0] ?? null };
-  };
-  return { sql, prepare, async batch(liste) {
-    sql.exec("BEGIN");
-    try { const r = liste.map((p) => p.lancer()); sql.exec("COMMIT"); return r; } catch (e) { sql.exec("ROLLBACK"); throw e; }
-  } };
-}
-
-function decor() {
-  const m = new Map([["reglage:secret", "test"], ...[EMAIL, AUTRE].map((e) => ["utilisateur:" + e, JSON.stringify({ email: e, prenom: "X" })])]);
-  const env = { APERCU: "oui", VENTE_CARTE: "oui", STRIPE_SECRET_KEY: "rk_test_abc", STRIPE_WEBHOOK_SECRET: "whsec_abc", BUDGET: base(), TESTEURS: {
-    get: async (c, o) => { const v = m.get(c); return v === undefined ? null : o && o.type === "json" ? JSON.parse(v) : v; },
-    put: async (c, v) => void m.set(c, v), delete: async (c) => void m.delete(c),
-  } };
-  const sessions = {};
-  let n = 0;
-  // Faux Stripe : garde les sessions créées, au format de l'API.
-  globalThis.fetch = async (adresse, o = {}) => {
-    const u = new URL(adresse);
-    assert.equal(u.hostname, "api.stripe.com");
-    assert.equal(o.headers.Authorization, "Bearer " + env.STRIPE_SECRET_KEY);
-    if (o.method === "POST") {
-      const metadata = {};
-      for (const [k, v] of o.body) { const c = /^metadata\[(\w+)\]$/.exec(k); if (c) metadata[c[1]] = v; }
-      const s = { id: "cs_test_00000000" + ++n, payment_status: "unpaid", payment_intent: "pi_" + n, livemode: false, metadata, demande: Object.fromEntries(o.body) };
-      sessions[s.id] = s;
-      return Response.json({ ...s, url: "https://checkout.stripe.com/c/pay/" + s.id });
-    }
-    const s = sessions[u.pathname.split("/").pop()];
-    return s ? Response.json(s) : Response.json({ error: { type: "invalid_request_error" } }, { status: 404 });
-  };
-  const appel = async (corps, { email = EMAIL, chemin = "", origine = ORIGINE } = {}) => {
-    const url = new URL(ORIGINE + "/api/compte/achats/carte" + chemin);
-    const Cookie = email && (await fabriquerCookie(env.TESTEURS, email)).split(";")[0];
-    const r = await handleAchatsStripe(new Request(url, { method: corps ? "POST" : "GET", headers: { Cookie, Origin: origine }, body: corps && JSON.stringify(corps) }), env, url);
-    return { statut: r.status, ...(await r.json()) };
-  };
-  const evenement = async (type, objet, { secret = env.STRIPE_WEBHOOK_SECRET, livemode = false, t = Math.floor(Date.now() / 1000) } = {}) => {
-    const corps = JSON.stringify({ type, livemode, data: { object: objet } });
-    const v1 = createHmac("sha256", secret).update(t + "." + corps).digest("hex");
-    return (await handleWebhookStripe(new Request(ORIGINE + "/api/stripe/webhook", { method: "POST", headers: { "Stripe-Signature": `t=${t},v1=${"0".repeat(64)},v1=${v1},v0=x` }, body: corps }), env)).status;
-  };
-  const acheter = async (pack = "carte_60") => {
-    const { url } = await appel({ pack });
-    const s = sessions[url.split("/").pop()];
-    s.payment_status = "paid";
-    return s;
-  };
-  const achetes = async (e = EMAIL) => (await creditsDuCompte(env, e)).achetes;
-  return { env, m, appel, evenement, acheter, achetes, sessions };
-}
+const factures = (env) => env.BUDGET.sql.prepare("SELECT * FROM factures ORDER BY rowid").all();
+const texte = (octets) => Buffer.from(octets).toString("latin1");
+const RETOUR = { chemin: "/retour" }, RENONCER = { chemin: "/retractation" };
+const vieillir = (env, id, jours) => env.BUDGET.sql.prepare("UPDATE credits_achats SET ts = ? WHERE id = ?").run(new Date(Date.now() - jours * 86400000).toISOString(), id);
 
 test("vente fermée par défaut, sans clés, ou avec des clés du mauvais mode", async () => {
   const { env, appel } = decor();
   assert.equal((await appel()).ouvert, true);
-  for (const change of [{ VENTE_CARTE: "non" }, { STRIPE_SECRET_KEY: "" }, { STRIPE_WEBHOOK_SECRET: "" }, { STRIPE_SECRET_KEY: "sk_live_abc" }, { APERCU: undefined }]) {
+  for (const change of [{ VENTE_CARTE: "non" }, { STRIPE_SECRET_KEY: "" }, { STRIPE_WEBHOOK_SECRET: "" }, { STRIPE_SECRET_KEY: "sk_live_abc" }, { APERCU: undefined }, { APERCU: undefined, STRIPE_SECRET_KEY: "sk_live_abc" }]) {
     const avant = { ...env };
     Object.assign(env, change);
-    assert.deepEqual(await appel(), { statut: 200, ouvert: false }, JSON.stringify(change));
-    assert.equal((await appel({ pack: "carte_3" })).statut, 503);
+    assert.equal((await appel()).ouvert, false, JSON.stringify(change));
+    assert.equal((await appel({ produit: "carte_3", acheteur: PARTICULIER, accord: true })).statut, 503);
     Object.assign(env, avant);
   }
+  Object.assign(env, { APERCU: undefined, STRIPE_SECRET_KEY: "sk_live_abc", VENDEUR_ADRESSE: "x", VENDEUR_TELEPHONE: "x", MEDIATEUR: "x" });
+  assert.equal((await appel()).ouvert, true);
 });
 
-test("compte exigé, autre site et pack inconnu refusés", async () => {
+test("compte, origine, méthode, produit et accord vérifiés", async () => {
   const { appel } = decor();
   assert.equal((await appel(null, { email: "" })).statut, 401);
-  assert.equal((await appel({ pack: "carte_3" }, { origine: "https://exemple.com" })).statut, 403);
-  assert.equal((await appel({ pack: "constructor" })).statut, 400);
+  assert.equal((await appel({ produit: "carte_3" }, { origine: "https://exemple.com" })).statut, 403);
+  assert.equal((await appel(null, RETOUR)).statut, 405);
+  assert.equal((await appel({}, { chemin: "/facture" })).statut, 405);
+  assert.equal((await appel({ produit: "constructor", acheteur: PARTICULIER, accord: true })).statut, 400);
+  assert.equal((await appel({ produit: "recharge_10", acheteur: PARTICULIER, accord: true })).statut, 400);
+  assert.equal((await appel({ produit: "carte_3", acheteur: PARTICULIER })).champ, "accord");
 });
 
-test("le prix et les crédits viennent du serveur", async () => {
-  const { appel, sessions } = decor();
-  for (const [pack, { credits, centimes }] of Object.entries(PACKS)) {
-    const { url } = await appel({ pack, credits: 9999, centimes: 1 });
-    const { demande } = sessions[url.split("/").pop()];
+test("coordonnées de facturation : court pour un particulier, détaillé pour un établissement", () => {
+  assert.deepEqual(lireAcheteur({ ...PARTICULIER, siret: "ignoré" }).acheteur, PARTICULIER);
+  assert.equal(lireAcheteur({ type: "particulier", nom: " " }).champ, "nom");
+  assert.equal(lireAcheteur({ ...PARTICULIER, adresse: "1 rue X", cp: "00000" }).champ, "ville");
+  assert.equal(lireAcheteur(ECOLE).acheteur.siret, "73282932000074");
+  for (const [change, champ] of [[{ adresse: "" }, "adresse"], [{ siret: "" }, "siret"], [{ siret: "73282932000075" }, "siret"], [{ siret: "123" }, "siret"], [{ tva: "xx" }, "tva"], [{ type: "toString" }, "type"]]) {
+    assert.equal(lireAcheteur({ ...ECOLE, ...change }).champ, champ);
+  }
+  assert.equal(lireAcheteur({ ...ECOLE, tva: "fr 44 732829320" }).acheteur.tva, "FR44732829320");
+  assert.equal(lireAcheteur(null).champ, "type");
+});
+
+test("prix et crédits du serveur, réglés dans l'admin ; recharges pour un compte établissement", async () => {
+  const { env, m, appel, payer } = decor();
+  assert.deepEqual((await appel()).produits, PACKS_DEPART);
+  for (const { id, credits, centimes } of PACKS_DEPART) {
+    const { demande } = await payer(id);
     assert.equal(demande["line_items[0][price_data][unit_amount]"], String(centimes));
     assert.equal(demande["metadata[credits]"], String(credits));
     assert.equal(demande["metadata[compte]"], EMAIL);
   }
+  env.BUDGET.sql.prepare("INSERT OR REPLACE INTO credits_reglages VALUES ('packs', ?)").run(JSON.stringify(PACKS_DEPART.map((p) => ({ ...p, centimes: p.centimes + 100 }))));
+  assert.equal((await payer("carte_3")).demande["line_items[0][price_data][unit_amount]"], "199");
+  m.set("utilisateur:" + EMAIL, JSON.stringify({ email: EMAIL, etablissement: { jusqu: "" } }));
+  const vente = await appel();
+  assert.equal(vente.etablissement, true);
+  assert.deepEqual(vente.produits[0], { id: "recharge_10", credits: 400, centimes: 4900 });
+  assert.equal((await payer("recharge_10", ECOLE)).demande["line_items[0][price_data][unit_amount]"], "4900");
 });
 
-test("un achat payé donne ses crédits une seule fois : webhook répété et retour en même temps", async () => {
-  const { appel, evenement, acheter, achetes, env } = decor();
-  const s = await acheter();
-  const r = await Promise.all([evenement("checkout.session.completed", s), appel({ session: s.id }, { chemin: "/retour" }), evenement("checkout.session.completed", s)]);
+test("un achat payé donne ses crédits, sa facture et son mail une seule fois : webhook répété et retour en même temps", async () => {
+  const { appel, evenement, payer, acheter, achetes, env, mails } = decor();
+  const s = await payer();
+  const r = await Promise.all([evenement("checkout.session.completed", s), appel({ session: s.id }, RETOUR), evenement("checkout.session.completed", s)]);
   assert.deepEqual([r[0], r[1].credits, r[2]], [200, 60, 200]);
+  assert.equal((await appel({ session: s.id }, RETOUR)).facture, factures(env)[0].numero);
   assert.equal(await achetes(), 60);
+  assert.equal(mails.length, 1);
+  assert.match(mails[0].text, /60 crédits pour 9,99 €[\s\S]*Renoncer au contrat ici[\s\S]*médiateur/);
   assert.ok(!JSON.stringify(env.BUDGET.sql.prepare("SELECT * FROM credits_achats").all()).includes(EMAIL));
-  await evenement("checkout.session.completed", await acheter("carte_3"));
-  assert.equal(await achetes(), 63);
+  await acheter("carte_3"); await acheter("carte_3");
+  const annee = new Date().toLocaleDateString("fr-CA", { timeZone: "Europe/Paris" }).slice(0, 4);
+  assert.deepEqual(factures(env).map((f) => f.numero), [1, 2, 3].map((n) => `TEST-F-${annee}-000${n}`));
+  assert.equal(await achetes(), 66);
+});
+
+test("facture PDF : mentions, coordonnées de l'établissement, réservée à son compte, inchangée si le vendeur déménage", async () => {
+  const { env, demander, appel, acheter } = decor();
+  env.VENDEUR_ADRESSE = "1 place du Test | 00000 Essai";
+  await acheter("carte_60", ECOLE);
+  env.VENDEUR_ADRESSE = "Ailleurs";
+  const { achats: [a], acheteur } = await appel();
+  assert.equal(acheteur.siret, "73282932000074"); // proposé au prochain achat
+  assert.equal(acheteur.email, undefined);
+  assert.equal(a.renoncer, undefined); // pas de rétractation pour un établissement
+  const r = await demander(null, { chemin: "/facture?numero=" + a.facture });
+  assert.equal(r.headers.get("Content-Type"), "application/pdf");
+  const pdf = texte(await r.arrayBuffer());
+  assert.ok(pdf.startsWith("%PDF-1.4") && pdf.endsWith("%%EOF\n"));
+  for (const t of ["FACTURE", a.facture, "Arnaud Fourcade, entrepreneur individuel", "1 place du Test", "524 937 067 00030", "732 829 320 00074", "BC-2026-0142", "SCOLAIRE", "TVA non applicable, art. 293 B du CGI", "9,99 \x80", "Reste \xe0 payer", "40 \x80"]) assert.ok(pdf.includes(t), t);
+  assert.equal((await demander(null, { chemin: "/facture?numero=" + a.facture, email: AUTRE })).status, 404);
+  assert.equal((await appel(null, { email: AUTRE })).achats.length, 0);
+});
+
+test("PDF : signes spéciaux, textes très longs, position des objets", () => {
+  const long = "W".repeat(150);
+  const f = { numero: "F-2026-0001", ts: "2026-12-28T12:00:00Z", centimes: 123456, donnees: { vendeur: { nom: "V", marque: "NumEduc", siret: "1", adresse: long, email: "a@b.fr", site: "x" }, acheteur: { ...ECOLE, nom: "Łódź (école) \\ Œuvre 学校", attention: long, adresse: long, complement: long, email: "x".repeat(240) + "@example.com" }, designation: long, reglement: { ts: "2026-12-28T12:00:00Z", reference: "pi_1" } } };
+  const pdf = texte(pdfFacture(f));
+  for (const t of ["?\xf3dz", "\\(\xe9cole\\)", "\\\\ \x8cuvre", "??"]) assert.ok(pdf.includes(t), t);
+  assert.ok(pdf.includes("1 234,56 \x80"));
+  for (const m of pdf.matchAll(/^(\d{10}) 00000 n/gm)) assert.match(pdf.slice(Number(m[1]), Number(m[1]) + 10), /^\d 0 obj/);
+  const bas = Math.min(...[...pdf.matchAll(/ ([\d.]+) Td/g)].map((m) => Number(m[1])));
+  assert.ok(bas > 20, "le texte sort de la page : " + bas);
+  assert.ok(couper(long, 10, 235).every((l) => largeur(l, 10) <= 235));
+  assert.equal(euros(-5), "-0,05 €");
 });
 
 test("rien n'est donné : pas payé, session d'un autre compte, autre vente du même compte Stripe", async () => {
-  const { appel, evenement, acheter, achetes } = decor();
-  const s = await acheter();
-  assert.equal((await appel({ session: s.id }, { chemin: "/retour", email: AUTRE })).statut, 409);
+  const { appel, evenement, payer, achetes } = decor();
+  const s = await payer();
+  assert.equal((await appel({ session: s.id }, { ...RETOUR, email: AUTRE })).statut, 409);
   s.payment_status = "unpaid";
-  assert.equal((await appel({ session: s.id }, { chemin: "/retour" })).credits, 0);
-  assert.equal((await appel({ session: "../balance" }, { chemin: "/retour" })).statut, 400);
+  assert.equal((await appel({ session: s.id }, RETOUR)).credits, 0);
+  assert.equal((await appel({ session: "../balance" }, RETOUR)).statut, 400);
   await evenement("checkout.session.completed", { ...s, payment_status: "paid", metadata: {} });
   assert.equal(await achetes(), 0);
   assert.equal(await achetes(AUTRE), 0);
 });
 
 test("webhook : fausse signature, événement trop ancien et mauvais mode refusés", async () => {
-  const { evenement, acheter, achetes, env } = decor();
-  const s = await acheter();
+  const { evenement, payer, achetes, env } = decor();
+  const s = await payer();
   assert.equal(await evenement("checkout.session.completed", s, { secret: "whsec_faux" }), 400);
   assert.equal(await evenement("checkout.session.completed", s, { t: Math.floor(Date.now() / 1000) - 3600 }), 400);
   assert.equal(await evenement("checkout.session.completed", s, { livemode: true }), 200);
@@ -132,21 +138,71 @@ test("webhook : fausse signature, événement trop ancien et mauvais mode refus�
   assert.equal(await achetes(), 0);
 });
 
-test("panne de la base : Stripe est invité à renvoyer l'événement", async () => {
-  const { evenement, acheter, achetes, env } = decor();
-  const s = await acheter(), batch = env.BUDGET.batch;
-  env.BUDGET.batch = async () => { throw new Error("panne"); };
+test("panne de la base : ni crédits ni facture, puis tout au renvoi par Stripe", async () => {
+  const { evenement, payer, achetes, env } = decor();
+  const s = await payer(), batch = env.BUDGET.batch;
+  env.BUDGET.batch = async (l) => batch([...l, { lancer() { throw new Error("panne"); } }]);
   assert.equal(await evenement("checkout.session.completed", s), 500);
   env.BUDGET.batch = batch;
+  assert.equal(factures(env).length, 0);
   assert.equal(await evenement("checkout.session.completed", s), 200);
   assert.equal(await achetes(), 60);
+  assert.equal(factures(env).length, 1);
 });
 
-test("remboursement total ou contestation perdue : crédits retirés une fois, sans passer sous zéro ; partiel : inchangé", async () => {
+test("rétractation : crédits non utilisés remboursés au prix payé, une seule fois, avec avoir et accusé de réception", async () => {
+  const { env, appel, evenement, acheter, achetes, remboursements, mails } = decor();
+  const s = await acheter(), id = "stripe:" + s.id;
+  env.BUDGET.sql.exec(`UPDATE credits_comptes SET achetes = 45 WHERE compte = '${EMAIL}'`); // 15 utilisés
+  assert.deepEqual((({ credits, centimes }) => ({ credits, centimes }))((await appel()).achats[0].renoncer), { credits: 45, centimes: 750 }); // 749,25 arrondi pour l'acheteur
+  assert.equal((await appel({ achat: id }, { ...RENONCER, email: AUTRE })).statut, 409);
+  const r = await Promise.all([appel({ achat: id }, RENONCER), appel({ achat: id }, RENONCER)]);
+  assert.deepEqual(r.map((x) => x.statut).sort(), [200, 409]);
+  assert.deepEqual(remboursements.map((x) => x.amount), [750]);
+  assert.equal(await achetes(), 0);
+  const [f, a] = factures(env);
+  assert.equal(a.centimes, -750);
+  const pdf = texte(pdfFacture(a));
+  for (const t of ["FACTURE D\x92AVOIR", f.numero, "-7,50 \x80", "45 cr\xe9dits non utilis\xe9s sur 60"]) assert.ok(pdf.includes(t), t);
+  assert.match(mails[1].text, /accusons réception[\s\S]*Camille Martin[\s\S]*Déclaration envoyée le[\s\S]*7,50 €/);
+  await evenement("charge.refunded", { payment_intent: s.payment_intent, refunded: true });
+  await evenement("checkout.session.completed", s);
+  assert.equal(factures(env).length, 2);
+  assert.equal(await achetes(), 0);
+  assert.equal((await appel()).achats[0].avoir, a.numero);
+});
+
+test("rétractation : refusée après le délai ; rien à rembourser si tout est utilisé", async () => {
+  const { env, appel, acheter, remboursements } = decor();
+  const a = "stripe:" + (await acheter()).id, b = "stripe:" + (await acheter("carte_3")).id;
+  vieillir(env, a, 18);
+  assert.equal((await appel({ achat: a }, RENONCER)).statut, 409);
+  env.BUDGET.sql.exec(`UPDATE credits_comptes SET achetes = 0 WHERE compte = '${EMAIL}'`);
+  assert.equal((await appel({ achat: b }, RENONCER)).centimes, 0);
+  assert.equal(remboursements.length, 0);
+  assert.equal(factures(env).length, 2);
+});
+
+test("Stripe refuse le remboursement : la rétractation tient, le remboursement est repris", async () => {
+  const { env, appel, acheter, achetes, remboursements, mails, etat } = decor();
+  env.CONTACT_TO = "admin@example.com";
+  const id = "stripe:" + (await acheter()).id;
+  etat.panneRemboursement = true;
+  assert.equal((await appel({ achat: id }, RENONCER)).rembourse, false);
+  assert.equal(await achetes(), 0);
+  assert.equal(mails.at(-1).to, "admin@example.com");
+  await reprendreRetractations(env);
+  assert.equal(factures(env).length, 1);
+  etat.panneRemboursement = false;
+  await reprendreRetractations(env);
+  await reprendreRetractations(env);
+  assert.deepEqual(remboursements.map((x) => x.amount), [999]);
+  assert.equal(factures(env)[1].centimes, -999);
+});
+
+test("remboursement total ou contestation perdue : crédits retirés une fois, sans passer sous zéro, avec avoir ; partiel : inchangé", async () => {
   const { evenement, acheter, achetes, env } = decor();
   const a = await acheter(), b = await acheter("carte_16");
-  await evenement("checkout.session.completed", a);
-  await evenement("checkout.session.completed", b);
   await evenement("charge.refunded", { payment_intent: a.payment_intent, refunded: false });
   await evenement("charge.dispute.closed", { payment_intent: a.payment_intent, status: "won" });
   assert.equal(await achetes(), 76);
@@ -158,4 +214,5 @@ test("remboursement total ou contestation perdue : crédits retirés une fois, s
   env.BUDGET.sql.exec(`UPDATE credits_comptes SET achetes = 5 WHERE compte = '${EMAIL}'`);
   await evenement("charge.dispute.closed", { payment_intent: b.payment_intent, status: "lost" });
   assert.equal(await achetes(), 0);
+  assert.deepEqual(factures(env).map((f) => f.centimes), [999, 399, -999, -399]);
 });

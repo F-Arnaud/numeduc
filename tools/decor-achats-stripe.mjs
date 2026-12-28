@@ -1,0 +1,83 @@
+// Décor des essais d'achat par carte : base en mémoire et faux Stripe, au format de l'API.
+import assert from "node:assert/strict";
+import { createHmac } from "node:crypto";
+import { DatabaseSync } from "node:sqlite";
+import { fabriquerCookie } from "../src/acces-testeurs.js";
+import { handleAchatsStripe, handleWebhookStripe } from "../src/achats-stripe.js";
+import { creditsDuCompte } from "../src/credits.js";
+
+export const EMAIL = "camille@example.com", AUTRE = "sacha@example.com", ORIGINE = "https://test.numeduc.fr";
+export const PARTICULIER = { type: "particulier", nom: "Camille Martin" };
+export const ECOLE = { type: "etablissement", nom: "École Les Tilleuls (essai)", siret: "732 829 320 00074", attention: "Service comptabilité", adresse: "1 rue de l’Essai", cp: "00000", ville: "Exempleville", engagement: "BC-2026-0142", service: "SCOLAIRE" };
+/** Même interface que D1, sur une base SQLite en mémoire. */
+export function base() {
+  const sql = new DatabaseSync(":memory:");
+  const prepare = (s, v = []) => {
+    const lancer = () => {
+      const st = sql.prepare(s);
+      return st.columns().length ? { results: st.all(...v), meta: { changes: 0 } } : { results: [], meta: { changes: Number(st.run(...v).changes) } };
+    };
+    return { bind: (...x) => prepare(s, x), lancer, run: async () => lancer(), all: async () => lancer(), first: async () => lancer().results[0] ?? null };
+  };
+  return { sql, prepare, async batch(liste) {
+    sql.exec("BEGIN");
+    try { const r = liste.map((p) => p.lancer()); sql.exec("COMMIT"); return r; } catch (e) { sql.exec("ROLLBACK"); throw e; }
+  } };
+}
+
+export function decor() {
+  const m = new Map([["reglage:secret", "test"], ...[EMAIL, AUTRE].map((e) => ["utilisateur:" + e, JSON.stringify({ email: e, prenom: "X" })])]);
+  const env = { APERCU: "oui", VENTE_CARTE: "oui", STRIPE_SECRET_KEY: "rk_test_abc", STRIPE_WEBHOOK_SECRET: "whsec_abc", BUDGET: base(), TESTEURS: {
+    get: async (c, o) => { const v = m.get(c); return v === undefined ? null : o && o.type === "json" ? JSON.parse(v) : v; },
+    put: async (c, v) => void m.set(c, v), delete: async (c) => void m.delete(c),
+  } };
+  const sessions = {}, remboursements = [], mails = [];
+  const etat = { panneRemboursement: false };
+  env.EMAIL = { send: async (x) => void mails.push(x) };
+  let n = 0;
+  // Faux Stripe : garde les sessions créées, au format de l'API.
+  globalThis.fetch = async (adresse, o = {}) => {
+    const u = new URL(adresse);
+    assert.equal(u.hostname, "api.stripe.com");
+    assert.equal(o.headers.Authorization, "Bearer " + env.STRIPE_SECRET_KEY);
+    if (u.pathname === "/v1/refunds") {
+      if (o.method !== "POST") return Response.json({ data: remboursements.filter((r) => r.payment_intent === u.searchParams.get("payment_intent")) });
+      if (etat.panneRemboursement) return Response.json({ error: { code: "balance_insufficient" } }, { status: 400 });
+      const f = Object.fromEntries(o.body);
+      remboursements.push({ payment_intent: f.payment_intent, amount: Number(f.amount), status: "succeeded", metadata: { achat: f["metadata[achat]"] } });
+      return Response.json({ id: "re_1" });
+    }
+    if (o.method === "POST") {
+      const metadata = {};
+      for (const [k, v] of o.body) { const c = /^metadata\[(\w+)\]$/.exec(k); if (c) metadata[c[1]] = v; }
+      const s = { id: "cs_test_00000000" + ++n, payment_status: "unpaid", payment_intent: "pi_" + n, livemode: false, amount_total: Number(o.body.get("line_items[0][price_data][unit_amount]")), metadata, demande: Object.fromEntries(o.body) };
+      sessions[s.id] = s;
+      return Response.json({ ...s, url: "https://checkout.stripe.com/c/pay/" + s.id });
+    }
+    const s = sessions[u.pathname.split("/").pop()];
+    return s ? Response.json(s) : Response.json({ error: { type: "invalid_request_error" } }, { status: 404 });
+  };
+  const demander = async (corps, { email = EMAIL, chemin = "", origine = ORIGINE } = {}) => {
+    const url = new URL(ORIGINE + "/api/compte/achats/carte" + chemin);
+    const Cookie = email && (await fabriquerCookie(env.TESTEURS, email)).split(";")[0];
+    return handleAchatsStripe(new Request(url, { method: corps ? "POST" : "GET", headers: { Cookie, Origin: origine }, body: corps && JSON.stringify(corps) }), env, url);
+  };
+  const appel = async (...a) => { const r = await demander(...a); return { statut: r.status, ...(await r.json()) }; };
+  const evenement = async (type, objet, { secret = env.STRIPE_WEBHOOK_SECRET, livemode = false, t = Math.floor(Date.now() / 1000) } = {}) => {
+    const corps = JSON.stringify({ type, livemode, data: { object: objet } });
+    const v1 = createHmac("sha256", secret).update(t + "." + corps).digest("hex");
+    return (await handleWebhookStripe(new Request(ORIGINE + "/api/stripe/webhook", { method: "POST", headers: { "Stripe-Signature": `t=${t},v1=${"0".repeat(64)},v1=${v1},v0=x` }, body: corps }), env)).status;
+  };
+  /** Paiement accepté chez Stripe ; le site ne le sait pas encore. */
+  const payer = async (produit = "carte_60", acheteur = PARTICULIER, options) => {
+    const r = await appel({ produit, acheteur, accord: true }, options);
+    assert.ok(r.url, JSON.stringify(r));
+    const s = sessions[r.url.split("/").pop()];
+    s.payment_status = "paid";
+    return s;
+  };
+  /** Achat complet : crédits et facture. */
+  const acheter = async (...a) => { const s = await payer(...a); assert.equal(await evenement("checkout.session.completed", s), 200); return s; };
+  const achetes = async (e = EMAIL) => (await creditsDuCompte(env, e)).achetes;
+  return { env, m, demander, appel, evenement, payer, acheter, achetes, sessions, remboursements, mails, etat };
+}
