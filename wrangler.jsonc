@@ -85,6 +85,8 @@
         "VENTE_CARTE": "oui", // clés Stripe de test seulement : aucun vrai paiement
         "COMPTEUR_CLE": "exoeduc-web"
       },
+      // Lien de connexion et confirmation d'achat. Sans la clé Brevo, seules les adresses vérifiées dans Cloudflare reçoivent ces mails.
+      "send_email": [{ "name": "EMAIL" }],
       "kv_namespaces": [
         { "binding": "BIBLIO" },
         // Testeurs de la préversion : espace à part (« numeduc-preview-testeurs »).
