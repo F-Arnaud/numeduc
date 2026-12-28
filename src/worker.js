@@ -154,6 +154,10 @@ export default {
     if (pathname === "/admin/credits" || pathname === "/admin/credits.html") {
       return Response.redirect(url.origin + "/admin/utilisateurs", 302);
     }
+    // Devis (privé) : page /admin/devis.
+    if (pathname === "/api/admin/devis" || pathname.startsWith("/api/admin/devis/")) {
+      return handleDevis(request, env, url);
+    }
     // Tableau de bord Budget (privé) : API de l'interface et point d'entrée de la routine automatique.
     if (pathname === "/api/admin/budget" || pathname.startsWith("/api/admin/budget/")) {
       return handleBudget(request, env, url);
@@ -161,10 +165,6 @@ export default {
     // Crédits par compte (privé) : réglages, soldes, ajouts et retraits (page /admin/utilisateurs).
     if (pathname === "/api/admin/credits" || pathname.startsWith("/api/admin/credits/")) {
       return handleCreditsAdmin(request, env, url);
-    }
-    // Devis (privé) : page /admin/devis.
-    if (pathname === "/api/admin/devis" || pathname.startsWith("/api/admin/devis/")) {
-      return handleDevis(request, env, url);
     }
     // Espace admin privé (/admin/budget et ses fichiers) : rien n'est servi sans la session
     // administrateur ; sinon retour à la page de connexion /admin.
