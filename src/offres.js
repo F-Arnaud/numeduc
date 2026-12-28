@@ -9,8 +9,9 @@
 //   credits     crédits compris dans l'année ; la recharge du même rang en donne autant
 //   recharge    euros pour ces mêmes crédits, seuls
 // Les crédits qui restent à la fin de l'année sont gardés. Le paiement se fait hors du site : l'administrateur l'enregistre.
+import { adressesDepart } from "./adresses-pro.js";
 import { ajouterAchat, lireReglagesCredits, preparerCredits } from "./credits.js";
-import { etatAbonnement } from "./acces-testeurs.js";
+import { DELAI_ABONNEMENT_JOURS, etatAbonnement } from "./acces-testeurs.js";
 import { DUREE_COMPTE } from "./testeurs.js";
 
 export const OFFRES_DEPART = [
@@ -83,24 +84,53 @@ export function finSuivante(etablissement, aujourdhui = new Intl.DateTimeFormat(
 }
 
 /**
+ * Ouvre le compte établissement, ou le prolonge, d'une année payée. Ne donne pas de crédits.
+ * paiement : identifiant du paiement ; le même, reçu plusieurs fois et même après d'autres, ne compte qu'une année.
+ * Rend { etablissement }, ou { erreur: "sans_compte" }. Les formules ne sont pas relues : ce qui est payé est dû, même si elles ont changé.
+ */
+export async function ouvrirAnnee(env, email, { personnes, paiement }) {
+  if (!Number.isInteger(personnes) || personnes < 1 || !paiement) throw new Error("ouvrirAnnee : personnes ou paiement absent");
+  const cle = "utilisateur:" + email;
+  const compte = await env.TESTEURS.get(cle, { type: "json" });
+  if (!compte) return { erreur: "sans_compte" };
+  const e = compte.etablissement, connus = compte.annees_payees || (e && e.paiement ? [e.paiement] : []);
+  if (!connus.includes(paiement)) {
+    const attente = compte.demande_etablissement; // faite par le directeur (etablissement.js)
+    const base = e || { depuis: new Date().toISOString(), ...(attente && { nom: attente.nom }), ...adressesDepart(email, compte) };
+    delete compte.demande_etablissement;
+    compte.etablissement = { ...base, jusqu: finSuivante(base), personnes, paiement };
+    compte.annees_payees = [...connus, paiement]; // hors de « etablissement » : gardé si l'administrateur ferme puis rouvre le compte
+    await env.TESTEURS.put(cle, JSON.stringify(compte), { expirationTtl: DUREE_COMPTE });
+  }
+  return { etablissement: compte.etablissement || null };
+}
+
+/**
  * Paiement reçu, enregistré par l'administrateur : une année (date et crédits compris) ou une recharge (crédits seuls).
  * demande : identifiant donné par la page ; le même envoi répété ne compte qu'une fois, pour la date comme pour les crédits.
  */
 export async function enregistrerPaiement(env, email, { genre, personnes, demande }) {
   const offre = (await lireOffres(env.BUDGET)).find((o) => o.personnes === personnes);
   if (!offre) return { statut: 400, erreur: "offre" };
-  const cle = "utilisateur:" + email;
-  const compte = await env.TESTEURS.get(cle, { type: "json" });
+  let compte = await env.TESTEURS.get("utilisateur:" + email, { type: "json" });
   if (!compte) return { statut: 409, erreur: "sans_compte" };
   if (genre === "recharge" && !compte.etablissement) return { statut: 409, erreur: "pas_etablissement" };
-  if (genre === "annee" && !(compte.etablissement && compte.etablissement.paiement === demande)) {
-    const attente = compte.demande_etablissement; // faite par le directeur (etablissement.js)
-    const e = compte.etablissement || { depuis: new Date().toISOString(), ...(attente && { nom: attente.nom }) };
-    delete compte.demande_etablissement;
-    compte.etablissement = { ...e, jusqu: finSuivante(e), personnes, paiement: demande };
-    await env.TESTEURS.put(cle, JSON.stringify(compte), { expirationTtl: DUREE_COMPTE });
-  }
+  if (genre === "annee") compte = await ouvrirAnnee(env, email, { personnes, paiement: demande });
+  if (compte.erreur) return { statut: 409, erreur: compte.erreur };
   const { inscription } = await lireReglagesCredits(env.BUDGET);
   await ajouterAchat(env.BUDGET, { id: demande, compte: email, credits: offre.credits, gratuits: inscription, note: genre === "annee" ? `Année, jusqu'à ${personnes} personnes, ${euros(offre.prix)}` : `Recharge, ${euros(offre.recharge)}` });
   return { etablissement: compte.etablissement, credits: offre.credits };
+}
+
+/** Année remboursée : la date recule d'un an. Si elle retombe sur le jour de l'ouverture, il n'y avait rien avant : l'accès s'arrête tout de suite. */
+export async function annulerAnnee(env, email, { paiement, jour, personnes }) {
+  const cle = "utilisateur:" + email, compte = await env.TESTEURS.get(cle, { type: "json" }), e = compte && compte.etablissement;
+  if (!e || !e.jusqu || e.annule === paiement) return;
+  const d = new Date(e.jusqu + "T12:00:00Z");
+  d.setUTCFullYear(d.getUTCFullYear() - 1);
+  let jusqu = d.toISOString().slice(0, 10);
+  if (jusqu <= jour) jusqu = new Date(Date.parse(jour + "T12:00:00Z") - (DELAI_ABONNEMENT_JOURS + 2) * 86400000).toISOString().slice(0, 10);
+  // Le nombre de personnes d'avant ne revient que si aucune autre année n'a été payée depuis.
+  compte.etablissement = { ...e, jusqu, annule: paiement, ...(e.paiement === paiement && personnes && { personnes }) };
+  await env.TESTEURS.put(cle, JSON.stringify(compte), { expirationTtl: DUREE_COMPTE });
 }

@@ -69,7 +69,10 @@ de signature dérivée de `CONTACT_TO`.
   (`POST /api/compte/activation`, `src/postes.js`). Il peut aussi le faire dans le logiciel, avec son code directeur.
 - Le même code et la même adresse marchent sur tous ses appareils : logiciel PC, applis web (`/connexion-pro`) et application
   Android NumEduc (`/connexion-app/numeduc/…`, qui reçoit la session du poste, jamais celle du compte).
+- Le directeur donne à l'ouverture les informations légales du devis et de la facture (`fiche.facturation`, `src/etablissement.js`). Types d'établissement : `GENRES` (`src/acheteur.js`), une ligne par type.
 - Les fins d'adresse acceptées se règlent pour chaque établissement dans `/admin/utilisateurs` (`src/adresses-pro.js`).
+  À l'ouverture : l'Éducation nationale ; pour un établissement médico-social, la fin d'adresse du directeur, qui ne peut pas être une
+  messagerie grand public (`src/adresses-grand-public.js`).
 - Le directeur voit les crédits qui restent, jamais qui les utilise : ce n'est pas enregistré.
 - Un seul prix par an, crédits compris, et des recharges (`src/offres.js`). Les montants se changent dans `/admin/utilisateurs`,
   où l'administrateur enregistre aussi chaque paiement reçu. Quinze jours après la fin de l'année payée, les ordinateurs reliés
@@ -81,7 +84,10 @@ de signature dérivée de `CONTACT_TO`.
 
 ## Devis (/admin/devis, privé)
 - `src/devis.js` : création, suivi (brouillon, envoyé, accepté, refusé) et PDF (`src/pdf.js`). Tables `devis` et `devis_reglages`, base BUDGET.
-- L'adresse et le téléphone se saisissent dans la page : jamais dans ce dépôt, qui est public.
+- L'adresse, le téléphone et l'IBAN se saisissent dans la page : jamais dans ce dépôt, qui est public.
+- Devis fait par le directeur depuis son compte (`/api/compte/devis`, `src/devis-etablissement.js`) : prix lus dans l'admin,
+  même liste de suivi. Ouvert par `DEVIS_DIRECTEUR` dans `wrangler.jsonc`.
+- Un devis non accepté est effacé un an après sa dernière modification (tâche horaire) ; son numéro n'est jamais redonné.
 - Tests : `node --test tools/test-devis.mjs`.
 
 ## FluxEduc (/fluxeduc-app, /api/fluxeduc), en développement

@@ -170,7 +170,7 @@ async function envoyerCodes(env, email, etablissement, ids) {
             `${etablissement.nom || "Votre établissement"} vous donne accès à NumEduc. Votre code : ${presenter(p.code)}`,
             "",
             `Tapez ce code et votre adresse ${p.mail}, une seule fois par appareil :`,
-            "- pour les applications web : https://numeduc.fr/inscription#etablissement",
+            "- pour les applications web : https://numeduc.fr/connexion-pro",
             "- dans le logiciel NumEduc, à télécharger ensuite depuis « Mon compte » : https://numeduc.fr/mon-compte",
             "",
             "Ce code est personnel. Si ce message ne vous concerne pas, ignorez-le.",

@@ -25,6 +25,7 @@
 <link rel="stylesheet" href="/admin-style.css">
 <script src="/a11y.js" defer></script>
 <script src="/admin/utilisateurs.js" defer></script>
+<script src="/admin/factures.js" defer></script>
 </head>
 <body class="warm budget admin-page">
 <a class="skip-link" href="#contenu">Aller au contenu</a>
@@ -187,6 +188,25 @@
         <p><button type="submit" class="btn">Enregistrer</button> <span id="packs-etat" role="status" aria-live="polite"></span></p>
         <p class="note">Pour la vente par carte sur « Mon compte », qui n’est pas encore ouverte. 50 centimes au minimum. Les prix de l’application Android se règlent dans la Play Console.</p>
       </form>
+    </section>
+
+    <section class="budget-section" aria-labelledby="t-virements">
+      <h2 id="t-virements" tabindex="-1">Virements des établissements</h2>
+      <p class="note">Quand Stripe a reçu l’argent, débloquez le compte : il s’ouvre pour un an et le directeur est prévenu par mail. Une recharge ou un renouvellement arrive tout seul.</p>
+      <p id="virements-etat" role="status" aria-live="polite"></p>
+      <div class="tableau-defile"><table class="table-simple admin-table">
+        <thead><tr><th scope="col">État</th><th scope="col">Établissement</th><th scope="col">Achat</th><th scope="col">Montant</th><th scope="col">Référence</th><th scope="col"><span class="visually-hidden">Action</span></th></tr></thead>
+        <tbody id="virements-liste"></tbody>
+      </table></div>
+    </section>
+
+    <section class="budget-section" aria-labelledby="t-factures">
+      <h2 id="t-factures">Factures des achats sur le site</h2>
+      <p class="note">Factures et avoirs à garder 10 ans. Un établissement public peut demander que sa facture soit déposée sur Chorus Pro, comme « facture déjà payée ».</p>
+      <div class="tableau-defile"><table class="table-simple admin-table">
+        <thead><tr><th scope="col">Numéro</th><th scope="col">Date</th><th scope="col">Client</th><th scope="col">SIRET</th><th scope="col">Montant</th></tr></thead>
+        <tbody id="factures-liste"></tbody>
+      </table></div>
     </section>
 
     <section class="budget-section" aria-labelledby="t-ajustements">
