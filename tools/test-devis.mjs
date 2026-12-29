@@ -177,21 +177,21 @@ test("devis fait par le directeur : prix du site, son nom et son adresse, à lui
   assert.equal((await directeur("")).statut, 404);
 });
 
-test("devis : accès et crédits compris, aux prix du moment ; un devis envoyé avant le nouvel aspect ne change pas", async () => {
+test("devis : accès et crédits compris, aux réglages du moment ; un devis envoyé avant le nouvel aspect ne change pas", async () => {
   const { appel, env } = await decor();
   await appel("/reglages", { adresse: "1 rue de l’Exemple", telephone: "", conditions: "" });
   const formule = { designation: "Compte établissement NumEduc, 1 an, jusqu’à 30 personnes", detail: "1\u202f200 crédits compris", quantite: 1, centimes: 31900 };
   const lire = async (numero) => (await appel("/pdf?numero=" + numero)).corps;
   const { numero } = (await appel("/enregistrer", exemple({ lignes: [formule] }))).corps;
   const pdf = await lire(numero);
-  for (const t of ["Jusqu\x92\xe0 30 codes personnels", "1 200 cr\xe9dits pour l\x92ann\xe9e", "Bient\xf4t disponibles", "(Flux)", "Nunito"]) assert.ok(pdf.includes(t), t);
+  for (const t of ["Jusqu\x92\xe0 30 codes personnels", "1 200 cr\xe9dits pour l\x92ann\xe9e", "Bient\xf4t disponibles", "(Flux)", "acc\xe8s anticip\xe9", "Nunito"]) assert.ok(pdf.includes(t), t);
   await appel("/statut", { numero, statut: "envoye" });
-  await env.BUDGET.prepare("INSERT OR REPLACE INTO credits_reglages (cle, valeur) VALUES ('prix', ?)").bind('{"scan":77}').run();
+  await env.BUDGET.prepare("INSERT OR REPLACE INTO credits_reglages (cle, valeur) VALUES ('nom', ?)").bind('["jeton","jetons"]').run();
   assert.equal(await lire(numero), pdf); // figé
   // Lignes libres, formules mélangées ou deux années : rien n'est promis tout seul.
   for (const lignes of [exemple().lignes, [formule, formule], [{ ...formule, quantite: 2 }]]) assert.ok(!(await lire((await appel("/enregistrer", exemple({ lignes }))).corps.numero)).includes("Vos acc"));
   const recharge = await lire((await appel("/enregistrer", exemple({ lignes: [{ designation: "Recharge de 400 crédits NumEduc", quantite: 2, centimes: 4900 }] }))).corps.numero);
-  assert.ok(recharge.includes("800 cr\xe9dits, ajout\xe9s") && recharge.includes("(77)"));
+  assert.ok(recharge.includes("800 jetons, ajout\xe9s"));
   const d = JSON.parse((await env.BUDGET.prepare("SELECT donnees FROM devis WHERE numero = ?").bind(numero).first()).donnees);
   delete d.prestataire.presentation; delete d.inclus;
   await env.BUDGET.prepare("UPDATE devis SET donnees = ? WHERE numero = ?").bind(JSON.stringify(d), numero).run();

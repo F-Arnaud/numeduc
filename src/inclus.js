@@ -1,34 +1,27 @@
-// Ce que comprend un achat, détaillé sur le devis et la facture : accès, crédits, et ce que coûte chaque création.
+// Ce que comprend un achat, détaillé sur le devis et la facture : applications, accès et crédits.
 // Le contenu est recopié dans le devis ou la facture au moment où il est fait : il ne change plus ensuite, même si les réglages changent.
 // Mêmes promesses que /compte-etablissement et /conditions-de-vente : à changer ensemble.
 
 /** Nom de chaque application, en deux parties : la première dans sa couleur, la seconde en orange, comme sur le site. */
 export const NOMS = { exoeduc: ["Exo", "Educ"], texteduc: ["Text", "Educ"], pictoeduc: ["Picto", "Educ"], fluxeduc: ["Flux", "Educ"], scan: ["Scan", " Manuscrit"] };
-/** [réglage du prix (src/credits.js), application, ce que donne une création]. ExoEduc et Scan Manuscrit ne se suivent jamais (Arnaud). */
-export const USAGES = [
-  ["exoeduc", "exoeduc", "une fiche d’exercices"],
-  ["texteduc", "texteduc", "un document (par tranche de 5 pages pour un PDF)"],
-  ["grammaire", "texteduc", "l’analyse de grammaire d’une page (500 mots)"],
-  ["pictoeduc", "pictoeduc", "une image"],
-  ["fluxeduc", "fluxeduc", "une fiche"],
-  ["scan", "scan", "une page"],
-];
+// Ordre d'affichage : ExoEduc et Scan Manuscrit ne se touchent jamais (Arnaud).
+const ORDRE = ["exoeduc", "texteduc", "pictoeduc", "fluxeduc", "scan"];
 const EN_DEVELOPPEMENT = ["exoeduc", "fluxeduc"];
 const nombre = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, " ");
 
 /**
  * genre : « annee » (compte établissement), « recharge » (compte établissement déjà ouvert) ou « pack » (compte personnel).
- * Rend { titre, parties: [{ titre, lignes }], usages: [{ appli, usage, prix, note }], nom } ; nom : « crédits ».
+ * Rend { titre, parties: [{ titre, lignes }], applis: [{ appli, note }] }.
  */
-export function contenuOffre({ genre, personnes, credits }, { prix, nom }) {
+export function contenuOffre({ genre, personnes, credits }, { nom }) {
   const compter = (n) => `${nombre(n)} ${nom[n > 1 ? 1 : 0]}`;
   const parties = genre === "annee" ? [
     { titre: "Vos accès", lignes: [
       `Jusqu’à ${personnes} codes personnels : un par collègue, utilisable sur tous ses appareils.`,
-      "Les cinq applications NumEduc, sur le site numeduc.fr, sans rien installer.",
+      "Un accès anticipé aux nouvelles applications en développement.",
       "L’espace du directeur : il ajoute ses collègues et leur envoie leur code par email.",
       "Accès pendant un an, sans renouvellement automatique.",
-      "Bientôt disponibles, avec le même code : le logiciel pour PC et l’application Android NumEduc.",
+      "Bientôt disponibles, avec le même code : NumEduc sur le Microsoft Store, pour Windows, et l’application Android.",
     ] },
     { titre: `Vos ${nom[1]}`, lignes: [
       `${compter(credits)} pour l’année, à partager entre collègues.`,
@@ -38,19 +31,19 @@ export function contenuOffre({ genre, personnes, credits }, { prix, nom }) {
   ] : genre === "recharge" ? [
     { titre: `Vos ${nom[1]}`, lignes: [
       `${compter(credits)}, ajoutés au compte de l’établissement et partagés entre collègues.`,
-      "Utilisables dans les cinq applications NumEduc, avec les codes déjà donnés.",
+      "Utilisables dans toutes ces applications, avec les codes déjà donnés.",
       "Gardés d’une année à l’autre : ils servent tant que le compte établissement est en cours.",
     ] },
   ] : [
     { titre: `Vos ${nom[1]}`, lignes: [
       `${compter(credits)} à utiliser avec votre compte NumEduc, sans date limite.`,
-      "Utilisables dans les applications ci-dessous ; celles en développement sont réservées aux testeurs confirmés.",
+      "Utilisables dans ces applications ; celles en développement sont réservées aux testeurs confirmés.",
     ] },
   ];
   return {
     titre: genre === "annee" ? "Ce que comprend votre compte établissement" : `Ce que permettent vos ${nom[1]}`,
-    parties, nom: nom[1],
-    usages: USAGES.map(([cle, appli, usage]) => ({ appli, usage, prix: prix[cle], ...(EN_DEVELOPPEMENT.includes(appli) && { note: genre === "pack" ? "réservée aux testeurs" : "en développement" }) })),
+    parties,
+    applis: ORDRE.map((appli) => ({ appli, ...(EN_DEVELOPPEMENT.includes(appli) && { note: genre === "pack" ? "réservée aux testeurs" : "en développement" }) })),
   };
 }
 

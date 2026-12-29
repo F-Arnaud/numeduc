@@ -1,11 +1,11 @@
-// Aspect commun des devis et des factures, aux couleurs de numeduc.fr : en-tête, et tableau de ce que comprend l'achat.
+// Aspect commun des devis et des factures, aux couleurs de numeduc.fr : en-tête, et liste de ce que comprend l'achat.
 import { NOMS } from "./inclus.js";
 
 /** Recopié dans chaque nouveau document. Un document déjà émis sans ce repère garde l'aspect d'avant (Helvetica, sans logo). */
 export const PRESENTATION = 2;
 
 const G = 45, D = 550;
-const GRIS = "#50456a", VIOLET = "#582f87", ORANGE = "#96440b", ROUGE = "#a31f34", LAVANDE = "#f2eef8";
+const GRIS = "#50456a", VIOLET = "#582f87", ORANGE = "#96440b", ROUGE = "#a31f34";
 // Couleurs des noms d'applications : public/style.css.
 const COULEURS = { exoeduc: "#1b4f9c", texteduc: "#0e6e64", pictoeduc: "#b0175b", fluxeduc: "#7a4a1e", scan: "#a21caf" };
 const ORANGE_APPLI = "#d96a00";
@@ -34,31 +34,25 @@ export function dessinerEntete(p, { marque, titre, numero, lignes }) {
 /** inclus : voir contenuOffre (src/inclus.js). place(hauteur) change de page s'il le faut et rend la hauteur où écrire. Rend la hauteur atteinte. */
 export function dessinerInclus(p, inclus, place) {
   const large = D - G - 14, lignes = (t) => p.couper(t, 9, large - 10);
-  const LIGNE = 12.5, RANG = 15;
-  const tableau = 34 + RANG * inclus.usages.length;
-  const hauteur = 26 + inclus.parties.reduce((h, x) => h + 18 + LIGNE * x.lignes.reduce((n, t) => n + lignes(t).length, 0), 0) + tableau;
+  const LIGNE = 12, RANG = 16, COLONNES = 3;
+  const rangs = Math.ceil(inclus.applis.length / COLONNES);
+  const hauteur = 52 + RANG * rangs + inclus.parties.reduce((h, x) => h + 18 + LIGNE * x.lignes.reduce((n, t) => n + lignes(t).length, 0), 0);
   let y = place(hauteur);
 
   p.rectangle(G, y - 4, D - G, 22, VIOLET);
   p.texte(G + 10, y + 11, inclus.titre, { gras: true, taille: 11, teinte: "#ffffff" });
   y += 34;
+  p.texte(G + 10, y, "Vos applications, sur numeduc.fr", { gras: true, teinte: VIOLET }); y += 16;
+  inclus.applis.forEach(({ appli, note }, i) => {
+    const [debut, fin] = NOMS[appli], x = G + 10 + (i % COLONNES) * 172, suite = x + p.largeur(debut, 11, true), haut = y + RANG * Math.floor(i / COLONNES);
+    p.texte(x, haut, debut, { gras: true, taille: 11, teinte: COULEURS[appli] }); p.texte(suite, haut, fin, { gras: true, taille: 11, teinte: ORANGE_APPLI });
+    if (note) p.texte(suite + p.largeur(fin, 11, true) + 5, haut, `(${note})`, { taille: 8, teinte: GRIS });
+  });
+  y += RANG * rangs + 2;
   for (const { titre, lignes: liste } of inclus.parties) {
     p.texte(G + 10, y, titre, { gras: true, teinte: VIOLET }); y += 14;
     for (const t of liste) lignes(t).forEach((l, i) => { if (!i) p.texte(G + 10, y, "•", { taille: 9, gras: true, teinte: "#f16d16" }); p.texte(G + 20, y, l, { taille: 9 }); y += LIGNE; });
     y += 4;
   }
-  y += 5;
-  p.rectangle(G, y - 11, D - G, 16, LAVANDE);
-  p.texte(G + 10, y, "Application", { taille: 9, gras: true }); p.texte(G + 175, y, "Une création", { taille: 9, gras: true });
-  p.texte(D - 10, y, inclus.nom[0].toUpperCase() + inclus.nom.slice(1), { taille: 9, gras: true, droite: true });
-  y += 18;
-  for (const { appli, usage, prix, note } of inclus.usages) {
-    const [debutNom, finNom] = NOMS[appli], x = G + 10, suite = x + p.largeur(debutNom, 10, true);
-    p.texte(x, y, debutNom, { gras: true, teinte: COULEURS[appli] }); p.texte(suite, y, finNom, { gras: true, teinte: ORANGE_APPLI });
-    if (note) p.texte(suite + p.largeur(finNom, 10, true) + 6, y, `(${note})`, { taille: 8, teinte: GRIS });
-    p.texte(G + 175, y, usage, { taille: 9 }); p.texte(D - 10, y, String(prix), { taille: 10, gras: true, droite: true });
-    y += RANG;
-    p.trait(G, y - 10.5, D);
-  }
-  return y + 8;
+  return y + 4;
 }

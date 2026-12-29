@@ -62,7 +62,7 @@ export function pdfFacture(f) {
   const pied = () => { if (!p.ancien) p.texte(D, 818, `${avoir ? "Avoir" : "Facture"} ${f.numero}, page ${page}`, { taille: 8, teinte: gris, droite: true }); };
   /** L'ancienne facture tient toujours sur une page. */
   const place = (hauteur) => {
-    if (p.ancien || y + hauteur <= 795) return;
+    if (p.ancien || y + hauteur <= 805) return;
     pied(); p.nouvellePage(); page++; y = 60;
   };
 

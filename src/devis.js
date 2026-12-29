@@ -198,6 +198,12 @@ export function pdfDevis({ numero, centimes, donnees: d }, prestataire) {
   p.texte(455, y, "Total HT et TTC", { gras: true, taille: 12, droite: true }); p.texte(D - 8, y, euros(centimes), { gras: true, taille: 12, droite: true });
   p.texte(G, y, MENTION_TVA, { taille: 9, teinte: GRIS }); y += 30;
   if (d.inclus) y = dessinerInclus(p, d.inclus, (h) => { place(h); return y; }) + 14;
+  // Ce que le client complète en signant ; un établissement y ajoute ce qu'il faudra pour la facture et n'est pas encore connu.
+  const aRemplir = ["Date :", ...(pro ? ["Nom et fonction :", !c.siret && "SIRET :", !c.service && "Service (code Chorus Pro) :", !c.engagement && "N° d’engagement ou bon de commande :"].filter(Boolean) : ["Nom :"])];
+  const cadre = Math.max(104, 34 + 20 * aRemplir.length);
+  // Les conditions et la signature restent ensemble : jamais une signature seule sur la dernière page.
+  const suite = cadre + 60 + 14 * d.conditions.split("\n").reduce((n, t) => n + couper(t, 10, D - G).length, 0);
+  if (!p.ancien && suite < BAS - 60) place(suite);
   for (const t of d.conditions.split("\n")) {
     if (!t) { y += 6; continue; }
     for (const l of couper(t, 10, D - G)) { place(14); p.texte(G, y, l); y += 14; }
@@ -207,9 +213,6 @@ export function pdfDevis({ numero, centimes, donnees: d }, prestataire) {
     for (const t of [RETARD, "Catégorie de l’opération : prestation de services."]) for (const l of couper(t, 9, D - G)) { place(13); p.texte(G, y, l, { taille: 9, teinte: GRIS }); y += 13; }
     if (prestataire.iban) { place(16); y += 3; p.texte(G, y, "IBAN : " + prestataire.iban.replace(/(.{4})(?=.)/g, "$1 ") + (prestataire.bic ? "   BIC : " + prestataire.bic : "")); y += 14; }
   }
-  // Ce que le client complète en signant ; un établissement y ajoute ce qu'il faudra pour la facture et n'est pas encore connu.
-  const aRemplir = ["Date :", ...(pro ? ["Nom et fonction :", !c.siret && "SIRET :", !c.service && "Service (code Chorus Pro) :", !c.engagement && "N° d’engagement ou bon de commande :"].filter(Boolean) : ["Nom :"])];
-  const cadre = Math.max(104, 34 + 20 * aRemplir.length);
   place(cadre + 14); y += 14;
   p.rectangle(G, y - 12, D - G, cadre, "#f7f4fb");
   p.texte(G + 10, y + 4, "Bon pour accord", { gras: true, teinte: VIOLET });
