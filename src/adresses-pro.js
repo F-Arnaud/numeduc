@@ -1,7 +1,7 @@
 // Adresses e-mail qui peuvent utiliser les codes d'un compte établissement (src/postes.js).
 //
 // Réglées pour chaque établissement dans /admin/utilisateurs : etablissement.adresses, une liste de fins d'adresse
-// (« apf.asso.fr », sous-domaines compris) où « education » vaut pour toutes les académies. Sans réglage : l'Éducation
+// (« apf.asso.fr », sous-domaines compris) où « education » vaut pour toutes les académies et educagri.fr. Sans réglage : l'Éducation
 // nationale seulement. Toute autre adresse est refusée (Arnaud, 28/12/2026). L'adresse n'est pas vérifiée par un mail :
 // c'est le code, personnel, qui protège les crédits.
 //
@@ -10,14 +10,14 @@
 import { domaineGrandPublic } from "./adresses-grand-public.js";
 
 export const EDUCATION = "education";
-// ac-lyon.fr, ac-nancy-metz.fr, ac-noumea.nc, ac-polynesie.pf, ac-wf.wf… et le ministère.
-const ACADEMIES = /(?:^|\.)(?:ac-[a-z]+(?:-[a-z]+)*\.(?:fr|nc|pf|wf)|education\.gouv\.fr)$/;
+// ac-lyon.fr, ac-nancy-metz.fr, ac-noumea.nc, ac-polynesie.pf, ac-wf.wf…, le ministère, et l'enseignement agricole (Arnaud, 29/12/2026).
+const ACADEMIES = /(?:^|\.)(?:ac-[a-z]+(?:-[a-z]+)*\.(?:fr|nc|pf|wf)|education\.gouv\.fr|educagri\.fr)$/;
 const FIN = /^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/;
 
-/** Liste reçue de l'admin, « @ » compris ou non ; null si elle est vide ou si une fin d'adresse n'en est pas une. */
+/** Liste reçue de l'admin, écrite « exemple.fr », « @exemple.fr », « .exemple.fr » ou « @*.exemple.fr » ; null si elle est vide ou si une fin d'adresse n'en est pas une. */
 export function validerFins(liste) {
   if (!Array.isArray(liste) || liste.length > 20) return null;
-  const fins = [...new Set(liste.map((f) => String(f).trim().toLowerCase().replace(/^@/, "")).filter(Boolean))];
+  const fins = [...new Set(liste.map((f) => String(f).trim().toLowerCase().replace(/^@?\*?\.?/, "")).filter(Boolean))];
   return fins.length && fins.every((f) => f === EDUCATION || (f.length <= 100 && FIN.test(f))) ? fins : null;
 }
 
