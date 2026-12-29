@@ -32,6 +32,7 @@ import { crediterAchat, empreinteCompte, preparerAchats, retirerAchat, signer } 
 import { lireAcheteur } from "./acheteur.js";
 import { lireReglagesCredits, preparerCredits } from "./credits.js";
 import { creerTableFactures, courriel, ecrireFacture, euros, jourParis, lireCoordonnees, reponsePdf, vendeurActuel } from "./factures.js";
+import { contenuOffre } from "./inclus.js";
 import { devisAPayer, marquerDevisPaye } from "./devis-etablissement.js";
 import { annulerAnnee, lireOffres, lirePacks, ouvrirAnnee } from "./offres.js";
 import { preparerDevis } from "./devis.js";
@@ -147,7 +148,7 @@ async function crediterSession(env, session, origine, { debloque = false } = {})
     const compte = await empreinteCompte(env.TESTEURS, m.compte), ts = new Date().toISOString();
     const acheteur = { email: m.compte };
     for (const [c, v] of Object.entries(m)) if (c.startsWith("acheteur_")) acheteur[c.slice(9)] = v;
-    const { nom } = await lireReglagesCredits(db), personnes = Number(m.personnes) || 0, moyen = m.moyen === "virement" ? "virement" : "carte";
+    const reglages = await lireReglagesCredits(db), { nom } = reglages, personnes = Number(m.personnes) || 0, moyen = m.moyen === "virement" ? "virement" : "carte";
     const designation = designer({ genre: personnes ? "annee" : "", personnes, credits }, nom);
     const fiche = await lireFiche(env, m.compte), ferme = !!fiche && !fiche.etablissement;
     // Règle d'Arnaud (28/12/2026) : payé par virement, un compte reste fermé jusqu'à ce que l'administrateur le débloque. La facture part tout de suite.
@@ -158,6 +159,7 @@ async function crediterSession(env, session, origine, { debloque = false } = {})
     const donnees = {
       vendeur: await vendeurActuel(env), acheteur, reglement: { ts, reference: commande, moyen }, ...(personnes && { annee: true, avant: (fiche && fiche.etablissement && fiche.etablissement.personnes) || 0 }), ...(attente && { attente: true }), ...(m.devis && { devis: m.devis }),
       designation,
+      inclus: contenuOffre({ genre: personnes ? "annee" : acheteur.type === "etablissement" ? "recharge" : "pack", personnes, credits }, reglages),
       detail: personnes ? `${nombre(credits)} ${nom[1]} compris${annee ? `. Accès jusqu’au ${jourParis(annee.jusqu + "T12:00:00Z")}, sans renouvellement automatique` : attente ? ". Accès d’un an à partir de l’ouverture du compte, sans renouvellement automatique" : ""}` : "Service numérique en ligne, sans abonnement ni date limite",
     };
     const ecritures = [ecrireFacture(db, { essai, achat: id, compte, centimes, donnees }), ...(m.devis ? [marquerDevisPaye(db, m.devis)] : [])];

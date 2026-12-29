@@ -7,7 +7,8 @@
 //
 // L'adresse professionnelle est obligatoire sur une facture. Le dépôt est public : elle se saisit dans /admin/devis, « Mes coordonnées »
 // (table devis_reglages, clé « prestataire », une ligne d'adresse par retour à la ligne).
-import { Page, couper } from "./pdf.js";
+import { dessinerEntete, dessinerInclus, PRESENTATION } from "./presentation-pdf.js";
+import { Page } from "./pdf.js";
 
 const MENTION_TVA = "TVA non applicable, art. 293 B du CGI";
 export const VENDEUR = { nom: "Arnaud Fourcade, entrepreneur individuel (EI)", marque: "NumEduc", siret: "524 937 067 00030", site: "https://numeduc.fr" };
@@ -45,28 +46,32 @@ export async function lireCoordonnees(db) {
 }
 export async function vendeurActuel(env) {
   const { adresse, telephone } = await lireCoordonnees(env.BUDGET);
-  return { ...VENDEUR, adresse: adresse || "[adresse professionnelle à compléter]", telephone: telephone || "[à compléter]", email: courriel(env) };
+  return { ...VENDEUR, presentation: PRESENTATION, adresse: adresse || "[adresse professionnelle à compléter]", telephone: telephone || "[à compléter]", email: courriel(env) };
 }
 
 const siretLisible = (s) => s.replace(/^(\d{3})(\d{3})(\d{3})(\d{5})$/, "$1 $2 $3 $4");
 
+/** Une facture d'avant le 29/12/2026 (vendeur sans « presentation ») garde son ancien aspect, avec son avoir. */
 export function pdfFacture(f) {
   const d = typeof f.donnees === "string" ? JSON.parse(f.donnees) : f.donnees;
   const { vendeur: v, acheteur: a } = d, avoir = f.centimes < 0, pro = a.type === "etablissement";
-  const p = new Page(), G = 45, D = 550, gris = "#50456a", violet = "#582f87";
-  p.texte(G, 62, v.marque, { taille: 24, gras: true, teinte: violet });
-  p.texte(D, 58, avoir ? "FACTURE D’AVOIR" : "FACTURE", { taille: 18, gras: true, teinte: violet, droite: true });
-  p.texte(D, 76, "N° " + f.numero, { taille: 11, gras: true, droite: true });
-  p.texte(D, 91, "Date : " + jourParis(f.ts), { droite: true });
-  if (avoir) p.texte(D, 105, `Annule ou réduit la facture ${d.origine.numero} du ${jourParis(d.origine.ts)}`, { taille: 9, teinte: gris, droite: true });
-  if (f.numero.startsWith("TEST-")) p.texte(G, 84, "DOCUMENT D’ESSAI, SANS VALEUR", { taille: 10, gras: true, teinte: "#a31f34" });
+  const p = new Page({ ancien: !v.presentation }), G = 45, D = 550, gris = "#50456a", violet = "#582f87";
+  const haut = dessinerEntete(p, { marque: v.marque, titre: avoir ? "FACTURE D’AVOIR" : "FACTURE", numero: f.numero, lignes: [
+    ["Date : " + jourParis(f.ts)], ...(avoir ? [[`Annule ou réduit la facture ${d.origine.numero} du ${jourParis(d.origine.ts)}`, { taille: 9, teinte: gris }]] : [])] });
+  let y, page = 1;
+  const pied = () => { if (!p.ancien) p.texte(D, 818, `${avoir ? "Avoir" : "Facture"} ${f.numero}, page ${page}`, { taille: 8, teinte: gris, droite: true }); };
+  /** L'ancienne facture tient toujours sur une page. */
+  const place = (hauteur) => {
+    if (p.ancien || y + hauteur <= 805) return;
+    pied(); p.nouvellePage(); page++; y = 60;
+  };
 
   const bloc = (x, titre, lignes) => {
-    p.texte(x, 135, titre, { taille: 9, gras: true, teinte: violet });
+    p.texte(x, haut, titre, { taille: 9, gras: true, teinte: violet });
     const remplies = lignes.filter(([t]) => t);
     // Coordonnées très longues : plus petites, pour que la facture tienne toujours sur une page.
-    const taille = remplies.reduce((n, [t, gras]) => n + couper(t, 10, 235, gras).length, 0) > 16 ? 8 : 10;
-    let y = 151;
+    const taille = remplies.reduce((n, [t, gras]) => n + p.couper(t, 10, 235, gras).length, 0) > 16 ? 8 : 10;
+    let y = haut + 16;
     for (const [texte, gras] of remplies) y = p.paragraphe(x, y, texte, 235, { gras, taille });
     return y;
   };
@@ -79,17 +84,19 @@ export function pdfFacture(f) {
     ]),
   );
 
-  let y = bas + 22;
+  y = bas + 22;
   p.rectangle(G, y - 13, D - G, 20, "#f2eef8");
   p.texte(G + 8, y, "Désignation", { gras: true }); p.texte(370, y, "Quantité", { gras: true, droite: true });
   p.texte(455, y, "Prix unitaire HT", { gras: true, droite: true }); p.texte(D - 8, y, "Total HT", { gras: true, droite: true });
   y += 24;
-  const depart = y;
-  y = p.paragraphe(G + 8, y, d.designation, 255);
+  const depart = y, colonne = p.ancien ? 255 : 300;
+  y = p.paragraphe(G + 8, y, d.designation, colonne);
   p.texte(370, depart, "1", { droite: true }); p.texte(455, depart, euros(f.centimes), { droite: true }); p.texte(D - 8, depart, euros(f.centimes), { droite: true });
-  if (d.detail) y = p.paragraphe(G + 8, y, d.detail, 255, { taille: 9, teinte: gris });
+  if (d.detail) y = p.paragraphe(G + 8, y, d.detail, colonne, { taille: 9, teinte: gris });
+  if (d.inclus) y = dessinerInclus(p, d.inclus, (h) => { place(h); return y; });
   y += 4; p.trait(G, y, D); y += 20;
   const total = (nom, valeur, gras) => { p.texte(455, y, nom, { gras, droite: true, taille: gras ? 12 : 10 }); p.texte(D - 8, y, valeur, { gras, droite: true, taille: gras ? 12 : 10 }); y += gras ? 20 : 16; };
+  place(100); // totaux ensemble
   total("Total HT", euros(f.centimes)); total("TVA", euros(0));
   total(avoir ? "Total remboursé" : "Total TTC", euros(f.centimes), true);
   p.texte(G, y, MENTION_TVA, { gras: true }); y += 24;
@@ -105,7 +112,8 @@ export function pdfFacture(f) {
     ...(pro && !avoir ? [`Échéance : ${jourParis(d.reglement.ts)}. Escompte : néant. En cas de retard de paiement : intérêts au taux de la BCE majoré de 8 points et indemnité forfaitaire de 40 €.`] : []),
     ...(avoir || pro ? [] : ["Garantie légale de conformité : deux ans à compter de la fourniture du service numérique."]),
   ];
-  for (const t of notes) y = p.paragraphe(G, y, t, D - G, { taille: 9, teinte: gris }) + 3;
+  for (const t of notes) { place(14 * p.couper(t, 9, D - G).length); y = p.paragraphe(G, y, t, D - G, { taille: 9, teinte: gris }) + 3; }
+  pied();
   return p.fichier(`${avoir ? "Avoir" : "Facture"} ${f.numero}`);
 }
 
