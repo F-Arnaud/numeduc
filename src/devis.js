@@ -11,8 +11,11 @@
 // envoyé, les coordonnées du prestataire y sont recopiées, pour que son PDF ne change plus.
 // Un devis non accepté est effacé un an après sa dernière modification (effacerVieuxDevis, tâche horaire du Worker).
 import { adminConnecte } from "./acces-testeurs.js";
+import { lireReglagesCredits, preparerCredits } from "./credits.js";
 import { lireOffres, lirePacks } from "./offres.js";
-import { couper, Page } from "./pdf.js";
+import { contenuDesLignes } from "./inclus.js";
+import { Page } from "./pdf.js";
+import { dessinerEntete, dessinerInclus, PRESENTATION } from "./presentation-pdf.js";
 import { emailValide, json, memeOrigine, nettoie } from "./testeurs.js";
 
 const PRESTATAIRE = { nom: "Arnaud Fourcade, entrepreneur individuel (EI)", marque: "NumEduc", siret: "524 937 067 00030", site: "https://numeduc.fr" };
@@ -124,7 +127,7 @@ export async function lirePrestataire(env) {
   return { adresse: "", telephone: "", iban: "", bic: "", conditions: CONDITIONS_DEPART, ...(l && JSON.parse(l.valeur)) };
 }
 /** Coordonnées imprimées sur le devis. */
-const coordonnees = (env, { adresse, telephone, iban, bic }) => ({ ...PRESTATAIRE, adresse, telephone, iban, bic, email: env.CONTACT_FROM || "contact@numeduc.fr" });
+const coordonnees = (env, { adresse, telephone, iban, bic }) => ({ ...PRESTATAIRE, presentation: PRESENTATION, adresse, telephone, iban, bic, email: env.CONTACT_FROM || "contact@numeduc.fr" });
 
 /** envoye : figé tout de suite, coordonnées du prestataire comprises, sauf l'IBAN : le virement passe par la page de paiement du site. */
 export async function creerDevis(env, { demande, donnees, centimes, envoye = false }) {
@@ -147,7 +150,8 @@ const G = 45, D = 550, BAS = 790;
 const GRIS = "#50456a", VIOLET = "#582f87";
 
 export function pdfDevis({ numero, centimes, donnees: d }, prestataire) {
-  const p = new Page(), { client: c } = d, pro = c.type === "etablissement";
+  // Un devis envoyé avant le 29/12/2026 (prestataire sans « presentation ») garde son ancien aspect.
+  const p = new Page({ ancien: !prestataire.presentation }), couper = (...a) => p.couper(...a), { client: c } = d, pro = c.type === "etablissement";
   let y, page = 1;
   const pied = () => p.texte(D, 818, `Devis ${numero}, page ${page}`, { taille: 8, teinte: GRIS, droite: true });
   const place = (hauteur, suite) => {
@@ -155,16 +159,11 @@ export function pdfDevis({ numero, centimes, donnees: d }, prestataire) {
     pied(); p.nouvellePage(); page++; y = 60;
     if (suite) suite();
   };
-  p.texte(G, 62, prestataire.marque, { taille: 24, gras: true, teinte: VIOLET });
-  p.texte(D, 58, "DEVIS", { taille: 18, gras: true, teinte: VIOLET, droite: true });
-  p.texte(D, 76, "N° " + numero, { taille: 11, gras: true, droite: true });
-  p.texte(D, 91, "Date : " + jourLisible(d.date), { droite: true });
-  p.texte(D, 105, "Valable jusqu’au " + jourLisible(d.validite), { droite: true });
-  if (numero.startsWith("TEST-")) p.texte(G, 84, "DOCUMENT D’ESSAI, SANS VALEUR", { taille: 10, gras: true, teinte: "#a31f34" });
+  const haut = dessinerEntete(p, { marque: prestataire.marque, titre: "DEVIS", numero, lignes: [["Date : " + jourLisible(d.date)], ["Valable jusqu’au " + jourLisible(d.validite)]] });
 
   const bloc = (x, titre, lignes) => {
-    p.texte(x, 135, titre, { taille: 9, gras: true, teinte: VIOLET });
-    let bas = 151;
+    p.texte(x, haut, titre, { taille: 9, gras: true, teinte: VIOLET });
+    let bas = haut + 16;
     for (const [texte, gras] of lignes) if (texte) bas = p.paragraphe(x, bas, texte, 235, { gras });
     return bas;
   };
@@ -198,6 +197,7 @@ export function pdfDevis({ numero, centimes, donnees: d }, prestataire) {
   // En franchise de TVA, les deux montants sont égaux : une seule ligne.
   p.texte(455, y, "Total HT et TTC", { gras: true, taille: 12, droite: true }); p.texte(D - 8, y, euros(centimes), { gras: true, taille: 12, droite: true });
   p.texte(G, y, MENTION_TVA, { taille: 9, teinte: GRIS }); y += 30;
+  if (d.inclus) y = dessinerInclus(p, d.inclus, (h) => { place(h); return y; }) + 14;
   for (const t of d.conditions.split("\n")) {
     if (!t) { y += 6; continue; }
     for (const l of couper(t, 10, D - G)) { place(14); p.texte(G, y, l); y += 14; }
@@ -266,6 +266,9 @@ export async function handleDevis(request, env, url) {
   if (action === "/enregistrer") {
     const lu = lireDevis(corps);
     if (lu.message) return json({ erreur: "champ", ...lu }, 400);
+    await preparerCredits(db);
+    const inclus = contenuDesLignes(lu.donnees.lignes, await lireReglagesCredits(db));
+    if (inclus) lu.donnees.inclus = inclus;
     if (!corps.numero) {
       if (!/^[0-9a-f-]{36}$/.test(corps.demande || "")) return json({ erreur: "demande" }, 400);
       return json({ numero: await creerDevis(env, { demande: corps.demande, ...lu }) });

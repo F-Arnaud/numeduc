@@ -112,6 +112,22 @@ test("facture PDF : mentions, coordonnées de l'établissement, réservée à so
   assert.equal((await appel(null, { email: AUTRE })).achats.length, 0);
 });
 
+test("facture : accès et crédits détaillés ; aspect d'avant gardé pour une facture déjà émise, et son avoir", async () => {
+  const { env, demande, acheter, evenement } = decor();
+  await acheter("carte_3");
+  demande();
+  const s = await acheter("annee_30", ECOLE);
+  await evenement("charge.refunded", { payment_intent: s.payment_intent, refunded: true });
+  const [perso, annee, avoir] = factures(env).map((f) => texte(pdfFacture(f)));
+  for (const t of ["3 cr\xe9dits \xe0 utiliser avec votre compte", "r\xe9serv\xe9e aux testeurs"]) assert.ok(perso.includes(t), t);
+  for (const t of ["Jusqu\x92\xe0 30 codes personnels", "1 200 cr\xe9dits pour l\x92ann\xe9e"]) assert.ok(annee.includes(t), t);
+  assert.ok(!avoir.includes("codes personnels") && avoir.includes("Nunito"));
+  const f = factures(env)[0], donnees = JSON.parse(f.donnees);
+  delete donnees.vendeur.presentation; delete donnees.inclus;
+  const avant = texte(pdfFacture({ ...f, donnees }));
+  assert.ok(avant.includes("/BaseFont /Helvetica-Bold") && !avant.includes("Nunito"));
+});
+
 test("PDF : signes spéciaux, textes très longs, position des objets", () => {
   const long = "W".repeat(150);
   const f = { numero: "F-2026-0001", ts: "2026-12-28T12:00:00Z", centimes: 123456, donnees: { vendeur: { nom: "V", marque: "NumEduc", siret: "1", adresse: long, email: "a@b.fr", site: "x" }, acheteur: { ...ECOLE, nom: "Łódź (école) \\ Œuvre 学校", attention: long, adresse: long, complement: long, email: "x".repeat(240) + "@example.com" }, designation: long, reglement: { ts: "2026-12-28T12:00:00Z", reference: "pi_1" } } };

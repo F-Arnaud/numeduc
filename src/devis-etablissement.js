@@ -11,6 +11,8 @@
 // DEVIS_DIRECTEUR = "oui" (wrangler.jsonc) ouvre ces adresses.
 import { compteReconnu } from "./acces-testeurs.js";
 import { creerDevis, euros, jourParis, lireDevis, lireEnvoye, lirePrestataire, preparerDevis, reponseDevis } from "./devis.js";
+import { lireReglagesCredits } from "./credits.js";
+import { contenuOffre } from "./inclus.js";
 import { lireOffres } from "./offres.js";
 import { json, memeOrigine, nettoie } from "./testeurs.js";
 
@@ -66,6 +68,7 @@ async function creer(env, email, fiche, corps) {
   });
   if (lu.message) return json({ erreur: "champ", champ: lu.champ.replace(/^c-/, ""), message: lu.message }, 400);
   lu.donnees.compte = email;
+  lu.donnees.inclus = contenuOffre({ genre: produit.id.split("_")[0], personnes: produit.personnes, credits: produit.credits }, await lireReglagesCredits(env.BUDGET));
   lu.donnees.produit = { id: produit.id, personnes: produit.personnes, credits: produit.credits };
 
   // Le même devis redemandé le même jour garde son numéro.
