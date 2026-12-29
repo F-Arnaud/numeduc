@@ -1041,6 +1041,8 @@ PAGE_6 = r"""<section class="page-hero"><div class="container narrow"><p class="
 </ul>
 <h2>Directeur de la publication</h2>
 <p>Arnaud Fourcade</p>
+<h2>Achat de crédits</h2>
+<p>Vous avez changé d’avis ? <a href="/mon-compte#renoncer">Renoncer au contrat ici</a></p>
 <h2>Hébergement</h2>
 <address>Cloudflare, Inc.<br>101 Townsend St, San Francisco, CA 94107, États-Unis<br>Téléphone : +1 888 993 5273</address>
 </div></section>"""

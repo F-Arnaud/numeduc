@@ -117,6 +117,17 @@
       <p><a href="/connexion-pro">Mon compte pro</a> ou <a href="/inscription">Créer un compte</a></p>
     </div>
     <div id="compte-detail" class="ne-form" hidden>
+      <div id="renoncer-ecran" hidden>
+        <h2 id="renoncer-titre" tabindex="-1">Renoncer à un achat</h2>
+        <p id="renoncer-vide" role="status"></p>
+        <ul class="achat-liste" id="renoncer-liste"></ul>
+        <div id="retractation" class="testeur-confirmer" tabindex="-1" hidden>
+          <h3>Renoncer à cet achat</h3>
+          <p id="retractation-texte"></p>
+          <p id="retractation-montant"></p>
+          <p><button type="button" class="btn" id="retractation-oui">Confirmer la rétractation</button> <button type="button" class="btn btn--ghost" id="retractation-non">Garder mon achat</button></p>
+        </div>
+      </div>
       <div id="etab-demande" class="ouv-colonne" hidden>
         <div id="etab-simple" class="connexion-pro__carte" hidden>
           <h2>Votre compte établissement</h2>
@@ -260,12 +271,6 @@
         <ul class="achat-liste" id="virements-liste"></ul>
         <ul class="achat-liste" id="devis-liste"></ul>
         <ul class="achat-liste" id="achats-liste"></ul>
-        <div id="retractation" class="testeur-confirmer" tabindex="-1" hidden>
-          <h3>Renoncer à cet achat</h3>
-          <p id="retractation-texte"></p>
-          <p id="retractation-montant"></p>
-          <p><button type="button" class="btn" id="retractation-oui">Confirmer la rétractation</button> <button type="button" class="btn btn--ghost" id="retractation-non">Garder mon achat</button></p>
-        </div>
       </div>
       <div data-titulaire>
       <h2>Supprimer mon compte</h2>

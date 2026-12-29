@@ -16,7 +16,7 @@
     if (corps) { o.method = "POST"; o.headers = { "Content-Type": "application/json" }; o.body = JSON.stringify(corps); }
     return fetch("/api/compte" + chemin, o).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (d) {
-        if (!r.ok) { var e = new Error(d.message || "Cela n’a pas fonctionné. Réessayez."); e.champ = d.champ; throw e; }
+        if (!r.ok) { var e = new Error(d.message || "Cela n’a pas fonctionné. Réessayez."); e.statut = r.status; e.champ = d.champ; throw e; }
         return d;
       });
     });
@@ -207,15 +207,38 @@
       actions.className = "achat-actions";
       if (a.facture) actions.append(lienFacture(a.facture, "Facture " + a.facture + " (PDF)"));
       if (a.avoir) actions.append(lienFacture(a.avoir, "Avoir " + a.avoir + " (PDF)"));
-      if (a.renoncer) {
-        var b = document.createElement("button");
-        b.type = "button"; b.className = "btn btn--ghost"; b.textContent = "Renoncer au contrat ici"; b.setAttribute("aria-label", "Renoncer au contrat ici : " + resume);
-        b.addEventListener("click", function () { choisi = a; ouvrirRetractation(a, resume, d.nom[1]); });
-        actions.append(b);
-      }
       li.append(p, actions); $("achats-liste").append(li);
     });
+    // Écran « Renoncer à un achat » : seulement les achats encore dans le délai.
+    var annulables = d.achats.filter(function (a) { return a.renoncer; });
+    $("renoncer-vide").textContent = annulables.length ? "" : "Aucun achat ne peut être annulé en ce moment.";
+    lister("renoncer-liste", annulables, function (a, p, actions) {
+      var resume = a.credits + " " + d.nom[1] + ", " + euros(a.centimes) + ", le " + jour(a.ts), b = document.createElement("button");
+      p.textContent = resume;
+      b.type = "button"; b.className = "btn btn--ghost"; b.textContent = "Renoncer au contrat ici"; b.setAttribute("aria-label", "Renoncer au contrat ici : " + resume);
+      b.addEventListener("click", function () { choisi = a; ouvrirRetractation(a, resume, d.nom[1]); });
+      actions.append(b);
+    });
   }
+  // On y vient par le lien des mentions légales (/mon-compte#renoncer), pas par la liste des achats.
+  // Le lien de connexion reçu par mail ne garde pas la fin de l'adresse : elle est notée ici, une heure au plus.
+  var NOTE = "numeduc-rubrique";
+  function ecranRenoncer(demande) {
+    $("renoncer-ecran").hidden = !demande;
+    if (demande) { $("renoncer-titre").scrollIntoView(); $("renoncer-titre").focus({ preventScroll: true }); }
+  }
+  function noteRecente() { try { var n = (localStorage.getItem(NOTE) || "").split("#"); return n[1] === "renoncer" && Date.now() - n[0] < 3600000; } catch (e) { return false; } }
+  $("compte-absent").querySelector(".btn").addEventListener("click", function (e) {
+    if (location.hash !== "#renoncer") return;
+    e.currentTarget.href = "/connexion?retour=" + encodeURIComponent(location.origin + "/mon-compte");
+    try { localStorage.setItem(NOTE, Date.now() + location.hash); } catch (x) { /* stockage indisponible */ }
+  });
+  addEventListener("hashchange", function () { ecranRenoncer(location.hash === "#renoncer"); });
+  document.addEventListener("numeduc:compte", function (e) {
+    if (!e.detail || !e.detail.connecte) return;
+    if (noteRecente()) ecranRenoncer(true);
+    try { localStorage.removeItem(NOTE); } catch (x) { /* stockage indisponible */ }
+  });
   function ouvrirRetractation(a, resume, nom) {
     var r = a.renoncer;
     $("retractation-texte").textContent = r.nom + " renonce à l’achat suivant : " + resume + ", facture " + a.facture + ". Un mail de confirmation sera envoyé à l’adresse du compte.";
@@ -244,5 +267,7 @@
       if (premier && location.hash === "#achats" && d.achats.length) $("achats").scrollIntoView();
     });
   }
-  charger().catch(function () { /* personne n'est connecté, ou panne : le reste de la page reste utilisable */ });
+  charger().catch(function (e) {
+    $("renoncer-vide").textContent = e.statut === 401 ? "Aucun achat ne peut être annulé sur ce compte." : "Vos achats n’ont pas pu être affichés. Rechargez la page, ou écrivez-nous depuis la page Contact.";
+  }).then(function () { if (location.hash === "#renoncer") ecranRenoncer(true); }); // personne n'est connecté, ou panne : le reste de la page reste utilisable
 })();
