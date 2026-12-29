@@ -72,7 +72,7 @@
     noms().forEach(function (n) { v[n] = saisie(n).value; });
     try { sessionStorage.setItem(CLE, JSON.stringify(v)); } catch (e) { /* stockage indisponible */ }
   }
-  function remplir(v) { noms().forEach(function (n) { if (v[n] && !saisie(n).value) saisie(n).value = v[n]; }); adapter(); }
+  function remplir(v) { noms().forEach(function (n) { if (v[n] && !saisie(n).value) saisie(n).value = v[n]; }); adapter(); document.dispatchEvent(new Event("numeduc:rempli")); }
   function adapter() {
     form.querySelectorAll("[data-genre]").forEach(function (z) { z.hidden = z.getAttribute("data-genre") !== saisie("genre").value; });
     $("ouv-chorus").hidden = saisie("chorus").value !== "oui";
@@ -99,7 +99,9 @@
     if (etape === "etablissement" && !saisie("genre").value) return signaler("genre", "Choisissez le type de votre établissement.");
     var vide = Array.from($("ouv-" + etape).querySelectorAll("[data-requis]")).find(function (i) { return !i.value.trim(); });
     if (vide) return signaler(vide.name, "Remplissez ce champ pour continuer.");
-    if (etape === "etablissement" && saisie("siret").value.replace(/[\s.]/g, "").length !== 14) return signaler("siret", "Le SIRET a 14 chiffres.");
+    // Problème trouvé par saisie.js ; un champ caché (autre type d'établissement) n'est pas envoyé.
+    var faux = Array.from($("ouv-" + etape).querySelectorAll("input[data-saisie]")).find(function (i) { return i.validity.customError && !i.closest("[data-genre][hidden]"); });
+    if (faux) return signaler(faux.name, faux.validationMessage);
     if (etape === "facturation" && !saisie("chorus").value) return signaler("chorus", "Répondez par oui ou par non. En cas de doute, demandez à votre comptabilité.");
     return false;
   }
@@ -154,6 +156,7 @@
   addEventListener("pageshow", function (e) { if (e.persisted) $("etab-envoyer").disabled = false; });
 
   function afficherDemande(d, c) {
+    var ancre = location.hash.slice(1); // retenir() réécrit l'adresse de la page
     connecte = true; actif = d.etat === "actif";
     montrer(actif ? "etab-actif" : "etab-suite");
     form.querySelectorAll("[data-hors-actif]").forEach(function (z) { z.hidden = actif; });
@@ -165,7 +168,7 @@
     remplir(d.facturation || {});
     remplir({ nom: d.nom, directeur: ((c.prenom || "") + " " + (c.nom || "")).trim(), chorus: d.facturation && d.facturation.service ? "oui" : "" });
     // De retour après la création du compte : le pack est déjà choisi.
-    var etape = location.hash.slice(1) || (voulu && d.etat === "aucun" ? "etablissement" : "");
+    var etape = ancre || (voulu && d.etat === "aucun" ? "etablissement" : "");
     if (ETAPES.indexOf(etape) >= 0) return aller(etape, true);
     if (d.etat !== "attente") return;
     var statut = $("etab-statut"), lien = document.createElement("a");

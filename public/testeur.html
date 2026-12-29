@@ -34,6 +34,7 @@
 <link rel="stylesheet" href="/style.css">
 <link rel="stylesheet" href="/contact-form.css">
 <script src="/a11y.js" defer></script>
+<script src="/saisie.js" defer></script>
 <script src="/anim.js" defer></script>
 <link rel="stylesheet" href="/testeur.css">
 <script src="/testeur.js" defer></script>
@@ -146,8 +147,8 @@
       </div>
     </fieldset>
     <div class="ne-form__row">
-      <div class="ne-form__field"><label for="nom-en">Nom <span class="ne-form__req" aria-hidden="true">*</span></label><input type="text" id="nom-en" name="nom" required maxlength="100" autocomplete="family-name"></div>
-      <div class="ne-form__field"><label for="prenom-en">Prénom <span class="ne-form__req" aria-hidden="true">*</span></label><input type="text" id="prenom-en" name="prenom" required maxlength="100" autocomplete="given-name"></div>
+      <div class="ne-form__field"><label for="nom-en">Nom <span class="ne-form__req" aria-hidden="true">*</span></label><input type="text" id="nom-en" name="nom" autocapitalize="words" required maxlength="100" autocomplete="family-name"></div>
+      <div class="ne-form__field"><label for="prenom-en">Prénom <span class="ne-form__req" aria-hidden="true">*</span></label><input type="text" id="prenom-en" name="prenom" autocapitalize="words" required maxlength="100" autocomplete="given-name"></div>
     </div>
     <div class="ne-form__field">
       <label for="email-en">Adresse académique <span class="ne-form__req" aria-hidden="true">*</span></label>
@@ -334,12 +335,12 @@
       <p class="ne-form__error" hidden></p>
     </div>
     <div class="ne-form__row">
-      <div class="ne-form__field"><label for="nom-apf">Nom <span class="ne-form__req" aria-hidden="true">*</span></label><input type="text" id="nom-apf" name="nom" required maxlength="100" autocomplete="family-name"></div>
-      <div class="ne-form__field"><label for="prenom-apf">Prénom <span class="ne-form__req" aria-hidden="true">*</span></label><input type="text" id="prenom-apf" name="prenom" required maxlength="100" autocomplete="given-name"></div>
+      <div class="ne-form__field"><label for="nom-apf">Nom <span class="ne-form__req" aria-hidden="true">*</span></label><input type="text" id="nom-apf" name="nom" autocapitalize="words" required maxlength="100" autocomplete="family-name"></div>
+      <div class="ne-form__field"><label for="prenom-apf">Prénom <span class="ne-form__req" aria-hidden="true">*</span></label><input type="text" id="prenom-apf" name="prenom" autocapitalize="words" required maxlength="100" autocomplete="given-name"></div>
     </div>
     <div class="ne-form__field"><label for="structure">Structure <span class="ne-form__req" aria-hidden="true">*</span></label><input type="text" id="structure" name="structure" required maxlength="150" aria-describedby="structure-hint"><p id="structure-hint" class="ne-form__hint">Exemple : IEM, SESSAD, foyer de vie, délégation…</p></div>
     <div class="ne-form__row">
-      <div class="ne-form__field"><label for="ville">Ville <span class="ne-form__req" aria-hidden="true">*</span></label><input type="text" id="ville" name="ville" required maxlength="100" autocomplete="address-level2"></div>
+      <div class="ne-form__field"><label for="ville">Ville <span class="ne-form__req" aria-hidden="true">*</span></label><input type="text" id="ville" name="ville" autocapitalize="words" required maxlength="100" autocomplete="address-level2"></div>
       <div class="ne-form__field"><label for="metier">Métier <span class="ne-form__req" aria-hidden="true">*</span></label><input type="text" id="metier" name="metier" required maxlength="100" aria-describedby="metier-hint"><p id="metier-hint" class="ne-form__hint">Exemple : éducateur spécialisé, ergothérapeute…</p></div>
     </div>
     <div class="ne-form__field ne-form__check">

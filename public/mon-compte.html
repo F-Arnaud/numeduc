@@ -35,6 +35,7 @@
 <link rel="stylesheet" href="/style.css">
 <link rel="stylesheet" href="/contact-form.css">
 <script src="/a11y.js" defer></script>
+<script src="/saisie.js" defer></script>
 <script src="/ouverture.js" defer></script>
 <script src="/anim.js" defer></script>
 <link rel="stylesheet" href="/testeur.css">
@@ -160,7 +161,7 @@
         <p id="postes-abonnement"></p>
         <h2>Ajouter un collègue</h2>
         <form id="postes-ajouter" class="etab-ajout">
-          <div class="ne-form__field"><label for="postes-un-nom">Nom (facultatif)</label><input type="text" id="postes-un-nom" maxlength="80" autocomplete="off"></div>
+          <div class="ne-form__field"><label for="postes-un-nom">Nom (facultatif)</label><input type="text" id="postes-un-nom" autocapitalize="words" maxlength="80" autocomplete="off"></div>
           <div class="ne-form__field"><label for="postes-une-adresse">Adresse email professionnelle</label><input type="email" id="postes-une-adresse" required maxlength="254" autocomplete="off" spellcheck="false"></div>
           <button type="submit" class="btn">Créer son code</button>
         </form>
@@ -213,7 +214,7 @@
           <fieldset class="achat-packs"><legend>1. Je choisis</legend><div id="achat-produits"></div></fieldset>
           <div data-pour="particulier">
             <h3>2. Coordonnées de facturation</h3>
-            <div class="ne-form__field"><label for="achat-nom-perso">Prénom et nom <span class="ne-form__req" aria-hidden="true">*</span></label><input type="text" id="achat-nom-perso" name="nom" maxlength="100" autocomplete="name" data-requis></div>
+            <div class="ne-form__field"><label for="achat-nom-perso">Prénom et nom <span class="ne-form__req" aria-hidden="true">*</span></label><input type="text" id="achat-nom-perso" autocapitalize="words" name="nom" maxlength="100" autocomplete="name" data-requis></div>
             <p class="ne-form__hint">L’adresse est facultative pour un particulier. Remplissez-la si vous voulez la voir sur la facture.</p>
           </div>
           <div data-pour="etablissement" hidden><h3>2. Établissement à facturer</h3></div>
@@ -224,12 +225,12 @@
                 <label><input type="radio" name="genre" value="scolaire"> Scolaire</label>
                 <label><input type="radio" name="genre" value="medicosocial"> Médico-social</label>
               </fieldset>
-              <div class="ne-form__row"><div class="ne-form__field"><label for="achat-nom">Nom officiel <span class="ne-form__req" aria-hidden="true">*</span></label><input type="text" id="achat-nom" name="nom" maxlength="150" autocomplete="organization" data-requis></div><div class="ne-form__field"><label for="achat-siret">SIRET <span class="ne-form__req" aria-hidden="true">*</span></label><input type="text" id="achat-siret" name="siret" maxlength="20" autocomplete="off" data-requis inputmode="numeric" aria-describedby="achat-siret-aide"><p id="achat-siret-aide" class="ne-form__hint">14 chiffres. Pour une école publique, c’est souvent celui de la commune.</p></div></div>
-              <div class="ne-form__field"><label for="achat-directeur">Nom de la directrice ou du directeur <span class="ne-form__req" aria-hidden="true">*</span></label><input type="text" id="achat-directeur" name="directeur" maxlength="100" autocomplete="name" data-requis aria-describedby="achat-directeur-aide"><p id="achat-directeur-aide" class="ne-form__hint">Il figure sur le devis et la facture, avec l’adresse mail de ce compte.</p></div>
+              <div class="ne-form__row"><div class="ne-form__field"><label for="achat-nom">Nom officiel <span class="ne-form__req" aria-hidden="true">*</span></label><input type="text" id="achat-nom" name="nom" maxlength="150" autocomplete="organization" data-requis></div><div class="ne-form__field"><label for="achat-siret">SIRET <span class="ne-form__req" aria-hidden="true">*</span></label><input type="text" id="achat-siret" data-saisie="siret" name="siret" maxlength="20" autocomplete="off" data-requis inputmode="numeric" aria-describedby="achat-siret-aide"><p id="achat-siret-aide" class="ne-form__hint">14 chiffres. Pour une école publique, c’est souvent celui de la commune.</p></div></div>
+              <div class="ne-form__field"><label for="achat-directeur">Nom de la directrice ou du directeur <span class="ne-form__req" aria-hidden="true">*</span></label><input type="text" id="achat-directeur" autocapitalize="words" name="directeur" maxlength="100" autocomplete="name" data-requis aria-describedby="achat-directeur-aide"><p id="achat-directeur-aide" class="ne-form__hint">Il figure sur le devis et la facture, avec l’adresse mail de ce compte.</p></div>
             </div>
             <div class="ne-form__field"><label for="achat-adresse">Adresse <span data-etoile class="ne-form__req" aria-hidden="true">*</span></label><input type="text" id="achat-adresse" name="adresse" maxlength="150" autocomplete="address-line1" data-requis></div>
             <div class="ne-form__field"><label for="achat-complement">Complément d’adresse (facultatif)</label><input type="text" id="achat-complement" name="complement" maxlength="150" autocomplete="address-line2"></div>
-            <div class="ne-form__row"><div class="ne-form__field"><label for="achat-cp">Code postal <span data-etoile class="ne-form__req" aria-hidden="true">*</span></label><input type="text" id="achat-cp" name="cp" maxlength="12" autocomplete="postal-code" data-requis></div><div class="ne-form__field"><label for="achat-ville">Ville <span data-etoile class="ne-form__req" aria-hidden="true">*</span></label><input type="text" id="achat-ville" name="ville" maxlength="100" autocomplete="address-level2" data-requis></div></div>
+            <div class="ne-form__row"><div class="ne-form__field"><label for="achat-cp">Code postal <span data-etoile class="ne-form__req" aria-hidden="true">*</span></label><input type="text" id="achat-cp" data-saisie="cp-libre" name="cp" maxlength="12" autocomplete="postal-code" data-requis></div><div class="ne-form__field"><label for="achat-ville">Ville <span data-etoile class="ne-form__req" aria-hidden="true">*</span></label><input type="text" id="achat-ville" autocapitalize="words" name="ville" maxlength="100" autocomplete="address-level2" data-requis></div></div>
           </div>
           <div data-pour="etablissement" hidden>
             <fieldset class="achat-chorus"><legend>3. Pour Chorus Pro <span class="achat-badge">Établissements publics seulement</span></legend>
@@ -237,9 +238,9 @@
               <div class="ne-form__row"><div class="ne-form__field"><label for="achat-engagement">Numéro d’engagement ou de bon de commande (facultatif)</label><input type="text" id="achat-engagement" name="engagement" maxlength="50" autocomplete="off"></div><div class="ne-form__field"><label for="achat-service">Code service (facultatif)</label><input type="text" id="achat-service" name="service" maxlength="100" autocomplete="off"></div></div>
             </fieldset>
             <details class="achat-options"><summary>Autres informations facultatives</summary>
-              <div class="ne-form__row"><div class="ne-form__field"><label for="achat-uai">Numéro UAI (facultatif)</label><input type="text" id="achat-uai" name="uai" maxlength="12" autocomplete="off" aria-describedby="achat-uai-aide"><p id="achat-uai-aide" class="ne-form__hint">Éducation nationale : 7 chiffres et une lettre.</p></div><div class="ne-form__field"><label for="achat-finess">Numéro FINESS (facultatif)</label><input type="text" id="achat-finess" name="finess" maxlength="14" autocomplete="off" aria-describedby="achat-finess-aide"><p id="achat-finess-aide" class="ne-form__hint">Médico-social : 9 caractères.</p></div></div>
+              <div class="ne-form__row"><div class="ne-form__field"><label for="achat-uai">Numéro UAI (facultatif)</label><input type="text" id="achat-uai" data-saisie="uai" autocapitalize="characters" spellcheck="false" name="uai" maxlength="12" autocomplete="off" aria-describedby="achat-uai-aide"><p id="achat-uai-aide" class="ne-form__hint">Éducation nationale : 7 chiffres et une lettre.</p></div><div class="ne-form__field"><label for="achat-finess">Numéro FINESS (facultatif)</label><input type="text" id="achat-finess" data-saisie="finess" name="finess" maxlength="14" autocomplete="off" aria-describedby="achat-finess-aide"><p id="achat-finess-aide" class="ne-form__hint">Médico-social : 9 caractères.</p></div></div>
               <div class="ne-form__field"><label for="achat-attention">À l’attention de (facultatif)</label><input type="text" id="achat-attention" name="attention" maxlength="100" autocomplete="off" aria-describedby="achat-attention-aide"><p id="achat-attention-aide" class="ne-form__hint">Une personne ou un service, par exemple « Service comptabilité ».</p></div>
-              <div class="ne-form__row"><div class="ne-form__field"><label for="achat-reference">Votre référence (facultatif)</label><input type="text" id="achat-reference" name="reference" maxlength="50" autocomplete="off"></div><div class="ne-form__field"><label for="achat-tva">Numéro de TVA (facultatif)</label><input type="text" id="achat-tva" name="tva" maxlength="20" autocomplete="off"></div></div>
+              <div class="ne-form__row"><div class="ne-form__field"><label for="achat-reference">Votre référence (facultatif)</label><input type="text" id="achat-reference" name="reference" maxlength="50" autocomplete="off"></div><div class="ne-form__field"><label for="achat-tva">Numéro de TVA (facultatif)</label><input type="text" id="achat-tva" data-saisie="tva" autocapitalize="characters" spellcheck="false" name="tva" maxlength="20" autocomplete="off"></div></div>
             </details>
           </div>
           <div class="ne-form__field ne-form__check" data-pour="particulier">
