@@ -330,8 +330,8 @@ test("fins d'adresse réglées par établissement : Éducation nationale, APF Fr
   for (const refusee of ["lea@fauxgouv.fr", "lea@gouv.fr.exemple.com", "carrefour.fr@exemple.fr"]) assert.equal((await essai(refusee)).statut, 400, refusee);
   for (const faux of ["fr", "@.fr", "..gouv.fr"]) assert.equal((await regler([faux])).statut, 400, faux);
   await regler(["education"]);
-  for (const bonne of ["a@ac-lyon.fr", "b@ac-nancy-metz.fr", "c@ac-noumea.nc", "d@education.gouv.fr"]) assert.equal((await essai(bonne)).statut, 200, bonne);
-  for (const refusee of ["e@apf.asso.fr", "f@ac-lyon.com", "g@faux-ac-lyon.fr", "h@exemple.fr"]) assert.equal((await essai(refusee)).statut, 400, refusee);
+  for (const bonne of ["a@ac-lyon.fr", "b@ac-nancy-metz.fr", "c@ac-noumea.nc", "d@education.gouv.fr", "i@educagri.fr"]) assert.equal((await essai(bonne)).statut, 200, bonne);
+  for (const refusee of ["e@apf.asso.fr", "f@ac-lyon.com", "g@faux-ac-lyon.fr", "j@fauxeducagri.fr", "h@exemple.fr"]) assert.equal((await essai(refusee)).statut, 400, refusee);
   const t = (await compte("/postes", directeur)).corps;
   assert.deepEqual([t.adresse, t.abonnement.jusqu], ["votre adresse de l’Éducation nationale", "2099-06-30"]);
   // Un paiement ou un changement de date garde le réglage.
