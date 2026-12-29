@@ -16,7 +16,7 @@ import { json, memeOrigine, nettoie } from "./testeurs.js";
 
 const DEVIS_PAR_JOUR = 20;
 const VALIDITE_JOURS = 30;
-const CONDITIONS = "Paiement par carte ou virement depuis votre compte sur numeduc.fr.";
+const conditions = (env) => `Paiement par carte${env.VIREMENT === "oui" ? " ou virement" : ""} depuis votre compte sur numeduc.fr.`;
 const OBLIGATOIRES = { nom: "le nom de l’établissement", directeur: "le nom de la direction", adresse: "l’adresse", cp: "le code postal", ville: "la ville", siret: "le SIRET" };
 
 const nombre = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, " ");
@@ -61,7 +61,7 @@ async function creer(env, email, fiche, corps) {
   const fin = new Date(jourParis() + "T12:00:00Z");
   fin.setUTCDate(fin.getUTCDate() + VALIDITE_JOURS);
   const lu = lireDevis({
-    client: { ...recu, type: "etablissement", email }, objet: produit.nom, date: jourParis(), validite: fin.toISOString().slice(0, 10), conditions: CONDITIONS,
+    client: { ...recu, type: "etablissement", email }, objet: produit.nom, date: jourParis(), validite: fin.toISOString().slice(0, 10), conditions: conditions(env),
     lignes: [{ designation: produit.nom, detail: produit.detail, quantite: 1, unite: produit.unite, centimes: produit.centimes }],
   });
   if (lu.message) return json({ erreur: "champ", champ: lu.champ.replace(/^c-/, ""), message: lu.message }, 400);

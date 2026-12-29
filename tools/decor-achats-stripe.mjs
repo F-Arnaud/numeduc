@@ -28,7 +28,7 @@ export function base() {
 
 export function decor() {
   const m = new Map([["reglage:secret", "test"], ...[EMAIL, AUTRE].map((e) => ["utilisateur:" + e, JSON.stringify({ email: e, prenom: "X" })])]);
-  const env = { APERCU: "oui", VENTE_CARTE: "oui", ANNEE_EN_LIGNE: "oui", DEVIS_DIRECTEUR: "oui", STRIPE_SECRET_KEY: "rk_test_abc", STRIPE_WEBHOOK_SECRET: "whsec_abc", BUDGET: base(), TESTEURS: {
+  const env = { APERCU: "oui", VENTE_CARTE: "oui", ANNEE_EN_LIGNE: "oui", VIREMENT: "oui", DEVIS_DIRECTEUR: "oui", STRIPE_SECRET_KEY: "rk_test_abc", STRIPE_WEBHOOK_SECRET: "whsec_abc", BUDGET: base(), TESTEURS: {
     get: async (c, o) => { const v = m.get(c); return v === undefined ? null : o && o.type === "json" ? JSON.parse(v) : v; },
     put: async (c, v) => void m.set(c, v), delete: async (c) => void m.delete(c),
   } };

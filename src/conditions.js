@@ -1,4 +1,4 @@
-// Page /conditions-de-vente : prix, coordonnées du vendeur et médiateur ajoutés au moment de servir la page.
+// Page /conditions-de-vente : prix, coordonnées du vendeur et médiateur (s'il y en a un) ajoutés au moment de servir la page.
 // Tout vient de l'admin, car le dépôt est public, sauf le médiateur (secret Cloudflare MEDIATEUR).
 import { lireReglagesCredits, preparerCredits } from "./credits.js";
 import { euros, lireCoordonnees } from "./factures.js";
@@ -21,9 +21,12 @@ export async function completerConditions(res, env) {
     "cgv-recharges": liste(offres.map((o) => `${compter(o.credits)} : ${euros(Math.round(o.recharge * 100))}`)),
     "cgv-adresse": lignes(adresse),
     "cgv-telephone": lignes(telephone),
-    "cgv-mediateur": lignes(env.MEDIATEUR),
+    ...(env.MEDIATEUR && { "cgv-mediateur": lignes(env.MEDIATEUR) }),
   };
+  // Rien n'est annoncé qui n'existe pas : sans médiateur ou sans virement, la phrase disparaît.
+  const absents = [...(env.MEDIATEUR ? [] : ["cgv-mediation", "cgv-mediateur"]), ...(env.VIREMENT === "oui" ? [] : ["cgv-virement"])];
   let reecriture = new HTMLRewriter();
+  for (const id of absents) reecriture = reecriture.on("#" + id, { element(el) { el.remove(); } });
   for (const [id, html] of Object.entries(contenus)) reecriture = reecriture.on("#" + id, { element(el) { el.setInnerContent(html, { html: true }); } });
   const page = new Response(reecriture.transform(res).body, res);
   page.headers.set("Cache-Control", "no-store");
