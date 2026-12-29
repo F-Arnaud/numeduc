@@ -14,10 +14,10 @@ export const EDUCATION = "education";
 const ACADEMIES = /(?:^|\.)(?:ac-[a-z]+(?:-[a-z]+)*\.(?:fr|nc|pf|wf)|education\.gouv\.fr)$/;
 const FIN = /^(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/;
 
-/** Liste reçue de l'admin, « @ » compris ou non ; null si elle est vide ou si une fin d'adresse n'en est pas une. */
+/** Liste reçue de l'admin, écrite « exemple.fr », « @exemple.fr », « .exemple.fr » ou « @*.exemple.fr » ; null si elle est vide ou si une fin d'adresse n'en est pas une. */
 export function validerFins(liste) {
   if (!Array.isArray(liste) || liste.length > 20) return null;
-  const fins = [...new Set(liste.map((f) => String(f).trim().toLowerCase().replace(/^@/, "")).filter(Boolean))];
+  const fins = [...new Set(liste.map((f) => String(f).trim().toLowerCase().replace(/^@?\*?\.?/, "")).filter(Boolean))];
   return fins.length && fins.every((f) => f === EDUCATION || (f.length <= 100 && FIN.test(f))) ? fins : null;
 }
 

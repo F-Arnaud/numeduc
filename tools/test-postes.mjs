@@ -324,6 +324,11 @@ test("fins d'adresse réglées par établissement : Éducation nationale, APF Fr
     const r = await essai(refusee);
     assert.deepEqual([r.statut, r.corps.message], [400, "Ce code demande votre adresse @apf.asso.fr."]);
   }
+  // Entreprise ou ministère : seul ce qui suit l'arobase compte, sous-domaines compris.
+  assert.deepEqual((await regler(["@Carrefour.fr", "@.gouv.fr", "*.exemple.org"])).corps.etablissement.adresses, ["carrefour.fr", "gouv.fr", "exemple.org"]);
+  for (const bonne of ["lea@carrefour.fr", "n.importe-quoi_1@interieur.gouv.fr"]) assert.equal((await essai(bonne)).statut, 200, bonne);
+  for (const refusee of ["lea@fauxgouv.fr", "lea@gouv.fr.exemple.com", "carrefour.fr@exemple.fr"]) assert.equal((await essai(refusee)).statut, 400, refusee);
+  for (const faux of ["fr", "@.fr", "..gouv.fr"]) assert.equal((await regler([faux])).statut, 400, faux);
   await regler(["education"]);
   for (const bonne of ["a@ac-lyon.fr", "b@ac-nancy-metz.fr", "c@ac-noumea.nc", "d@education.gouv.fr"]) assert.equal((await essai(bonne)).statut, 200, bonne);
   for (const refusee of ["e@apf.asso.fr", "f@ac-lyon.com", "g@faux-ac-lyon.fr", "h@exemple.fr"]) assert.equal((await essai(refusee)).statut, 400, refusee);
