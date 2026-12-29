@@ -123,7 +123,7 @@
       <ul class="etab-chiffres" id="etab-chiffres" aria-label="En bref" hidden></ul>
       <nav class="compte-menu" id="compte-menu" aria-label="Rubriques de mon compte"><ul>
           <li hidden><a href="#ouverture"><svg class="bandeau-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 21V8l8-5 8 5v13M2 21h20M10 21v-5h4v5M8 11h.01M12 11h.01M16 11h.01"/></svg> Mon établissement</a></li>
-          <li hidden><a href="#collegues"><svg class="bandeau-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.7-4 3.200-6 6.500-6s5.800 2 6.500 6M16 4.800a3.500 3.500 0 0 1 0 6.400M18.500 14.600c1.700.9 2.700 2.700 3 5.400"/></svg> Mes collègues</a></li>
+          <li hidden><a href="#utilisateurs"><svg class="bandeau-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.7-4 3.200-6 6.500-6s5.800 2 6.500 6M16 4.800a3.500 3.500 0 0 1 0 6.400M18.500 14.600c1.700.9 2.700 2.700 3 5.400"/></svg> Mes utilisateurs</a></li>
           <li><a href="#applications"><svg class="bandeau-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.500" y="3.500" width="7" height="7" rx="1.500"/><rect x="13.500" y="3.500" width="7" height="7" rx="1.500"/><rect x="3.500" y="13.500" width="7" height="7" rx="1.500"/><rect x="13.500" y="13.500" width="7" height="7" rx="1.500"/></svg> Mes applications</a></li>
           <li hidden><a href="#credits"><svg class="bandeau-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg> Mes crédits</a></li>
           <li hidden><a href="#achats"><svg class="bandeau-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7"/></svg> <span data-achats-nom>Mes achats et factures</span></a></li>
@@ -137,7 +137,7 @@
         <div id="etab-simple" class="connexion-pro__carte" hidden>
           <h2>Votre compte établissement</h2>
           <p><strong data-ouv-nom></strong><span data-ouv-personnes></span></p>
-          <p>Votre demande est enregistrée. NumEduc vous écrit pour le devis et le paiement, et le compte s’ouvre dès qu’il est reçu. Vous pourrez alors ajouter vos collègues.</p>
+          <p>Votre demande est enregistrée. NumEduc vous écrit pour le devis et le paiement, et le compte s’ouvre dès qu’il est reçu. Vous pourrez alors ajouter les utilisateurs.</p>
           <p><a class="btn btn--ghost" href="/compte-etablissement">Modifier ma demande</a></p>
         </div>
         <div id="etab-virements" hidden></div>
@@ -163,20 +163,20 @@
         </div>
       </div>
       </section>
-      <section class="compte-rubrique" data-rubrique="collegues" hidden>
-        <h2 tabindex="-1">Mes collègues</h2>
+      <section class="compte-rubrique" data-rubrique="utilisateurs" hidden>
+        <h2 tabindex="-1">Mes utilisateurs</h2>
       <div id="postes" hidden>
         <p id="postes-abonnement"></p>
         <div class="compte-carte">
-        <h3>Ajouter un collègue</h3>
+        <h3>Ajouter un utilisateur</h3>
         <form id="postes-ajouter" class="etab-ajout">
           <div class="ne-form__field"><label for="postes-un-nom">Nom (facultatif)</label><input type="text" id="postes-un-nom" autocapitalize="words" maxlength="80" autocomplete="off"></div>
           <div class="ne-form__field"><label for="postes-une-adresse">Adresse email professionnelle</label><input type="email" id="postes-une-adresse" required maxlength="254" autocomplete="off" spellcheck="false"></div>
           <button type="submit" class="btn">Créer son code</button>
         </form>
-        <details class="postes-reglages"><summary>Ajouter plusieurs collègues à la fois</summary>
+        <details class="postes-reglages"><summary>Ajouter plusieurs utilisateurs à la fois</summary>
           <form id="postes-plusieurs">
-            <label for="postes-lignes">Un collègue par ligne : nom et adresse email (50 au plus)</label>
+            <label for="postes-lignes">Un utilisateur par ligne : nom et adresse email (50 au plus)</label>
             <textarea id="postes-lignes" rows="4" required spellcheck="false" placeholder="Mme Martin c.martin@ac-exemple.fr&#10;M. Durand p.durand@ac-exemple.fr"></textarea>
             <p><button type="submit" class="btn">Créer les codes</button></p>
           </form>
