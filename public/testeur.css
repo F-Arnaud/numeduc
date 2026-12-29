@@ -263,8 +263,7 @@ html[data-contrast="high"] .ouv-annuaire { color: #000; }
 .compte-menu a:hover { border-color: var(--c-primary); background: #f3ecfa; }
 .compte-menu a[aria-current] { border-color: var(--c-primary); background: var(--c-primary); color: #fff; }
 .compte-menu svg { flex: none; width: 1.4rem; height: 1.4rem; }
-.compte-rubrique { scroll-margin-top: 1rem; }
-.compte-rubrique > h2 { margin: 0 0 1.25rem; font-size: 1.7rem; scroll-margin-top: 1rem; }
+.compte-rubrique > h2 { margin: 0 0 1.25rem; font-size: 1.7rem; scroll-margin-top: 10rem; }
 .compte-rubrique > h2:focus { outline: none; box-shadow: none; }
 .compte-rubrique h3 { font-size: 1.25rem; }
 .compte-carte { margin: 0 0 1.5rem; padding: clamp(1.1rem, 3vw, 1.5rem); border: 1px solid #d9cbe9; border-radius: 1rem; background: var(--c-surface); }
@@ -285,7 +284,7 @@ html[data-contrast="high"] .ouv-annuaire { color: #000; }
 @media (min-width: 60rem) {
   .ne-form.compte { grid-template-columns: 16rem minmax(0, 1fr); align-items: start; }
   .compte .etab-chiffres { grid-column: 1 / -1; }
-  .compte-menu { position: sticky; top: 1rem; }
+  .compte-menu { position: sticky; top: 10rem; }
   .compte-rubriques { grid-column: 2; }
 }
 @media (max-width: 59.99rem) { .compte-menu ul { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); } }

@@ -174,7 +174,6 @@ def page(path, filename, title, description, body, active=None, extra_head="", e
     <p>© 2026 NumEduc. Tous droits réservés.</p>
     <nav aria-label="Informations légales"><ul>
       <li><a href="/mentions-legales">Mentions légales</a></li>
-      <li><a href="/mon-compte#renoncer">Renoncer au contrat ici</a></li>
       <li><a href="/confidentialite">Confidentialité</a></li>
       <li><a href="/contact">Contact</a></li>
     </ul></nav>

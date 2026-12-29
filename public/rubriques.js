@@ -16,7 +16,7 @@
 
   function nom(r) { return r.getAttribute("data-rubrique"); }
   function trouver(n) { return rubriques.find(function (r) { return nom(r) === n; }); }
-  // « Renoncer à un achat » n'est pas au menu : on y vient par le lien du bas de page et des mentions légales.
+  // « Renoncer à un achat » n'est pas au menu : on y vient par le lien des mentions légales.
   function remplie(r) { return nom(r) === "renoncer" ? voulue === "renoncer" : Array.from(r.children).some(function (x) { return x.tagName !== "H2" && !x.hidden; }); }
 
   function ajuster() {
@@ -40,7 +40,7 @@
     if (ouverte !== n) return;
     var titre = r.querySelector("h2"), haut = titre.getBoundingClientRect().top;
     titre.focus({ preventScroll: true });
-    if (haut < 0 || haut > innerHeight * 0.6) titre.scrollIntoView();
+    if (haut < 150 || haut > innerHeight * 0.6) titre.scrollIntoView();
   }
   menu.addEventListener("click", function (e) {
     var a = e.target.closest("a");
