@@ -121,7 +121,7 @@
         <div id="etab-simple" class="connexion-pro__carte" hidden>
           <h2>Votre compte établissement</h2>
           <p><strong data-ouv-nom></strong><span data-ouv-personnes></span></p>
-          <p>Votre demande est enregistrée. NumEduc vous écrit pour le devis et le paiement, et le compte s’ouvre dès qu’il est reçu. Vous pourrez alors ajouter vos collègues.</p>
+          <p>Votre demande est enregistrée. NumEduc vous écrit pour le devis et le paiement, et le compte s’ouvre dès qu’il est reçu. Vous pourrez alors ajouter les utilisateurs.</p>
           <p><a class="btn btn--ghost" href="/compte-etablissement">Modifier ma demande</a></p>
         </div>
         <div id="etab-virements" hidden></div>
@@ -159,15 +159,15 @@
       </div>
       <div id="postes" hidden>
         <p id="postes-abonnement"></p>
-        <h2>Ajouter un collègue</h2>
+        <h2>Ajouter un utilisateur</h2>
         <form id="postes-ajouter" class="etab-ajout">
           <div class="ne-form__field"><label for="postes-un-nom">Nom (facultatif)</label><input type="text" id="postes-un-nom" autocapitalize="words" maxlength="80" autocomplete="off"></div>
           <div class="ne-form__field"><label for="postes-une-adresse">Adresse email professionnelle</label><input type="email" id="postes-une-adresse" required maxlength="254" autocomplete="off" spellcheck="false"></div>
           <button type="submit" class="btn">Créer son code</button>
         </form>
-        <details class="postes-reglages"><summary>Ajouter plusieurs collègues à la fois</summary>
+        <details class="postes-reglages"><summary>Ajouter plusieurs utilisateurs à la fois</summary>
           <form id="postes-plusieurs">
-            <label for="postes-lignes">Un collègue par ligne : nom et adresse email (50 au plus)</label>
+            <label for="postes-lignes">Un utilisateur par ligne : nom et adresse email (50 au plus)</label>
             <textarea id="postes-lignes" rows="4" required spellcheck="false" placeholder="Mme Martin c.martin@ac-exemple.fr&#10;M. Durand p.durand@ac-exemple.fr"></textarea>
             <p><button type="submit" class="btn">Créer les codes</button></p>
           </form>
@@ -175,7 +175,7 @@
         <p id="postes-etat" role="status" aria-live="polite" tabindex="-1"></p>
         <ul id="postes-refus" class="postes-refus" hidden></ul>
         <div id="postes-resultat" hidden>
-          <h2>Mes collègues</h2>
+          <h2>Mes utilisateurs</h2>
           <div class="postes-tableau etab-tableau" tabindex="0" role="region" aria-labelledby="postes-legende"><table>
             <caption id="postes-legende"></caption>
             <thead><tr><th scope="col">Nom</th><th scope="col">Code</th><th scope="col">État</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>

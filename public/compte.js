@@ -105,7 +105,7 @@
     $("compte-credits").hidden = false;
   }
 
-  // Espace du directeur et de ses collègues : chiffres et téléchargements.
+  // Espace du directeur et de ses utilisateurs : chiffres et téléchargements.
   function chiffres(liste) {
     $("etab-chiffres").textContent = "";
     liste.forEach(function (x) {
@@ -133,7 +133,7 @@
     }).catch(function () { /* « Bientôt disponible » reste affiché */ });
   }
 
-  // Compte établissement : un code par collègue (src/postes.js).
+  // Compte établissement : un code par utilisateur (src/postes.js).
   function postes() {
     var etat = $("postes-etat"), personnes = [], adresse = "";
     function demander(chemin, corps) {
@@ -182,7 +182,7 @@
       }
       return suite(0).then(function () { return ""; }, function (e) { return " " + e.message; }).then(function (arret) {
         etat.textContent = (partis ? (partis > 1 ? partis + " codes envoyés." : "Code envoyé.") : "Aucun code envoyé.") + arret;
-        signaler(echecs.map(function (x) { return (noms[x.id] || "Un collègue") + " : " + x.message; }));
+        signaler(echecs.map(function (x) { return (noms[x.id] || "Un utilisateur") + " : " + x.message; }));
         $("postes-envoyer-tous").disabled = false;
       });
     }
@@ -248,7 +248,7 @@
         liste.push({ adresse: m[0], nom: l.replace(m[0], " ").replace(/[<>;,"()\t]+/g, " ").replace(/\s+/g, " ").trim() });
       });
       if (sans.length) { etat.textContent = "Il manque l’adresse email sur ces lignes :"; signaler(sans); return; }
-      if (liste.length > 50) { etat.textContent = "50 collègues à la fois au plus : envoyez cette liste en plusieurs fois."; return; }
+      if (liste.length > 50) { etat.textContent = "50 utilisateurs à la fois au plus : envoyez cette liste en plusieurs fois."; return; }
       ajouter(liste, [$("postes-lignes")]);
     });
     $("postes-copier").addEventListener("click", function () {
@@ -288,7 +288,7 @@
       $("compte-email").textContent = c.email;
       $("compte-acces").textContent = c.testeur ? "Toutes les applications, y compris celles en développement (testeur)" : c.formation ? "Toutes les applications web" : "Applications ouvertes";
       if (c.formation) $("compte-acces").textContent += ", crédits illimités" + (c.formation.jusqu ? " jusqu’au " + c.formation.jusqu.split("-").reverse().join("/") : "") + " (formation)";
-      if (c.etablissement) { espace("", "Mon établissement", "Vos collègues, vos crédits et le logiciel."); postes(); }
+      if (c.etablissement) { espace("", "Mon établissement", "Vos utilisateurs, vos crédits et le logiciel."); postes(); }
       else {
         if (c.credits) afficherCredits(c.credits);
         document.dispatchEvent(new Event("numeduc:titulaire")); // demande de compte établissement : ouverture.js
