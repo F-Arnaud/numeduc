@@ -218,7 +218,7 @@ function confirmerParMail(env, m, { credits, centimes, nom, ts, vendeur: v, ache
       : `Votre achat est confirmé : ${credits} ${nom[1]} pour ${euros(centimes)}, payés par ${moyen} le ${jourParis(ts)}, en une fois et sans abonnement. Ils sont déjà sur votre compte et n'ont pas de date limite.`,
     "", `Votre facture : ${origine}/mon-compte#achats`, `Conditions de vente : ${origine}/conditions-de-vente`,
     ...(particulier ? [
-      "", `CHANGER D'AVIS. Vous avez ${JOURS_RETRACTATION} jours pour renoncer à cet achat, sans donner de raison : bouton « Renoncer au contrat ici » sur votre page Mon compte, ou un simple message à ${v.email}. Vous avez demandé à recevoir vos ${nom[1]} tout de suite : ceux que vous avez déjà utilisés ne sont pas remboursés, les autres le sont, sur la carte qui a servi à payer, dans les ${JOURS_RETRACTATION} jours.`,
+      "", `CHANGER D'AVIS. Vous avez ${JOURS_RETRACTATION} jours pour renoncer à cet achat, sans donner de raison : lien « Renoncer au contrat ici » dans les Mentions légales, ou directement ${origine}/mon-compte#renoncer, ou un simple message à ${v.email}. Vous avez demandé à recevoir vos ${nom[1]} tout de suite : ceux que vous avez déjà utilisés ne sont pas remboursés, les autres le sont, sur la carte qui a servi à payer, dans les ${JOURS_RETRACTATION} jours.`,
       "", "GARANTIE. La garantie légale de conformité couvre ce service pendant deux ans.",
       "", `EN CAS DE LITIGE. Écrivez-nous d'abord à ${v.email}.${env.MEDIATEUR ? " Sans solution, vous pouvez saisir gratuitement le médiateur de la consommation : " + env.MEDIATEUR.replace(/\s*\|\s*/g, ", ") + "." : " Vous gardez le droit de saisir le tribunal de votre lieu de domicile."}`,
     ] : []),
