@@ -27,9 +27,9 @@ test("vente fermée par défaut, sans clés, ou avec des clés du mauvais mode",
     Object.assign(env, avant);
   }
   Object.assign(env, { APERCU: undefined, STRIPE_SECRET_KEY: "sk_live_abc" });
-  await coordonnees(env, { adresse: "x", telephone: "" });
+  await coordonnees(env, { adresse: "", telephone: "" });
   assert.equal((await appel()).ouvert, false);
-  await coordonnees(env, { adresse: "x", telephone: "x" });
+  await coordonnees(env, { adresse: "1 rue Secrète", telephone: "" });
   assert.equal((await appel()).ouvert, true);
 });
 
@@ -83,7 +83,7 @@ test("un achat payé donne ses crédits, sa facture et son mail une seule fois :
   assert.equal(await achetes(), 60);
   assert.equal(mails.length, 1);
   assert.match(mails[0].text, /60 crédits pour 9,99 €[\s\S]*Renoncer au contrat ici[\s\S]*tribunal/);
-  assert.doesNotMatch(mails[0].text, /médiateur|undefined/);
+  assert.doesNotMatch(mails[0].text, /médiateur|undefined|téléphone|à compléter/);
   assert.ok(!JSON.stringify(env.BUDGET.sql.prepare("SELECT * FROM credits_achats").all()).includes(EMAIL));
   await acheter("carte_3"); await acheter("carte_3");
   const annee = new Date().toLocaleDateString("fr-CA", { timeZone: "Europe/Paris" }).slice(0, 4);

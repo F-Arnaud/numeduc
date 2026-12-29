@@ -25,7 +25,7 @@
 //                          charge.dispute.closed.
 //   MEDIATEUR              facultatif, lignes séparées par « | » : ajouté aux conditions de vente et au mail d'achat s'il est posé.
 // VIREMENT = "oui" (wrangler.jsonc) propose aussi le virement aux établissements.
-// L'adresse et le téléphone se saisissent dans /admin/devis (« Mes coordonnées »). Sans eux, la vente reste fermée
+// L'adresse et le téléphone se saisissent dans /admin/devis (« Mes coordonnées »). Sans adresse, la vente reste fermée
 // sur numeduc.fr ; le site de test affiche « à compléter ».
 import { compteEnFormation, compteReconnu } from "./acces-testeurs.js";
 import { crediterAchat, empreinteCompte, preparerAchats, retirerAchat, signer } from "./achats.js";
@@ -55,8 +55,7 @@ export async function venteOuverte(env) {
   const cle = /^(?:sk|rk)_(test|live)_/.exec(env.STRIPE_SECRET_KEY || ""), essai = env.APERCU === "oui";
   if (!conditionsVisibles(env) || !cle || !env.STRIPE_WEBHOOK_SECRET || (cle[1] === "test") !== essai) return false;
   if (essai) return true;
-  const { adresse, telephone } = await lireCoordonnees(env.BUDGET);
-  return !!(adresse && telephone);
+  return !!(await lireCoordonnees(env.BUDGET)).adresse; // obligatoire sur la facture
 }
 export const virementPropose = (env) => env.VIREMENT === "oui";
 const VIREMENT_FERME = { erreur: "moyen", message: "Le paiement par virement n’est pas encore proposé. Payez par carte." };
@@ -220,8 +219,8 @@ function confirmerParMail(env, m, { credits, centimes, nom, ts, vendeur: v, ache
       "", "GARANTIE. La garantie légale de conformité couvre ce service pendant deux ans.",
       "", `EN CAS DE LITIGE. Écrivez-nous d'abord à ${v.email}.${env.MEDIATEUR ? " Sans solution, vous pouvez saisir gratuitement le médiateur de la consommation : " + env.MEDIATEUR.replace(/\s*\|\s*/g, ", ") + "." : " Vous gardez le droit de saisir le tribunal de votre lieu de domicile."}`,
     ] : []),
-    "", // Une coordonnée pas encore saisie dans l'admin est sautée : aucun mail ne part avec « à compléter ». La vente, elle, ne s'ouvre pas sans elles (venteOuverte).
-    "Prestataire de service : " + [v.nom, v.marque, v.adresse.replaceAll("\n", ", "), "SIRET " + v.siret, "téléphone " + v.telephone].filter((x) => !x.includes("à compléter")).join(", ") + ".",
+    "", // Adresse complète et téléphone : seulement sur la facture (Arnaud, 29/12/2026).
+    `Prestataire de service : ${v.nom}, ${v.marque}, 55100 Verdun, SIRET ${v.siret}. Ses coordonnées complètes sont sur votre facture.`,
   ]);
 }
 
