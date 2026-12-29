@@ -65,22 +65,24 @@ export async function fabriquerCookie(kv, email, dureeJours = 365) {
   return `${COOKIE_TESTEUR}=${valeur}; Domain=numeduc.fr; Path=/; Max-Age=${dureeJours * 86400}; Secure; HttpOnly; SameSite=Lax`;
 }
 
-function lireCookie(request) {
-  const brut = request.headers.get("Cookie") || "";
-  for (const part of brut.split(/;\s*/)) {
-    const i = part.indexOf("=");
-    if (i > 0 && part.slice(0, i) === COOKIE_TESTEUR) return part.slice(i + 1);
+/**
+ * Premier cookie de session dont la signature et la date sont valides, découpé par « forme » ; null sinon. Le navigateur peut en envoyer
+ * plusieurs du même nom : test.numeduc.fr reçoit aussi celui de numeduc.fr, signé avec une autre clé.
+ */
+async function cookieValide(request, kv, forme, usage) {
+  const recus = (request.headers.get("Cookie") || "").split(/;\s*/).filter((c) => c.startsWith(COOKIE_TESTEUR + "=")).slice(0, 5);
+  for (const c of recus) {
+    const m = forme.exec(c.slice(COOKIE_TESTEUR.length + 1));
+    if (m && Number(m.at(-2)) * 1000 >= Date.now() && egal(await signer(kv, usage + "|" + m[1]), m.at(-1))) return m;
   }
-  return "";
+  return null;
 }
 
 // Adresse prouvée par le cookie (signature et date valides), sinon "". Ne donne aucun droit à elle seule.
 export async function emailDuCookie(request, kv) {
   if (!kv) return "";
-  const m = /^(v1\.([A-Za-z0-9_-]+)\.(\d{9,12}))\.([A-Za-z0-9_-]{40,60})$/.exec(lireCookie(request));
+  const m = await cookieValide(request, kv, /^(v1\.([A-Za-z0-9_-]+)\.(\d{9,12}))\.([A-Za-z0-9_-]{40,60})$/, "testeur");
   if (!m) return "";
-  if (Number(m[3]) * 1000 < Date.now()) return "";
-  if (!egal(await signer(kv, "testeur|" + m[1]), m[4])) return "";
   try { return texteDepuisB64url(m[2]); } catch { return ""; }
 }
 
@@ -146,9 +148,8 @@ export function etatAbonnement(etablissement) {
 /** { compte, id, nom, etablissement, arret } si la requête vient d'un poste toujours relié à un compte établissement, sinon null. */
 export async function posteReconnu(request, kv) {
   if (!kv) return null;
-  const m = /^(p1\.([A-Za-z0-9_-]+)\.([0-9a-f]{16})\.(\d{9,12}))\.([A-Za-z0-9_-]{40,60})$/.exec(lireCookie(request));
-  if (!m || Number(m[4]) * 1000 < Date.now()) return null;
-  if (!egal(await signer(kv, "poste|" + m[1]), m[5])) return null;
+  const m = await cookieValide(request, kv, /^(p1\.([A-Za-z0-9_-]+)\.([0-9a-f]{16})\.(\d{9,12}))\.([A-Za-z0-9_-]{40,60})$/, "poste");
+  if (!m) return null;
   const compte = texteDepuisB64url(m[2]);
   const [fiche, poste] = await Promise.all([
     kv.get("utilisateur:" + compte, { type: "json", cacheTtl: CACHE_S }),
