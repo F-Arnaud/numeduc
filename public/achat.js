@@ -94,7 +94,6 @@
     if (!d.virement) ["achat-virement", "achat-virement-aide"].forEach(function (id) { if ($(id)) $(id).remove(); });
     else $("achat-ouverture").textContent = d.actif ? "Vos " + d.nom[1] + " sont alors ajoutés tout seuls." : "NumEduc ouvre ensuite votre compte et vous prévient par mail. Par carte, il s’ouvre tout de suite.";
     resumer(a);
-    placer(d);
     montrerPrix();
     // Compte pas encore ouvert : si la page a son écran « Devis et paiement » (#etab-paiement), il remplace ce formulaire.
     $("compte-achat").hidden = d.etablissement && !d.actif && !!$("etab-paiement");
@@ -110,14 +109,6 @@
   }
   function complet(a) { return ["genre", "nom", "siret", "directeur", "adresse", "cp", "ville"].every(function (c) { return a[c]; }) && etat.etablissement; }
   function deplier() { $("achat-resume").hidden = true; $("achat-coordonnees").hidden = false; }
-  /** Pour un établissement ouvert, tout se gère au même endroit : les recharges, puis les devis et les factures, sous la liste des collègues. */
-  function placer(d) {
-    var ancien = $("postes-recharges"), demande = $("etab-demande");
-    if (d.actif && ancien) {
-      ancien = ancien.closest("details"); ancien.hidden = true;
-      ancien.before($("compte-achat"), $("achats"));
-    } else if (d.etablissement && demande) demande.after($("compte-achat"), $("achats"));
-  }
   function erreur(e) {
     var p = $("achat-erreur"), champ = e.champ === "accord" ? $("achat-accord") : e.champ === "genre" ? form.elements.genre[0] : Array.prototype.find.call(form.querySelectorAll("input[type=text]"), function (i) { return i.name === e.champ && !i.disabled; });
     p.textContent = e.message; p.hidden = false;
@@ -138,7 +129,7 @@
     boutons.forEach(function (b) { b.disabled = true; });
     if (bouton.value === "devis") {
       api("/devis", { produit: produit, client: acheteur }).then(function (r) {
-        return charger().then(function () { telecharger("/api/compte/devis/pdf?numero=" + encodeURIComponent(r.numero)); dire("success", "Votre devis " + r.numero + " est téléchargé. Il est valable 30 jours, et vous pouvez le payer plus bas sur cette page."); });
+        return charger().then(function () { document.dispatchEvent(new CustomEvent("numeduc:rubrique", { detail: "achats" })); telecharger("/api/compte/devis/pdf?numero=" + encodeURIComponent(r.numero)); dire("success", "Votre devis " + r.numero + " est téléchargé. Il est valable 30 jours, et vous pouvez le payer plus bas sur cette page."); });
       }).catch(erreur).then(function () { boutons.forEach(function (b) { b.disabled = false; }); });
       return;
     }
@@ -162,7 +153,7 @@
     // Compte pas encore ouvert : si la page a son écran d'attente (#etab-virements), c'est lui qui montre les virements.
     var virements = d.etablissement && !d.actif && $("etab-virements") ? [] : d.virements;
     $("achats").hidden = !d.achats.length && !virements.length && !(d.devis || []).length;
-    $("achats-titre").textContent = d.etablissement ? "Mes devis et factures" : "Mes achats et factures";
+    document.querySelectorAll("[data-achats-nom]").forEach(function (x) { x.textContent = d.etablissement ? "Mes devis et factures" : "Mes achats et factures"; });
     lister("virements-liste", virements, function (v, p, actions) {
       if (v.statut === "recu") {
         p.textContent = "Virement reçu le " + jour(v.recu) + " : " + v.designation + ", " + euros(v.centimes) + ". NumEduc ouvre votre compte très bientôt et vous prévient par mail.";
@@ -190,7 +181,7 @@
       a.className = "btn btn--ghost"; a.href = "/api/compte/devis/pdf?numero=" + encodeURIComponent(v.numero); a.textContent = "Télécharger (PDF)"; a.setAttribute("aria-label", "Télécharger le devis " + v.numero + " (PDF)");
       actions.append(a);
       if (v.payable && d.ouvert && !ailleurs) (d.virement ? ["carte", "virement"] : ["carte"]).forEach(function (moyen) {
-        var b = document.createElement("button");
+      var b = document.createElement("button");
         b.type = "button"; b.className = "btn"; b.textContent = "Payer par " + moyen; b.setAttribute("aria-label", "Payer le devis " + v.numero + " par " + moyen);
         b.addEventListener("click", function () {
           b.disabled = true;
@@ -209,36 +200,18 @@
       if (a.avoir) actions.append(lienFacture(a.avoir, "Avoir " + a.avoir + " (PDF)"));
       li.append(p, actions); $("achats-liste").append(li);
     });
-    // Écran « Renoncer à un achat » : seulement les achats encore dans le délai.
+    // Rubrique « Renoncer à un achat » : seulement les achats encore dans le délai.
     var annulables = d.achats.filter(function (a) { return a.renoncer; });
     $("renoncer-vide").textContent = annulables.length ? "" : "Aucun achat ne peut être annulé en ce moment.";
     lister("renoncer-liste", annulables, function (a, p, actions) {
-      var resume = a.credits + " " + d.nom[1] + ", " + euros(a.centimes) + ", le " + jour(a.ts), b = document.createElement("button");
+      var resume = a.credits + " " + d.nom[1] + ", " + euros(a.centimes) + ", le " + jour(a.ts);
       p.textContent = resume;
+      var b = document.createElement("button");
       b.type = "button"; b.className = "btn btn--ghost"; b.textContent = "Renoncer au contrat ici"; b.setAttribute("aria-label", "Renoncer au contrat ici : " + resume);
       b.addEventListener("click", function () { choisi = a; ouvrirRetractation(a, resume, d.nom[1]); });
       actions.append(b);
     });
   }
-  // On y vient par le lien des mentions légales (/mon-compte#renoncer), pas par la liste des achats.
-  // Le lien de connexion reçu par mail ne garde pas la fin de l'adresse : elle est notée ici, une heure au plus.
-  var NOTE = "numeduc-rubrique";
-  function ecranRenoncer(demande) {
-    $("renoncer-ecran").hidden = !demande;
-    if (demande) { $("renoncer-titre").scrollIntoView(); $("renoncer-titre").focus({ preventScroll: true }); }
-  }
-  function noteRecente() { try { var n = (localStorage.getItem(NOTE) || "").split("#"); return n[1] === "renoncer" && Date.now() - n[0] < 3600000; } catch (e) { return false; } }
-  $("compte-absent").querySelector(".btn").addEventListener("click", function (e) {
-    if (location.hash !== "#renoncer") return;
-    e.currentTarget.href = "/connexion?retour=" + encodeURIComponent(location.origin + "/mon-compte");
-    try { localStorage.setItem(NOTE, Date.now() + location.hash); } catch (x) { /* stockage indisponible */ }
-  });
-  addEventListener("hashchange", function () { ecranRenoncer(location.hash === "#renoncer"); });
-  document.addEventListener("numeduc:compte", function (e) {
-    if (!e.detail || !e.detail.connecte) return;
-    if (noteRecente()) ecranRenoncer(true);
-    try { localStorage.removeItem(NOTE); } catch (x) { /* stockage indisponible */ }
-  });
   function ouvrirRetractation(a, resume, nom) {
     var r = a.renoncer;
     $("retractation-texte").textContent = r.nom + " renonce à l’achat suivant : " + resume + ", facture " + a.facture + ". Un mail de confirmation sera envoyé à l’adresse du compte.";
@@ -264,10 +237,9 @@
       etat = d;
       afficherAchats(d);
       if (premier && d.ouvert && !depuisAppli) afficherVente(d);
-      if (premier && location.hash === "#achats" && d.achats.length) $("achats").scrollIntoView();
     });
   }
   charger().catch(function (e) {
     $("renoncer-vide").textContent = e.statut === 401 ? "Aucun achat ne peut être annulé sur ce compte." : "Vos achats n’ont pas pu être affichés. Rechargez la page, ou écrivez-nous depuis la page Contact.";
-  }).then(function () { if (location.hash === "#renoncer") ecranRenoncer(true); }); // personne n'est connecté, ou panne : le reste de la page reste utilisable
+  }); // personne n'est connecté, ou panne : le reste de la page reste utilisable
 })();

@@ -40,6 +40,7 @@
 <script src="/anim.js" defer></script>
 <link rel="stylesheet" href="/testeur.css">
 <link rel="stylesheet" href="/achat.css">
+<script src="/rubriques.js" defer></script>
 <script src="/compte.js" defer></script>
 <script src="/achat.js" defer></script>
 </head>
@@ -100,11 +101,11 @@
 </header>
 <script src="/nav.js"></script>
 <main id="contenu" tabindex="-1">
-<section class="page-hero">
+<section class="page-hero compte-hero">
   <div class="container">
     <p class="eyebrow" id="compte-surtitre">Applications NumEduc</p>
     <h1 id="compte-titre">Mon compte</h1>
-    <p class="lead" id="compte-chapeau">Vos informations et votre connexion<span data-titulaire>, et la suppression de votre compte</span>.</p>
+    <p class="lead" id="compte-chapeau"></p>
   </div>
 </section>
 <section class="section section--flush">
@@ -115,19 +116,23 @@
       <p>Vous n’êtes pas connecté sur cet appareil.</p>
       <p><a class="btn" href="/connexion">Me connecter</a></p>
       <p><a href="/connexion-pro">Mon compte pro</a> ou <a href="/inscription">Créer un compte</a></p>
+      <h2>Supprimer mon compte sans accès à cet appareil</h2>
+      <p>Vous pouvez aussi demander la suppression de votre compte NumEduc et de ses données depuis le <a href="/contact">formulaire de contact</a>, avec l’adresse du compte.</p>
     </div>
-    <div id="compte-detail" class="ne-form" hidden>
-      <div id="renoncer-ecran" hidden>
-        <h2 id="renoncer-titre" tabindex="-1">Renoncer à un achat</h2>
-        <p id="renoncer-vide" role="status"></p>
-        <ul class="achat-liste" id="renoncer-liste"></ul>
-        <div id="retractation" class="testeur-confirmer" tabindex="-1" hidden>
-          <h3>Renoncer à cet achat</h3>
-          <p id="retractation-texte"></p>
-          <p id="retractation-montant"></p>
-          <p><button type="button" class="btn" id="retractation-oui">Confirmer la rétractation</button> <button type="button" class="btn btn--ghost" id="retractation-non">Garder mon achat</button></p>
-        </div>
-      </div>
+    <div id="compte-detail" class="ne-form compte" hidden>
+      <ul class="etab-chiffres" id="etab-chiffres" aria-label="En bref" hidden></ul>
+      <nav class="compte-menu" id="compte-menu" aria-label="Rubriques de mon compte"><ul>
+          <li hidden><a href="#ouverture"><svg class="bandeau-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 21V8l8-5 8 5v13M2 21h20M10 21v-5h4v5M8 11h.01M12 11h.01M16 11h.01"/></svg> Mon établissement</a></li>
+          <li hidden><a href="#utilisateurs"><svg class="bandeau-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.7-4 3.200-6 6.500-6s5.800 2 6.500 6M16 4.800a3.500 3.500 0 0 1 0 6.400M18.500 14.600c1.700.9 2.700 2.700 3 5.400"/></svg> Mes utilisateurs</a></li>
+          <li><a href="#applications"><svg class="bandeau-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.500" y="3.500" width="7" height="7" rx="1.500"/><rect x="13.500" y="3.500" width="7" height="7" rx="1.500"/><rect x="3.500" y="13.500" width="7" height="7" rx="1.500"/><rect x="13.500" y="13.500" width="7" height="7" rx="1.500"/></svg> Mes applications</a></li>
+          <li hidden><a href="#credits"><svg class="bandeau-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg> Mes crédits</a></li>
+          <li hidden><a href="#achats"><svg class="bandeau-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7"/></svg> <span data-achats-nom>Mes achats et factures</span></a></li>
+          <li hidden><a href="#reglages"><svg class="bandeau-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.500"/><circle cx="8" cy="17" r="2.500"/></svg> Réglages</a></li>
+          <li><a href="#informations"><svg class="bandeau-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/></svg> Mes informations</a></li>
+      </ul></nav>
+      <div class="compte-rubriques">
+      <section class="compte-rubrique" data-rubrique="ouverture" hidden>
+        <h2 class="visually-hidden" tabindex="-1">Mon établissement</h2>
       <div id="etab-demande" class="ouv-colonne" hidden>
         <div id="etab-simple" class="connexion-pro__carte" hidden>
           <h2>Votre compte établissement</h2>
@@ -157,20 +162,13 @@
           </form>
         </div>
       </div>
-      <div id="etab-espace" hidden>
-        <ul class="etab-chiffres" id="etab-chiffres"></ul>
-        <div class="etab-tuiles">
-          <div class="etab-tuile"><div><h2>Le logiciel pour PC</h2><p>Installez-le, puis entrez votre adresse et votre code.</p></div><div id="logiciel-liens"><span class="etab-bientot">Bientôt disponible</span></div></div>
-          <div class="etab-tuile"><div><h2>L’application Android NumEduc</h2><p>Pour le téléphone et la tablette, avec le même code.</p></div><span class="etab-bientot">Bientôt disponible</span></div>
-        </div>
-      </div>
-      <div id="collegue-applis" hidden>
-        <h2>Les applications web</h2>
-        <ul class="etab-outils"><li><img src="/assets/logo/applis/exoeduc.svg" alt="" width="44" height="44"><span><a class="etab-outil" href="https://exoeduc.numeduc.fr"><span class="app-nom app-exo"><span class="app-pre">Exo</span><span class="app-educ">Educ</span></span></a></span></li><li><img src="/assets/logo/applis/texteduc.svg" alt="" width="44" height="44"><span><a class="etab-outil" href="https://texteduc.numeduc.fr"><span class="app-nom app-texte"><span class="app-pre">Text</span><span class="app-educ">Educ</span></span></a></span></li><li><img src="/assets/logo/applis/pictoeduc.svg" alt="" width="44" height="44"><span><a class="etab-outil" href="https://pictoeduc.numeduc.fr"><span class="app-nom app-picto"><span class="app-pre">Picto</span><span class="app-educ">Educ</span></span></a></span></li><li><img src="/assets/logo/applis/fluxeduc.svg" alt="" width="44" height="44"><span><a class="etab-outil" href="/fluxeduc-app"><span class="app-nom app-flux"><span class="app-pre">Flux</span><span class="app-educ">Educ</span></span></a><small>En test</small></span></li><li><img src="/assets/logo/applis/scan-manuscrit.svg" alt="" width="44" height="44"><span><a class="etab-outil" href="/scan-manuscrit-app"><span class="app-nom app-scan"><span class="app-pre">Scan</span> <span class="app-educ">Manuscrit</span></span></a></span></li></ul>
-      </div>
+      </section>
+      <section class="compte-rubrique" data-rubrique="utilisateurs" hidden>
+        <h2 tabindex="-1">Mes utilisateurs</h2>
       <div id="postes" hidden>
         <p id="postes-abonnement"></p>
-        <h2>Ajouter un utilisateur</h2>
+        <div class="compte-carte">
+        <h3>Ajouter un utilisateur</h3>
         <form id="postes-ajouter" class="etab-ajout">
           <div class="ne-form__field"><label for="postes-un-nom">Nom (facultatif)</label><input type="text" id="postes-un-nom" autocapitalize="words" maxlength="80" autocomplete="off"></div>
           <div class="ne-form__field"><label for="postes-une-adresse">Adresse email professionnelle</label><input type="email" id="postes-une-adresse" required maxlength="254" autocomplete="off" spellcheck="false"></div>
@@ -183,10 +181,10 @@
             <p><button type="submit" class="btn">Créer les codes</button></p>
           </form>
         </details>
+        </div>
         <p id="postes-etat" role="status" aria-live="polite" tabindex="-1"></p>
         <ul id="postes-refus" class="postes-refus" hidden></ul>
         <div id="postes-resultat" hidden>
-          <h2>Mes utilisateurs</h2>
           <div class="postes-tableau etab-tableau" tabindex="0" role="region" aria-labelledby="postes-legende"><table>
             <caption id="postes-legende"></caption>
             <thead><tr><th scope="col">Nom</th><th scope="col">Code</th><th scope="col">État</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
@@ -194,41 +192,36 @@
           </table></div>
           <p class="etab-boutons"><button type="button" class="btn" id="postes-envoyer-tous">Envoyer tous les codes en attente</button> <button type="button" class="btn btn--ghost" id="postes-copier">Copier tous les codes</button></p>
         </div>
-        <details class="postes-reglages"><summary>Recharger des crédits</summary>
-          <ul id="postes-recharges"></ul>
-          <p>Vous rechargez quand vous le souhaitez, et les crédits qui restent en fin d’année sont gardés. <a href="/contact">Écrivez-nous</a> en indiquant la recharge choisie : les crédits arrivent dès le paiement reçu.</p>
-        </details>
-        <details class="postes-reglages"><summary>Réglages de l’établissement</summary>
-          <form id="postes-nom-form">
-            <label for="postes-nom">Nom de l’établissement, affiché en petit dans le logiciel</label>
-            <div class="postes-nom"><input id="postes-nom" type="text" maxlength="80" autocomplete="organization"><button type="submit" class="btn btn--ghost">Enregistrer</button></div>
-          </form>
-          <form id="postes-directeur-form">
-            <label for="postes-directeur">Code directeur, choisi par vous</label>
-            <p id="postes-directeur-aide">Il ouvre l’« Espace directeur » dans les paramètres du logiciel, pour gérer les codes sans passer par le site. Au moins 6 caractères. <span id="postes-directeur-oubli" hidden>Un code est déjà choisi. Oublié ? Choisissez-en un autre ici.</span></p>
-            <div class="postes-nom"><input id="postes-directeur" type="password" minlength="6" maxlength="100" required autocomplete="new-password" aria-describedby="postes-directeur-aide"><button type="submit" class="btn btn--ghost">Enregistrer</button></div>
-          </form>
-        </details>
       </div>
-      <h2>Mes informations</h2>
-      <dl class="compte-infos"><dt>Nom</dt><dd id="compte-nom"></dd><dt data-titulaire>Adresse</dt><dd id="compte-email" data-titulaire></dd><dt>Accès</dt><dd id="compte-acces"></dd></dl>
-      <p><button type="button" class="btn btn--ghost" id="compte-deconnexion">Me déconnecter de cet appareil</button></p>
-      <div id="compte-credits" data-hors-etablissement hidden>
-        <h2 id="credits-titre"></h2>
-        <p><strong id="credits-total"></strong></p>
-        <p id="credits-plus" hidden>Vos crédits gratuits sont offerts une seule fois, à l’inscription.</p>
+      </section>
+      <section class="compte-rubrique" data-rubrique="applications" hidden>
+        <h2 tabindex="-1">Mes applications</h2>
+      <div id="collegue-applis">
+        <ul class="etab-outils"><li><img src="/assets/logo/applis/exoeduc.svg" alt="" width="44" height="44"><span><a class="etab-outil" href="https://exoeduc.numeduc.fr"><span class="app-nom app-exo"><span class="app-pre">Exo</span><span class="app-educ">Educ</span></span></a><small id="acces-exoeduc" hidden></small></span></li><li><img src="/assets/logo/applis/texteduc.svg" alt="" width="44" height="44"><span><a class="etab-outil" href="https://texteduc.numeduc.fr"><span class="app-nom app-texte"><span class="app-pre">Text</span><span class="app-educ">Educ</span></span></a></span></li><li><img src="/assets/logo/applis/pictoeduc.svg" alt="" width="44" height="44"><span><a class="etab-outil" href="https://pictoeduc.numeduc.fr"><span class="app-nom app-picto"><span class="app-pre">Picto</span><span class="app-educ">Educ</span></span></a></span></li><li><img src="/assets/logo/applis/fluxeduc.svg" alt="" width="44" height="44"><span><a class="etab-outil" href="/fluxeduc-app"><span class="app-nom app-flux"><span class="app-pre">Flux</span><span class="app-educ">Educ</span></span></a><small id="acces-fluxeduc">En test</small></span></li><li><img src="/assets/logo/applis/scan-manuscrit.svg" alt="" width="44" height="44"><span><a class="etab-outil" href="/scan-manuscrit-app"><span class="app-nom app-scan"><span class="app-pre">Scan</span> <span class="app-educ">Manuscrit</span></span></a></span></li></ul>
+      </div>
+      <div id="etab-espace" hidden>
+        <div class="etab-tuiles">
+          <div class="etab-tuile"><div><h3>Le logiciel pour PC</h3><p>Installez-le, puis entrez votre adresse et votre code.</p></div><div id="logiciel-liens"><span class="etab-bientot">Bientôt disponible</span></div></div>
+          <div class="etab-tuile"><div><h3>L’application Android NumEduc</h3><p>Pour le téléphone et la tablette, avec le même code.</p></div><span class="etab-bientot">Bientôt disponible</span></div>
+        </div>
+      </div>
+      </section>
+      <section class="compte-rubrique" data-rubrique="credits" hidden>
+        <h2 tabindex="-1">Mes crédits</h2>
+      <div id="compte-credits" hidden>
+        <p id="credits-plus">Vos crédits gratuits sont offerts une seule fois, à l’inscription.</p>
       </div>
       <div id="compte-achat" hidden>
-        <h2 id="achat-titre"></h2>
+        <h3 id="achat-titre"></h3>
         <p id="achat-essai" hidden><strong>Site de test : aucun vrai paiement.</strong></p>
         <form id="achat-form" novalidate>
           <fieldset class="achat-packs"><legend>1. Je choisis</legend><div id="achat-produits"></div></fieldset>
           <div data-pour="particulier">
-            <h3>2. Coordonnées de facturation</h3>
+            <h4>2. Coordonnées de facturation</h4>
             <div class="ne-form__field"><label for="achat-nom-perso">Prénom et nom <span class="ne-form__req" aria-hidden="true">*</span></label><input type="text" id="achat-nom-perso" autocapitalize="words" name="nom" maxlength="100" autocomplete="name" data-requis></div>
             <p class="ne-form__hint">L’adresse est facultative pour un particulier. Remplissez-la si vous voulez la voir sur la facture.</p>
           </div>
-          <div data-pour="etablissement" hidden><h3>2. Établissement à facturer</h3></div>
+          <div data-pour="etablissement" hidden><h4>2. Établissement à facturer</h4></div>
           <p id="achat-resume" hidden></p>
           <div id="achat-coordonnees">
             <div data-pour="etablissement" hidden>
@@ -266,14 +259,54 @@
           <p class="ne-form__hint" data-pour="etablissement" hidden>Paiement en une fois, sans renouvellement automatique, sur la page sécurisée de Stripe. <span id="achat-virement-aide">Par virement, cette page vous donne l’IBAN et la référence à recopier&nbsp;: comptez en général 1 à 3 jours ouvrés. La facture arrive avec l’argent. <span id="achat-ouverture"></span></span></p>
         </form>
       </div>
+      <div id="recharges-ecrire" hidden>
+          <ul id="postes-recharges"></ul>
+          <p>Vous rechargez quand vous le souhaitez, et les crédits qui restent en fin d’année sont gardés. <a href="/contact">Écrivez-nous</a> en indiquant la recharge choisie : les crédits arrivent dès le paiement reçu.</p>
+      </div>
+      </section>
+      <section class="compte-rubrique" data-rubrique="achats" hidden>
+        <h2 tabindex="-1"><span data-achats-nom>Mes achats et factures</span></h2>
       <div id="achats" hidden>
-        <h2 id="achats-titre">Mes achats et factures</h2>
         <ul class="achat-liste" id="virements-liste"></ul>
         <ul class="achat-liste" id="devis-liste"></ul>
         <ul class="achat-liste" id="achats-liste"></ul>
       </div>
-      <div data-titulaire>
-      <h2>Supprimer mon compte</h2>
+      </section>
+      <section class="compte-rubrique" data-rubrique="renoncer" hidden>
+        <h2 tabindex="-1">Renoncer à un achat</h2>
+      <div>
+        <p id="renoncer-vide" role="status"></p>
+        <ul class="achat-liste" id="renoncer-liste"></ul>
+        <div id="retractation" class="testeur-confirmer" tabindex="-1" hidden>
+          <h3>Renoncer à cet achat</h3>
+          <p id="retractation-texte"></p>
+          <p id="retractation-montant"></p>
+          <p><button type="button" class="btn" id="retractation-oui">Confirmer la rétractation</button> <button type="button" class="btn btn--ghost" id="retractation-non">Garder mon achat</button></p>
+        </div>
+      </div>
+      </section>
+      <section class="compte-rubrique" data-rubrique="reglages" hidden>
+        <h2 tabindex="-1">Réglages de l’établissement</h2>
+      <div id="etab-reglages" hidden>
+        <p id="reglages-etat" role="status" aria-live="polite"></p>
+          <form id="postes-nom-form" class="compte-carte">
+            <label for="postes-nom">Nom de l’établissement, affiché en petit dans le logiciel</label>
+            <div class="postes-nom"><input id="postes-nom" type="text" maxlength="80" autocomplete="organization"><button type="submit" class="btn btn--ghost">Enregistrer</button></div>
+          </form>
+          <form id="postes-directeur-form" class="compte-carte">
+            <label for="postes-directeur">Code directeur, choisi par vous</label>
+            <p id="postes-directeur-aide">Il ouvre l’« Espace directeur » dans les paramètres du logiciel, pour gérer les codes sans passer par le site. Au moins 6 caractères. <span id="postes-directeur-oubli" hidden>Un code est déjà choisi. Oublié ? Choisissez-en un autre ici.</span></p>
+            <div class="postes-nom"><input id="postes-directeur" type="password" minlength="6" maxlength="100" required autocomplete="new-password" aria-describedby="postes-directeur-aide"><button type="submit" class="btn btn--ghost">Enregistrer</button></div>
+          </form>
+      </div>
+      </section>
+      <section class="compte-rubrique" data-rubrique="informations" hidden>
+        <h2 tabindex="-1">Mes informations</h2>
+      <div class="compte-carte">
+        <dl class="compte-infos"><dt>Nom</dt><dd id="compte-nom"></dd><dt data-titulaire>Adresse email</dt><dd id="compte-email" data-titulaire></dd><dt>Accès</dt><dd id="compte-acces"></dd></dl>
+        <p><button type="button" class="btn btn--ghost" id="compte-deconnexion">Me déconnecter de cet appareil</button></p>
+      </div>
+      <details class="compte-suppression" data-titulaire><summary>Supprimer mon compte</summary>
       <p>Votre fiche est effacée tout de suite et définitivement, y compris votre accès testeur si vous en avez un. Le travail enregistré dans votre navigateur n’est pas touché.</p>
       <p>Les crédits offerts à l’inscription ne sont donnés qu’une fois, même si vous recréez un compte avec la même adresse. Pour cela, NumEduc garde pendant 2 ans une empreinte illisible de votre adresse et le nombre de crédits utilisés. Les crédits ajoutés ensuite sont perdus.</p>
       <p><button type="button" class="admin-suppr" id="compte-supprimer">Supprimer mon compte</button></p>
@@ -281,11 +314,9 @@
         <p><strong>Supprimer définitivement votre compte ?</strong></p>
         <p><button type="button" class="admin-suppr" id="compte-supprimer-oui">Oui, supprimer</button> <button type="button" class="btn btn--ghost" id="compte-supprimer-non">Annuler</button></p>
       </div>
+      </details>
+      </section>
       </div>
-    </div>
-    <div data-titulaire>
-    <h2>Sans accès à cet appareil</h2>
-    <p>Vous pouvez aussi demander la suppression de votre compte NumEduc et de ses données depuis le <a href="/contact">formulaire de contact</a>, avec l’adresse du compte.</p>
     </div>
   </div>
 </section>

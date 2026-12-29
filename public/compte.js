@@ -8,12 +8,13 @@
   var retourOk = /^https:\/\/([a-z0-9-]+\.)?numeduc\.fr\//.test(retour);
   var versTesteur = retourOk && new URL(retour).pathname === "/testeur";
   var versEtablissement = retourOk && new URL(retour).pathname === "/compte-etablissement";
+  var versCompte = retourOk && new URL(retour).pathname === "/mon-compte";
   var zone = $("compte-statut");
   function dire(etat, texte) { zone.setAttribute("data-status", etat); zone.textContent = texte; }
   function bouton(adresse, texte) { var a = document.createElement("a"); a.className = "btn"; a.href = adresse; a.textContent = texte; return a; }
   function ouvrirApplis(pro) {
     var p = document.createElement("p");
-    p.append(bouton(retourOk ? retour : pro ? "/mon-compte" : "/creation-applications", versTesteur ? "Continuer mon inscription de testeur" : versEtablissement ? "Continuer le compte établissement" : retourOk ? "Revenir à l’application" : pro ? "Ouvrir mon compte pro" : "Voir les applications"));
+    p.append(bouton(retourOk ? retour : pro ? "/mon-compte" : "/creation-applications", versTesteur ? "Continuer mon inscription de testeur" : versEtablissement ? "Continuer le compte établissement" : versCompte ? "Ouvrir mon compte" : retourOk ? "Revenir à l’application" : pro ? "Ouvrir mon compte pro" : "Voir les applications"));
     zone.appendChild(p);
   }
   function api(chemin, methode) {
@@ -87,7 +88,7 @@
       zone.focus();
       if (statut === "confirme" || statut === "envoye") return;
     } else if (retourOk) {
-      if ($("inscription")) dire("unavailable", "Il faut " + (versEtablissement ? "d’abord un compte NumEduc" : "un compte NumEduc gratuit") + " pour " + (versTesteur ? "devenir testeur" : versEtablissement ? "créer un compte établissement. Utilisez votre adresse professionnelle" : "utiliser cette application") + ".");
+      if ($("inscription")) dire("unavailable", "Il faut " + (versEtablissement ? "d’abord un compte NumEduc" : "un compte NumEduc gratuit") + " pour " + (versCompte ? "ouvrir cette page" : versTesteur ? "devenir testeur" : versEtablissement ? "créer un compte établissement. Utilisez votre adresse professionnelle" : "utiliser cette application") + ".");
     }
     api("").then(function (c) {
       if (!c.connecte) return;
@@ -97,22 +98,21 @@
     }).catch(function () { /* le formulaire reste utilisable */ });
   }
 
-  function afficherCredits(c, etablissement) {
-    $("credits-titre").textContent = etablissement ? c.nom[1].charAt(0).toUpperCase() + c.nom[1].slice(1) + " de l’établissement" : "Mes " + c.nom[1];
-    if (c.illimite) { $("credits-total").innerHTML = '<span role="img" aria-label="Illimités">∞</span>'; $("credits-total").append(" " + c.nom[1]); }
-    else $("credits-total").textContent = c.reste + " " + c.nom[c.reste > 1 ? 1 : 0];
-    $("credits-plus").hidden = !!c.illimite || !!etablissement;
-    $("compte-credits").hidden = false;
+  /** Compte personnel : le solde en haut de la page, le rappel dans la rubrique « Mes crédits ». */
+  function afficherCredits(c) {
+    chiffres([[solde(c), c.illimite || c.reste > 1 ? c.nom[1] + " restants" : c.nom[0] + " restant"]]);
+    if (c.illimite) $("etab-chiffres").querySelector("strong").innerHTML = '<span role="img" aria-label="Illimités">∞</span>';
+    $("compte-credits").hidden = !!c.illimite;
   }
 
-  // Espace du directeur et de ses utilisateurs : chiffres et téléchargements.
+  // Chiffres en haut de la page.
   function chiffres(liste) {
     $("etab-chiffres").textContent = "";
     liste.forEach(function (x) {
       var li = document.createElement("li"), fort = document.createElement("strong");
       fort.textContent = x[0]; li.append(fort, x[1]); $("etab-chiffres").append(li);
     });
-    $("etab-espace").hidden = false;
+    $("etab-chiffres").hidden = false;
   }
   function solde(c) { return c.illimite ? "∞" : new Intl.NumberFormat("fr-FR").format(c.reste); }
   function espace(surtitre, titre, chapeau) {
@@ -120,6 +120,7 @@
     $("compte-titre").textContent = titre;
     $("compte-chapeau").textContent = chapeau;
     document.title = titre + " – NumEduc";
+    $("etab-espace").hidden = false;
     api("/logiciel").then(function (l) {
       var fichiers = l.acces && l.disponible ? l.fichiers.filter(function (f) { return /^https:\/\//.test(f.adresse); }) : [];
       if (!fichiers.length) return;
@@ -135,7 +136,7 @@
 
   // Compte établissement : un code par utilisateur (src/postes.js).
   function postes() {
-    var etat = $("postes-etat"), personnes = [], adresse = "";
+    var etat = $("postes-etat"), reglages = $("reglages-etat"), personnes = [], adresse = "";
     function demander(chemin, corps) {
       var o = { credentials: "same-origin", cache: "no-store" };
       if (corps) { o.method = "POST"; o.headers = { "Content-Type": "application/json" }; o.body = JSON.stringify(corps); }
@@ -148,9 +149,10 @@
       refus.forEach(function (t) { var li = document.createElement("li"); li.textContent = t; $("postes-refus").append(li); });
       $("postes-refus").hidden = !refus.length;
     }
-    function agir(chemin, corps, succes) {
-      etat.textContent = ""; signaler([]);
-      return demander(chemin, corps).then(function () { etat.textContent = succes; return true; }, function (e) { etat.textContent = e.message; return false; });
+    function agir(chemin, corps, succes, zone) {
+      zone = zone || etat;
+      zone.textContent = ""; signaler([]);
+      return demander(chemin, corps).then(function () { zone.textContent = succes; return true; }, function (e) { zone.textContent = e.message; return false; });
     }
     function copier(texte, succes) {
       navigator.clipboard.writeText(texte).then(function () { etat.textContent = succes; }).catch(function () { etat.textContent = "La copie n’a pas fonctionné. Recopiez le code affiché."; });
@@ -230,7 +232,7 @@
           })]));
       });
       $("postes-envoyer-tous").hidden = !personnes.some(aEnvoyer);
-      $("postes").hidden = false;
+      $("postes").hidden = $("etab-reglages").hidden = $("recharges-ecrire").hidden = false;
     }
     function aEnvoyer(p) { return !!p.adresse && p.etat === "a_envoyer"; }
     $("postes-envoyer-tous").addEventListener("click", function () { envoyer(personnes.filter(aEnvoyer).map(function (p) { return p.id; })); });
@@ -257,18 +259,31 @@
     $("postes-directeur-form").addEventListener("submit", function (e) {
       e.preventDefault();
       var champ = $("postes-directeur"), choisi = champ.value.trim();
-      if (choisi.length < 6) { etat.textContent = "Le code directeur doit avoir au moins 6 caractères."; return; }
-      agir("/directeur", { code: choisi }, "Code directeur enregistré. Il marche dans une minute environ.").then(function (ok) { if (ok) champ.value = ""; });
+      if (choisi.length < 6) { reglages.textContent = "Le code directeur doit avoir au moins 6 caractères."; return; }
+      agir("/directeur", { code: choisi }, "Code directeur enregistré. Il marche dans une minute environ.", reglages).then(function (ok) { if (ok) champ.value = ""; });
     });
     $("postes-nom-form").addEventListener("submit", function (e) {
       e.preventDefault();
-      agir("/nom", { nom: $("postes-nom").value.trim() }, "Nom enregistré. Il s’affiche dans le logiciel en une minute environ.");
+      agir("/nom", { nom: $("postes-nom").value.trim() }, "Nom enregistré. Il s’affiche dans le logiciel en une minute environ.", reglages);
     });
     demander("").catch(function () { dire("unavailable", "Les codes de l’établissement n’ont pas pu être affichés. Rechargez la page."); });
   }
 
+  /** Applications encore réservées (acces-testeurs.js, fluxeduc/acces.js) : le directeur entre dans ExoEduc, et dans FluxEduc avec un code. */
+  function reserver(directeur) {
+    $("acces-fluxeduc").textContent = directeur ? "En test, avec un code personnel" : "Réservée aux testeurs";
+    if (!directeur) { $("acces-exoeduc").textContent = "Réservée aux testeurs"; $("acces-exoeduc").hidden = false; }
+  }
+
   function monCompte() {
     function absent() { $("compte-detail").hidden = true; $("compte-absent").hidden = false; }
+    // Après la connexion, la personne retrouve la rubrique demandée (« Renoncer au contrat ici », facture…).
+    // Le lien reçu par mail ne garde pas la fin de l'adresse : elle est notée ici, et relue par rubriques.js.
+    $("compte-absent").querySelector(".btn").addEventListener("click", function (e) {
+      if (!location.hash) return;
+      e.currentTarget.href = "/connexion?retour=" + encodeURIComponent(location.origin + "/mon-compte");
+      try { localStorage.setItem("numeduc-rubrique", Date.now() + location.hash); } catch (x) { /* stockage indisponible */ }
+    });
     function partir() { absent(); document.dispatchEvent(new Event("numeduc:deconnecte")); }
     api("").then(function (c) {
       if (!c.connecte) return absent();
@@ -279,8 +294,6 @@
         $("compte-acces").textContent = "Code de l’établissement" + (c.poste.etablissement ? " (" + c.poste.etablissement + ")" : "") + (c.poste.arret ? " : abonnement terminé, prévenez votre directeur" : "");
         espace(c.poste.etablissement, "Mon compte pro", c.poste.nom);
         if (c.credits) chiffres([[solde(c.credits), c.credits.nom[1] + " restants dans l’établissement"]]);
-        $("etab-espace").hidden = false;
-        $("collegue-applis").hidden = false;
         $("compte-detail").hidden = false;
         return;
       }
@@ -288,7 +301,9 @@
       $("compte-email").textContent = c.email;
       $("compte-acces").textContent = c.testeur ? "Toutes les applications, y compris celles en développement (testeur)" : c.formation ? "Toutes les applications web" : "Applications ouvertes";
       if (c.formation) $("compte-acces").textContent += ", crédits illimités" + (c.formation.jusqu ? " jusqu’au " + c.formation.jusqu.split("-").reverse().join("/") : "") + " (formation)";
-      if (c.etablissement) { espace("", "Mon établissement", "Vos utilisateurs, vos crédits et le logiciel."); postes(); }
+      $("compte-chapeau").textContent = $("compte-nom").textContent;
+      if (!c.testeur && !c.formation) reserver(c.etablissement);
+      if (c.etablissement) { espace("", "Mon établissement", $("compte-nom").textContent); postes(); }
       else {
         if (c.credits) afficherCredits(c.credits);
         document.dispatchEvent(new Event("numeduc:titulaire")); // demande de compte établissement : ouverture.js
