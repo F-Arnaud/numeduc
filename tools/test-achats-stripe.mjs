@@ -320,7 +320,11 @@ test("virement : rien avant l'argent, puis facture, et compte fermé jusqu'au d�
   assert.equal(s.demande.customer, "cus_1");
   assert.equal(s.demande.customer_email, undefined);
   assert.equal((await ouvrir()).demande.customer, "cus_1");
+  // Retour sur le site avant l'événement de Stripe, ou sans lui : le virement est noté, une seule fois.
+  assert.deepEqual(await appel({ session: s.id }, RETOUR), { statut: 200, credits: 0, virement: true });
+  assert.equal((await appel()).virements.length, 1);
   await evenement("checkout.session.completed", s);
+  assert.equal((await appel()).virements.length, 1);
   assert.equal(fiche().etablissement, undefined);
   assert.equal(await achetes(), 0);
   const [v] = (await appel()).virements;

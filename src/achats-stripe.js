@@ -180,16 +180,17 @@ async function crediterSession(env, session, origine, { debloque = false } = {})
 /** Le directeur a choisi le virement : on garde l'adresse des instructions, pour qu'il les retrouve sur Mon compte. */
 async function noterVirement(env, session) {
   const m = session.metadata || {}, db = env.BUDGET, id = "stripe:" + session.id;
-  if (m.source !== SOURCE || m.moyen !== "virement" || !m.compte || session.payment_status === "paid") return;
+  if (m.source !== SOURCE || m.moyen !== "virement" || !m.compte || !session.payment_intent || session.payment_status === "paid") return false;
   const { next_action: suite } = await stripe(env, "/payment_intents/" + session.payment_intent);
   const { hosted_instructions_url: url, reference = "", financial_addresses: adresses = [] } = (suite && suite.display_bank_transfer_instructions) || {};
-  if (!url) return;
+  if (!url) return false;
   const { iban = "", bic = "", account_holder_name: titulaire = "" } = (adresses.find((a) => a.iban) || {}).iban || {};
   await preparer(db);
   const { nom } = await lireReglagesCredits(db), personnes = Number(m.personnes) || 0;
   await db.prepare("INSERT OR IGNORE INTO virements (id, compte, client, email, ts, designation, centimes, statut, commande, infos) SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, 'attendu', ?8, ?9 WHERE NOT EXISTS (SELECT 1 FROM credits_achats WHERE id = ?1)")
     .bind(id, await empreinteCompte(env.TESTEURS, m.compte), m.acheteur_nom || "", m.compte, new Date().toISOString(), designer({ genre: personnes ? "annee" : "", personnes, credits: Number(m.credits) }, nom), session.amount_total,
       String(session.payment_intent), JSON.stringify({ url, iban, bic, titulaire, reference })).run();
+  return true;
 }
 
 async function ecrire(env, to, subject, lignes) {
@@ -371,7 +372,8 @@ export async function handleAchatsStripe(request, env, url) {
       if (!SESSION.test(corps.session || "")) return json({ erreur: "session" }, 400);
       const session = await stripe(env, "/checkout/sessions/" + corps.session);
       if ((session.metadata || {}).compte !== email) return json({ erreur: "autre_compte" }, 409);
-      return json((await crediterSession(env, session, url.origin)) || { credits: 0 });
+      // Virement demandé : noté ici aussi, au cas où l'événement de Stripe tarde ou manque.
+      return json((await crediterSession(env, session, url.origin)) || { credits: 0, ...((await noterVirement(env, session)) && { virement: true }) });
     }
     if (!(await venteOuverte(env))) return json({ erreur: "ferme", message: "L’achat de crédits n’est pas ouvert." }, 503);
     const fiche = await lireFiche(env, email), pourEtablissement = estDirecteur(fiche);
