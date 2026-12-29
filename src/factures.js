@@ -100,7 +100,10 @@ export function pdfFacture(f) {
   place(100); // totaux ensemble
   if (!ttc) { total("Total HT", euros(f.centimes)); total("TVA", euros(0)); }
   total(avoir ? "Total remboursé" : "Total TTC", euros(f.centimes), true);
-  p.texte(G, y, MENTION_TVA, { gras: true }); y += 24;
+  p.texte(G, y, MENTION_TVA, { gras: true });
+  // Le prix hors taxe reste obligatoire sur une facture (CGI, annexe II, art. 242 nonies A) : petite ligne acceptée par Arnaud le 29/12/2026.
+  if (ttc) { y += 13; p.texte(G, y, "Montant hors taxe : " + euros(f.centimes), { taille: 9, teinte: gris }); }
+  y += 24;
   // Seule mention du règlement sur la facture.
   y = p.paragraphe(G, y, `${avoir ? "Remboursement" : "Facture payée en totalité"} le ${jourParis(d.reglement.ts)} par ${d.reglement.moyen === "virement" ? "virement bancaire" : "carte bancaire"} (Stripe, référence ${d.reglement.reference}).`, D - G, { gras: !avoir });
   if (pro && !avoir) y = p.paragraphe(G, y, "Net à payer : 0,00 €", D - G, { gras: true });

@@ -149,7 +149,7 @@ test("devis fait par le directeur : prix du site, son nom et son adresse, à lui
   assert.equal((await directeur("", envoi)).corps.numero, numero); // redemandé : le même
   const pdf = (await directeur("/pdf?numero=" + numero)).corps;
   for (const t of ["Direction : Dominique Exemple", DIR, "319,00", "1 rue du Prestataire"]) assert.ok(pdf.includes(t), t);
-  assert.ok(pdf.includes("Total TTC") && !/\bHT\b|coll\xe8gue/.test(pdf));
+  assert.ok(pdf.includes("Total TTC") && pdf.includes("Montant hors taxe : 319,00") && !/\bHT\b|coll\xe8gue/.test(pdf));
   assert.ok(!pdf.includes("faux@") && !pdf.includes("IBAN"));
   assert.equal((await comme(AUTRE)("/pdf?numero=" + numero)).statut, 404);
   assert.equal((await comme(AUTRE)("")).corps.devis.length, 0);

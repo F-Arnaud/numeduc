@@ -1,9 +1,9 @@
 // Aspect commun des devis et des factures, aux couleurs de numeduc.fr : en-tête, et liste de ce que comprend l'achat.
 import { NOMS } from "./inclus.js";
 
-/** Recopié dans chaque nouveau document : un document déjà émis garde son aspect. Sans repère : Helvetica, sans logo. 2 : logo, prix « HT ». 3 : prix « TTC » seulement. */
+/** Recopié dans chaque nouveau document : un document déjà émis garde son aspect. Sans repère : Helvetica, sans logo. 2 : logo, prix « HT ». 3 : prix « TTC », et une petite ligne « Montant hors taxe ». */
 export const PRESENTATION = 3;
-/** Arnaud, 29/12/2026 : montants en TTC, sans « HT ». */
+/** Arnaud, 29/12/2026 : montants en TTC. */
 export const enTtc = ({ presentation = 0 }) => presentation >= 3;
 
 const G = 45, D = 550;

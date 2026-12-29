@@ -199,7 +199,9 @@ export function pdfDevis({ numero, centimes, donnees: d }, prestataire) {
   place(40); y += 4;
   // En franchise de TVA, une seule ligne.
   p.texte(455, y, ttc ? "Total TTC" : "Total HT et TTC", { gras: true, taille: 12, droite: true }); p.texte(D - 8, y, euros(centimes), { gras: true, taille: 12, droite: true });
-  p.texte(G, y, MENTION_TVA, { taille: 9, teinte: GRIS }); y += 30;
+  p.texte(G, y, MENTION_TVA, { taille: 9, teinte: GRIS });
+  if (ttc) p.texte(G, y + 12, "Montant hors taxe : " + euros(centimes), { taille: 9, teinte: GRIS }); // même ligne que sur la facture
+  y += 30;
   // Ce que le client complète en signant ; un établissement y ajoute ce qu'il faudra pour la facture et n'est pas encore connu.
   const aRemplir = ["Date :", ...(pro ? ["Nom et fonction :", !c.siret && "SIRET :", !c.service && "Service (code Chorus Pro) :", !c.engagement && "N° d’engagement ou bon de commande :"].filter(Boolean) : ["Nom :"])];
   const cadre = Math.max(104, 34 + 20 * aRemplir.length);
