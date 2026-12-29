@@ -203,6 +203,9 @@ html[data-contrast="high"] :is(.etab-suivi, .etab-outils small, .etab-chiffres s
 .ouv-puce--education { background: #8a3a00; }
 .ouv-erreur { margin: 0.4rem 0 0; color: #a31f34; font-weight: 700; }
 .ouv-erreur:empty { display: none; }
+.ouv-annuaire { margin: 0.4rem 0 0; color: #1c5c3a; font-weight: 700; }
+.ouv-annuaire:empty { margin: 0; }
+html[data-contrast="high"] .ouv-annuaire { color: #000; }
 .ouv-colonne [aria-invalid="true"] { border-color: #a31f34; }
 .ouv-lu { display: grid; margin: 0; overflow-wrap: anywhere; }
 .ouv-lu span { font-weight: 700; }

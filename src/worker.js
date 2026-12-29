@@ -7,6 +7,7 @@ export { RelaisPhoto } from "./scan-manuscrit/relais.ts";
 import { handleExoeduc } from "./exoeduc/index.ts";
 import { handleTesteur } from "./testeurs.js";
 import { handleCompte, phraseCreditsOfferts } from "./comptes.js";
+import { handleAnnuaire } from "./annuaire.js";
 import { handleOffres } from "./etablissement.js";
 import { estPageConnexionApp, handleCompteApplication } from "./compte-application.js";
 import { handleAchatsGoogle, retirerAchatsAnnules } from "./achats-google.js";
@@ -180,6 +181,8 @@ export default {
     if (pathname === "/api/admin/budget" || pathname.startsWith("/api/admin/budget/")) {
       return handleBudget(request, env, url);
     }
+    // Nom et adresse d'un établissement d'après son SIRET.
+    if (pathname === "/api/annuaire") return handleAnnuaire(request, env, url);
     // Formules des comptes établissement (public).
     if (pathname === "/api/offres") return handleOffres(request, env);
     // Crédits par compte (privé) : réglages, soldes, ajouts et retraits (page /admin/utilisateurs).
