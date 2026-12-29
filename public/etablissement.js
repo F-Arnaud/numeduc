@@ -27,7 +27,7 @@
     ecrire("data-personnes", n.format(o.personnes));
     ecrire("data-credits", n.format(o.credits));
     // Le choix est gardé quand la personne passe par la création de son compte.
-    var retour = "?retour=" + encodeURIComponent("https://numeduc.fr/compte-etablissement?personnes=" + o.personnes);
+    var retour = "?retour=" + encodeURIComponent(location.origin + "/compte-etablissement?personnes=" + o.personnes);
     if ($("etab-suite").hidden === false) history.replaceState(null, "", location.pathname + "?personnes=" + o.personnes);
     $("etab-inscription").href = "/inscription" + retour;
     $("etab-connexion").href = "/connexion" + retour;
