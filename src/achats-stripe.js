@@ -31,6 +31,7 @@ import { compteEnFormation, compteReconnu } from "./acces-testeurs.js";
 import { crediterAchat, empreinteCompte, preparerAchats, retirerAchat, signer } from "./achats.js";
 import { lireAcheteur } from "./acheteur.js";
 import { lireReglagesCredits, preparerCredits } from "./credits.js";
+import { PRESENTATION } from "./presentation-pdf.js";
 import { creerTableFactures, courriel, ecrireFacture, euros, jourParis, lireCoordonnees, reponsePdf, vendeurActuel } from "./factures.js";
 import { contenuOffre } from "./inclus.js";
 import { devisAPayer, marquerDevisPaye } from "./devis-etablissement.js";
@@ -213,7 +214,7 @@ function confirmerParMail(env, m, { credits, centimes, nom, ts, vendeur: v, ache
   return ecrire(env, m.compte, annee ? "NumEduc – votre compte établissement est ouvert" : "NumEduc – votre achat de " + nom[1], [
     "Bonjour,", "",
     ...(annee && moyen === "virement" ? [`Nous avons bien reçu votre virement de ${euros(centimes)}.`, ""] : []),
-    annee ? `Votre compte établissement est ouvert jusqu'au ${jourParis(annee.jusqu + "T12:00:00Z")} : ${designation}, ${nombre(credits)} ${nom[1]} compris, pour ${euros(centimes)}, payés par ${moyen} le ${jourParis(ts)}. Il n'y a pas de renouvellement automatique. Ajoutez vos collègues depuis Mon compte : ${origine}/mon-compte`
+    annee ? `Votre compte établissement est ouvert jusqu'au ${jourParis(annee.jusqu + "T12:00:00Z")} : ${designation}, ${nombre(credits)} ${nom[1]} compris, pour ${euros(centimes)}, payés par ${moyen} le ${jourParis(ts)}. Il n'y a pas de renouvellement automatique. Ajoutez vos utilisateurs depuis Mon compte : ${origine}/mon-compte`
       : `Votre achat est confirmé : ${credits} ${nom[1]} pour ${euros(centimes)}, payés par ${moyen} le ${jourParis(ts)}, en une fois et sans abonnement. Ils sont déjà sur votre compte et n'ont pas de date limite.`,
     "", `Votre facture : ${origine}/mon-compte#achats`, `Conditions de vente : ${origine}/conditions-de-vente`,
     ...(particulier ? [
@@ -303,7 +304,7 @@ async function rembourserRetractation(env, a) {
 /** a : ligne de credits_achats jointe à sa facture (numero, donnees). */
 function avoirPour(db, a, centimes, designation) {
   const { vendeur, acheteur } = JSON.parse(a.donnees);
-  return ecrireFacture(db, { avoir: true, essai: !!a.essai, achat: a.id, compte: a.compte, centimes: -centimes, donnees: { vendeur, acheteur, designation, origine: { numero: a.numero, ts: a.ts }, reglement: { ts: new Date().toISOString(), reference: a.commande, moyen: JSON.parse(a.donnees).reglement.moyen } } });
+  return ecrireFacture(db, { avoir: true, essai: !!a.essai, achat: a.id, compte: a.compte, centimes: -centimes, donnees: { vendeur: { ...vendeur, presentation: PRESENTATION }, acheteur, designation, origine: { numero: a.numero, ts: a.ts }, reglement: { ts: new Date().toISOString(), reference: a.commande, moyen: JSON.parse(a.donnees).reglement.moyen } } });
 }
 
 export async function reprendreRetractations(env) {

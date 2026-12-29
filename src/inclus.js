@@ -17,20 +17,20 @@ export function contenuOffre({ genre, personnes, credits }, { nom }) {
   const compter = (n) => `${nombre(n)} ${nom[n > 1 ? 1 : 0]}`;
   const parties = genre === "annee" ? [
     { titre: "Vos accès", lignes: [
-      `Jusqu’à ${personnes} codes personnels : un par collègue, utilisable sur tous ses appareils.`,
+      `Jusqu’à ${personnes} codes personnels : un par utilisateur, valable sur tous ses appareils.`,
       "Un accès anticipé aux nouvelles applications en développement.",
-      "L’espace du directeur : il ajoute ses collègues et leur envoie leur code par email.",
+      "L’espace du directeur : il ajoute les utilisateurs et leur envoie leur code par email.",
       "Accès pendant un an, sans renouvellement automatique.",
       "Bientôt disponibles, avec le même code : NumEduc sur le Microsoft Store, pour Windows, et l’application Android.",
     ] },
     { titre: `Vos ${nom[1]}`, lignes: [
-      `${compter(credits)} pour l’année, à partager entre collègues.`,
+      `${compter(credits)} pour l’année, à partager entre utilisateurs.`,
       `Les ${nom[1]} qui restent en fin d’année sont gardés et servent dès qu’une nouvelle année est payée.`,
       "Recharge possible à tout moment, depuis le compte du directeur.",
     ] },
   ] : genre === "recharge" ? [
     { titre: `Vos ${nom[1]}`, lignes: [
-      `${compter(credits)}, ajoutés au compte de l’établissement et partagés entre collègues.`,
+      `${compter(credits)}, ajoutés au compte de l’établissement et partagés entre utilisateurs.`,
       "Utilisables dans toutes ces applications, avec les codes déjà donnés.",
       "Gardés d’une année à l’autre : ils servent tant que le compte établissement est en cours.",
     ] },
