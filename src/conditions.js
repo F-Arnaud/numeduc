@@ -21,7 +21,7 @@ export async function completerConditions(res, env) {
     "cgv-recharges": liste(offres.map((o) => `${compter(o.credits)} : ${euros(Math.round(o.recharge * 100))}`)),
     "cgv-adresse": lignes(adresse),
     "cgv-telephone": lignes(telephone),
-    "cgv-mediateur": lignes(env.MEDIATEUR),
+    ...(env.MEDIATEUR && { "cgv-mediateur": lignes(env.MEDIATEUR) }),
   };
   // Rien n'est annoncé qui n'existe pas : sans médiateur ou sans virement, la phrase disparaît.
   const absents = [...(env.MEDIATEUR ? [] : ["cgv-mediation", "cgv-mediateur"]), ...(env.VIREMENT === "oui" ? [] : ["cgv-virement"])];
