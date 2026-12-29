@@ -174,6 +174,7 @@ def page(path, filename, title, description, body, active=None, extra_head="", e
     <p>© 2026 NumEduc. Tous droits réservés.</p>
     <nav aria-label="Informations légales"><ul>
       <li><a href="/mentions-legales">Mentions légales</a></li>
+      <li><a href="/mon-compte#renoncer">Renoncer au contrat ici</a></li>
       <li><a href="/confidentialite">Confidentialité</a></li>
       <li><a href="/contact">Contact</a></li>
     </ul></nav>
@@ -1041,6 +1042,8 @@ PAGE_6 = r"""<section class="page-hero"><div class="container narrow"><p class="
 </ul>
 <h2>Directeur de la publication</h2>
 <p>Arnaud Fourcade</p>
+<h2>Achat de crédits</h2>
+<p>Vous avez changé d’avis ? <a href="/mon-compte#renoncer">Renoncer au contrat ici</a></p>
 <h2>Hébergement</h2>
 <address>Cloudflare, Inc.<br>101 Townsend St, San Francisco, CA 94107, États-Unis<br>Téléphone : +1 888 993 5273</address>
 </div></section>"""
