@@ -122,7 +122,10 @@ test("facture : accès et crédits détaillés ; aspect d'avant gardé pour une 
   for (const t of ["3 cr\xe9dits \xe0 utiliser avec votre compte", "r\xe9serv\xe9e aux testeurs"]) assert.ok(perso.includes(t), t);
   for (const t of ["Jusqu\x92\xe0 30 codes personnels", "1 200 cr\xe9dits pour l\x92ann\xe9e"]) assert.ok(annee.includes(t), t);
   assert.ok(!avoir.includes("codes personnels") && avoir.includes("Nunito"));
+  for (const x of [perso, annee, avoir]) assert.ok(x.includes("Prix unitaire TTC") && x.includes("Montant hors taxe : ") && !/\bHT\b|coll\xe8gue/.test(x));
   const f = factures(env)[0], donnees = JSON.parse(f.donnees);
+  donnees.vendeur.presentation = 2; // émise le 29/12 au matin : prix « HT »
+  assert.ok(texte(pdfFacture({ ...f, donnees })).includes("Prix unitaire HT"));
   delete donnees.vendeur.presentation; delete donnees.inclus;
   const avant = texte(pdfFacture({ ...f, donnees }));
   assert.ok(avant.includes("/BaseFont /Helvetica-Bold") && !avant.includes("Nunito"));

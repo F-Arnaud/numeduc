@@ -149,6 +149,7 @@ test("devis fait par le directeur : prix du site, son nom et son adresse, à lui
   assert.equal((await directeur("", envoi)).corps.numero, numero); // redemandé : le même
   const pdf = (await directeur("/pdf?numero=" + numero)).corps;
   for (const t of ["Direction : Dominique Exemple", DIR, "319,00", "1 rue du Prestataire"]) assert.ok(pdf.includes(t), t);
+  assert.ok(pdf.includes("Total TTC") && pdf.includes("Montant hors taxe : 319,00") && !/\bHT\b|coll\xe8gue/.test(pdf));
   assert.ok(!pdf.includes("faux@") && !pdf.includes("IBAN"));
   assert.equal((await comme(AUTRE)("/pdf?numero=" + numero)).statut, 404);
   assert.equal((await comme(AUTRE)("")).corps.devis.length, 0);
@@ -193,6 +194,9 @@ test("devis : accès et crédits compris, aux réglages du moment ; un devis env
   const recharge = await lire((await appel("/enregistrer", exemple({ lignes: [{ designation: "Recharge de 400 crédits NumEduc", quantite: 2, centimes: 4900 }] }))).corps.numero);
   assert.ok(recharge.includes("800 jetons, ajout\xe9s"));
   const d = JSON.parse((await env.BUDGET.prepare("SELECT donnees FROM devis WHERE numero = ?").bind(numero).first()).donnees);
+  d.prestataire.presentation = 2; // envoyé le 29/12 au matin : prix « HT »
+  await env.BUDGET.prepare("UPDATE devis SET donnees = ? WHERE numero = ?").bind(JSON.stringify(d), numero).run();
+  assert.ok((await lire(numero)).includes("Total HT et TTC"));
   delete d.prestataire.presentation; delete d.inclus;
   await env.BUDGET.prepare("UPDATE devis SET donnees = ? WHERE numero = ?").bind(JSON.stringify(d), numero).run();
   assert.ok((await lire(numero)).includes("/BaseFont /Helvetica-Bold"));

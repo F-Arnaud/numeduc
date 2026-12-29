@@ -7,7 +7,7 @@
 //
 // L'adresse professionnelle est obligatoire sur une facture. Le dépôt est public : elle se saisit dans /admin/devis, « Mes coordonnées »
 // (table devis_reglages, clé « prestataire », une ligne d'adresse par retour à la ligne).
-import { dessinerEntete, dessinerInclus, PRESENTATION } from "./presentation-pdf.js";
+import { dessinerEntete, dessinerInclus, enTtc, PRESENTATION } from "./presentation-pdf.js";
 import { Page } from "./pdf.js";
 
 const MENTION_TVA = "TVA non applicable, art. 293 B du CGI";
@@ -51,10 +51,10 @@ export async function vendeurActuel(env) {
 
 const siretLisible = (s) => s.replace(/^(\d{3})(\d{3})(\d{3})(\d{5})$/, "$1 $2 $3 $4");
 
-/** Une facture d'avant le 29/12/2026 (vendeur sans « presentation ») garde son ancien aspect, avec son avoir. */
+/** Une facture d'avant le 29/12/2026 (vendeur sans « presentation ») garde son ancien aspect. */
 export function pdfFacture(f) {
   const d = typeof f.donnees === "string" ? JSON.parse(f.donnees) : f.donnees;
-  const { vendeur: v, acheteur: a } = d, avoir = f.centimes < 0, pro = a.type === "etablissement";
+  const { vendeur: v, acheteur: a } = d, avoir = f.centimes < 0, ttc = enTtc(v), pro = a.type === "etablissement";
   const p = new Page({ ancien: !v.presentation }), G = 45, D = 550, gris = "#50456a", violet = "#582f87";
   const haut = dessinerEntete(p, { marque: v.marque, titre: avoir ? "FACTURE D’AVOIR" : "FACTURE", numero: f.numero, lignes: [
     ["Date : " + jourParis(f.ts)], ...(avoir ? [[`Annule ou réduit la facture ${d.origine.numero} du ${jourParis(d.origine.ts)}`, { taille: 9, teinte: gris }]] : [])] });
@@ -85,21 +85,25 @@ export function pdfFacture(f) {
   );
 
   y = bas + 22;
+  const prix = ttc ? 465 : 455;
   p.rectangle(G, y - 13, D - G, 20, "#f2eef8");
   p.texte(G + 8, y, "Désignation", { gras: true }); p.texte(370, y, "Quantité", { gras: true, droite: true });
-  p.texte(455, y, "Prix unitaire HT", { gras: true, droite: true }); p.texte(D - 8, y, "Total HT", { gras: true, droite: true });
+  p.texte(prix, y, ttc ? "Prix unitaire TTC" : "Prix unitaire HT", { gras: true, droite: true }); p.texte(D - 8, y, ttc ? "Total TTC" : "Total HT", { gras: true, droite: true });
   y += 24;
   const depart = y, colonne = p.ancien ? 255 : 300;
   y = p.paragraphe(G + 8, y, d.designation, colonne);
-  p.texte(370, depart, "1", { droite: true }); p.texte(455, depart, euros(f.centimes), { droite: true }); p.texte(D - 8, depart, euros(f.centimes), { droite: true });
+  p.texte(370, depart, "1", { droite: true }); p.texte(prix, depart, euros(f.centimes), { droite: true }); p.texte(D - 8, depart, euros(f.centimes), { droite: true });
   if (d.detail) y = p.paragraphe(G + 8, y, d.detail, colonne, { taille: 9, teinte: gris });
   if (d.inclus) y = dessinerInclus(p, d.inclus, (h) => { place(h); return y; });
   y += 4; p.trait(G, y, D); y += 20;
   const total = (nom, valeur, gras) => { p.texte(455, y, nom, { gras, droite: true, taille: gras ? 12 : 10 }); p.texte(D - 8, y, valeur, { gras, droite: true, taille: gras ? 12 : 10 }); y += gras ? 20 : 16; };
   place(100); // totaux ensemble
-  total("Total HT", euros(f.centimes)); total("TVA", euros(0));
+  if (!ttc) { total("Total HT", euros(f.centimes)); total("TVA", euros(0)); }
   total(avoir ? "Total remboursé" : "Total TTC", euros(f.centimes), true);
-  p.texte(G, y, MENTION_TVA, { gras: true }); y += 24;
+  p.texte(G, y, MENTION_TVA, { gras: true });
+  // Le prix hors taxe reste obligatoire sur une facture (CGI, annexe II, art. 242 nonies A) : petite ligne acceptée par Arnaud le 29/12/2026.
+  if (ttc) { y += 13; p.texte(G, y, "Montant hors taxe : " + euros(f.centimes), { taille: 9, teinte: gris }); }
+  y += 24;
   // Seule mention du règlement sur la facture.
   y = p.paragraphe(G, y, `${avoir ? "Remboursement" : "Facture payée en totalité"} le ${jourParis(d.reglement.ts)} par ${d.reglement.moyen === "virement" ? "virement bancaire" : "carte bancaire"} (Stripe, référence ${d.reglement.reference}).`, D - G, { gras: !avoir });
   if (pro && !avoir) y = p.paragraphe(G, y, "Net à payer : 0,00 €", D - G, { gras: true });
