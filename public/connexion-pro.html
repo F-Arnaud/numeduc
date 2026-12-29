@@ -34,6 +34,7 @@
 <link rel="stylesheet" href="/style.css">
 <link rel="stylesheet" href="/contact-form.css">
 <script src="/a11y.js" defer></script>
+<script src="/saisie.js" defer></script>
 <script src="/anim.js" defer></script>
 <link rel="stylesheet" href="/testeur.css">
 <script src="/compte.js" defer></script>
@@ -115,8 +116,8 @@
         </div>
         <div class="ne-form__field">
           <label for="code-etablissement">Votre code</label>
-          <input type="text" id="code-etablissement" class="connexion-pro__code" required maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="code-forme">
-          <p id="code-forme" class="ne-form__hint">Dix lettres et chiffres, par exemple ABCDE-23456.</p>
+          <input type="text" id="code-etablissement" data-saisie="code" class="connexion-pro__code" required maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="code-forme">
+          <p id="code-forme" class="ne-form__hint">Dix lettres et chiffres, par exemple ABCDE-23456. Le tiret se met tout seul.</p>
         </div>
         <p id="code-etat" class="connexion-pro__etat" role="alert"></p>
         <button type="submit" class="ne-form__submit">Me connecter</button>
