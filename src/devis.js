@@ -15,7 +15,7 @@ import { lireReglagesCredits, preparerCredits } from "./credits.js";
 import { lireOffres, lirePacks } from "./offres.js";
 import { contenuDesLignes } from "./inclus.js";
 import { Page } from "./pdf.js";
-import { dessinerEntete, dessinerInclus, enTtc, PRESENTATION } from "./presentation-pdf.js";
+import { dessinerEntete, dessinerInclus, motsDesMontants, PRESENTATION } from "./presentation-pdf.js";
 import { emailValide, json, memeOrigine, nettoie } from "./testeurs.js";
 
 const PRESTATAIRE = { nom: "Arnaud Fourcade, entrepreneur individuel (EI)", marque: "NumEduc", siret: "524 937 067 00030", site: "https://numeduc.fr" };
@@ -151,7 +151,7 @@ const GRIS = "#50456a", VIOLET = "#582f87";
 
 export function pdfDevis({ numero, centimes, donnees: d }, prestataire) {
   // Un devis envoyé avant le 29/12/2026 (prestataire sans « presentation ») garde son ancien aspect.
-  const p = new Page({ ancien: !prestataire.presentation }), ttc = enTtc(prestataire), couper = (...a) => p.couper(...a), { client: c } = d, pro = c.type === "etablissement";
+  const p = new Page({ ancien: !prestataire.presentation }), mots = motsDesMontants(prestataire), couper = (...a) => p.couper(...a), { client: c } = d, pro = c.type === "etablissement";
   let y, page = 1;
   const pied = () => p.texte(D, 818, `Devis ${numero}, page ${page}`, { taille: 8, teinte: GRIS, droite: true });
   const place = (hauteur, suite) => {
@@ -177,11 +177,11 @@ export function pdfDevis({ numero, centimes, donnees: d }, prestataire) {
   );
   if (d.objet && d.objet !== d.lignes[0].designation) y = p.paragraphe(G, y + 6, "Objet : " + d.objet, D - G, { gras: true, taille: 11 });
 
-  const prix = ttc ? 470 : 462;
+  const prix = mots.taxe ? 470 : 462;
   const entete = () => {
     p.rectangle(G, y - 13, D - G, 20, "#f2eef8");
     p.texte(G + 8, y, "Désignation", { gras: true }); p.texte(375, y, "Quantité", { gras: true, droite: true });
-    p.texte(prix, y, ttc ? "Prix unitaire TTC" : "Prix unitaire HT", { gras: true, droite: true }); p.texte(D - 8, y, ttc ? "Total TTC" : "Total HT", { gras: true, droite: true });
+    p.texte(prix, y, mots.prix, { gras: true, droite: true }); p.texte(D - 8, y, mots.total, { gras: true, droite: true });
     y += 24;
   };
   if (d.realisation) y = p.paragraphe(G, y + 4, "Réalisation prévue : " + d.realisation, D - G);
@@ -198,9 +198,9 @@ export function pdfDevis({ numero, centimes, donnees: d }, prestataire) {
   }
   place(40); y += 4;
   // En franchise de TVA, une seule ligne.
-  p.texte(455, y, ttc ? "Total TTC" : "Total HT et TTC", { gras: true, taille: 12, droite: true }); p.texte(D - 8, y, euros(centimes), { gras: true, taille: 12, droite: true });
+  p.texte(455, y, mots.devis, { gras: true, taille: 12, droite: true }); p.texte(D - 8, y, euros(centimes), { gras: true, taille: 12, droite: true });
   p.texte(G, y, MENTION_TVA, { taille: 9, teinte: GRIS });
-  if (ttc) p.texte(G, y + 12, "Montant hors taxe : " + euros(centimes), { taille: 9, teinte: GRIS }); // même ligne que sur la facture
+  if (mots.taxe) p.texte(G, y + 12, "Montant hors taxe : " + euros(centimes), { taille: 9, teinte: GRIS }); // même ligne que sur la facture
   y += 30;
   // Ce que le client complète en signant ; un établissement y ajoute ce qu'il faudra pour la facture et n'est pas encore connu.
   const aRemplir = ["Date :", ...(pro ? ["Nom et fonction :", !c.siret && "SIRET :", !c.service && "Service (code Chorus Pro) :", !c.engagement && "N° d’engagement ou bon de commande :"].filter(Boolean) : ["Nom :"])];

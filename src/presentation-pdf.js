@@ -1,10 +1,15 @@
 // Aspect commun des devis et des factures, aux couleurs de numeduc.fr : en-tête, et liste de ce que comprend l'achat.
 import { NOMS } from "./inclus.js";
 
-/** Recopié dans chaque nouveau document : un document déjà émis garde son aspect. Sans repère : Helvetica, sans logo. 2 : logo, prix « HT ». 3 : prix « TTC », et une petite ligne « Montant hors taxe ». */
-export const PRESENTATION = 3;
-/** Arnaud, 29/12/2026 : montants en TTC. */
-export const enTtc = ({ presentation = 0 }) => presentation >= 3;
+/** Recopié dans chaque nouveau document : un document déjà émis garde son aspect.
+ *  Sans repère : Helvetica, sans logo. 2 : logo, prix « HT ». 3 : prix « TTC ». 4 : ni l'un ni l'autre, « Net à payer » (Arnaud, 29/12/2026). */
+export const PRESENTATION = 4;
+/** Mots des montants. Une facture est déjà payée : « Total », son net à payer est de 0 €. taxe : petite ligne « Montant hors taxe ». */
+export function motsDesMontants({ presentation = 0 }) {
+  if (presentation >= 4) return { prix: "Prix unitaire", total: "Total", devis: "Net à payer", facture: "Total", taxe: true };
+  if (presentation === 3) return { prix: "Prix unitaire TTC", total: "Total TTC", devis: "Total TTC", facture: "Total TTC", taxe: true };
+  return { prix: "Prix unitaire HT", total: "Total HT", devis: "Total HT et TTC", facture: "Total TTC", taxe: false };
+}
 
 const G = 45, D = 550;
 const GRIS = "#50456a", VIOLET = "#582f87", ORANGE = "#96440b", ROUGE = "#a31f34";
