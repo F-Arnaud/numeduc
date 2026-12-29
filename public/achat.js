@@ -38,6 +38,7 @@
   if (retour === "fait") {
     api("/achats/carte/retour", { session: session }).then(function (r) {
       if (r.attente) return dire("success", "Votre virement est reçu et votre facture est prête, plus bas sur cette page. NumEduc ouvre votre compte très bientôt et vous prévient par mail.");
+      if (r.virement) { dire("success", "Votre demande est enregistrée. Il vous reste à faire le virement : l’IBAN et la référence à recopier sont plus bas sur cette page."); return relire(); }
       if (!r.credits) return dire("unavailable", "Votre paiement est en cours de vérification. Vos crédits et votre facture arriveront ici dès qu’il sera confirmé.");
       dire("success", "Merci ! Votre paiement est accepté : " + (r.annee ? "votre compte établissement est ouvert pour un an, avec " + r.credits + " crédits." : r.credits + " crédits ont été ajoutés à votre compte."));
       if (r.facture) { var p = document.createElement("p"), a = lienFacture(r.facture, "Télécharger ma facture (PDF)"); a.className = "btn"; p.append(a); zone.append(p); }

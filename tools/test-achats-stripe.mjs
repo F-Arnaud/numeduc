@@ -1,7 +1,7 @@
 // Achats de crédits par carte (Stripe), factures et rétractation, sans réseau : node --test tools/test-achats-stripe.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
-import { clePoste, fabriquerCookiePoste, posteReconnu } from "../src/acces-testeurs.js";
+import { clePoste, compteReconnu, fabriquerCookie, fabriquerCookiePoste, posteReconnu } from "../src/acces-testeurs.js";
 import { purgerAchats, reprendreRetractations } from "../src/achats-stripe.js";
 import { lireAcheteur } from "../src/acheteur.js";
 import { euros, lireCoordonnees, pdfFacture } from "../src/factures.js";
@@ -320,7 +320,11 @@ test("virement : rien avant l'argent, puis facture, et compte fermé jusqu'au d�
   assert.equal(s.demande.customer, "cus_1");
   assert.equal(s.demande.customer_email, undefined);
   assert.equal((await ouvrir()).demande.customer, "cus_1");
+  // Retour sur le site avant l'événement de Stripe, ou sans lui : le virement est noté, une seule fois.
+  assert.deepEqual(await appel({ session: s.id }, RETOUR), { statut: 200, credits: 0, virement: true });
+  assert.equal((await appel()).virements.length, 1);
   await evenement("checkout.session.completed", s);
+  assert.equal((await appel()).virements.length, 1);
   assert.equal(fiche().etablissement, undefined);
   assert.equal(await achetes(), 0);
   const [v] = (await appel()).virements;
@@ -412,4 +416,19 @@ test("factures, avoirs et achats effacés 10 ans après la fin de leur année, j
   assert.deepEqual(reste(), [["avoir-2027", "en-cours", "nouvel-an"], ["avoir-2027", "avoir-2027", "en-cours", "nouvel-an"]]);
   await purgerAchats(env.BUDGET, new Date("2038-01-02T10:00:00Z"));
   assert.deepEqual(reste(), [["en-cours"], ["en-cours"]]);
+});
+
+test("deux cookies de session du même nom : seul celui signé par ce site compte, dans les deux ordres", async () => {
+  const ici = decor().env.TESTEURS, ailleurs = decor().env.TESTEURS;
+  await ailleurs.put("reglage:secret", "autre-cle-de-signature");
+  const valeur = async (p) => (await p).split(";")[0];
+  await ici.put(clePoste(EMAIL, "0123456789abcdef"), JSON.stringify({ id: "0123456789abcdef", nom: "Sacha" }));
+  await ici.put("utilisateur:" + EMAIL, JSON.stringify({ email: EMAIL, etablissement: { nom: "École", jusqu: "" } }));
+  const bon = await valeur(fabriquerCookie(ici, EMAIL)), autre = await valeur(fabriquerCookie(ailleurs, AUTRE)), perime = await valeur(fabriquerCookie(ici, EMAIL, -1));
+  const poste = await valeur(fabriquerCookiePoste(ici, EMAIL, "0123456789abcdef"));
+  const avec = (...c) => new Request("https://test.numeduc.fr/", { headers: { Cookie: c.join("; ") } });
+  for (const c of [[autre, bon], [bon, autre], [perime, bon]]) assert.equal(await compteReconnu(avec(...c), ici), EMAIL);
+  for (const c of [[autre], [perime], [autre, perime], [poste]]) assert.equal(await compteReconnu(avec(...c), ici), "");
+  assert.equal((await posteReconnu(avec(autre, poste), ici)).nom, "Sacha");
+  assert.equal(await posteReconnu(avec(autre, bon), ici), null);
 });
