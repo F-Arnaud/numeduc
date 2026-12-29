@@ -89,12 +89,14 @@ export function pdfFacture(f) {
   p.texte(G + 8, y, "Désignation", { gras: true }); p.texte(370, y, "Quantité", { gras: true, droite: true });
   p.texte(455, y, "Prix unitaire HT", { gras: true, droite: true }); p.texte(D - 8, y, "Total HT", { gras: true, droite: true });
   y += 24;
-  const depart = y;
-  y = p.paragraphe(G + 8, y, d.designation, 255);
+  const depart = y, colonne = p.ancien ? 255 : 300;
+  y = p.paragraphe(G + 8, y, d.designation, colonne);
   p.texte(370, depart, "1", { droite: true }); p.texte(455, depart, euros(f.centimes), { droite: true }); p.texte(D - 8, depart, euros(f.centimes), { droite: true });
-  if (d.detail) y = p.paragraphe(G + 8, y, d.detail, 255, { taille: 9, teinte: gris });
+  if (d.detail) y = p.paragraphe(G + 8, y, d.detail, colonne, { taille: 9, teinte: gris });
+  if (d.inclus) y = dessinerInclus(p, d.inclus, (h) => { place(h); return y; });
   y += 4; p.trait(G, y, D); y += 20;
   const total = (nom, valeur, gras) => { p.texte(455, y, nom, { gras, droite: true, taille: gras ? 12 : 10 }); p.texte(D - 8, y, valeur, { gras, droite: true, taille: gras ? 12 : 10 }); y += gras ? 20 : 16; };
+  place(100); // totaux ensemble
   total("Total HT", euros(f.centimes)); total("TVA", euros(0));
   total(avoir ? "Total remboursé" : "Total TTC", euros(f.centimes), true);
   p.texte(G, y, MENTION_TVA, { gras: true }); y += 24;
@@ -111,8 +113,6 @@ export function pdfFacture(f) {
     ...(avoir || pro ? [] : ["Garantie légale de conformité : deux ans à compter de la fourniture du service numérique."]),
   ];
   for (const t of notes) { place(14 * p.couper(t, 9, D - G).length); y = p.paragraphe(G, y, t, D - G, { taille: 9, teinte: gris }) + 3; }
-  y += 8;
-  if (d.inclus) dessinerInclus(p, d.inclus, (h) => { place(h); return y; });
   pied();
   return p.fichier(`${avoir ? "Avoir" : "Facture"} ${f.numero}`);
 }

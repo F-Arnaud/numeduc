@@ -155,7 +155,7 @@ export function pdfDevis({ numero, centimes, donnees: d }, prestataire) {
   let y, page = 1;
   const pied = () => p.texte(D, 818, `Devis ${numero}, page ${page}`, { taille: 8, teinte: GRIS, droite: true });
   const place = (hauteur, suite) => {
-    if (y + hauteur <= BAS) return;
+    if (y + hauteur <= (p.ancien ? BAS : 812)) return;
     pied(); p.nouvellePage(); page++; y = 60;
     if (suite) suite();
   };
@@ -185,24 +185,25 @@ export function pdfDevis({ numero, centimes, donnees: d }, prestataire) {
   };
   if (d.realisation) y = p.paragraphe(G, y + 4, "Réalisation prévue : " + d.realisation, D - G);
   y += 22; entete();
-  for (const l of d.lignes) {
-    const textes = [...couper(l.designation, 10, 245).map((t) => [t, 10]),
-      ...(l.detail || "").split("\n").flatMap((t) => couper(t, 9, 245)).filter(Boolean).map((t) => [t, 9])];
+  const colonne = p.ancien ? 245 : 300;
+  for (const [i, l] of d.lignes.entries()) {
+    const textes = [...couper(l.designation, 10, colonne).map((t) => [t, 10]),
+      ...(l.detail || "").split("\n").flatMap((t) => couper(t, 9, colonne)).filter(Boolean).map((t) => [t, 9])];
     place(Math.min(textes.length * 14, 200) + 10, entete);
     p.texte(375, y, quantite(l), { droite: true }); p.texte(462, y, euros(l.centimes), { droite: true }); p.texte(D - 8, y, euros(totalLigne(l)), { droite: true });
     for (const [t, taille] of textes) { place(14, entete); p.texte(G + 8, y, t, { taille, teinte: taille === 9 ? GRIS : undefined }); y += taille * 1.4; }
+    if (d.inclus && i === (d.inclus.ligne || 0)) y = dessinerInclus(p, d.inclus, (h) => { place(h, entete); return y; });
     p.trait(G, y - 4, D); y += 14;
   }
   place(40); y += 4;
   // En franchise de TVA, les deux montants sont égaux : une seule ligne.
   p.texte(455, y, "Total HT et TTC", { gras: true, taille: 12, droite: true }); p.texte(D - 8, y, euros(centimes), { gras: true, taille: 12, droite: true });
   p.texte(G, y, MENTION_TVA, { taille: 9, teinte: GRIS }); y += 30;
-  if (d.inclus) y = dessinerInclus(p, d.inclus, (h) => { place(h); return y; }) + 14;
   // Ce que le client complète en signant ; un établissement y ajoute ce qu'il faudra pour la facture et n'est pas encore connu.
   const aRemplir = ["Date :", ...(pro ? ["Nom et fonction :", !c.siret && "SIRET :", !c.service && "Service (code Chorus Pro) :", !c.engagement && "N° d’engagement ou bon de commande :"].filter(Boolean) : ["Nom :"])];
   const cadre = Math.max(104, 34 + 20 * aRemplir.length);
   // Les conditions et la signature restent ensemble : jamais une signature seule sur la dernière page.
-  const suite = cadre + 60 + 14 * d.conditions.split("\n").reduce((n, t) => n + couper(t, 10, D - G).length, 0);
+  const suite = cadre + 50 + (prestataire.iban ? 17 : 0) + 14 * d.conditions.split("\n").reduce((n, t) => n + couper(t, 10, D - G).length, 0);
   if (!p.ancien && suite < BAS - 60) place(suite);
   for (const t of d.conditions.split("\n")) {
     if (!t) { y += 6; continue; }

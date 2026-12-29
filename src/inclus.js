@@ -11,7 +11,7 @@ const nombre = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, " ");
 
 /**
  * genre : « annee » (compte établissement), « recharge » (compte établissement déjà ouvert) ou « pack » (compte personnel).
- * Rend { titre, parties: [{ titre, lignes }], applis: [{ appli, note }] }.
+ * Rend { parties: [{ titre, lignes }], applis: [{ appli, note }] }.
  */
 export function contenuOffre({ genre, personnes, credits }, { nom }) {
   const compter = (n) => `${nombre(n)} ${nom[n > 1 ? 1 : 0]}`;
@@ -41,7 +41,6 @@ export function contenuOffre({ genre, personnes, credits }, { nom }) {
     ] },
   ];
   return {
-    titre: genre === "annee" ? "Ce que comprend votre compte établissement" : `Ce que permettent vos ${nom[1]}`,
     parties,
     applis: ORDRE.map((appli) => ({ appli, ...(EN_DEVELOPPEMENT.includes(appli) && { note: genre === "pack" ? "réservée aux testeurs" : "en développement" }) })),
   };
@@ -50,20 +49,22 @@ export function contenuOffre({ genre, personnes, credits }, { nom }) {
 const entier = (t) => Number(t.replace(/\D/g, ""));
 /**
  * Devis écrit dans /admin/devis : reconnaît les lignes toutes faites (formule, recharge, pack) à leur désignation.
- * null s'il n'y en a pas, ou si le devis mélange des formules : rien n'est alors promis à la place de l'administrateur.
+ * « ligne » : rang de celle sous laquelle le contenu s'écrit. null s'il n'y en a pas, ou si le devis mélange des formules : rien n'est alors promis à la place de l'administrateur.
  */
 export function contenuDesLignes(lignes, reglages) {
   const annees = [], recharges = [], packs = [];
-  for (const { designation, detail = "", quantite } of lignes) {
+  let premiere = -1;
+  for (const [i, { designation, detail = "", quantite }] of lignes.entries()) {
     const annee = /^Compte établissement NumEduc, 1 an, jusqu’à (\d+) personnes$/.exec(designation), compris = /^(\d[\d\s]*) crédits compris/.exec(detail);
     const recharge = /^Recharge de (\d[\d\s]*) crédits NumEduc$/.exec(designation), pack = /^Pack de (\d[\d\s]*) crédits NumEduc$/.exec(designation);
-    if (annee) annees.push({ personnes: Number(annee[1]), credits: compris ? entier(compris[1]) : 0, quantite });
+    if (premiere < 0 && (recharge || pack)) premiere = i;
+    if (annee) annees.push({ ligne: i, personnes: Number(annee[1]), credits: compris ? entier(compris[1]) : 0, quantite });
     if (recharge) recharges.push(entier(recharge[1]) * quantite);
     if (pack) packs.push(entier(pack[1]) * quantite);
   }
   const somme = (l) => l.reduce((a, b) => a + b, 0);
   const credits = somme(recharges) + somme(packs) + somme(annees.map((a) => a.credits));
   if (!Number.isInteger(credits) || !credits || (packs.length && (annees.length || recharges.length))) return null;
-  if (annees.length) return annees.length === 1 && annees[0].quantite === 1 && annees[0].credits ? contenuOffre({ genre: "annee", personnes: annees[0].personnes, credits }, reglages) : null;
-  return contenuOffre({ genre: recharges.length ? "recharge" : "pack", credits }, reglages);
+  if (annees.length) return annees.length === 1 && annees[0].quantite === 1 && annees[0].credits ? { ...contenuOffre({ genre: "annee", personnes: annees[0].personnes, credits }, reglages), ligne: annees[0].ligne } : null;
+  return { ...contenuOffre({ genre: recharges.length ? "recharge" : "pack", credits }, reglages), ligne: premiere };
 }

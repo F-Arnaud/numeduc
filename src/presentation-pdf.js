@@ -31,28 +31,25 @@ export function dessinerEntete(p, { marque, titre, numero, lignes }) {
   return essai ? 153 : 143;
 }
 
-/** inclus : voir contenuOffre (src/inclus.js). place(hauteur) change de page s'il le faut et rend la hauteur où écrire. Rend la hauteur atteinte. */
+/** Contenu de l'achat, dans le tableau, sous la désignation (Arnaud, 29/12/2026). inclus : voir contenuOffre (src/inclus.js).
+ *  place(hauteur) change de page s'il le faut et rend la hauteur où écrire. Rend la hauteur atteinte. */
 export function dessinerInclus(p, inclus, place) {
-  const large = D - G - 14, lignes = (t) => p.couper(t, 9, large - 10);
-  const LIGNE = 12, RANG = 16, COLONNES = 3;
+  const X = G + 8, large = D - 8 - X, lignes = (t) => p.couper(t, 9, large - 10);
+  const LIGNE = 12, RANG = 15, COLONNES = 3;
   const rangs = Math.ceil(inclus.applis.length / COLONNES);
-  const hauteur = 52 + RANG * rangs + inclus.parties.reduce((h, x) => h + 18 + LIGNE * x.lignes.reduce((n, t) => n + lignes(t).length, 0), 0);
-  let y = place(hauteur);
-
-  p.rectangle(G, y - 4, D - G, 22, VIOLET);
-  p.texte(G + 10, y + 11, inclus.titre, { gras: true, taille: 11, teinte: "#ffffff" });
-  y += 34;
-  p.texte(G + 10, y, "Vos applications, sur numeduc.fr", { gras: true, teinte: VIOLET }); y += 16;
+  let y = place(24 + RANG * rangs + inclus.parties.reduce((h, x) => h + 18 + LIGNE * x.lignes.reduce((n, t) => n + lignes(t).length, 0), 0));
+  y += 6;
+  p.texte(X, y, "Vos applications, sur numeduc.fr", { gras: true, taille: 9.5, teinte: VIOLET }); y += 15;
   inclus.applis.forEach(({ appli, note }, i) => {
-    const [debut, fin] = NOMS[appli], x = G + 10 + (i % COLONNES) * 172, suite = x + p.largeur(debut, 11, true), haut = y + RANG * Math.floor(i / COLONNES);
-    p.texte(x, haut, debut, { gras: true, taille: 11, teinte: COULEURS[appli] }); p.texte(suite, haut, fin, { gras: true, taille: 11, teinte: ORANGE_APPLI });
-    if (note) p.texte(suite + p.largeur(fin, 11, true) + 5, haut, `(${note})`, { taille: 8, teinte: GRIS });
+    const [debut, fin] = NOMS[appli], x = X + (i % COLONNES) * 172, suite = x + p.largeur(debut, 10.5, true), haut = y + RANG * Math.floor(i / COLONNES);
+    p.texte(x, haut, debut, { gras: true, taille: 10.5, teinte: COULEURS[appli] }); p.texte(suite, haut, fin, { gras: true, taille: 10.5, teinte: ORANGE_APPLI });
+    if (note) p.texte(suite + p.largeur(fin, 10.5, true) + 5, haut, `(${note})`, { taille: 8, teinte: GRIS });
   });
   y += RANG * rangs + 2;
   for (const { titre, lignes: liste } of inclus.parties) {
-    p.texte(G + 10, y, titre, { gras: true, teinte: VIOLET }); y += 14;
-    for (const t of liste) lignes(t).forEach((l, i) => { if (!i) p.texte(G + 10, y, "•", { taille: 9, gras: true, teinte: "#f16d16" }); p.texte(G + 20, y, l, { taille: 9 }); y += LIGNE; });
+    p.texte(X, y, titre, { gras: true, taille: 9.5, teinte: VIOLET }); y += 14;
+    for (const t of liste) lignes(t).forEach((l, i) => { if (!i) p.texte(X, y, "•", { taille: 9, gras: true, teinte: "#f16d16" }); p.texte(X + 10, y, l, { taille: 9 }); y += LIGNE; });
     y += 4;
   }
-  return y + 4;
+  return y - 4;
 }
