@@ -329,7 +329,7 @@
       apiCredits("/paiement", { email: email, genre: genre, personnes: offre.personnes, demande: demande }).then(function (r) {
         demande = crypto.randomUUID();
         if (email === choisi) {
-          etat.textContent = r.credits + " crédits ajoutés." + (genre === "annee" ? " Abonnement payé jusqu’au " + jour(r.etablissement.jusqu) + ". Le directeur crée les codes de ses collègues sur numeduc.fr/mon-compte." : "");
+          etat.textContent = r.credits + " crédits ajoutés." + (genre === "annee" ? " Abonnement payé jusqu’au " + jour(r.etablissement.jusqu) + ". Le directeur crée les codes de ses utilisateurs sur numeduc.fr/mon-compte." : "");
           $("e-jusqu").value = r.etablissement.jusqu || "";
         }
         return charger(true);

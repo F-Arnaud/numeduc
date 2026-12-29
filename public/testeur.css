@@ -71,7 +71,7 @@ html[data-contrast="high"] .testeur-bouton { --tb-couleur: #000; }
 /* Page d'inscription : nombre de crédits offerts, écrit par le serveur d'après le réglage de l'admin. */
 .credits-offerts { margin: 0 0 1rem; padding: .7rem 1rem; border-radius: 10px; font-weight: 700; color: var(--ne-success, #1c6a3a); background: var(--ne-success-bg, #edf7f0); }
 .credits-offerts[hidden] { display: none; }
-/* Mon compte, compte établissement : un code par collègue. */
+/* Mon compte, compte établissement : un code par utilisateur. */
 #postes [hidden] { display: none; }
 #postes { margin-bottom: 2.5rem; }
 #postes label { font-weight: 700; }
@@ -104,7 +104,7 @@ html[data-contrast="high"] .testeur-bouton { --tb-couleur: #000; }
 .connexion-pro__aide h2 { font-size: 1.2rem; margin: 0 0 0.25rem; }
 .connexion-pro__aide p { margin: 0 0 1.5rem; }
 
-/* Compte établissement : offre (/compte-etablissement) et espaces du directeur et du collègue (/mon-compte). */
+/* Compte établissement : offre (/compte-etablissement) et espaces du directeur et de l’utilisateur (/mon-compte). */
 .etab-etape { margin: 0 0 2.75rem; }
 .etab-etape > h2 { display: flex; align-items: center; gap: 0.7rem; margin: 0 0 1rem; }
 .etab-etape > h3 { margin: 1.75rem 0 0.8rem; font-size: 1.25rem; }
