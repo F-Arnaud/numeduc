@@ -15,7 +15,7 @@ import { lireReglagesCredits, preparerCredits } from "./credits.js";
 import { lireOffres, lirePacks } from "./offres.js";
 import { contenuDesLignes } from "./inclus.js";
 import { Page } from "./pdf.js";
-import { dessinerEntete, dessinerInclus, PRESENTATION } from "./presentation-pdf.js";
+import { dessinerEntete, dessinerInclus, enTtc, PRESENTATION } from "./presentation-pdf.js";
 import { emailValide, json, memeOrigine, nettoie } from "./testeurs.js";
 
 const PRESTATAIRE = { nom: "Arnaud Fourcade, entrepreneur individuel (EI)", marque: "NumEduc", siret: "524 937 067 00030", site: "https://numeduc.fr" };
@@ -151,7 +151,7 @@ const GRIS = "#50456a", VIOLET = "#582f87";
 
 export function pdfDevis({ numero, centimes, donnees: d }, prestataire) {
   // Un devis envoyé avant le 29/12/2026 (prestataire sans « presentation ») garde son ancien aspect.
-  const p = new Page({ ancien: !prestataire.presentation }), couper = (...a) => p.couper(...a), { client: c } = d, pro = c.type === "etablissement";
+  const p = new Page({ ancien: !prestataire.presentation }), ttc = enTtc(prestataire), couper = (...a) => p.couper(...a), { client: c } = d, pro = c.type === "etablissement";
   let y, page = 1;
   const pied = () => p.texte(D, 818, `Devis ${numero}, page ${page}`, { taille: 8, teinte: GRIS, droite: true });
   const place = (hauteur, suite) => {
@@ -177,10 +177,11 @@ export function pdfDevis({ numero, centimes, donnees: d }, prestataire) {
   );
   if (d.objet && d.objet !== d.lignes[0].designation) y = p.paragraphe(G, y + 6, "Objet : " + d.objet, D - G, { gras: true, taille: 11 });
 
+  const prix = ttc ? 470 : 462;
   const entete = () => {
     p.rectangle(G, y - 13, D - G, 20, "#f2eef8");
     p.texte(G + 8, y, "Désignation", { gras: true }); p.texte(375, y, "Quantité", { gras: true, droite: true });
-    p.texte(462, y, "Prix unitaire HT", { gras: true, droite: true }); p.texte(D - 8, y, "Total HT", { gras: true, droite: true });
+    p.texte(prix, y, ttc ? "Prix unitaire TTC" : "Prix unitaire HT", { gras: true, droite: true }); p.texte(D - 8, y, ttc ? "Total TTC" : "Total HT", { gras: true, droite: true });
     y += 24;
   };
   if (d.realisation) y = p.paragraphe(G, y + 4, "Réalisation prévue : " + d.realisation, D - G);
@@ -190,15 +191,17 @@ export function pdfDevis({ numero, centimes, donnees: d }, prestataire) {
     const textes = [...couper(l.designation, 10, colonne).map((t) => [t, 10]),
       ...(l.detail || "").split("\n").flatMap((t) => couper(t, 9, colonne)).filter(Boolean).map((t) => [t, 9])];
     place(Math.min(textes.length * 14, 200) + 10, entete);
-    p.texte(375, y, quantite(l), { droite: true }); p.texte(462, y, euros(l.centimes), { droite: true }); p.texte(D - 8, y, euros(totalLigne(l)), { droite: true });
+    p.texte(375, y, quantite(l), { droite: true }); p.texte(prix, y, euros(l.centimes), { droite: true }); p.texte(D - 8, y, euros(totalLigne(l)), { droite: true });
     for (const [t, taille] of textes) { place(14, entete); p.texte(G + 8, y, t, { taille, teinte: taille === 9 ? GRIS : undefined }); y += taille * 1.4; }
     if (d.inclus && i === (d.inclus.ligne || 0)) y = dessinerInclus(p, d.inclus, (h) => { place(h, entete); return y; });
     p.trait(G, y - 4, D); y += 14;
   }
   place(40); y += 4;
-  // En franchise de TVA, les deux montants sont égaux : une seule ligne.
-  p.texte(455, y, "Total HT et TTC", { gras: true, taille: 12, droite: true }); p.texte(D - 8, y, euros(centimes), { gras: true, taille: 12, droite: true });
-  p.texte(G, y, MENTION_TVA, { taille: 9, teinte: GRIS }); y += 30;
+  // En franchise de TVA, une seule ligne.
+  p.texte(455, y, ttc ? "Total TTC" : "Total HT et TTC", { gras: true, taille: 12, droite: true }); p.texte(D - 8, y, euros(centimes), { gras: true, taille: 12, droite: true });
+  p.texte(G, y, MENTION_TVA, { taille: 9, teinte: GRIS });
+  if (ttc) p.texte(G, y + 12, "Montant hors taxe : " + euros(centimes), { taille: 9, teinte: GRIS }); // même ligne que sur la facture
+  y += 30;
   // Ce que le client complète en signant ; un établissement y ajoute ce qu'il faudra pour la facture et n'est pas encore connu.
   const aRemplir = ["Date :", ...(pro ? ["Nom et fonction :", !c.siret && "SIRET :", !c.service && "Service (code Chorus Pro) :", !c.engagement && "N° d’engagement ou bon de commande :"].filter(Boolean) : ["Nom :"])];
   const cadre = Math.max(104, 34 + 20 * aRemplir.length);
@@ -238,6 +241,12 @@ async function tableau(env) {
   return { aujourdhui: jourParis(), devis: results.map(ouvrir), reglages, offres, packs };
 }
 
+/** Accès et crédits d'un devis écrit dans l'admin : ceux du moment pour un brouillon, figés à l'envoi. */
+async function lireInclus(db, { lignes }) {
+  await preparerCredits(db);
+  return contenuDesLignes(lignes, await lireReglagesCredits(db)) || undefined;
+}
+
 export async function handleDevis(request, env, url) {
   if (!env.BUDGET || !env.TESTEURS) return json({ erreur: "base_absente" }, 503);
   if (!memeOrigine(request)) return json({ erreur: "origine" }, 403);
@@ -250,7 +259,9 @@ export async function handleDevis(request, env, url) {
     if (action === "/pdf") {
       const devis = await lire(db, url.searchParams.get("numero"));
       if (!devis) return json({ erreur: "inconnu" }, 404);
-      return reponseDevis(devis, devis.donnees.prestataire || coordonnees(env, await lirePrestataire(env)));
+      if (devis.donnees.prestataire) return reponseDevis(devis);
+      devis.donnees.inclus = await lireInclus(db, devis.donnees);
+      return reponseDevis(devis, coordonnees(env, await lirePrestataire(env)));
     }
     return json({ erreur: "inconnu" }, 404);
   }
@@ -270,9 +281,6 @@ export async function handleDevis(request, env, url) {
   if (action === "/enregistrer") {
     const lu = lireDevis(corps);
     if (lu.message) return json({ erreur: "champ", ...lu }, 400);
-    await preparerCredits(db);
-    const inclus = contenuDesLignes(lu.donnees.lignes, await lireReglagesCredits(db));
-    if (inclus) lu.donnees.inclus = inclus;
     if (!corps.numero) {
       if (!/^[0-9a-f-]{36}$/.test(corps.demande || "")) return json({ erreur: "demande" }, 400);
       return json({ numero: await creerDevis(env, { demande: corps.demande, ...lu }) });
@@ -294,6 +302,7 @@ export async function handleDevis(request, env, url) {
       const reglages = await lirePrestataire(env);
       if (!reglages.adresse) return json({ erreur: "adresse", message: "Enregistrez d’abord votre adresse professionnelle, dans « Mes coordonnées » : elle doit figurer sur le devis." }, 409);
       donnees.prestataire = coordonnees(env, reglages);
+      donnees.inclus = await lireInclus(db, donnees);
     }
     const { meta } = await db.prepare("UPDATE devis SET statut = ?, donnees = ?, modifie = ? WHERE numero = ? AND modifie = ?")
       .bind(corps.statut, JSON.stringify(donnees), new Date().toISOString(), devis.numero, devis.modifie).run();

@@ -101,7 +101,7 @@ export async function handleEtablissement(request, env) {
   if (!env.BUDGET) return json({ erreur: "base_absente" }, 503);
   const corps = (await request.json().catch(() => null)) || {};
   if (!fiche.etablissement && corps.facturation && adresseCompteRefusee(email, corps.facturation.genre)) {
-    return json({ erreur: "adresse_compte", champ: "email", message: "Votre compte utilise une messagerie personnelle. Créez-le avec l’adresse professionnelle de votre établissement : vos collègues devront avoir la même fin d’adresse." }, 400);
+    return json({ erreur: "adresse_compte", champ: "email", message: "Votre compte utilise une messagerie personnelle. Créez-le avec l’adresse professionnelle de votre établissement : vos utilisateurs devront avoir la même fin d’adresse." }, 400);
   }
   // Sans facturation : ancienne page, encore en ligne le temps que le formulaire complet la remplace.
   const { facturation, ...refus } = corps.facturation === undefined ? {} : lireFacturation(corps.facturation);
