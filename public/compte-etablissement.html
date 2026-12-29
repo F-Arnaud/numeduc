@@ -34,6 +34,7 @@
 <link rel="stylesheet" href="/style.css">
 <link rel="stylesheet" href="/contact-form.css">
 <script src="/a11y.js" defer></script>
+<script src="/saisie.js" defer></script>
 <script src="/anim.js" defer></script>
 <link rel="stylesheet" href="/testeur.css">
 <script src="/etablissement.js" defer></script>
@@ -169,15 +170,15 @@
           <p class="ouv-erreur" id="f-genre-erreur"></p>
         </fieldset>
         <div class="ouv-bloc"><h3>Identité</h3>
+          <div class="ne-form__field" data-champ="siret"><label for="f-siret">SIRET</label><input type="text" id="f-siret" data-saisie="siret" name="siret" data-requis aria-required="true" aria-describedby="f-siret-aide f-siret-erreur" maxlength="20" inputmode="numeric" autocomplete="off"><p id="f-siret-aide" class="ne-form__hint">14 chiffres.<span data-genre="scolaire" hidden> Dans une école, vous le trouvez dans ONDE, rubrique «&nbsp;identification&nbsp;».</span><span data-genre="medicosocial" hidden> Votre siège ou votre comptabilité le connaît.</span> Il remplit le nom et l’adresse, que vous pouvez modifier.</p><p id="f-siret-erreur" class="ouv-erreur"></p><p id="f-siret-annuaire" class="ouv-annuaire" role="status"></p></div>
           <div class="ne-form__field" data-champ="nom"><label for="f-nom">Nom officiel</label><input type="text" id="f-nom" name="nom" data-requis aria-required="true" aria-describedby="f-nom-erreur" maxlength="150" autocomplete="organization"><p id="f-nom-erreur" class="ouv-erreur"></p></div>
-          <div class="ne-form__field" data-champ="siret"><label for="f-siret">SIRET</label><input type="text" id="f-siret" name="siret" data-requis aria-required="true" aria-describedby="f-siret-aide f-siret-erreur" maxlength="20" inputmode="numeric" autocomplete="off"><p id="f-siret-aide" class="ne-form__hint">14 chiffres.<span data-genre="scolaire" hidden> Dans une école, vous le trouvez dans ONDE, rubrique «&nbsp;identification&nbsp;».</span><span data-genre="medicosocial" hidden> Votre siège ou votre comptabilité le connaît.</span></p><p id="f-siret-erreur" class="ouv-erreur"></p></div>
-          <div data-genre="scolaire" hidden><div class="ne-form__field" data-champ="uai"><label for="f-uai">Code UAI <small>facultatif</small> <span class="ouv-puce ouv-puce--education">Éducation nationale</span></label><input type="text" id="f-uai" name="uai" aria-describedby="f-uai-aide f-uai-erreur" maxlength="12" autocomplete="off"><p id="f-uai-aide" class="ne-form__hint">Le code de votre établissement : 7 chiffres et 1 lettre.</p><p id="f-uai-erreur" class="ouv-erreur"></p></div></div>
-          <div data-genre="medicosocial" hidden><div class="ne-form__field" data-champ="finess"><label for="f-finess">Numéro FINESS <small>facultatif</small></label><input type="text" id="f-finess" name="finess" aria-describedby="f-finess-aide f-finess-erreur" maxlength="14" autocomplete="off"><p id="f-finess-aide" class="ne-form__hint">9 caractères.</p><p id="f-finess-erreur" class="ouv-erreur"></p></div></div>
+          <div data-genre="scolaire" hidden><div class="ne-form__field" data-champ="uai"><label for="f-uai">Code UAI <small>facultatif</small> <span class="ouv-puce ouv-puce--education">Éducation nationale</span></label><input type="text" id="f-uai" data-saisie="uai" autocapitalize="characters" spellcheck="false" name="uai" aria-describedby="f-uai-aide f-uai-erreur" maxlength="12" autocomplete="off"><p id="f-uai-aide" class="ne-form__hint">Le code de votre établissement : 7 chiffres et 1 lettre.</p><p id="f-uai-erreur" class="ouv-erreur"></p></div></div>
+          <div data-genre="medicosocial" hidden><div class="ne-form__field" data-champ="finess"><label for="f-finess">Numéro FINESS <small>facultatif</small></label><input type="text" id="f-finess" data-saisie="finess" name="finess" aria-describedby="f-finess-aide f-finess-erreur" maxlength="14" autocomplete="off"><p id="f-finess-aide" class="ne-form__hint">9 caractères.</p><p id="f-finess-erreur" class="ouv-erreur"></p></div></div>
         </div>
         <div class="ouv-bloc"><h3>Adresse</h3>
           <div class="ne-form__field" data-champ="adresse"><label for="f-adresse">Numéro et rue</label><input type="text" id="f-adresse" name="adresse" data-requis aria-required="true" aria-describedby="f-adresse-erreur" maxlength="150" autocomplete="address-line1"><p id="f-adresse-erreur" class="ouv-erreur"></p></div>
           <div class="ne-form__field" data-champ="complement"><label for="f-complement">Complément <small>facultatif</small></label><input type="text" id="f-complement" name="complement" aria-describedby="f-complement-erreur" maxlength="150" autocomplete="address-line2"><p id="f-complement-erreur" class="ouv-erreur"></p></div>
-          <div class="ouv-cp"><div class="ne-form__field" data-champ="cp"><label for="f-cp">Code postal</label><input type="text" id="f-cp" name="cp" data-requis aria-required="true" aria-describedby="f-cp-erreur" maxlength="12" autocomplete="postal-code"><p id="f-cp-erreur" class="ouv-erreur"></p></div><div class="ne-form__field" data-champ="ville"><label for="f-ville">Ville</label><input type="text" id="f-ville" name="ville" data-requis aria-required="true" aria-describedby="f-ville-erreur" maxlength="100" autocomplete="address-level2"><p id="f-ville-erreur" class="ouv-erreur"></p></div></div>
+          <div class="ouv-cp"><div class="ne-form__field" data-champ="cp"><label for="f-cp">Code postal</label><input type="text" id="f-cp" data-saisie="cp" inputmode="numeric" name="cp" data-requis aria-required="true" aria-describedby="f-cp-erreur" maxlength="12" autocomplete="postal-code"><p id="f-cp-erreur" class="ouv-erreur"></p></div><div class="ne-form__field" data-champ="ville"><label for="f-ville">Ville</label><input type="text" id="f-ville" autocapitalize="words" name="ville" data-requis aria-required="true" aria-describedby="f-ville-erreur" maxlength="100" autocomplete="address-level2"><p id="f-ville-erreur" class="ouv-erreur"></p></div></div>
         </div>
         <div class="ouv-nav"><a class="btn btn--ghost" href="#pack" data-hors-actif>Retour</a><button type="submit" class="btn">Continuer</button></div>
       </div>
@@ -185,7 +186,7 @@
         <h2 tabindex="-1">Facturation</h2>
         <div class="ouv-bloc"><h3>La directrice ou le directeur</h3>
           <p class="ouv-aide">Ce nom et cette adresse seront sur le devis et la facture.</p>
-          <div class="ne-form__field" data-champ="directeur"><label for="f-directeur">Prénom et nom</label><input type="text" id="f-directeur" name="directeur" data-requis aria-required="true" aria-describedby="f-directeur-erreur" maxlength="100" autocomplete="name"><p id="f-directeur-erreur" class="ouv-erreur"></p></div>
+          <div class="ne-form__field" data-champ="directeur"><label for="f-directeur">Prénom et nom</label><input type="text" id="f-directeur" autocapitalize="words" name="directeur" data-requis aria-required="true" aria-describedby="f-directeur-erreur" maxlength="100" autocomplete="name"><p id="f-directeur-erreur" class="ouv-erreur"></p></div>
           <div data-champ="email" tabindex="-1"><p class="ouv-lu"><span>Adresse email</span><strong id="etab-adresse"></strong><small>Celle de votre compte</small></p><p class="ouv-erreur" id="f-email-erreur"></p></div>
         </div>
         <fieldset class="ouv-groupe" data-champ="chorus"><legend>Votre facture doit-elle passer par Chorus Pro ?</legend>
@@ -200,7 +201,7 @@
         </div>
         <details class="postes-reglages"><summary>Autres informations de comptabilité (facultatif)</summary>
           <div class="ne-form__field" data-champ="attention"><label for="f-attention">À l’attention de <small>facultatif</small></label><input type="text" id="f-attention" name="attention" aria-describedby="f-attention-aide f-attention-erreur" maxlength="100" autocomplete="off"><p id="f-attention-aide" class="ne-form__hint">Par exemple, le service comptable.</p><p id="f-attention-erreur" class="ouv-erreur"></p></div>
-          <div class="ne-form__field" data-champ="tva"><label for="f-tva">Numéro de TVA <small>facultatif</small></label><input type="text" id="f-tva" name="tva" aria-describedby="f-tva-erreur" maxlength="20" autocomplete="off"><p id="f-tva-erreur" class="ouv-erreur"></p></div>
+          <div class="ne-form__field" data-champ="tva"><label for="f-tva">Numéro de TVA <small>facultatif</small></label><input type="text" id="f-tva" data-saisie="tva" autocapitalize="characters" spellcheck="false" name="tva" aria-describedby="f-tva-erreur" maxlength="20" autocomplete="off"><p id="f-tva-erreur" class="ouv-erreur"></p></div>
           <div data-hors-actif><div class="ne-form__field" data-champ="reference"><label for="f-reference">Votre référence <small>facultatif</small></label><input type="text" id="f-reference" name="reference" aria-describedby="f-reference-erreur" maxlength="50" autocomplete="off"><p id="f-reference-erreur" class="ouv-erreur"></p></div></div>
         </details>
         <p id="etab-erreur" class="connexion-pro__etat" role="alert"></p>

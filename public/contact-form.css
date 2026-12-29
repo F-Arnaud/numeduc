@@ -86,3 +86,5 @@ html[data-contrast="high"] .ne-form__summary { background: #fff; color: #000; bo
   .ne-form__status, .ne-form__summary { border: 2px solid CanvasText; }
 }
 @media (prefers-reduced-motion: reduce) { .ne-form * { transition: none !important; scroll-behavior: auto !important; } }
+/* Correction proposée pour une adresse email (saisie.js) */
+.saisie-idee button { font: inherit; font-weight: 700; color: inherit; background: none; border: 0; padding: .35rem 0; min-height: 2.75rem; text-decoration: underline; text-underline-offset: .2em; cursor: pointer; overflow-wrap: anywhere; }

@@ -72,7 +72,7 @@
     noms().forEach(function (n) { v[n] = saisie(n).value; });
     try { sessionStorage.setItem(CLE, JSON.stringify(v)); } catch (e) { /* stockage indisponible */ }
   }
-  function remplir(v) { noms().forEach(function (n) { if (v[n] && !saisie(n).value) saisie(n).value = v[n]; }); adapter(); }
+  function remplir(v) { noms().forEach(function (n) { if (v[n] && !saisie(n).value) saisie(n).value = v[n]; }); adapter(); document.dispatchEvent(new Event("numeduc:rempli")); }
   function adapter() {
     form.querySelectorAll("[data-genre]").forEach(function (z) { z.hidden = z.getAttribute("data-genre") !== saisie("genre").value; });
     $("ouv-chorus").hidden = saisie("chorus").value !== "oui";
@@ -99,7 +99,9 @@
     if (etape === "etablissement" && !saisie("genre").value) return signaler("genre", "Choisissez le type de votre établissement.");
     var vide = Array.from($("ouv-" + etape).querySelectorAll("[data-requis]")).find(function (i) { return !i.value.trim(); });
     if (vide) return signaler(vide.name, "Remplissez ce champ pour continuer.");
-    if (etape === "etablissement" && saisie("siret").value.replace(/[\s.]/g, "").length !== 14) return signaler("siret", "Le SIRET a 14 chiffres.");
+    // Problème trouvé par saisie.js ; un champ caché (autre type d'établissement) n'est pas envoyé.
+    var faux = Array.from($("ouv-" + etape).querySelectorAll("input[data-saisie]")).find(function (i) { return i.validity.customError && !i.closest("[data-genre][hidden]"); });
+    if (faux) return signaler(faux.name, faux.validationMessage);
     if (etape === "facturation" && !saisie("chorus").value) return signaler("chorus", "Répondez par oui ou par non. En cas de doute, demandez à votre comptabilité.");
     return false;
   }
@@ -128,6 +130,39 @@
     adapter(); garder();
   });
 
+  /* ---------- Le SIRET remplit le nom et l'adresse (src/annuaire.js) ---------- */
+  // Ce que la personne a écrit ou corrigé n'est jamais remplacé ; l'adresse se remplit en entier ou pas du tout.
+  var GROUPES = [["nom"], ["adresse", "complement", "cp", "ville"], ["uai"], ["finess"]], poses = {}, siretLu = "";
+  function poser(fiche) {
+    var fait = false;
+    GROUPES.forEach(function (g) {
+      if (!g.every(function (n) { return !saisie(n).value.trim() || saisie(n).value === poses[n]; })) return;
+      g.forEach(function (n) {
+        saisie(n).value = poses[n] = (fiche[n] || "").slice(0, saisie(n).maxLength);
+        if (!poses[n]) return;
+        fait = fait || g !== GROUPES[2] && g !== GROUPES[3];
+        saisie(n).removeAttribute("aria-invalid"); $("f-" + n + "-erreur").textContent = "";
+      });
+    });
+    document.dispatchEvent(new Event("numeduc:rempli"));
+    garder();
+    return fait;
+  }
+  function chercher() {
+    var i = saisie("siret"), siret = i.value.replace(/\D/g, ""), zone = $("f-siret-annuaire");
+    if (siret === siretLu) return;
+    siretLu = siret; zone.textContent = "";
+    if (siret.length !== 14 || i.validity.customError) return;
+    zone.textContent = "Recherche de l’établissement…";
+    lire("/api/annuaire?siret=" + siret).then(function (f) {
+      if (siret !== siretLu) return;
+      if (!f.trouve) { zone.textContent = "Ce SIRET n’est pas dans l’annuaire public. Remplissez vous-même le nom et l’adresse."; return; }
+      zone.textContent = (f.ferme ? "Attention, cet établissement est indiqué comme fermé. " : "")
+        + (poser(f) ? "Informations trouvées dans l’annuaire public. Vérifiez-les : vous pouvez tout modifier." : "Établissement trouvé : " + f.nom + ". Ce que vous avez écrit est gardé.");
+    }).catch(function () { if (siret === siretLu) zone.textContent = "La recherche n’a pas marché. Remplissez vous-même le nom et l’adresse."; });
+  }
+  saisie("siret").addEventListener("input", chercher);
+
   function facturation() {
     var f = {}, scolaire = saisie("genre").value === "scolaire";
     noms().forEach(function (n) { var v = saisie(n).value.trim(); if (v && n !== "chorus" && COMMANDE.indexOf(n) < 0) f[n] = v; });
@@ -154,6 +189,7 @@
   addEventListener("pageshow", function (e) { if (e.persisted) $("etab-envoyer").disabled = false; });
 
   function afficherDemande(d, c) {
+    var ancre = location.hash.slice(1); // retenir() réécrit l'adresse de la page
     connecte = true; actif = d.etat === "actif";
     montrer(actif ? "etab-actif" : "etab-suite");
     form.querySelectorAll("[data-hors-actif]").forEach(function (z) { z.hidden = actif; });
@@ -165,7 +201,7 @@
     remplir(d.facturation || {});
     remplir({ nom: d.nom, directeur: ((c.prenom || "") + " " + (c.nom || "")).trim(), chorus: d.facturation && d.facturation.service ? "oui" : "" });
     // De retour après la création du compte : le pack est déjà choisi.
-    var etape = location.hash.slice(1) || (voulu && d.etat === "aucun" ? "etablissement" : "");
+    var etape = ancre || (voulu && d.etat === "aucun" ? "etablissement" : "");
     if (ETAPES.indexOf(etape) >= 0) return aller(etape, true);
     if (d.etat !== "attente") return;
     var statut = $("etab-statut"), lien = document.createElement("a");

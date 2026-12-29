@@ -1027,73 +1027,63 @@ PAGE_5 = r"""<section class="page-hero">
 </section>"""
 
 page('/contact', 'contact.html', 'Contact – NumEduc', 'Contactez NumEduc, projet numérique participatif à Verdun (Meuse) : formation en groupe, application ou site sur mesure.',
-     PAGE_5, active='Contact', extra_head='<link rel="stylesheet" href="/contact-form.css">\n', extra_scripts='<script src="/contact-form.js" defer></script>\n', ld_html='<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "ContactPage", "@id": "https://numeduc.fr/contact#page", "url": "https://numeduc.fr/contact", "name": "Contact – NumEduc", "about": {"@id": "https://numeduc.fr/#numeduc"}}, {"@type": "ProfessionalService", "@id": "https://numeduc.fr/#numeduc", "name": "NumEduc", "url": "https://numeduc.fr/", "logo": "https://numeduc.fr/assets/logo/numeduc-logo-google-720.png", "image": "https://numeduc.fr/assets/og-image.png", "description": "Projet numérique participatif à Verdun (Meuse) : formations au numérique pour élèves (dont troubles DYS), enseignants, parents, seniors et EHPAD, sécurité numérique, intelligence artificielle, et création de sites et d’applications.", "slogan": "Un petit clic. Un grand pas vers l’autonomie.", "taxID": "52493706700030", "address": {"@type": "PostalAddress", "addressLocality": "Verdun", "addressRegion": "Grand Est", "addressCountry": "FR"}, "areaServed": [{"@type": "City", "name": "Verdun", "containedInPlace": {"@type": "AdministrativeArea", "name": "Meuse"}}, {"@type": "AdministrativeArea", "name": "Meuse"}, {"@type": "AdministrativeArea", "name": "Grand Est"}], "knowsAbout": ["Inclusion numérique", "Troubles DYS", "Plan d’accompagnement personnalisé (PAP)", "Ordinateur en classe", "Sécurité numérique", "Intelligence artificielle", "Création d’applications"], "contactPoint": {"@type": "ContactPoint", "contactType": "customer service", "url": "https://numeduc.fr/contact", "availableLanguage": "fr"}}, {"@type": "BreadcrumbList", "@id": "https://numeduc.fr/contact#fil", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://numeduc.fr/"}, {"@type": "ListItem", "position": 2, "name": "Contact", "item": "https://numeduc.fr/contact"}]}]}</script>')
+     PAGE_5, active='Contact', extra_head='<link rel="stylesheet" href="/contact-form.css">\n', extra_scripts='<script src="/saisie.js" defer></script>\n<script src="/contact-form.js" defer></script>\n', ld_html='<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "ContactPage", "@id": "https://numeduc.fr/contact#page", "url": "https://numeduc.fr/contact", "name": "Contact – NumEduc", "about": {"@id": "https://numeduc.fr/#numeduc"}}, {"@type": "ProfessionalService", "@id": "https://numeduc.fr/#numeduc", "name": "NumEduc", "url": "https://numeduc.fr/", "logo": "https://numeduc.fr/assets/logo/numeduc-logo-google-720.png", "image": "https://numeduc.fr/assets/og-image.png", "description": "Projet numérique participatif à Verdun (Meuse) : formations au numérique pour élèves (dont troubles DYS), enseignants, parents, seniors et EHPAD, sécurité numérique, intelligence artificielle, et création de sites et d’applications.", "slogan": "Un petit clic. Un grand pas vers l’autonomie.", "taxID": "52493706700030", "address": {"@type": "PostalAddress", "addressLocality": "Verdun", "addressRegion": "Grand Est", "addressCountry": "FR"}, "areaServed": [{"@type": "City", "name": "Verdun", "containedInPlace": {"@type": "AdministrativeArea", "name": "Meuse"}}, {"@type": "AdministrativeArea", "name": "Meuse"}, {"@type": "AdministrativeArea", "name": "Grand Est"}], "knowsAbout": ["Inclusion numérique", "Troubles DYS", "Plan d’accompagnement personnalisé (PAP)", "Ordinateur en classe", "Sécurité numérique", "Intelligence artificielle", "Création d’applications"], "contactPoint": {"@type": "ContactPoint", "contactType": "customer service", "url": "https://numeduc.fr/contact", "availableLanguage": "fr"}}, {"@type": "BreadcrumbList", "@id": "https://numeduc.fr/contact#fil", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://numeduc.fr/"}, {"@type": "ListItem", "position": 2, "name": "Contact", "item": "https://numeduc.fr/contact"}]}]}</script>')
 
 PAGE_6 = r"""<section class="page-hero"><div class="container narrow"><p class="eyebrow">Informations légales</p><h1>Mentions légales</h1></div></section>
 <section class="section legal section--flush"><div class="container narrow">
 <h2>Éditeur du site</h2>
-<p>Le site numeduc.fr est édité par :</p>
 <ul>
 <li>Éditeur : Arnaud Fourcade, pour NumEduc</li>
-<li>Statut juridique : entrepreneur individuel (EI)</li>
+<li>Entrepreneur individuel (EI)</li>
 <li>SIRET : 524 937 067 00030</li>
-<li>SIREN : 524 937 067</li>
-<li>Siège : Verdun (Meuse). L’adresse postale n’est pas publiée sur le site ; elle est communiquée sur demande via le <a href="/contact">formulaire de contact</a>.</li>
-<li>Contact : via le <a href="/contact">formulaire de contact</a></li>
+<li>Adresse : 55100 Verdun</li>
+<li>Email : <a href="mailto:contact@numeduc.fr">contact@numeduc.fr</a></li>
 </ul>
 <h2>Directeur de la publication</h2>
 <p>Arnaud Fourcade</p>
 <h2>Hébergement</h2>
-<p>Le site est hébergé par :</p>
-<address>Cloudflare, Inc.<br>101 Townsend St<br>San Francisco, CA 94107<br>États-Unis<br><a href="https://www.cloudflare.com/fr-fr/">www.cloudflare.com</a></address>
-<h2>Propriété intellectuelle</h2>
-<p>L’ensemble des contenus de ce site (textes, visuels, logo, structure) est protégé par le droit d’auteur. Toute reproduction non autorisée est interdite, sauf usage privé ou citation courte avec mention de la source.</p>
-<h2>Responsabilité</h2>
-<p>Les informations publiées le sont à titre indicatif. Malgré le soin apporté à leur exactitude, l’éditeur ne saurait être tenu responsable d’éventuelles omissions ou d’une utilisation des contenus du site.</p>
-<h2>Données personnelles</h2>
-<p>Le traitement des données collectées via le formulaire de contact est décrit dans la <a href="/confidentialite">politique de confidentialité</a>.</p>
+<address>Cloudflare, Inc.<br>101 Townsend St, San Francisco, CA 94107, États-Unis<br>Téléphone : +1 888 993 5273</address>
 </div></section>"""
 
-page('/mentions-legales', 'mentions-legales.html', 'Mentions légales – NumEduc', 'Mentions légales du site numeduc.fr : éditeur, statut juridique, directeur de la publication, hébergement, propriété intellectuelle.',
+page('/mentions-legales', 'mentions-legales.html', 'Mentions légales – NumEduc', 'Mentions légales du site numeduc.fr : éditeur, directeur de la publication, hébergement.',
      PAGE_6, ld_html='<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "@id": "https://numeduc.fr/mentions-legales#fil", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Accueil", "item": "https://numeduc.fr/"}, {"@type": "ListItem", "position": 2, "name": "Mentions légales", "item": "https://numeduc.fr/mentions-legales"}]}]}</script>')
 
-PAGE_7 = r"""<section class="page-hero"><div class="container narrow"><p class="eyebrow">Vos données</p><h1>Politique de confidentialité</h1>
-<p class="lead">Quelles données NumEduc utilise, pourquoi, et combien de temps.</p></div></section>
+PAGE_7 = r"""<section class="page-hero"><div class="container narrow"><p class="eyebrow">Vos données</p><h1>Politique de confidentialité</h1></div></section>
 <section class="section legal section--flush"><div class="container narrow">
 <h2>Responsable du traitement</h2>
 <p>Arnaud Fourcade, entrepreneur individuel (EI)<br>Contact : via le <a href="/contact">formulaire de contact</a></p>
 <h2 id="services">Qui reçoit vos données</h2>
-<p>NumEduc, et les services dont le site et ses applications ont besoin :</p>
+<p>NumEduc et ses prestataires :</p>
 <ul>
-<li><strong>Cloudflare</strong> (États-Unis) : hébergement, stockage des comptes et des bibliothèques partagées, envoi des messages du formulaire.</li>
+<li><strong>Cloudflare</strong> (États-Unis) : hébergement, messages du formulaire.</li>
 <li><strong>Brevo</strong> (France) : envoi des liens de connexion.</li>
+<li><strong>Stripe</strong> (Irlande) : paiements.</li>
 <li><strong>Mistral AI</strong> (France) : <span class="app-nom app-exo"><span class="app-pre">Exo</span><span class="app-educ">Educ</span></span>, <span class="app-nom app-texte"><span class="app-pre">Text</span><span class="app-educ">Educ</span></span>, <span class="app-nom app-flux"><span class="app-pre">Flux</span><span class="app-educ">Educ</span></span> et <span class="app-nom app-scan"><span class="app-pre">Scan</span> <span class="app-educ">Manuscrit</span></span>.</li>
-<li><strong>Google</strong> : images de <span class="app-nom app-picto"><span class="app-pre">Picto</span><span class="app-educ">Educ</span></span> (Gemini, États-Unis) et serveur de l’application Android <span class="app-nom app-scan"><span class="app-pre">Scan</span> <span class="app-educ">Manuscrit</span></span> (Belgique).</li>
+<li><strong>Google</strong> : <span class="app-nom app-picto"><span class="app-pre">Picto</span><span class="app-educ">Educ</span></span> (États-Unis) et application Android <span class="app-nom app-scan"><span class="app-pre">Scan</span> <span class="app-educ">Manuscrit</span></span> (Belgique).</li>
 </ul>
-<p>Cloudflare et Google sont certifiés au cadre de protection des données UE–États-Unis (Data Privacy Framework). Vos données ne sont jamais vendues et ne servent pas à la publicité.</p>
+<p>Cloudflare, Google et Stripe sont certifiés au cadre de protection des données UE–États-Unis (Data Privacy Framework).</p>
 <h2>Formulaire de contact</h2>
-<p>Votre nom, votre adresse email, l’objet, votre message et, si vous le souhaitez, un créneau de rappel servent uniquement à vous répondre. Base légale : votre consentement. Les messages sont gardés <strong>12 mois au plus</strong>.</p>
+<p>Vos réponses servent à vous répondre. Base légale : votre consentement. Durée : <strong>12 mois au plus</strong>.</p>
 <h2 id="applications">Applications</h2>
 <p><strong>N’indiquez jamais le nom, la photo ou une information permettant de reconnaître un élève.</strong></p>
-<p>Ce que vous envoyez est transmis au service indiqué, puis le résultat vous revient. NumEduc n’en garde pas de copie, sauf dans les bibliothèques partagées décrites ci-dessous. Mistral AI peut garder les données 30 jours au plus, pour détecter les abus.</p>
-<p><strong>Base légale : l’exécution du service que vous demandez. Vos données sont traitées uniquement pour créer ou adapter la fiche, l’image ou le texte demandé.</strong></p>
+<p>Ce que vous envoyez sert uniquement à créer ou adapter la fiche, l’image ou le texte demandé. <strong>Base légale : l’exécution du service que vous demandez.</strong> NumEduc n’en garde pas de copie, sauf dans les bibliothèques partagées.</p>
 <ul>
-<li id="exoeduc"><span class="app-nom app-exo"><span class="app-pre">Exo</span><span class="app-educ">Educ</span></span> : niveau, matière et notion, envoyés à Mistral AI. Chaque fiche créée est rangée dans la <strong>Bibliothèque partagée</strong>, visible par tous les utilisateurs, sans information sur vous. Vous pouvez la retirer depuis l’appareil qui l’a créée, ou nous le demander.</li>
-<li id="texteduc"><span class="app-nom app-texte"><span class="app-pre">Text</span><span class="app-educ">Educ</span></span> : texte ou photo de votre document, envoyés à Mistral AI.</li>
-<li id="pictoeduc"><span class="app-nom app-picto"><span class="app-pre">Picto</span><span class="app-educ">Educ</span></span> : description, style et images de référence, envoyés à Google, qui ne les utilise pas pour améliorer ses produits et les garde pour une durée limitée, pour détecter les abus. Chaque image créée est rangée, avec sa description, dans la <strong>Bibliothèque partagée</strong>, visible par tous les utilisateurs. Vous pouvez nous demander de la retirer.</li>
-<li id="scan-manuscrit"><span class="app-nom app-scan"><span class="app-pre">Scan</span> <span class="app-educ">Manuscrit</span></span> (version web) : photo de la page et liste « Mes mots », envoyées à Mistral AI.</li>
-<li id="fluxeduc"><span class="app-nom app-flux"><span class="app-pre">Flux</span><span class="app-educ">Educ</span></span> (en développement) : classe, matière, notions, et texte ou photo de vos documents, envoyés à Mistral AI.</li>
+<li><span id="exoeduc"><span class="app-nom app-exo"><span class="app-pre">Exo</span><span class="app-educ">Educ</span></span></span>, <span id="texteduc"><span class="app-nom app-texte"><span class="app-pre">Text</span><span class="app-educ">Educ</span></span></span>, <span id="fluxeduc"><span class="app-nom app-flux"><span class="app-pre">Flux</span><span class="app-educ">Educ</span></span></span> et <span id="scan-manuscrit"><span class="app-nom app-scan"><span class="app-pre">Scan</span> <span class="app-educ">Manuscrit</span></span></span> : Mistral AI garde les données 30 jours au plus, pour détecter les abus.</li>
+<li id="pictoeduc"><span class="app-nom app-picto"><span class="app-pre">Picto</span><span class="app-educ">Educ</span></span> : Google garde les données pour une durée limitée, pour détecter les abus.</li>
+<li><strong>Bibliothèques partagées</strong> : chaque fiche <span class="app-nom app-exo"><span class="app-pre">Exo</span><span class="app-educ">Educ</span></span> et chaque image <span class="app-nom app-picto"><span class="app-pre">Picto</span><span class="app-educ">Educ</span></span>, avec sa description, est visible par tous les utilisateurs, jusqu’à ce que vous en demandiez le retrait.</li>
 </ul>
 <h2 id="comptes">Compte NumEduc</h2>
-<p><strong>Votre fiche</strong> contient votre prénom, votre nom, votre adresse email, vos dates d’inscription et de dernière connexion et, après une formation, vos dates d’accès illimité. Elle sert à gérer votre compte et à vous ouvrir les applications. Base légale : votre consentement. Elle est effacée après 2 ans sans nouvelle connexion par lien, ou après 48 heures si l’adresse n’est pas confirmée. Vous pouvez supprimer votre compte à tout moment depuis <a href="/mon-compte">Mon compte</a>.</p>
-<p><strong>Le suivi des crédits</strong> note, avec votre adresse email, la date, l’application, les crédits et la quantité de calcul de chaque génération ou document importé, jamais leur contenu. Il est gardé 12 mois et effacé avec votre compte. Après une suppression, seuls restent, pendant 2 ans, le nombre de crédits gratuits utilisés et une empreinte de votre adresse email, pour ne pas offrir deux fois les crédits d’inscription. Une empreinte de l’adresse IP est aussi gardée une heure pour limiter les demandes répétées. Base légale : l’intérêt légitime de NumEduc à limiter les abus et les coûts.</p>
-<p><strong>L’application Android <span class="app-nom app-scan"><span class="app-pre">Scan</span> <span class="app-educ">Manuscrit</span></span></strong>, si vous la reliez à votre compte, reçoit votre adresse email et votre solde, et ses scans sont comptés dans vos crédits. Son serveur garde l’adresse et une clé d’accès jusqu’à ce que vous sépariez les deux, ou que vous supprimiez le compte de l’application. Base légale : votre consentement.</p>
+<p><strong>Votre compte</strong> : vos informations servent à gérer votre compte et à vous ouvrir les applications. Base légale : votre consentement. Durée : 2 ans sans nouvelle connexion par lien, 48 heures si l’adresse n’est pas confirmée, ou jusqu’à la suppression du compte dans <a href="/mon-compte">Mon compte</a>.</p>
+<p><strong>Suivi des crédits</strong> : la date, l’application et les crédits de chaque création sont notés pour limiter les abus et les coûts. Base légale : l’intérêt légitime de NumEduc à les limiter. Durée : 12 mois, ou jusqu’à la suppression du compte. Une empreinte de votre adresse email et le nombre de crédits gratuits utilisés restent ensuite 2 ans. Une empreinte de l’adresse IP est gardée une heure.</p>
+<p><strong>Application Android <span class="app-nom app-scan"><span class="app-pre">Scan</span> <span class="app-educ">Manuscrit</span></span></strong> : si vous la reliez à votre compte, elle reçoit votre adresse email et votre solde pour compter vos scans. Base légale : votre consentement. Durée : jusqu’à ce que vous sépariez les deux, ou que vous supprimiez le compte de l’application.</p>
+<p><strong>Achats, devis et factures</strong> : vos coordonnées de facturation servent au paiement, chez Stripe, et aux documents que la loi impose. Base légale : l’exécution de votre achat et l’obligation légale de garder les factures. Durée : 10 ans après la fin de l’année, même si le compte est supprimé ; un an après sa dernière modification pour un devis non accepté.</p>
+<p><strong>Compte établissement</strong> : le directeur donne à NumEduc le nom et l’adresse professionnelle de ses collègues, pour leur envoyer un code et partager les crédits. NumEduc note aussi la date d’envoi du code et celle de sa dernière saisie. Le directeur voit les noms, les adresses, les codes et s’ils sont utilisés. Base légale : l’intérêt légitime de l’établissement à gérer ses crédits. Durée : jusqu’au retrait par le directeur, à la suppression du compte, ou 2 ans sans utilisation.</p>
 <h2 id="testeurs">Testeurs</h2>
-<p>Devenir testeur ajoute à votre compte votre adresse professionnelle, vos réponses (fonction, matières, classes et département, ou structure, ville et métier) et votre accord pour utiliser des outils en développement. Ces données servent uniquement à vérifier que vous êtes un professionnel de l’Éducation nationale ou d’APF France handicap et à vous ouvrir l’accès. Base légale : votre consentement. Elles sont gardées tant que vous êtes testeur, et supprimées depuis <a href="/mon-compte">Mon compte</a> ou sur demande.</p>
-<h2 id="cookies">Cookie et stockage local</h2>
-<p>Un cookie technique, « numeduc_testeur » (1 an), garde votre connexion sur numeduc.fr et ses applications. Vos réglages et vos travaux en cours restent dans votre navigateur ; vous pouvez les effacer à tout moment.</p>
+<p>Votre adresse professionnelle et vos réponses servent à vérifier que vous êtes un professionnel de l’Éducation nationale ou d’APF France handicap, et à vous ouvrir l’accès. Base légale : votre consentement. Durée : tant que vous êtes testeur.</p>
+<h2 id="cookies">Cookies</h2>
+<p>Uniquement des cookies techniques, pour garder votre connexion (1 an au plus).</p>
 <h2 id="droits">Vos droits</h2>
-<p>Vous pouvez demander l’accès à vos données, leur rectification, leur effacement, leur limitation ou leur portabilité, vous opposer à leur traitement et retirer votre consentement à tout moment, par le <a href="/contact">formulaire de contact</a>. Vous pouvez aussi adresser une réclamation à la <a href="https://www.cnil.fr/">CNIL</a>.</p>
+<p>Vous pouvez demander l’accès à vos données, leur rectification, leur effacement, leur limitation ou leur portabilité, vous opposer à leur traitement et retirer votre consentement à tout moment, par le <a href="/contact">formulaire de contact</a>. Les champs marqués obligatoires dans nos formulaires sont nécessaires pour vous répondre ou ouvrir votre compte. Vous pouvez adresser une réclamation à la <a href="https://www.cnil.fr/">CNIL</a>.</p>
 </div></section>"""
 
 page('/confidentialite', 'confidentialite.html', 'Politique de confidentialité – NumEduc', 'Politique de confidentialité de numeduc.fr : données collectées par le formulaire de contact, finalités, conservation 12 mois, vos droits.',
