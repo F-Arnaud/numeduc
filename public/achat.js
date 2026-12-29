@@ -91,7 +91,8 @@
     adapter();
     form.querySelectorAll("input[type=text]").forEach(function (i) { if (!i.disabled && a[i.name] && !i.value) i.value = a[i.name]; });
     form.querySelectorAll("input[name=genre]").forEach(function (i) { if (a.genre) i.checked = i.value === a.genre; });
-    $("achat-ouverture").textContent = d.actif ? "Vos " + d.nom[1] + " sont alors ajoutés tout seuls." : "NumEduc ouvre ensuite votre compte et vous prévient par mail. Par carte, il s’ouvre tout de suite.";
+    if (!d.virement) ["achat-virement", "achat-virement-aide"].forEach(function (id) { if ($(id)) $(id).remove(); });
+    else $("achat-ouverture").textContent = d.actif ? "Vos " + d.nom[1] + " sont alors ajoutés tout seuls." : "NumEduc ouvre ensuite votre compte et vous prévient par mail. Par carte, il s’ouvre tout de suite.";
     resumer(a);
     placer(d);
     montrerPrix();
@@ -188,7 +189,7 @@
       var a = document.createElement("a");
       a.className = "btn btn--ghost"; a.href = "/api/compte/devis/pdf?numero=" + encodeURIComponent(v.numero); a.textContent = "Télécharger (PDF)"; a.setAttribute("aria-label", "Télécharger le devis " + v.numero + " (PDF)");
       actions.append(a);
-      if (v.payable && d.ouvert && !ailleurs) ["carte", "virement"].forEach(function (moyen) {
+      if (v.payable && d.ouvert && !ailleurs) (d.virement ? ["carte", "virement"] : ["carte"]).forEach(function (moyen) {
         var b = document.createElement("button");
         b.type = "button"; b.className = "btn"; b.textContent = "Payer par " + moyen; b.setAttribute("aria-label", "Payer le devis " + v.numero + " par " + moyen);
         b.addEventListener("click", function () {

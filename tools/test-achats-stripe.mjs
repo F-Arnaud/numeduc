@@ -26,7 +26,7 @@ test("vente fermée par défaut, sans clés, ou avec des clés du mauvais mode",
     assert.equal((await appel({ produit: "carte_3", acheteur: PARTICULIER, accord: true })).statut, 503);
     Object.assign(env, avant);
   }
-  Object.assign(env, { APERCU: undefined, STRIPE_SECRET_KEY: "sk_live_abc", MEDIATEUR: "x" });
+  Object.assign(env, { APERCU: undefined, STRIPE_SECRET_KEY: "sk_live_abc" });
   await coordonnees(env, { adresse: "x", telephone: "" });
   assert.equal((await appel()).ouvert, false);
   await coordonnees(env, { adresse: "x", telephone: "x" });
@@ -82,7 +82,8 @@ test("un achat payé donne ses crédits, sa facture et son mail une seule fois :
   assert.equal((await appel({ session: s.id }, RETOUR)).facture, factures(env)[0].numero);
   assert.equal(await achetes(), 60);
   assert.equal(mails.length, 1);
-  assert.match(mails[0].text, /60 crédits pour 9,99 €[\s\S]*Renoncer au contrat ici[\s\S]*médiateur/);
+  assert.match(mails[0].text, /60 crédits pour 9,99 €[\s\S]*Renoncer au contrat ici[\s\S]*tribunal/);
+  assert.doesNotMatch(mails[0].text, /médiateur|undefined/);
   assert.ok(!JSON.stringify(env.BUDGET.sql.prepare("SELECT * FROM credits_achats").all()).includes(EMAIL));
   await acheter("carte_3"); await acheter("carte_3");
   const annee = new Date().toLocaleDateString("fr-CA", { timeZone: "Europe/Paris" }).slice(0, 4);
@@ -431,4 +432,17 @@ test("deux cookies de session du même nom : seul celui signé par ce site compt
   for (const c of [[autre], [perime], [autre, perime], [poste]]) assert.equal(await compteReconnu(avec(...c), ici), "");
   assert.equal((await posteReconnu(avec(autre, poste), ici)).nom, "Sacha");
   assert.equal(await posteReconnu(avec(autre, bon), ici), null);
+});
+
+test("virement pas encore accepté par Stripe : ni proposé, ni accepté, ni écrit sur le devis ; la carte marche", async () => {
+  const { demande, appel, env } = decor();
+  demande();
+  assert.equal((await appel()).virement, true);
+  env.VIREMENT = "non";
+  const d = await appel();
+  assert.deepEqual([d.ouvert, d.virement], [true, false]);
+  const refus = await appel({ produit: "annee_10", acheteur: ECOLE, moyen: "virement" });
+  assert.deepEqual([refus.statut, refus.erreur], [400, "moyen"]);
+  assert.equal((await appel({ devis: "TEST-D-2026-0001", moyen: "virement" })).erreur, "moyen");
+  assert.match((await appel({ produit: "annee_10", acheteur: ECOLE, moyen: "carte" })).url, /cs_test_/);
 });

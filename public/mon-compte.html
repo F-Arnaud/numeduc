@@ -138,7 +138,7 @@
               <div class="ne-form__field"><label for="ouv-reference">Votre référence</label><input type="text" id="ouv-reference" name="reference" maxlength="50" autocomplete="off"></div>
             </details>
             <fieldset class="ouv-groupe"><legend>Comment voulez-vous payer ?</legend>
-              <div class="ouv-deux"><label class="ouv-carte"><input type="radio" name="moyen" value="carte" checked><span><strong>Par carte</strong>Votre compte s’ouvre tout de suite.</span></label><label class="ouv-carte"><input type="radio" name="moyen" value="virement"><span><strong>Par virement</strong>Votre compte s’ouvre quand NumEduc a reçu le virement. Vous êtes prévenu par email.</span></label></div>
+              <div class="ouv-deux"><label class="ouv-carte"><input type="radio" name="moyen" value="carte" checked><span><strong>Par carte</strong>Votre compte s’ouvre tout de suite.</span></label><label class="ouv-carte" id="ouv-virement"><input type="radio" name="moyen" value="virement"><span><strong>Par virement</strong>Votre compte s’ouvre quand NumEduc a reçu le virement. Vous êtes prévenu par email.</span></label></div>
             </fieldset>
             <p id="ouv-erreur" class="connexion-pro__etat" role="alert"></p>
             <p><button type="submit" class="btn" id="ouv-bouton"></button></p>
@@ -250,8 +250,9 @@
           <p id="achat-erreur" class="ne-form__error" role="alert" hidden></p>
           <p>En payant, vous acceptez les <a href="/conditions-de-vente" target="_blank" rel="noopener">conditions de vente (nouvel onglet)</a>.</p>
           <p class="achat-actions"><button type="submit" class="ne-form__submit" id="achat-payer" value="carte"></button> <button type="submit" class="ne-form__submit" id="achat-virement" value="virement" data-pour="etablissement" hidden>Payer par virement</button> <button type="submit" class="btn btn--ghost" id="achat-devis" value="devis" data-pour="etablissement" hidden>Télécharger un devis</button></p>
+          <p class="ne-form__hint" data-pour="particulier">ExoEduc et FluxEduc sont encore réservées aux testeurs&nbsp;: vos crédits servent dans les applications auxquelles vous avez accès.</p>
           <p class="ne-form__hint" data-pour="particulier">Paiement en une fois, sans abonnement, par carte sur la page sécurisée de Stripe&nbsp;: NumEduc ne voit jamais votre numéro de carte.</p>
-          <p class="ne-form__hint" data-pour="etablissement" hidden>Paiement en une fois, sans renouvellement automatique, sur la page sécurisée de Stripe. Par virement, cette page vous donne l’IBAN et la référence à recopier&nbsp;: comptez en général 1 à 3 jours ouvrés. La facture arrive avec l’argent. <span id="achat-ouverture"></span></p>
+          <p class="ne-form__hint" data-pour="etablissement" hidden>Paiement en une fois, sans renouvellement automatique, sur la page sécurisée de Stripe. <span id="achat-virement-aide">Par virement, cette page vous donne l’IBAN et la référence à recopier&nbsp;: comptez en général 1 à 3 jours ouvrés. La facture arrive avec l’argent. <span id="achat-ouverture"></span></span></p>
         </form>
       </div>
       <div id="achats" hidden>

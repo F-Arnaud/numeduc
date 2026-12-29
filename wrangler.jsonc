@@ -36,15 +36,17 @@
     "EXOEDUC_ACCES": "testeurs",
     // FluxEduc (/fluxeduc-app, en développement) : "testeurs" (administrateur et testeurs confirmés) ou "tous".
     "FLUXEDUC_ACCES": "testeurs",
-    // Devis fait par le directeur (src/devis-etablissement.js) : "non" tant que l'écran n'est pas publié.
-    "DEVIS_DIRECTEUR": "non",
+    // Devis fait par le directeur (src/devis-etablissement.js) : ouvert le 29/12/2026 (Arnaud).
+    "DEVIS_DIRECTEUR": "oui",
     // "oui" : /exoeduc-app et /pictoeduc-app renvoient vers exoeduc.numeduc.fr et pictoeduc.numeduc.fr.
     // Activée le 19/12/2026 (nouveaux Workers complets, clés IA comprises). "non" pour revenir en arrière.
     "REDIRECTION_APPS": "oui",
-    // Achat de crédits par carte (src/achats-stripe.js) : "non" tant que la vente n'est pas décidée, même si les clés Stripe sont posées.
-    "VENTE_CARTE": "non",
-    // Année d'un établissement payée en ligne : le paiement ouvre le compte tout seul. "non" tant qu'Arnaud ne l'a pas décidé.
-    "ANNEE_EN_LIGNE": "non"
+    // Achat de crédits par carte (src/achats-stripe.js) : vente ouverte par Arnaud le 29/12/2026. "non" la referme.
+    "VENTE_CARTE": "oui",
+    // Virement des établissements, accepté par Stripe en mode réel le 29/12/2026. "non" ne laisse que la carte.
+    "VIREMENT": "oui",
+    // Année d'un établissement payée en ligne : le paiement ouvre le compte tout seul. Ouvert par Arnaud le 29/12/2026.
+    "ANNEE_EN_LIGNE": "oui"
   },
   // Bibliothèque partagée de PictoEduc. Sans identifiant : Wrangler (4.45 ou plus) crée l'espace
   // au premier déploiement et le garde relié ensuite.
@@ -88,6 +90,7 @@
         "DEVIS_DIRECTEUR": "oui",
         "REDIRECTION_APPS": "oui", // essai de la bascule sur test.numeduc.fr seulement
         "ANNEE_EN_LIGNE": "oui",
+        "VIREMENT": "oui",
         "VENTE_CARTE": "oui", // clés Stripe de test seulement : aucun vrai paiement
         "COMPTEUR_CLE": "exoeduc-web"
       },

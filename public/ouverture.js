@@ -74,11 +74,12 @@
   }
 
   /* ---------- Devis et paiement ---------- */
-  function moyen() { return form.elements.moyen.value; }
+  function moyen() { return form.querySelector("[name=moyen]:checked").value; }
   function adapter() { $("ouv-bouton").textContent = "Payer " + euros(produit.centimes) + " par " + moyen(); }
   function commande() { return { engagement: form.elements.engagement.value.trim(), reference: form.elements.reference.value.trim() }; }
   function preparerPaiement(d, vente) {
     $("ouv-essai").hidden = !vente.essai;
+    if (!vente.virement && $("ouv-virement")) $("ouv-virement").remove();
     $("ouv-personnes").textContent = produit.personnes;
     $("ouv-credits").textContent = produit.credits.toLocaleString("fr-FR") + " " + vente.nom[1];
     $("ouv-prix").textContent = euros(produit.centimes);

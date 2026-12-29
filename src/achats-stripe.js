@@ -23,8 +23,9 @@
 //   STRIPE_WEBHOOK_SECRET  secret de signature (whsec_…) de la destination d'événements /api/stripe/webhook, qui écoute
 //                          checkout.session.completed, checkout.session.async_payment_succeeded, charge.refunded et
 //                          charge.dispute.closed.
-//   MEDIATEUR              médiateur de la consommation, exigé par la loi dans les conditions de vente (lignes séparées par « | »).
-// L'adresse et le téléphone se saisissent dans /admin/devis (« Mes coordonnées »). Sans eux ou sans médiateur, la vente reste fermée
+//   MEDIATEUR              facultatif, lignes séparées par « | » : ajouté aux conditions de vente et au mail d'achat s'il est posé.
+// VIREMENT = "oui" (wrangler.jsonc) propose aussi le virement aux établissements.
+// L'adresse et le téléphone se saisissent dans /admin/devis (« Mes coordonnées »). Sans eux, la vente reste fermée
 // sur numeduc.fr ; le site de test affiche « à compléter ».
 import { compteEnFormation, compteReconnu } from "./acces-testeurs.js";
 import { crediterAchat, empreinteCompte, preparerAchats, retirerAchat, signer } from "./achats.js";
@@ -55,8 +56,10 @@ export async function venteOuverte(env) {
   if (!conditionsVisibles(env) || !cle || !env.STRIPE_WEBHOOK_SECRET || (cle[1] === "test") !== essai) return false;
   if (essai) return true;
   const { adresse, telephone } = await lireCoordonnees(env.BUDGET);
-  return !!(adresse && telephone && env.MEDIATEUR);
+  return !!(adresse && telephone);
 }
+export const virementPropose = (env) => env.VIREMENT === "oui";
+const VIREMENT_FERME = { erreur: "moyen", message: "Le paiement par virement n’est pas encore proposé. Payez par carte." };
 
 async function preparer(db) {
   await preparerAchats(db);
@@ -215,7 +218,7 @@ function confirmerParMail(env, m, { credits, centimes, nom, ts, vendeur: v, ache
     ...(particulier ? [
       "", `CHANGER D'AVIS. Vous avez ${JOURS_RETRACTATION} jours pour renoncer à cet achat, sans donner de raison : bouton « Renoncer au contrat ici » sur votre page Mon compte, ou un simple message à ${v.email}. Vous avez demandé à recevoir vos ${nom[1]} tout de suite : ceux que vous avez déjà utilisés ne sont pas remboursés, les autres le sont, sur la carte qui a servi à payer, dans les ${JOURS_RETRACTATION} jours.`,
       "", "GARANTIE. La garantie légale de conformité couvre ce service pendant deux ans.",
-      "", `EN CAS DE LITIGE. Écrivez-nous d'abord à ${v.email}. Sans solution, vous pouvez saisir gratuitement le médiateur de la consommation${env.MEDIATEUR ? " : " + env.MEDIATEUR.replace(/\s*\|\s*/g, ", ") : ""}.`,
+      "", `EN CAS DE LITIGE. Écrivez-nous d'abord à ${v.email}.${env.MEDIATEUR ? " Sans solution, vous pouvez saisir gratuitement le médiateur de la consommation : " + env.MEDIATEUR.replace(/\s*\|\s*/g, ", ") + "." : " Vous gardez le droit de saisir le tribunal de votre lieu de domicile."}`,
     ] : []),
     "", // Une coordonnée pas encore saisie dans l'admin est sautée : aucun mail ne part avec « à compléter ». La vente, elle, ne s'ouvre pas sans elles (venteOuverte).
     "Prestataire de service : " + [v.nom, v.marque, v.adresse.replaceAll("\n", ", "), "SIRET " + v.siret, "téléphone " + v.telephone].filter((x) => !x.includes("à compléter")).join(", ") + ".",
@@ -361,7 +364,7 @@ export async function handleAchatsStripe(request, env, url) {
     const [fiche, { nom }, deja, illimite] = await Promise.all([lireFiche(env, email), lireReglagesCredits(db), lireAchats(env, email), compteEnFormation(env.TESTEURS, email)]);
     const produits = await lireProduits(env, fiche);
     const ouvert = !(illimite && !estDirecteur(fiche)) && produits.length > 0 && !aDebloquer(fiche, deja) && (await venteOuverte(env));
-    return json({ ouvert, nom, etablissement: estDirecteur(fiche), actif: !!(fiche && fiche.etablissement), ...(estDirecteur(fiche) && !fiche.etablissement && { choix: "annee_" + fiche.demande_etablissement.personnes }), ...deja, ...(estDirecteur(fiche) && deja.acheteur.type !== "etablissement" && { acheteur: fiche.facturation || { type: "etablissement", nom: (fiche.etablissement || fiche.demande_etablissement).nom || "", directeur: `${fiche.prenom || ""} ${fiche.nom || ""}`.trim() } }), ...(ouvert && { essai: env.APERCU === "oui", produits }) });
+    return json({ ouvert, nom, etablissement: estDirecteur(fiche), actif: !!(fiche && fiche.etablissement), ...(estDirecteur(fiche) && !fiche.etablissement && { choix: "annee_" + fiche.demande_etablissement.personnes }), ...deja, ...(estDirecteur(fiche) && deja.acheteur.type !== "etablissement" && { acheteur: fiche.facturation || { type: "etablissement", nom: (fiche.etablissement || fiche.demande_etablissement).nom || "", directeur: `${fiche.prenom || ""} ${fiche.nom || ""}`.trim() } }), ...(ouvert && { essai: env.APERCU === "oui", virement: estDirecteur(fiche) && virementPropose(env), produits }) });
   }
   if (await tropDeDemandes(env, request, "achat-carte", DEMANDES_PAR_HEURE)) return json({ erreur: "trop", message: "Trop de demandes. Réessayez dans une heure." }, 429);
   const corps = (await request.json().catch(() => null)) || {};
@@ -378,6 +381,7 @@ export async function handleAchatsStripe(request, env, url) {
     if (!(await venteOuverte(env))) return json({ erreur: "ferme", message: "L’achat de crédits n’est pas ouvert." }, 503);
     const fiche = await lireFiche(env, email), pourEtablissement = estDirecteur(fiche);
     if (pourEtablissement && aDebloquer(fiche, await lireAchats(env, email))) return json({ erreur: "attente", message: "Votre virement est bien reçu. Votre compte sera ouvert très bientôt : vous recevrez un mail." }, 409);
+    if (corps.moyen === "virement" && pourEtablissement && !virementPropose(env)) return json(VIREMENT_FERME, 400);
     if (corps.devis) return await payerDevis(env, email, corps, url.origin);
     // Règle d'Arnaud (28/12/2026) : seul le compte de l'établissement, celui du directeur, paie pour l'établissement.
     if (((corps.acheteur || {}).type === "etablissement") !== pourEtablissement) {
