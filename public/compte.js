@@ -293,7 +293,7 @@
       }
       $("compte-nom").textContent = (c.prenom + " " + c.nom).trim();
       $("compte-email").textContent = c.email;
-      $("compte-acces").textContent = "Toutes les applications web" + (c.testeur ? " (testeur)" : "");
+      $("compte-acces").textContent = "Toutes les applications web" + (c.testeur ? ", avec EViC-Adapt et BCN (testeur)" : "");
       if (c.formation) $("compte-acces").textContent += ", crédits illimités" + (c.formation.jusqu ? " jusqu’au " + c.formation.jusqu.split("-").reverse().join("/") : "") + " (formation)";
       $("compte-chapeau").textContent = $("compte-nom").textContent;
       if (c.etablissement) { espace("", "Mon établissement", $("compte-nom").textContent); postes(); }

@@ -13,12 +13,12 @@
 - [PictoEduc](https://numeduc.fr/creer-pictogrammes) : Décrivez une situation, PictoEduc dessine le pictogramme avec le mot ou la phrase dessous. Six styles, à imprimer de 5 à 15 cm. Compte gratuit.
 - [FluxEduc](https://numeduc.fr/creer-fiche-de-cours-adaptee) : Leçon, exercices et corrigé sur une même fiche adaptée, à partir du programme ou de vos documents. PDF, Word, LibreOffice. En développement, compte gratuit.
 - [Scan Manuscrit](https://numeduc.fr/numeriser-texte-manuscrit) : Photographiez une page écrite à la main, même en cursive : Scan Manuscrit la transforme en texte à corriger, copier ou télécharger. Compte gratuit.
-- [Toutes les applications](https://numeduc.fr/creation-applications) : les outils pour la classe, les outils d’évaluation EViC-Adapt et BCN, et les autres réalisations.
+- [Toutes les applications](https://numeduc.fr/creation-applications) : les outils pour la classe, les outils d’évaluation EViC-Adapt et BCN (réservés aux testeurs), et les autres réalisations.
 
 ## Accès
 
 - [Créer un compte](https://numeduc.fr/inscription) : gratuit, sans mot de passe, nécessaire pour utiliser TextEduc, ExoEduc, PictoEduc, FluxEduc et Scan Manuscrit. Il donne un nombre de crédits chaque mois.
-- [Devenir testeur](https://numeduc.fr/testeur) : pour tester les applications en cours de développement et aider à les améliorer (Éducation nationale et APF France handicap).
+- [Devenir testeur](https://numeduc.fr/testeur) : pour tester EViC-Adapt et BCN, outils d’évaluation en développement, et aider à les améliorer (Éducation nationale et APF France handicap).
 
 ## Formation et projet
 

@@ -102,6 +102,10 @@ de signature dérivée de `CONTACT_TO`.
 - Accès et crédits : un compte NumEduc, comme les autres applis (`FLUXEDUC_ACCES` = « testeurs » la réserve de nouveau),
   puis les crédits du compte, seule limite d'utilisation. Compteur Budget : `fluxeduc-web`.
 
+## EViC-Adapt et BCN : outils réservés aux testeurs
+- `public/evic-adapt-app` et `public/bcn-app`, copiés d'afapf.github.io le 02/01/2027 (Chart.js 4.4.0 servi ici, nom d'auteur retiré,
+  mode hors ligne de BCN coupé : il garderait l'appli ouverte après un retrait d'accès). Accès : `src/outils-testeurs.js`.
+
 ## Scan Manuscrit : photo prise au téléphone depuis un ordinateur
 - Sur ordinateur, « Prendre une photo » affiche un QR code. Le téléphone ouvre `/scan-manuscrit-app?relais=CODE`,
   prend la photo et l'envoie ; l'ordinateur la relève toutes les 2 secondes et passe au cadrage.

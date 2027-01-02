@@ -107,3 +107,16 @@ test("admin : accès formation donné à un inscrit, ouvre les applications rés
   assert.equal((await entree()).status, 302);
   assert.equal(JSON.parse(w.m.get("utilisateur:" + PERSO)).prenom, "Camille");
 });
+
+test("EViC-Adapt et BCN : fermés aux visiteurs et aux simples comptes, ouverts aux testeurs", async () => {
+  const { estOutilTesteur, verifierOutil } = await import("../src/outils-testeurs.js");
+  for (const c of ["/evic-adapt-app", "/evic-adapt-app/js/a.js", "/bcn-app/"]) assert.equal(estOutilTesteur(c), true);
+  for (const c of ["/", "/bcn-application", "/creation-applications"]) assert.equal(estOutilTesteur(c), false);
+  const w = await monde([PERSO]);
+  const entree = async (cookie) => verifierOutil(new Request("https://numeduc.fr/bcn-app/", { headers: { Accept: "text/html", ...(cookie && { Cookie: cookie }) } }), w.env);
+  assert.equal((await entree("")).headers.get("Location"), "https://numeduc.fr/testeur?retour=https%3A%2F%2Fnumeduc.fr%2Fbcn-app%2F");
+  const cookie = await w.cookie(PERSO);
+  assert.equal((await entree(cookie)).status, 302);
+  await w.env.TESTEURS.put("testeur:" + PERSO, JSON.stringify({ email: PERSO, statut: "confirme" }));
+  assert.equal(await entree(cookie), null);
+});

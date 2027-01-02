@@ -26,6 +26,7 @@ import { lirePhoto } from "./fluxeduc/photo.ts";
 import { compterGeneration, compterPhoto } from "./compteur-budget.js";
 import { handleGenerations } from "./generations.js";
 import { adminConnecte, verifierAcces } from "./acces-testeurs.js";
+import { estOutilTesteur, verifierOutil } from "./outils-testeurs.js";
 import { creditsInsuffisants, estScan, verifierScan } from "./scan-acces.js";
 import { accesPermis, verifierPageFluxeduc } from "./fluxeduc/acces.js";
 import { FLUXEDUC_HEADERS, handleFluxeduc } from "./fluxeduc/index.js";
@@ -66,6 +67,10 @@ function withHeaders(response, pathname) {
   }
   if (pathname === "/scan-manuscrit-app" || pathname.startsWith("/scan-manuscrit-app/")) {
     for (const [k, v] of Object.entries(SCAN_HEADERS)) res.headers.set(k, v);
+  }
+  if (estOutilTesteur(pathname)) {
+    res.headers.set("X-Robots-Tag", "noindex");
+    res.headers.set("Cache-Control", "private, no-cache");
   }
   if (pathname === "/fluxeduc-app" || pathname.startsWith("/fluxeduc-app/")) {
     for (const [k, v] of Object.entries(FLUXEDUC_HEADERS)) res.headers.set(k, v);
@@ -156,6 +161,11 @@ export default {
     }
     if (pathname === "/fluxeduc-app" || pathname.startsWith("/fluxeduc-app/")) {
       const refus = await verifierPageFluxeduc(request, env, url);
+      if (refus) return refus;
+    }
+    // EViC-Adapt et BCN : testeurs seulement, fichiers compris.
+    if (estOutilTesteur(pathname)) {
+      const refus = await verifierOutil(request, env);
       if (refus) return refus;
     }
     if (pathname.startsWith("/api/fluxeduc/")) {
