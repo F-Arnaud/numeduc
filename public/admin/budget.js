@@ -423,7 +423,7 @@
       cles: [{ k: "numadapt-web", lib: "Site web" }, { k: "numadapt-app", lib: "Version app (app-texteduc)", app: true }] },
     { cle: "pictoeduc", nom: "PictoEduc", couleur: "#b0175b", adresse: "pictoeduc.numeduc.fr · app-pictoeduc.numeduc.fr",
       cles: [{ k: "pictoeduc-web", lib: "Site web" }, { k: "pictoeduc-app", lib: "Version app (app-pictoeduc)", app: true }] },
-    { cle: "fluxeduc", nom: "FluxEduc", couleur: "#7a4a1e", adresse: "numeduc.fr/fluxeduc-app (testeurs) · une fiche = une génération",
+    { cle: "fluxeduc", nom: "FluxEduc", couleur: "#7a4a1e", adresse: "numeduc.fr/fluxeduc-app · une fiche = une génération",
       legende: ["Direct", "Via une autre appli"],
       cles: [{ k: "fluxeduc-web", lib: "Direct : fiches, leçon, suggestion" }, { k: "fluxeduc-via-exoeduc", lib: "Via ExoEduc : exercices des fiches", app: true },
         { k: "fluxeduc-via-texteduc", lib: "Via TextEduc : mots-clés", app: true }, { k: "fluxeduc-via-scan", lib: "Photos lues (1 page chacune)", app: true }] },
@@ -1189,7 +1189,7 @@
       ["Données", "KV numeduc-testeurs (version web)"],
       ["API payantes", "Mistral : clés numadapt-web et numadapt-app (OCR mistral-ocr, mistral-small / medium)", true],
       ["Code", "GitHub F-Arnaud/docadapt ; publication auto des deux Workers"]] },
-    { nom: "FluxEduc (web, en développement)", couleur: "#7a4a1e", adresse: "numeduc.fr/fluxeduc-app (réservé à l’administrateur et aux testeurs)", lignes: [
+    { nom: "FluxEduc (web, en développement)", couleur: "#7a4a1e", adresse: "numeduc.fr/fluxeduc-app (avec un compte NumEduc)", lignes: [
       ["Hébergement", "Dans le Worker « numeduc » (API /api/fluxeduc) ; limites : 10 fiches par jour et par connexion, 40 pour tout le site"],
       ["Données", "KV numeduc-biblio (limites du jour), numeduc-testeurs (accès)"],
       ["API payantes", "Mistral : clé du site (scanmanuscrit-web), comptée à la clé fluxeduc-web : leçon (Mistral Medium), exercices par ExoEduc avec une relecture (Mistral Large), photos lues par Scan Manuscrit (OCR, 1 page par photo)", true],

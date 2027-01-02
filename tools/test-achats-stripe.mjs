@@ -119,7 +119,7 @@ test("facture : accès et crédits détaillés ; aspect d'avant gardé pour une 
   const s = await acheter("annee_30", ECOLE);
   await evenement("charge.refunded", { payment_intent: s.payment_intent, refunded: true });
   const [perso, annee, avoir] = factures(env).map((f) => texte(pdfFacture(f)));
-  for (const t of ["3 cr\xe9dits \xe0 utiliser avec votre compte", "r\xe9serv\xe9e aux testeurs"]) assert.ok(perso.includes(t), t);
+  for (const t of ["3 cr\xe9dits \xe0 utiliser avec votre compte", "en d\xe9veloppement"]) assert.ok(perso.includes(t), t);
   for (const t of ["Jusqu\x92\xe0 30 codes personnels", "1 200 cr\xe9dits pour l\x92ann\xe9e"]) assert.ok(annee.includes(t), t);
   assert.ok(!avoir.includes("codes personnels") && avoir.includes("Nunito"));
   for (const x of [perso, annee, avoir]) assert.ok(x.includes("(Prix unitaire)") && x.includes("Montant hors taxe : ") && !/\bHT\b|TTC|coll\xe8gue/.test(x));

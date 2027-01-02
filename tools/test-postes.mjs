@@ -11,7 +11,7 @@ import { handleCreditsAdmin } from "../src/credits-admin.js";
 import { finSuivante } from "../src/offres.js";
 import { handleCompte } from "../src/comptes.js";
 import { handleTesteur } from "../src/testeurs.js";
-import { accesPermis } from "../src/fluxeduc/acces.js";
+import { verifierPageFluxeduc } from "../src/fluxeduc/acces.js";
 
 const ECOLE = "direction@ecole.example";
 const AUTRE = "autre@ecole.example";
@@ -356,13 +356,18 @@ test("application Android NumEduc : reçoit la session de l'enseignant, jamais c
   assert.equal((await app("/echanger", { code: tardif, secret })).statut, 400);
   assert.deepEqual((await compte("", android)).corps, { connecte: false });
 });
-test("FluxEduc : une personne connectée avec son code est testeur d'office ; un compte personnel et le directeur non", async () => {
+test("FluxEduc : ouverte à tous les comptes et aux codes, fermée sans compte ; de nouveau réservée avec FLUXEDUC_ACCES", async () => {
   const { env, directeur, compte, declarer, relier, generer, cookieDe } = await decor();
   await declarer();
   const a = await relier("Anne");
-  const flux = (cookie) => accesPermis(new Request("https://numeduc.fr/fluxeduc-app", { headers: { Cookie: cookie } }), env);
-  for (const c of ["", directeur, await cookieDe(AUTRE)]) assert.equal(await flux(c), false);
-  assert.equal(await flux(a.cookie), true);
+  await env.TESTEURS.put("reglage:acces", "inscrits");
+  const page = (cookie, e = env) => verifierPageFluxeduc(new Request("https://test.numeduc.fr/fluxeduc-app", { headers: { Cookie: cookie, Accept: "text/html" } }), e, new URL("https://test.numeduc.fr/fluxeduc-app"));
+  const flux = async (cookie, e) => !(await page(cookie, e));
+  for (const c of [directeur, await cookieDe(AUTRE), a.cookie]) assert.equal(await flux(c), true);
+  assert.equal((await page("")).headers.get("Location"), "https://test.numeduc.fr/inscription?retour=https%3A%2F%2Ftest.numeduc.fr%2Ffluxeduc-app");
+  const reservee = { ...env, FLUXEDUC_ACCES: "testeurs" };
+  assert.equal((await page(await cookieDe(AUTRE), reservee)).headers.get("Location"), "https://test.numeduc.fr/testeur?retour=https%3A%2F%2Ftest.numeduc.fr%2Ffluxeduc-app");
+  assert.equal(await flux(a.cookie, reservee), true);
   assert.equal((await compte("", a.cookie)).corps.testeur, true);
   await generer(a.cookie, "fluxeduc");
   assert.equal((await creditsDuCompte(env, ECOLE)).reste, 27);

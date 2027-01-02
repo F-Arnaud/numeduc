@@ -269,12 +269,6 @@
     demander("").catch(function () { dire("unavailable", "Les codes de l’établissement n’ont pas pu être affichés. Rechargez la page."); });
   }
 
-  /** Applications encore réservées (acces-testeurs.js, fluxeduc/acces.js) : le directeur entre dans ExoEduc, et dans FluxEduc avec un code. */
-  function reserver(directeur) {
-    $("acces-fluxeduc").textContent = directeur ? "En test, avec un code personnel" : "Réservée aux testeurs";
-    if (!directeur) { $("acces-exoeduc").textContent = "Réservée aux testeurs"; $("acces-exoeduc").hidden = false; }
-  }
-
   function monCompte() {
     function absent() { $("compte-detail").hidden = true; $("compte-absent").hidden = false; }
     // Après la connexion, la personne retrouve la rubrique demandée (« Renoncer au contrat ici », facture…).
@@ -299,10 +293,9 @@
       }
       $("compte-nom").textContent = (c.prenom + " " + c.nom).trim();
       $("compte-email").textContent = c.email;
-      $("compte-acces").textContent = c.testeur ? "Toutes les applications, y compris celles en développement (testeur)" : c.formation ? "Toutes les applications web" : "Applications ouvertes";
+      $("compte-acces").textContent = "Toutes les applications web" + (c.testeur ? " (testeur)" : "");
       if (c.formation) $("compte-acces").textContent += ", crédits illimités" + (c.formation.jusqu ? " jusqu’au " + c.formation.jusqu.split("-").reverse().join("/") : "") + " (formation)";
       $("compte-chapeau").textContent = $("compte-nom").textContent;
-      if (!c.testeur && !c.formation) reserver(c.etablissement);
       if (c.etablissement) { espace("", "Mon établissement", $("compte-nom").textContent); postes(); }
       else {
         if (c.credits) afficherCredits(c.credits);

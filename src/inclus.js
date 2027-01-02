@@ -37,12 +37,12 @@ export function contenuOffre({ genre, personnes, credits }, { nom }) {
   ] : [
     { titre: `Vos ${nom[1]}`, lignes: [
       `${compter(credits)} à utiliser avec votre compte NumEduc, sans date limite.`,
-      "Utilisables dans ces applications ; celles en développement sont réservées aux testeurs confirmés.",
+      "Utilisables dans toutes ces applications ; celles en développement peuvent encore changer.",
     ] },
   ];
   return {
     parties,
-    applis: ORDRE.map((appli) => ({ appli, ...(EN_DEVELOPPEMENT.includes(appli) && { note: genre === "pack" ? "réservée aux testeurs" : "en développement" }) })),
+    applis: ORDRE.map((appli) => ({ appli, ...(EN_DEVELOPPEMENT.includes(appli) && { note: "en développement" }) })),
   };
 }
 

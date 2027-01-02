@@ -9,14 +9,13 @@
 //   npm run build:numeduc -- ../numeduc
 //
 // Protection des crédits Mistral (clé MISTRAL_API_KEY du site, la même qu'ExoEduc et Scan Manuscrit) :
-//   - FLUXEDUC_ACCES : "testeurs" (défaut) = administrateur connecté sur /admin, testeurs confirmés, participants
-//     à une formation et personnes connectées avec un code d'établissement, testeurs d'office (Arnaud, 28/12/2026) ;
-//     "tous" = tout le monde. L'interrupteur des autres applis ne compte pas ;
+//   - accès : un compte NumEduc, comme les autres applis (interrupteur de /admin ; Arnaud, 02/01/2027).
+//     FLUXEDUC_ACCES = "testeurs" la réserve de nouveau aux testeurs (voir acces.js) ;
 //   - les crédits du compte sont la seule limite d'utilisation (décision d'Arnaud, 23/12/2026) ;
 //   - EXERCICES_MAX exercices par fiche.
 import { generateFiche, suggererNotion, outilAdapterTexte } from "./moteur.js";
 import { EMPREINTES } from "./empreintes.js";
-import { accesPermis } from "./acces.js";
+import { refusAcces } from "./acces.js";
 import { compterGeneration, compterMistral } from "../compteur-budget.js";
 import { ENTETE_DEJA_COMPTE, laissezPasser, ouvrirGeneration } from "../credits.js";
 import { handleExoeduc } from "../exoeduc/index.ts";
@@ -64,14 +63,6 @@ export function reponseLongue(travail, delai = 15000) {
       await sortie.close().catch(() => {});
     });
   return { fini, reponse: new Response(readable, { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } }) };
-}
-
-/** Page de l'application : null si l'accès est permis, sinon renvoi vers l'inscription des testeurs. */
-export async function verifierPageFluxeduc(request, env, url) {
-  if (await accesPermis(request, env)) return null;
-  const cible = new URL("/testeur", url.origin);
-  cible.searchParams.set("retour", url.origin + "/fluxeduc-app");
-  return new Response(null, { status: 302, headers: { Location: cible.toString(), "Cache-Control": "no-store" } });
 }
 
 /** Appels du moteur : ExoEduc directement dans ce Worker, Mistral avec compteur Budget, TextEduc avec l'accès testeur. */
@@ -145,7 +136,7 @@ export async function handleFluxeduc(request, env, url) {
   if (request.method !== "POST") return erreur(405, "Méthode non autorisée.");
   const origin = request.headers.get("Origin");
   if (origin && origin !== url.origin) return erreur(403, "Origine non autorisée.");
-  if (!(await accesPermis(request, env))) return erreur(401, "FluxEduc est en développement, réservé aux testeurs et aux participants aux formations NumEduc : recharge la page pour te connecter.");
+  if (await refusAcces(request, env)) return erreur(401, "Il faut un compte NumEduc gratuit pour utiliser FluxEduc : recharge la page pour te connecter.");
   if (!env.MISTRAL_API_KEY) return erreur(503, "FluxEduc n'est pas encore configuré.");
   const brut = await request.arrayBuffer();
   if (brut.byteLength > MAX_BODY) return erreur(413, "Documents trop longs : garde environ 30 pages de texte.");

@@ -32,10 +32,9 @@
     // ExoEduc (/api/exoeduc) : modèles Mistral (rédaction, relecture).
     "EXOEDUC_MODELE": "mistral-medium-latest",
     "EXOEDUC_RELECTEUR": "mistral-large-latest",
-    // ExoEduc réservé aux testeurs confirmés et à l'administrateur ("tous" : suit l'interrupteur de /admin).
-    "EXOEDUC_ACCES": "testeurs",
-    // FluxEduc (/fluxeduc-app, en développement) : "testeurs" (administrateur et testeurs confirmés) ou "tous".
-    "FLUXEDUC_ACCES": "testeurs",
+    // ExoEduc (/api/exoeduc) et FluxEduc (/fluxeduc-app) sont ouvertes à tous avec un compte NumEduc depuis janvier 2027
+    // (Arnaud) : elles suivent l'interrupteur de /admin, comme les autres applications. Pour en réserver une de nouveau :
+    // "EXOEDUC_ACCES": "testeurs" ou "FLUXEDUC_ACCES": "testeurs".
     // Devis fait par le directeur (src/devis-etablissement.js) : ouvert le 29/12/2026 (Arnaud).
     "DEVIS_DIRECTEUR": "oui",
     // "oui" : /exoeduc-app et /pictoeduc-app renvoient vers exoeduc.numeduc.fr et pictoeduc.numeduc.fr.

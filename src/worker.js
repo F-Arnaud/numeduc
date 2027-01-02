@@ -27,8 +27,8 @@ import { compterGeneration, compterPhoto } from "./compteur-budget.js";
 import { handleGenerations } from "./generations.js";
 import { adminConnecte, verifierAcces } from "./acces-testeurs.js";
 import { creditsInsuffisants, estScan, verifierScan } from "./scan-acces.js";
-import { accesPermis } from "./fluxeduc/acces.js";
-import { FLUXEDUC_HEADERS, handleFluxeduc, verifierPageFluxeduc } from "./fluxeduc/index.js";
+import { accesPermis, verifierPageFluxeduc } from "./fluxeduc/acces.js";
+import { FLUXEDUC_HEADERS, handleFluxeduc } from "./fluxeduc/index.js";
 
 // Photos de FluxEduc lues par Scan Manuscrit, par compte sur 24 heures (une fiche accepte 20 documents).
 const PHOTOS_FLUXEDUC_PAR_JOUR = 200;
@@ -150,7 +150,7 @@ export default {
     if (pathname === "/exoeduc" || pathname === "/exoeduc/") {
       return Response.redirect(url.origin + "/exoeduc-app/" + url.search, 301);
     }
-    // FluxEduc, en développement : seule la page Applications y mène, accès réservé (src/fluxeduc/index.js).
+    // FluxEduc, en développement : accès avec un compte NumEduc (src/fluxeduc/index.js).
     if (pathname === "/fluxeduc" || pathname === "/fluxeduc/") {
       return Response.redirect(url.origin + "/fluxeduc-app" + url.search, 302);
     }
@@ -238,8 +238,8 @@ export default {
       }
       return res;
     }
-    // ExoEduc réservé aux testeurs : l'ancienne API du site suit la même règle que exoeduc.numeduc.fr
-    // (EXOEDUC_ACCES dans wrangler.jsonc). FluxEduc appelle handleExoeduc directement, il n'est pas concerné.
+    // L'ancienne API ExoEduc du site suit la même règle que exoeduc.numeduc.fr : un compte NumEduc
+    // (ou les testeurs seulement, avec EXOEDUC_ACCES dans wrangler.jsonc). FluxEduc appelle handleExoeduc directement, il n'est pas concerné.
     if (pathname === "/api/exoeduc" || pathname.startsWith("/api/exoeduc/")) {
       const refus = await verifierAcces(request, { TESTEURS: env.TESTEURS, ACCES: env.EXOEDUC_ACCES });
       if (refus) return refus;
