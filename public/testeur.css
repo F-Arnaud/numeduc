@@ -298,3 +298,5 @@ html[data-contrast="high"] .ouv-annuaire { color: #000; }
 }
 html[data-contrast="high"] :is(.compte-menu a, .compte-carte) { border-color: #000; background: #fff; color: #000; }
 html[data-contrast="high"] .compte-menu a[aria-current] { background: #000; color: #fff; }
+
+.testeur-intro { margin: 1.5rem 0 0; }

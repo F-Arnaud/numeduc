@@ -29,8 +29,14 @@
 
   // Arrivée depuis une application réservée : dire pourquoi la page s'ouvre.
   var applis = { "exoeduc.numeduc.fr": ["Exo", "app-exo"], "pictoeduc.numeduc.fr": ["Picto", "app-picto"], "texteduc.numeduc.fr": ["Text", "app-texte"] };
+  var outils = { "/evic-adapt-app": "EViC-Adapt", "/bcn-app": "BCN" }, outil = "";
   var appli = null;
   try { var u = new URL(retour); appli = applis[u.hostname] || (u.pathname.indexOf("/fluxeduc-app") === 0 ? ["Flux", "app-flux"] : null); } catch (e) { /* pas d'adresse de retour */ }
+  if (u && /^(www\.|test\.)?numeduc\.fr$/.test(u.hostname)) outil = outils[u.pathname.replace(/^(\/[^/]+).*/, "$1")] || "";
+  if (outil && !params.get("statut") && !params.get("confirmer")) {
+    document.getElementById("testeur-statut").setAttribute("data-status", "unavailable");
+    document.getElementById("testeur-statut").textContent = outil + " est réservé aux testeurs NumEduc.";
+  }
   if (appli && !params.get("statut") && !params.get("confirmer")) {
     var info = document.getElementById("testeur-statut"), nom = document.createElement("span");
     nom.className = "app-nom " + appli[1];
@@ -69,8 +75,8 @@
     ["testeur-choix", "testeur-code"].forEach(function (id) { document.getElementById(id).hidden = true; });
     formulaires.forEach(function (f) { f.hidden = true; });
     zone.setAttribute("data-status", "success");
-    zone.textContent = "Avec votre compte pro, vous êtes déjà testeur : aucune inscription n’est nécessaire. FluxEduc est encore en test, relisez toujours les fiches.";
-    a.className = "btn"; a.href = sur ? retour : "/fluxeduc-app"; a.textContent = sur ? "Revenir à l’application" : "Ouvrir FluxEduc";
+    zone.textContent = "Avec votre compte pro, vous êtes déjà testeur : aucune inscription n’est nécessaire. Vous pouvez ouvrir EViC-Adapt et BCN.";
+    a.className = "btn"; a.href = sur ? retour : "/creation-applications#evaluation"; a.textContent = sur ? "Revenir à l’application" : "Voir les outils d’évaluation";
     p.append(a); zone.append(p);
   }
   if (!t && params.get("statut") !== "confirme") {
@@ -99,7 +105,7 @@
     if (params.get("statut") === "confirme") {
       var p = document.createElement("p");
       var dest = params.get("retour");
-      p.innerHTML = 'Ouvrir : <a href="https://texteduc.numeduc.fr">TextEduc</a> · <a href="https://pictoeduc.numeduc.fr">PictoEduc</a> · <a href="https://exoeduc.numeduc.fr">ExoEduc</a>';
+      p.innerHTML = 'Ouvrir : <a href="/evic-adapt-app">EViC-Adapt</a> · <a href="/bcn-app">BCN</a>';
       if (dest && /^https:\/\/([a-z0-9-]+\.)?numeduc\.fr\//.test(dest)) {
         var a = document.createElement("a"); a.href = dest; a.textContent = "Revenir à l’application"; a.className = "btn";
         p.prepend(a, document.createElement("br"));
