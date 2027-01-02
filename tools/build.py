@@ -281,11 +281,11 @@ PAGE_0 = r"""<section class="hero h-hero">
     <div class="h-shots">
       <figure class="h-screen h-shot h-shot--back couleur-appli app-exo" aria-hidden="true">
         <span class="h-screen-bar"><i></i><i></i><i></i></span>
-        <img src="/assets/video/exoeduc.webp" alt="" width="960" height="600" loading="eager">
+        <img src="/assets/video/exoeduc.webp?v=3" alt="" width="960" height="600" loading="eager">
       </figure>
       <figure class="h-screen h-shot h-shot--front couleur-appli app-texte">
         <span class="h-screen-bar" aria-hidden="true"><i></i><i></i><i></i></span>
-        <img src="/assets/video/texteduc.webp" alt="Capture de TextEduc : la leçon « Le cycle de l’eau » transformée en texte à trous avec boîte à mots." width="960" height="600" loading="eager">
+        <img src="/assets/video/texteduc.webp?v=3" alt="Capture de TextEduc : la leçon « Le cycle de l’eau » transformée en texte à trous avec boîte à mots." width="960" height="600" loading="eager">
       </figure>
     </div>
     </div>
@@ -302,8 +302,8 @@ PAGE_0 = r"""<section class="hero h-hero">
       <article class="card h-demo couleur-appli app-texte">
   <figure class="h-screen">
     <span class="h-screen-bar" aria-hidden="true"><i></i><i></i><i></i></span>
-    <video class="h-video" muted loop playsinline preload="none" width="960" height="600" poster="/assets/video/texteduc.webp">
-      <source src="/assets/video/texteduc.mp4" type="video/mp4">
+    <video class="h-video" muted loop playsinline preload="none" width="960" height="600" poster="/assets/video/texteduc.webp?v=3">
+      <source src="/assets/video/texteduc.mp4?v=3" type="video/mp4">
     </video>
     <p class="visually-hidden">Démonstration de TextEduc : un texte collé devient en un clic un texte à trous avec boîte à mots et première lettre ; un mot touché devient un trou ; le corrigé ; puis la fiche est adaptée (police OpenDyslexic, taille, interlignage).</p>
     <button type="button" class="h-play" aria-pressed="false" hidden>Pause</button>
@@ -328,8 +328,8 @@ PAGE_0 = r"""<section class="hero h-hero">
       <article class="card h-demo couleur-appli app-exo">
   <figure class="h-screen">
     <span class="h-screen-bar" aria-hidden="true"><i></i><i></i><i></i></span>
-    <video class="h-video" muted loop playsinline preload="none" width="960" height="600" poster="/assets/video/exoeduc.webp">
-      <source src="/assets/video/exoeduc.mp4" type="video/mp4">
+    <video class="h-video" muted loop playsinline preload="none" width="960" height="600" poster="/assets/video/exoeduc.webp?v=3">
+      <source src="/assets/video/exoeduc.mp4?v=3" type="video/mp4">
     </video>
     <p class="visually-hidden">Démonstration d’ExoEduc : le choix d’une compétence du programme de CE1, le réglage du type d’exercice, puis la fiche adaptée qui s’affiche avec les coups de pouce et le corrigé.</p>
     <button type="button" class="h-play" aria-pressed="false" hidden>Pause</button>
@@ -341,8 +341,8 @@ PAGE_0 = r"""<section class="hero h-hero">
       <article class="card h-demo couleur-appli app-scan">
   <figure class="h-screen">
     <span class="h-screen-bar" aria-hidden="true"><i></i><i></i><i></i></span>
-    <video class="h-video" muted loop playsinline preload="none" width="960" height="600" poster="/assets/video/scan-manuscrit.webp?v=2">
-      <source src="/assets/video/scan-manuscrit.mp4?v=2" type="video/mp4">
+    <video class="h-video" muted loop playsinline preload="none" width="960" height="600" poster="/assets/video/scan-manuscrit.webp?v=3">
+      <source src="/assets/video/scan-manuscrit.mp4?v=3" type="video/mp4">
     </video>
     <p class="visually-hidden">Démonstration de Scan Manuscrit : la photo d’une page écrite en cursive, prise au téléphone grâce à un QR code, est recadrée, puis lue en texte numérique, avec un mot douteux à vérifier.</p>
     <button type="button" class="h-play" aria-pressed="false" hidden>Pause</button>
