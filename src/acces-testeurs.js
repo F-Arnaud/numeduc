@@ -7,7 +7,7 @@
 //   "testeurs"  -> seuls les testeurs confirmés et les participants à une formation entrent.
 // On la change depuis la page https://numeduc.fr/admin (code administrateur).
 // Une application peut aussi être réservée à elle seule, quel que soit l'interrupteur : variable
-// ACCES = "testeurs" dans son wrangler.jsonc (ExoEduc depuis le 22/12/2026).
+// ACCES = "testeurs" dans son wrangler.jsonc (ExoEduc du 22/12/2026 au 02/01/2027 ; aucune depuis).
 //
 // Comptes : fiche utilisateur:<email> (src/comptes.js du dépôt numeduc). Le cookie est le même pour un
 // compte et pour un testeur : il ne prouve que l'adresse, c'est la fiche relue qui donne les droits.

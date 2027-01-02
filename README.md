@@ -50,8 +50,8 @@ de signature dérivée de `CONTACT_TO`.
   Limite d'utilisation : les crédits du compte (`src/credits.js`), et rien d'autre.
 - `src/exoeduc/programme.json` : copie du référentiel d'ExoEduc. À refaire quand il change :
   `npm i --no-save esbuild && node tools/exoeduc-programme.mjs ../ExoEduc`.
-- Accès réservé aux testeurs confirmés, aux comptes établissement et à l'administrateur : `ACCES` dans le `wrangler.jsonc` du dépôt ExoEduc
-  (exoeduc.numeduc.fr) et `EXOEDUC_ACCES` ici (`/api/exoeduc`). La préversion n'est pas concernée.
+- Accès avec un compte NumEduc, comme les autres applis. Pour la réserver de nouveau aux testeurs : `ACCES` = « testeurs » dans le
+  `wrangler.jsonc` du dépôt ExoEduc (exoeduc.numeduc.fr) et `EXOEDUC_ACCES` ici (`/api/exoeduc`). La préversion n'est pas concernée.
 - Préversion de test : `.github/workflows/preversion.yml` publie le Worker séparé `numeduc-preview` sur
   https://test.numeduc.fr (et son adresse workers.dev) ; numeduc.fr n'est pas touché, pages non indexées à chaque push sur une branche de préversion.
 
@@ -99,7 +99,7 @@ de signature dérivée de `CONTACT_TO`.
 - `src/fluxeduc/index.js` : accès et API. Utilise la clé `MISTRAL_API_KEY` du site.
 - `src/fluxeduc/photo.ts` : photos des documents (`/api/scan` appelé depuis `/fluxeduc-app`), lues par un OCR simple,
   sans la correction de Scan Manuscrit (choix d'Arnaud, 26/12/2026, pour le coût). Comprises dans le prix de la fiche.
-- Crédits : `FLUXEDUC_ACCES` (« testeurs » : administrateur, testeurs, participants à une formation et personnes connectées avec un code d'établissement ; « tous » : tout le monde),
+- Accès et crédits : un compte NumEduc, comme les autres applis (`FLUXEDUC_ACCES` = « testeurs » la réserve de nouveau),
   puis les crédits du compte, seule limite d'utilisation. Compteur Budget : `fluxeduc-web`.
 
 ## Scan Manuscrit : photo prise au téléphone depuis un ordinateur

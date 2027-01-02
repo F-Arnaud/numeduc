@@ -1,7 +1,7 @@
 // Comptes NumEduc (pages /inscription, /connexion et /mon-compte) : sans mot de passe, un lien reçu par mail.
 //
 // Un compte ouvre les applications quand l'interrupteur de /admin est sur « inscrits »
-// (acces-testeurs.js). Les applications en développement restent réservées aux testeurs.
+// (acces-testeurs.js), y compris celles en développement (ExoEduc et FluxEduc).
 //
 // Même espace KV que les testeurs (lien TESTEURS) :
 //   verif-compte:<jeton>   demande en attente, valable 48 h : la fiche n'est créée qu'après le clic,

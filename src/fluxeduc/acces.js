@@ -1,10 +1,16 @@
-// Qui peut ouvrir FluxEduc en ligne : voir FLUXEDUC_ACCES en tête de index.js.
-import { adminConnecte, participantReconnu, posteReconnu, testeurReconnu } from "../acces-testeurs.js";
+// Qui peut ouvrir FluxEduc en ligne : même règle que les autres applications (interrupteur de /admin, compte NumEduc
+// demandé quand il est sur « inscrits »). FLUXEDUC_ACCES = "testeurs" la réserve de nouveau aux testeurs.
+import { verifierAcces } from "../acces-testeurs.js";
 
-export async function accesPermis(request, env) {
-  if (env.FLUXEDUC_ACCES === "tous") return true;
-  const kv = env.TESTEURS;
-  if ((await adminConnecte(request, kv)) || (await testeurReconnu(request, kv)) || (await participantReconnu(request, kv))) return true;
-  // Compte pro (adresse professionnelle et code) : testeur d'office, sans inscription (Arnaud, 28/12/2026).
-  return !!(await posteReconnu(request, kv));
+/** null si l'accès est permis, sinon la réponse de refus de verifierAcces. */
+export const refusAcces = (request, env) => verifierAcces(request, { TESTEURS: env.TESTEURS, ACCES: env.FLUXEDUC_ACCES });
+export const accesPermis = async (request, env) => !(await refusAcces(request, env));
+
+/** Page de l'application : null si l'accès est permis, sinon renvoi vers l'inscription, sur le même site (test.numeduc.fr compris). */
+export async function verifierPageFluxeduc(request, env, url) {
+  const refus = await refusAcces(request, env);
+  if (!refus || refus.status !== 302) return refus;
+  const cible = new URL(new URL(refus.headers.get("Location")).pathname, url.origin);
+  cible.searchParams.set("retour", url.origin + "/fluxeduc-app");
+  return new Response(null, { status: 302, headers: { Location: cible.toString(), "Cache-Control": "no-store" } });
 }
